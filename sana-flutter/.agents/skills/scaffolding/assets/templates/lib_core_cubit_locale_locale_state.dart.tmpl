@@ -1,0 +1,21 @@
+import 'dart:ui';
+
+sealed class LocaleState {
+  const LocaleState();
+
+  Locale get locale;
+}
+
+final class LocaleInitial extends LocaleState {
+  const LocaleInitial(this.locale);
+
+  @override
+  final Locale locale;
+}
+
+final class LocaleChanged extends LocaleState {
+  const LocaleChanged(this.locale);
+
+  @override
+  final Locale locale;
+}

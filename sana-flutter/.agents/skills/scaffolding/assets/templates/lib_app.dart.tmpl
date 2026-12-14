@@ -1,0 +1,63 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:{{PACKAGE_NAME}}/core/cubit/theme/theme_cubit.dart';
+import 'package:{{PACKAGE_NAME}}/core/cubit/theme/theme_state.dart';
+import 'package:{{PACKAGE_NAME}}/core/di/service_locator.dart';
+import 'package:{{PACKAGE_NAME}}/core/l10n/generated/app_localizations.dart';
+import 'package:{{PACKAGE_NAME}}/core/router/app_router.dart';
+import 'package:{{PACKAGE_NAME}}/core/theme/app_theme.dart';
+import 'package:{{PACKAGE_NAME}}/core/widgets/app_scroll_behavior.dart';
+
+/// Root widget. The builder applies the cross-cutting wrappers exactly
+/// once: text-scale clamp, transparent system bars with theme-aware icon
+/// brightness, and tap-outside-to-unfocus (keyboard closes on tap).
+class App extends StatelessWidget {
+  const App({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    // ThemeCubit is generated whenever light+dark ship (see generation.md).
+    // If intake chose system-only theming with no cubit, replace this
+    // wrapper with themeMode: ThemeMode.system directly.
+    return BlocProvider<ThemeCubit>(
+      create: (_) => getIt<ThemeCubit>(),
+      child: BlocBuilder<ThemeCubit, ThemeState>(
+        builder: (context, state) => MaterialApp.router(
+          onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+          theme: AppTheme.light(),
+          darkTheme: AppTheme.dark(),
+          themeMode: state.mode,
+      routerConfig: createAppRouter(),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      scrollBehavior: const AppScrollBehavior(),
+      builder: (context, child) {
+        final media = MediaQuery.of(context);
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        final barIcons = isDark ? Brightness.light : Brightness.dark;
+        return MediaQuery(
+          data: media.copyWith(
+            textScaler: media.textScaler.clamp(minScaleFactor: 0.8, maxScaleFactor: 2.0),
+          ),
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              systemNavigationBarColor: Colors.transparent,
+              statusBarIconBrightness: barIcons,
+              systemNavigationBarIconBrightness: barIcons,
+            ),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+              child: child ?? const SizedBox.shrink(),
+            ),
+          ),
+        );
+          },
+        ),
+      ),
+    );
+  }
+}

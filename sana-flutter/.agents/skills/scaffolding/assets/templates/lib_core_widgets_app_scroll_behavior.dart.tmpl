@@ -1,0 +1,19 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+
+/// App-wide scroll behavior: drag scrolling with touch/mouse/trackpad
+/// and no Android overscroll glow. Applied once on MaterialApp.router.
+class AppScrollBehavior extends MaterialScrollBehavior {
+  const AppScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => {
+        PointerDeviceKind.touch,
+        PointerDeviceKind.mouse,
+        PointerDeviceKind.trackpad,
+        PointerDeviceKind.stylus,
+      };
+
+  @override
+  Widget buildOverscrollIndicator(BuildContext context, Widget child, ScrollableDetails details) => child;
+}

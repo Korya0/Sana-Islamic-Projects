@@ -1,0 +1,24 @@
+import 'package:go_router/go_router.dart';
+
+import 'package:{{PACKAGE_NAME}}/core/widgets/app_state_views.dart';
+import 'package:{{PACKAGE_NAME}}/features/home/presentation/views/home_view.dart';
+
+abstract final class AppRoutes {
+  static const home = '/';
+}
+
+/// Single app-layer GoRouter (unless intake chose per-feature routers).
+/// Route builders are the place that resolves Cubits from GetIt
+/// via BlocProvider.create.
+GoRouter createAppRouter() => GoRouter(
+      initialLocation: AppRoutes.home,
+      routes: [
+        GoRoute(
+          path: AppRoutes.home,
+          builder: (context, state) => const HomeView(),
+        ),
+      ],
+      errorBuilder: (context, state) => AppErrorView(
+        message: state.error?.toString() ?? 'Page not found',
+      ),
+    );

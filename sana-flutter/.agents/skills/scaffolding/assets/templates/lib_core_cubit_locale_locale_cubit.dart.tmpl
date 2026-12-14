@@ -1,0 +1,42 @@
+import 'dart:ui';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:{{PACKAGE_NAME}}/core/storage/local_storage.dart';
+
+import 'locale_state.dart';
+
+/// Generate this cubit ONLY when more than one locale ships and manual
+/// switching was confirmed in intake. Persistence goes through the
+/// LocalStorage abstraction (key: locale_code) — never direct storage.
+/// Replace supported codes + the default below from intake.
+class LocaleCubit extends Cubit<LocaleState> {
+  LocaleCubit(this._storage) : super(const LocaleInitial(Locale('{{DEFAULT_LOCALE_CODE}}'))) {
+    _restore();
+  }
+
+  static const _storageKey = 'locale_code';
+  static const _supportedCodes = {{SUPPORTED_LOCALE_CODES}};
+
+  final LocalStorage _storage;
+
+  Future<void> _restore() async {
+    try {
+      final saved = await _storage.read(_storageKey);
+      if (saved == null || isClosed || !_supportedCodes.contains(saved)) return;
+      emit(LocaleChanged(Locale(saved)));
+    } catch (_) {
+      // Keeps the initial/default locale when persistence is unavailable.
+    }
+  }
+
+  Future<void> setLocale(Locale locale) async {
+    if (isClosed || !_supportedCodes.contains(locale.languageCode)) return;
+    emit(LocaleChanged(locale));
+    try {
+      await _storage.write(_storageKey, locale.languageCode);
+    } catch (_) {
+      // In-memory state already updated; persistence is best-effort here.
+    }
+  }
+}

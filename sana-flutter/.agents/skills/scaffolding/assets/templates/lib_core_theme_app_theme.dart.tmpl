@@ -1,0 +1,30 @@
+import 'package:flutter/material.dart';
+
+import 'app_colors.dart';
+
+/// Builds light/dark ThemeData from AppColors tokens.
+/// Set the font family from intake (null keeps the platform default).
+abstract final class AppTheme {
+  static ThemeData light() => _build(Brightness.light, AppColors.light);
+
+  static ThemeData dark() => _build(Brightness.dark, AppColors.dark);
+
+  static ThemeData _build(Brightness brightness, AppColors colors) {
+    final scheme = ColorScheme.fromSeed(
+      seedColor: colors.primary,
+      brightness: brightness,
+      primary: colors.primary,
+      secondary: colors.secondary,
+      error: colors.error,
+      surface: colors.surface,
+    );
+    return ThemeData(
+      useMaterial3: true,
+      brightness: brightness,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: colors.scaffold,
+      fontFamily: {{UI_FONT_FAMILY}},
+      extensions: [colors],
+    );
+  }
+}

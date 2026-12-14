@@ -1,0 +1,27 @@
+import 'package:get_it/get_it.dart';
+
+import 'package:{{PACKAGE_NAME}}/core/cubit/theme/theme_cubit.dart';
+import 'package:{{PACKAGE_NAME}}/core/error/error_reporter.dart';
+import 'package:{{PACKAGE_NAME}}/core/logging/app_logger.dart';
+import 'package:{{PACKAGE_NAME}}/core/storage/local_storage.dart';
+
+final GetIt getIt = GetIt.instance;
+
+/// Registers core singletons once. Feature registration happens per
+/// feature in its own `register<Feature>Dependencies()` called from here,
+/// registering Cubit **factories** (resolved in route builders via
+/// `BlocProvider.create`), never in `build()`, data, or domain layers.
+Future<void> initDependencies() async {
+  if (!getIt.isRegistered<AppLogger>()) {
+    getIt
+      ..registerLazySingleton<AppLogger>(AppLogger.new)
+      ..registerLazySingleton<ErrorReporter>(() => ErrorReporter(getIt<AppLogger>()))
+      // Replace InMemoryLocalStorage with the intake storage engine
+      // (e.g. Hive) when a feature actually needs persistence.
+      ..registerLazySingleton<LocalStorage>(InMemoryLocalStorage.new)
+      ..registerFactory<ThemeCubit>(() => ThemeCubit(getIt<LocalStorage>()));
+    // LocaleCubit factory: register only when >1 locale ships and
+    // manual switching was confirmed in intake (see generation.md).
+  }
+  // registerHomeDependencies(); // added per feature
+}

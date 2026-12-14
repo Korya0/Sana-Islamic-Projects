@@ -1,0 +1,68 @@
+import 'package:flutter/material.dart';
+
+import 'package:{{PACKAGE_NAME}}/core/extensions/context_extensions.dart';
+import 'package:{{PACKAGE_NAME}}/core/theme/app_spacing.dart';
+
+/// Minimal Loading/Empty/Error views. Texts always come from l10n
+/// at the call site; layouts use side tokens and scroll bottom.
+class AppLoadingView extends StatelessWidget {
+  const AppLoadingView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(child: CircularProgressIndicator());
+  }
+}
+
+class AppEmptyView extends StatelessWidget {
+  const AppEmptyView({super.key, required this.title, this.message});
+
+  final String title;
+  final String? message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.screenPaddingX),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(title, textAlign: TextAlign.center),
+            if (message != null) ...[
+              const SizedBox(height: AppSpacing.md),
+              Text(message!, textAlign: TextAlign.center),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class AppErrorView extends StatelessWidget {
+  const AppErrorView({super.key, required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(
+            AppSpacing.screenPaddingX,
+            AppSpacing.screenPaddingX,
+            AppSpacing.screenPaddingX,
+            context.screenBottom,
+          ),
+          child: Text(
+            message,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: context.colors.error),
+          ),
+        ),
+      ),
+    );
+  }
+}

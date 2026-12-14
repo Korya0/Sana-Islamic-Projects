@@ -1,0 +1,12 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - web/**
+    - lib/core/l10n/generated/**
+    - android/**
+
+linter:
+  rules:
+    # Project rules are added here only when the code-style standard calls for them.

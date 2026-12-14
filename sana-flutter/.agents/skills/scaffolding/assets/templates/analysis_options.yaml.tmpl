@@ -1,0 +1,12 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    # Local-only platform dirs (e.g. web for debug) are gitignored; exclude when present:
+    # - web/**
+    - lib/core/l10n/generated/**
+
+linter:
+  rules:
+    # Project rules are added here only when the code-style standard calls for them.

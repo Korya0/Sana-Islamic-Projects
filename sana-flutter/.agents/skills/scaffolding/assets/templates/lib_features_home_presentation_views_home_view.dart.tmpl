@@ -1,0 +1,30 @@
+import 'package:flutter/material.dart';
+
+import 'package:{{PACKAGE_NAME}}/core/extensions/context_extensions.dart';
+import 'package:{{PACKAGE_NAME}}/core/theme/app_spacing.dart';
+
+/// Placeholder home proving the shell wiring (router, theme, l10n,
+/// tokens, insets). Replace contents per feature; keep Views logic-free.
+class HomeView extends StatelessWidget {
+  const HomeView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Padding(
+        padding: EdgeInsetsDirectional.fromSTEB(
+          AppSpacing.screenPaddingX,
+          context.topPadding + AppSpacing.lg,
+          AppSpacing.screenPaddingX,
+          context.screenBottom,
+        ),
+        child: Center(
+          child: Text(
+            context.l10n.appTitle,
+            style: TextStyle(color: context.colors.primary),
+          ),
+        ),
+      ),
+    );
+  }
+}

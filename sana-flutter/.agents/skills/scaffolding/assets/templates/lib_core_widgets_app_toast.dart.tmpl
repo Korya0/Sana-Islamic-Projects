@@ -1,0 +1,11 @@
+import 'package:flutter/material.dart';
+
+/// The only toast in the app (features never show raw SnackBars).
+/// This wrapper is the single place allowed to build one.
+abstract final class AppToast {
+  static void show(BuildContext context, String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+}

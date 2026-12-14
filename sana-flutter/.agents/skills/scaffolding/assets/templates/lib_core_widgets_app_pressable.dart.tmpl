@@ -1,0 +1,18 @@
+import 'package:flutter/material.dart';
+
+/// The only tap target in feature widgets. Features never use raw
+/// GestureDetector/InkWell for taps — they compose AppPressable.
+class AppPressable extends StatelessWidget {
+  const AppPressable({super.key, required this.child, this.onPressed});
+
+  final Widget child;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onPressed,
+      child: child,
+    );
+  }
+}

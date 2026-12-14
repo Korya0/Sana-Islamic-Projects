@@ -1,0 +1,18 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+/// Shared back button. arrow_back_ios_new is a directional icon, so
+/// Icon mirrors it automatically under RTL Directionality — never wrap
+/// screens in a manual Directionality to fake RTL.
+class AppBackButton extends StatelessWidget {
+  const AppBackButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final canPop = GoRouter.of(context).canPop();
+    return IconButton(
+      icon: const Icon(Icons.arrow_back_ios_new),
+      onPressed: canPop ? () => GoRouter.of(context).pop() : null,
+    );
+  }
+}
