@@ -2,8 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:{{PACKAGE_NAME}}/core/logging/app_logger.dart';
 
-/// Single funnel for Flutter framework errors and uncaught async errors.
-/// Wire it in main(): FlutterError.onError and PlatformDispatcher.onError.
+// Single funnel for uncaught errors.
 class ErrorReporter {
   const ErrorReporter(this._logger);
 

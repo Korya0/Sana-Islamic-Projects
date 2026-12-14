@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import 'package:{{PACKAGE_NAME}}/core/extensions/context_extensions.dart';
+import 'package:{{PACKAGE_NAME}}/core/theme/app_theme.dart';
 import 'package:{{PACKAGE_NAME}}/core/theme/app_spacing.dart';
+import 'package:{{PACKAGE_NAME}}/core/theme/icons/app_icons.dart';
 
-/// Minimal Loading/Empty/Error views. Texts always come from l10n
-/// at the call site; layouts use side tokens and scroll bottom.
 class AppLoadingView extends StatelessWidget {
   const AppLoadingView({super.key});
 
@@ -28,6 +28,8 @@ class AppEmptyView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            Icon(AppIcons.empty, color: context.colors.iconSecondary),
+            const SizedBox(height: AppSpacing.md),
             Text(title, textAlign: TextAlign.center),
             if (message != null) ...[
               const SizedBox(height: AppSpacing.md),
@@ -56,10 +58,17 @@ class AppErrorView extends StatelessWidget {
             AppSpacing.screenPaddingX,
             context.screenBottom,
           ),
-          child: Text(
-            message,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: context.colors.error),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(AppIcons.error, color: context.colors.errorText),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: context.colors.errorText),
+              ),
+            ],
           ),
         ),
       ),

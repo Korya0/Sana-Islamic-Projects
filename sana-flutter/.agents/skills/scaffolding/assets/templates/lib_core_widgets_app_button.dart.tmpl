@@ -1,0 +1,64 @@
+﻿import 'package:flutter/material.dart';
+
+import 'package:{{PACKAGE_NAME}}/core/theme/app_theme.dart';
+import 'package:{{PACKAGE_NAME}}/core/theme/app_spacing.dart';
+
+enum AppButtonVariant { primary, outline, text }
+
+class AppButton extends StatelessWidget {
+  const AppButton({
+    super.key,
+    required this.label,
+    this.onPressed,
+    this.variant = AppButtonVariant.primary,
+    this.isLoading = false,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final AppButtonVariant variant;
+  final bool isLoading;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+    );
+    final child = isLoading
+        ? SizedBox(
+            width: AppSpacing.lg,
+            height: AppSpacing.lg,
+            child: CircularProgressIndicator(color: colors.textOnPrimary),
+          )
+        : Text(label);
+    return switch (variant) {
+      AppButtonVariant.primary => ElevatedButton(
+          onPressed: isLoading ? null : onPressed,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: colors.actionPrimary,
+            foregroundColor: colors.textOnPrimary,
+            shape: shape,
+          ),
+          child: child,
+        ),
+      AppButtonVariant.outline => OutlinedButton(
+          onPressed: isLoading ? null : onPressed,
+          style: OutlinedButton.styleFrom(
+            foregroundColor: colors.textBrand,
+            side: BorderSide(color: colors.borderBrand),
+            shape: shape,
+          ),
+          child: child,
+        ),
+      AppButtonVariant.text => TextButton(
+          onPressed: isLoading ? null : onPressed,
+          style: TextButton.styleFrom(
+            foregroundColor: colors.textBrand,
+            shape: shape,
+          ),
+          child: child,
+        ),
+    };
+  }
+}

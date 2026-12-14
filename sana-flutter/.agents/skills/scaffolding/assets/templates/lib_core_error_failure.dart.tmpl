@@ -1,10 +1,15 @@
-/// Minimal typed failures available from day one (no backend yet).
-/// Map `code` to a localized message at the UI boundary; never surface
-/// raw exception text to users.
+import 'package:{{PACKAGE_NAME}}/core/l10n/generated/app_localizations.dart';
+
 sealed class Failure {
   const Failure(this.code);
 
   final String code;
+
+  String message(AppLocalizations l10n) => switch (code) {
+        'network' => l10n.errorNetwork,
+        'validation' => l10n.errorValidation,
+        _ => l10n.errorUnknown,
+      };
 }
 
 final class UnknownFailure extends Failure {

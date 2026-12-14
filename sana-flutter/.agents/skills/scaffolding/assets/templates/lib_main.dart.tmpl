@@ -6,26 +6,31 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:{{PACKAGE_NAME}}/app.dart';
+import 'package:{{PACKAGE_NAME}}/core/constants/app_constants.dart';
 import 'package:{{PACKAGE_NAME}}/core/di/service_locator.dart';
 import 'package:{{PACKAGE_NAME}}/core/error/error_reporter.dart';
+import 'package:{{PACKAGE_NAME}}/core/l10n/generated/app_localizations.dart';
 import 'package:{{PACKAGE_NAME}}/core/logging/app_bloc_observer.dart';
 import 'package:{{PACKAGE_NAME}}/core/logging/app_logger.dart';
 import 'package:{{PACKAGE_NAME}}/core/widgets/app_state_views.dart';
 
-/// Bootstrap order (fixed): binding → portrait lock (if intake chose it)
-/// → edge-to-edge → error widget → DI → error handlers + bloc observer
-/// → runApp inside runZonedGuarded.
 Future<void> main() async {
   await runZonedGuarded(
     () async {
       WidgetsFlutterBinding.ensureInitialized();
-      // Portrait lock: remove these two lines if intake chose free orientation.
       await SystemChrome.setPreferredOrientations([
         DeviceOrientation.portraitUp,
         DeviceOrientation.portraitDown,
       ]);
       await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-      ErrorWidget.builder = (details) => AppErrorView(message: details.exceptionAsString());
+      ErrorWidget.builder = (details) => Builder(
+            builder: (context) {
+              final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
+              return AppErrorView(
+                message: l10n?.errorGeneric ?? AppConstants.errorGenericFallback,
+              );
+            },
+          );
 
       await initDependencies();
       final logger = getIt<AppLogger>();
@@ -40,7 +45,6 @@ Future<void> main() async {
       runApp(const App());
     },
     (error, stackTrace) {
-      // No logger exists yet in the outer zone; keep this minimal.
       debugPrint('Uncaught zone error: $error\n$stackTrace');
     },
   );

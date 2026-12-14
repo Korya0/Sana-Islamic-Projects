@@ -1,0 +1,33 @@
+import 'package:flutter/material.dart';
+
+import 'package:{{PACKAGE_NAME}}/core/widgets/app_button.dart';
+
+abstract final class AppDialog {
+  static Future<bool?> show(
+    BuildContext context, {
+    required String title,
+    required String message,
+    required String confirmText,
+    String? cancelText,
+  }) {
+    return showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          if (cancelText != null)
+            AppButton(
+              label: cancelText,
+              variant: AppButtonVariant.text,
+              onPressed: () => Navigator.of(context).pop(false),
+            ),
+          AppButton(
+            label: confirmText,
+            onPressed: () => Navigator.of(context).pop(true),
+          ),
+        ],
+      ),
+    );
+  }
+}

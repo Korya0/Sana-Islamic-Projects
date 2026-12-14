@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'package:{{PACKAGE_NAME}}/core/extensions/context_extensions.dart';
 import 'package:{{PACKAGE_NAME}}/core/theme/app_spacing.dart';
+import 'package:{{PACKAGE_NAME}}/core/theme/fonts/app_text_styles.dart';
 
-/// Placeholder home proving the shell wiring (router, theme, l10n,
-/// tokens, insets). Replace contents per feature; keep Views logic-free.
+// Placeholder home.
 class HomeView extends StatelessWidget {
   const HomeView({super.key});
 
@@ -21,7 +21,7 @@ class HomeView extends StatelessWidget {
         child: Center(
           child: Text(
             context.l10n.appTitle,
-            style: TextStyle(color: context.colors.primary),
+            style: AppTextStyles.font16W700Brand(context),
           ),
         ),
       ),

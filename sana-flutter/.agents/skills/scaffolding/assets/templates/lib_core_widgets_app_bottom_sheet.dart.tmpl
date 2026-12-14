@@ -1,0 +1,30 @@
+﻿import 'package:flutter/material.dart';
+
+import 'package:{{PACKAGE_NAME}}/core/extensions/context_extensions.dart';
+import 'package:{{PACKAGE_NAME}}/core/theme/app_theme.dart';
+import 'package:{{PACKAGE_NAME}}/core/theme/app_spacing.dart';
+
+abstract final class AppBottomSheet {
+  static Future<T?> show<T>(BuildContext context, {required Widget child}) {
+    return showModalBottomSheet<T>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: context.colors.secondaryScaffoldBackgroundColor,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+      ),
+      builder: (context) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(
+            AppSpacing.screenPaddingX,
+            AppSpacing.lg,
+            AppSpacing.screenPaddingX,
+            context.screenBottom,
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+}

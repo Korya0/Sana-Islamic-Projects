@@ -29,6 +29,7 @@ When NOT to use: adding a feature to a mature app (use `coding`), release signin
 ## Non-Negotiable Contracts
 
 - **Colors have one source:** `context.colors` backed by a single `AppColors` ThemeExtension. No `colorScheme`/`theme` color getters, no `isDark` checks in widgets.
+- **Accessor location is fixed:** the `context.colors`/`context.assets` getters are defined in `app_theme.dart` next to their ThemeExtension registration; every other context extension lives in `core/extensions/context_extensions.dart`. Never scatter `Theme.of`/`MediaQuery.of`/`AppLocalizations.of` in screens or root builders — grep in verify must find them only in those two files.
 - **Bottom clearance is computed once:** `AppPadding.screenBottom` = `viewPadding.bottom + 16`, defined inside the token/extension layer. Screens never call `MediaQuery` for insets themselves.
 - **Scroll insets live inside the scroll:** top inset, `screenPaddingX` start/end, and `screenBottom` after the last item. Horizontal scroll viewports stay full-bleed; padding is content padding inside them. Never wrap a scrollable in `SafeArea`.
 - **Root shell does the invisible work once:** tap-outside unfocus (keyboard closes), edge-to-edge with transparent system bars whose icon brightness follows the theme, central text-scale clamp 0.8–2.0, `AppScrollBehavior`. No per-screen reinvention.
@@ -39,6 +40,8 @@ When NOT to use: adding a feature to a mature app (use `coding`), release signin
 - **Clean template, no leftovers:** default counter/demo code removed, and a final leftover search (old name, `MyApp`, `MyHomePage`, `_counter`, `Flutter Demo`, `com.example`) reviewed hit by hit — no blind global replace.
 - **README theme = app theme:** the README's animated header and badges take their colors from the app theme tokens (brand primary for the typing header, secondary for badge backgrounds) — never introduce colors outside the app palette.
 - **Brand assets from tokens, no duplicate images:** launcher icon + native splash are generated per shipped platform from a minimal source set (one 1024 icon, one adaptive foreground, splash pair only when backgrounds flip); Android 12+ splash configured; notification icons only with a notifications feature (one monochrome small icon, large reuses foreground).
+- **Shared widgets + concise comments:** scaffold generates `AppButton` (primary/outline/text), `AppTextField`, `AppBottomSheet`, `AppDialog`, `AppGap`, `AppDivider`, `AppBackButton` (via the single `AppIcons` source), and `AppToast` on the `toastification` package. Every code comment is one short line — never multi-line documentation above classes or members.
+- **No raw strings/colors/numbers in features:** user-visible text comes from l10n (failures map code → localized message), colors from `context.colors`/`AppColorsCommon`, insets and text-scale clamping from context extensions backed by `AppConstants` — never inline literals, `Colors.*`, or `MediaQuery` math in screens.
 
 ## Implementation
 
