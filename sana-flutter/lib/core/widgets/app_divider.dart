@@ -13,8 +13,8 @@ class AppDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     return Divider(
       color: context.colors.dividerColor,
-      height: AppSpacing.borderWidth,
-      thickness: AppSpacing.borderWidth,
+      height: AppSpacing.bw1,
+      thickness: AppSpacing.bw1,
       indent: indent,
       endIndent: endIndent,
     );

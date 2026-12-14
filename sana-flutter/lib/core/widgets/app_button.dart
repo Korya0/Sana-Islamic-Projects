@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_theme.dart';
@@ -14,12 +14,14 @@ class AppButton extends StatelessWidget {
     this.onPressed,
     this.variant = AppButtonVariant.primary,
     this.isLoading = false,
+    this.isExpanded = false,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final AppButtonVariant variant;
   final bool isLoading;
+  final bool isExpanded;
 
   @override
   Widget build(BuildContext context) {
@@ -46,17 +48,14 @@ class AppButton extends StatelessWidget {
                   : colors.textBrand,
             ),
           );
-    return switch (variant) {
+    final button = switch (variant) {
       AppButtonVariant.primary => ElevatedButton(
         onPressed: isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
           backgroundColor: colors.actionPrimary,
           foregroundColor: colors.textOnPrimary,
           shape: shape,
-          minimumSize: const Size(
-            AppConstants.minTapTarget,
-            AppConstants.minTapTarget,
-          ),
+          minimumSize: const Size(AppConstants.tap48, AppConstants.tap48),
         ),
         child: child,
       ),
@@ -66,10 +65,7 @@ class AppButton extends StatelessWidget {
           foregroundColor: colors.textBrand,
           side: BorderSide(color: colors.borderBrand),
           shape: shape,
-          minimumSize: const Size(
-            AppConstants.minTapTarget,
-            AppConstants.minTapTarget,
-          ),
+          minimumSize: const Size(AppConstants.tap48, AppConstants.tap48),
         ),
         child: child,
       ),
@@ -78,13 +74,13 @@ class AppButton extends StatelessWidget {
         style: TextButton.styleFrom(
           foregroundColor: colors.textBrand,
           shape: shape,
-          minimumSize: const Size(
-            AppConstants.minTapTarget,
-            AppConstants.minTapTarget,
-          ),
+          minimumSize: const Size(AppConstants.tap48, AppConstants.tap48),
         ),
         child: child,
       ),
     };
+    return isExpanded
+        ? SizedBox(width: double.infinity, child: button)
+        : button;
   }
 }

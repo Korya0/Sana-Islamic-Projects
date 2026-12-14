@@ -28,7 +28,7 @@ linter:
 - `flutter analyze` is clean (zero warnings) before any task is done. No deprecated APIs in new code.
 
 ## Naming
-Files, folders, packages: `snake_case`. Types: `PascalCase`. Members, variables, parameters, constants: `lowerCamelCase` (never `UPPER_SNAKE_CASE`, no `k` prefix). Acronyms over 2 letters read as words (`HttpClient`). Booleans read as conditions (`isLoading`, `hasError`, `canSubmit`). Functions start with a verb. Do not repeat the owner's name in its members (`QiblaCompass.entity`, not `.qiblaEntity`). Do not reuse a class name across layers.
+Files, folders, packages: `snake_case`. Types: `PascalCase`. Members, variables, parameters, constants: `lowerCamelCase` (never `UPPER_SNAKE_CASE`, no `k` prefix). Acronyms over 2 letters read as words (`HttpClient`). Booleans read as conditions (`isLoading`, `hasError`, `canSubmit`). Functions start with a verb. Do not repeat the owner's name in its members (`QiblaCompass.entity`, not `.qiblaEntity`). Do not reuse a class name across layers. Token constants are named by value with a type prefix (`f16`, `s16`, `r16`, `bw1`, `lh15`, `sheet90`); durations live in `AppDurations` named by value (`ms180`, `s2`) — feature-named durations (`stateHeaderDuration`, `toastAutoCloseDuration`) and role-named size tokens (`borderWidth`, `screenPaddingX` in `AppSpacing`) are banned; descriptive names survive only where a value alone is ambiguous (string codes, fallbacks). Failure codes and their localized texts gather in `core/error/failure.dart` only (`FailureCodes` + each subclass's `message(l10n)`).
 
 | Element | Rule | Example |
 |---|---|---|
@@ -63,6 +63,10 @@ Order: `dart:`, `package:`, relative. Relative imports inside the package's `lib
 - `///` on public classes and methods in data and domain, and on anything non-obvious. First line: one-sentence summary. Not required for trivial widgets, getters, or overrides.
 - `// TODO(name): what - link` only. None left at feature-done unless also in `docs/backlog.md`.
 - Language: English.
+
+## Typography
+- Every visible `Text` uses a named `AppTextStyles` style (`fontNNWweightColorRole(context)`); add any needed style to `AppTextStyles` first, with sizes from `AppSpacing` and heights from `AppConstants`.
+- Never inline `TextStyle(...)` literals or `fontSize:`/`height:` numbers in widgets, and never rely on default Material text styles for branded text (buttons, fields, dialogs, toasts, and state views included). Inline styles live only inside `AppTextStyles` itself.
 
 ## Size and shape
 - Function about 40 lines max; `build()` about 80 (extract widget classes); file about 300. Over 4 parameters: named parameters or a parameter object. Early returns; max 3 nesting levels.

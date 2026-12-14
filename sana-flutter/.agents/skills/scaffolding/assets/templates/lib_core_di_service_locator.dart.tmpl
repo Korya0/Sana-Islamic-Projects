@@ -1,4 +1,4 @@
-import 'package:get_it/get_it.dart';
+﻿import 'package:get_it/get_it.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 import 'package:{{PACKAGE_NAME}}/core/cubit/theme/theme_cubit.dart';
@@ -16,7 +16,9 @@ Future<void> initDependencies() async {
   final box = await Hive.openBox<String>(StorageKeys.hiveBoxName);
   getIt
     ..registerLazySingleton<AppLogger>(AppLogger.new)
-    ..registerLazySingleton<ErrorReporter>(() => ErrorReporter(getIt<AppLogger>()))
+    ..registerLazySingleton<ErrorReporter>(
+      () => ErrorReporter(getIt<AppLogger>()),
+    )
     ..registerSingleton<LocalStorage>(HiveLocalStorage(box))
     ..registerFactory<ThemeCubit>(() => ThemeCubit(getIt<LocalStorage>()));
   // LocaleCubit: register only when >1 locale ships and manual switching confirmed.

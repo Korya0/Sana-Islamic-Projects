@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 // Only tap target in features.
 class AppPressable extends StatelessWidget {
@@ -9,9 +9,6 @@ class AppPressable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onPressed,
-      child: child,
-    );
+    return InkWell(onTap: onPressed, child: child);
   }
 }

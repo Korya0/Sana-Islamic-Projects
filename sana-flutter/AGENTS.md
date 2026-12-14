@@ -41,6 +41,7 @@ Activate **only** when the developer explicitly asks to try/tweak without tests 
 
 ## Rules that override your defaults
 - Views are `FooView`, never `FooScreen`. No logic, HTTP, storage, raw numbers, or raw strings in widgets (use tokens/l10n).
+- Every visible `Text` uses a named `AppTextStyles` style (`fontNNWweightColorRole(context)`); add any needed style to `AppTextStyles` first (sizes from `AppSpacing`, heights from `AppConstants`). Never inline `TextStyle(...)` literals or rely on default Material text styles for branded text (buttons, fields, dialogs, toasts, and state views included).
 - Features never import other features. `core/` imports no feature except `core/di/` and `core/router/`. Shared code goes to `core/`.
 - One GetIt container: resolve only in `core/di/`, route builders, and `BlocProvider.create`; never in `build()` or data/domain.
 - In Cubit/Bloc, check `isClosed` before `emit` after `await`. Cubits never call other cubits.

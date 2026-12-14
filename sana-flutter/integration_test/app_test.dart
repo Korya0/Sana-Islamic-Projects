@@ -7,7 +7,7 @@ void main() {
 
   testWidgets('app launches to home', (tester) async {
     app.main();
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('سَـنَـا'), findsOneWidget);
   });

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
@@ -30,6 +30,24 @@ abstract final class AppTextStyles {
     fontSize: AppSpacing.f12,
     fontWeight: UiFontWeight.w700.weight,
     color: context.colors.textPrimary,
+  );
+
+  static TextStyle font12W700Brand(BuildContext context) => _app.copyWith(
+    fontSize: AppSpacing.f12,
+    fontWeight: UiFontWeight.w700.weight,
+    color: context.colors.textBrand,
+  );
+
+  static TextStyle font14W500Primary(BuildContext context) => _app.copyWith(
+    fontSize: AppSpacing.f14,
+    fontWeight: UiFontWeight.w500.weight,
+    color: context.colors.textPrimary,
+  );
+
+  static TextStyle font16W700Error(BuildContext context) => _app.copyWith(
+    fontSize: AppSpacing.f16,
+    fontWeight: UiFontWeight.w700.weight,
+    color: context.colors.errorText,
   );
 
   static TextStyle font14W500Secondary(BuildContext context) => _app.copyWith(
@@ -71,7 +89,7 @@ abstract final class AppTextStyles {
   static TextStyle fontQuran24W400Primary(BuildContext context) =>
       _quran.copyWith(
         fontSize: AppSpacing.f24,
-        height: AppConstants.lineHeightQuran,
+        height: AppConstants.lh16,
         color: context.colors.textPrimary,
       );
 }

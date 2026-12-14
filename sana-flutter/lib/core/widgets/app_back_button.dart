@@ -1,6 +1,6 @@
 ﻿import 'package:flutter/material.dart';
 
-import 'package:sana/core/extensions/context_extensions.dart';
+import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 
 class AppBackButton extends StatelessWidget {

@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import 'package:{{PACKAGE_NAME}}/core/constants/app_assets.dart';
+import 'package:{{PACKAGE_NAME}}/core/constants/app_constants.dart';
 
 class AppAssetTheme extends ThemeExtension<AppAssetTheme> {
   const AppAssetTheme({required this.logo});
@@ -18,6 +19,6 @@ class AppAssetTheme extends ThemeExtension<AppAssetTheme> {
   @override
   AppAssetTheme lerp(ThemeExtension<AppAssetTheme>? other, double t) {
     if (other is! AppAssetTheme) return this;
-    return AppAssetTheme(logo: t < 0.5 ? logo : other.logo);
+    return AppAssetTheme(logo: t < AppConstants.half50 ? logo : other.logo);
   }
 }

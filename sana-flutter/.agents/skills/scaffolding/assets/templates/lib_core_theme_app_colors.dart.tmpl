@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import 'colors/app_colors_common.dart';
 import 'colors/colors_dark.dart';
@@ -65,7 +65,8 @@ class AppColors extends ThemeExtension<AppColors> {
 
   static const light = AppColors(
     scaffoldBackgroundColor: AppColorsLight.scaffoldBackgroundColor,
-    secondaryScaffoldBackgroundColor: AppColorsLight.secondaryScaffoldBackgroundColor,
+    secondaryScaffoldBackgroundColor:
+        AppColorsLight.secondaryScaffoldBackgroundColor,
     primary: AppColorsLight.primary,
     secondary: AppColorsLight.secondary,
     textPrimary: AppColorsLight.textPrimary,
@@ -95,7 +96,8 @@ class AppColors extends ThemeExtension<AppColors> {
 
   static const dark = AppColors(
     scaffoldBackgroundColor: AppColorsDark.scaffoldBackgroundColor,
-    secondaryScaffoldBackgroundColor: AppColorsDark.secondaryScaffoldBackgroundColor,
+    secondaryScaffoldBackgroundColor:
+        AppColorsDark.secondaryScaffoldBackgroundColor,
     primary: AppColorsDark.primary,
     secondary: AppColorsDark.secondary,
     textPrimary: AppColorsDark.textPrimary,
@@ -154,8 +156,11 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? infoColor,
   }) {
     return AppColors(
-      scaffoldBackgroundColor: scaffoldBackgroundColor ?? this.scaffoldBackgroundColor,
-      secondaryScaffoldBackgroundColor: secondaryScaffoldBackgroundColor ?? this.secondaryScaffoldBackgroundColor,
+      scaffoldBackgroundColor:
+          scaffoldBackgroundColor ?? this.scaffoldBackgroundColor,
+      secondaryScaffoldBackgroundColor:
+          secondaryScaffoldBackgroundColor ??
+          this.secondaryScaffoldBackgroundColor,
       primary: primary ?? this.primary,
       secondary: secondary ?? this.secondary,
       textPrimary: textPrimary ?? this.textPrimary,
@@ -169,7 +174,8 @@ class AppColors extends ThemeExtension<AppColors> {
       textBrand: textBrand ?? this.textBrand,
       iconBrand: iconBrand ?? this.iconBrand,
       surfaceBrand: surfaceBrand ?? this.surfaceBrand,
-      surfaceBrandSecondary: surfaceBrandSecondary ?? this.surfaceBrandSecondary,
+      surfaceBrandSecondary:
+          surfaceBrandSecondary ?? this.surfaceBrandSecondary,
       surfaceSelected: surfaceSelected ?? this.surfaceSelected,
       surfaceDisabled: surfaceDisabled ?? this.surfaceDisabled,
       borderBrand: borderBrand ?? this.borderBrand,
@@ -188,8 +194,16 @@ class AppColors extends ThemeExtension<AppColors> {
   AppColors lerp(ThemeExtension<AppColors>? other, double t) {
     if (other is! AppColors) return this;
     return AppColors(
-      scaffoldBackgroundColor: Color.lerp(scaffoldBackgroundColor, other.scaffoldBackgroundColor, t)!,
-      secondaryScaffoldBackgroundColor: Color.lerp(secondaryScaffoldBackgroundColor, other.secondaryScaffoldBackgroundColor, t)!,
+      scaffoldBackgroundColor: Color.lerp(
+        scaffoldBackgroundColor,
+        other.scaffoldBackgroundColor,
+        t,
+      )!,
+      secondaryScaffoldBackgroundColor: Color.lerp(
+        secondaryScaffoldBackgroundColor,
+        other.secondaryScaffoldBackgroundColor,
+        t,
+      )!,
       primary: Color.lerp(primary, other.primary, t)!,
       secondary: Color.lerp(secondary, other.secondary, t)!,
       textPrimary: Color.lerp(textPrimary, other.textPrimary, t)!,
@@ -203,7 +217,11 @@ class AppColors extends ThemeExtension<AppColors> {
       textBrand: Color.lerp(textBrand, other.textBrand, t)!,
       iconBrand: Color.lerp(iconBrand, other.iconBrand, t)!,
       surfaceBrand: Color.lerp(surfaceBrand, other.surfaceBrand, t)!,
-      surfaceBrandSecondary: Color.lerp(surfaceBrandSecondary, other.surfaceBrandSecondary, t)!,
+      surfaceBrandSecondary: Color.lerp(
+        surfaceBrandSecondary,
+        other.surfaceBrandSecondary,
+        t,
+      )!,
       surfaceSelected: Color.lerp(surfaceSelected, other.surfaceSelected, t)!,
       surfaceDisabled: Color.lerp(surfaceDisabled, other.surfaceDisabled, t)!,
       borderBrand: Color.lerp(borderBrand, other.borderBrand, t)!,

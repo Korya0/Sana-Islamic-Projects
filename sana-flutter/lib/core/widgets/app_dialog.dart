@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import 'package:sana/core/extensions/context_extensions.dart';
+import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
@@ -61,9 +62,9 @@ abstract final class AppDialog {
             const AppDivider(),
             Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(
-                AppSpacing.screenPaddingX,
                 AppSpacing.s16,
-                AppSpacing.screenPaddingX,
+                AppSpacing.s16,
+                AppSpacing.s16,
                 AppSpacing.s16,
               ),
               child: content,
@@ -71,9 +72,9 @@ abstract final class AppDialog {
             if (outlineLabel != null || primaryLabel != null)
               Padding(
                 padding: EdgeInsetsDirectional.fromSTEB(
-                  AppSpacing.screenPaddingX,
+                  AppSpacing.s16,
                   0,
-                  AppSpacing.screenPaddingX,
+                  AppSpacing.s16,
                   context.screenBottom,
                 ),
                 child: Row(

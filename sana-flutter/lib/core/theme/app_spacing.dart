@@ -1,8 +1,9 @@
-﻿abstract final class AppSpacing {
+abstract final class AppSpacing {
   static const double s4 = 4;
   static const double s8 = 8;
   static const double s12 = 12;
   static const double s16 = 16;
+  static const double s20 = 20;
   static const double s24 = 24;
   static const double s32 = 32;
   static const double s48 = 48;
@@ -25,11 +26,11 @@
   static const double icon24 = 24;
 
   static const double h18 = 18;
-  static const double borderWidth = 1;
-  static const double borderWidthThick = 2;
-
-  static const double screenPaddingX = 16;
-  static const double screenBottomGap = 16;
+  static const double h52 = 52;
+  static const double w72 = 72;
+  static const double icon40 = 40;
+  static const double bw1 = 1;
+  static const double bw2 = 2;
 }
 
 abstract final class AppRadius {

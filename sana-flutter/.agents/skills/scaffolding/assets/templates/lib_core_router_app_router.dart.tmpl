@@ -1,22 +1,32 @@
+﻿import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:{{PACKAGE_NAME}}/core/extensions/context_extensions.dart';
-import 'package:{{PACKAGE_NAME}}/core/widgets/app_state_views.dart';
+import 'package:{{PACKAGE_NAME}}/core/theme/app_theme.dart';
+import 'package:{{PACKAGE_NAME}}/core/theme/icons/app_icons.dart';
+import 'package:{{PACKAGE_NAME}}/core/widgets/states/app_state_view.dart';
 import 'package:{{PACKAGE_NAME}}/features/home/presentation/views/home_view.dart';
 
 abstract final class AppRoutes {
   static const home = '/';
+  static const homeName = 'home';
 }
 
 GoRouter createAppRouter() => GoRouter(
-      initialLocation: AppRoutes.home,
-      routes: [
-        GoRoute(
-          path: AppRoutes.home,
-          builder: (context, state) => const HomeView(),
-        ),
-      ],
-      errorBuilder: (context, state) => AppErrorView(
-        message: context.l10n.errorPageNotFound,
-      ),
-    );
+  initialLocation: AppRoutes.home,
+  routes: [
+    GoRoute(
+      name: AppRoutes.homeName,
+      path: AppRoutes.home,
+      builder: (context, state) => const HomeView(),
+    ),
+  ],
+  errorBuilder: (context, state) => Scaffold(
+    body: AppStateView(
+      icon: AppIcons.error,
+      iconColor: context.colors.errorText,
+      title: context.l10n.errorPageNotFound,
+      message: context.l10n.errorGeneric,
+    ),
+  ),
+);

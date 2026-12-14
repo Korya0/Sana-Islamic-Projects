@@ -29,7 +29,7 @@ class AppSectionHeader extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            maxLines: AppConstants.maxOneLine,
+            maxLines: AppConstants.max1,
             overflow: TextOverflow.ellipsis,
             style: AppTextStyles.font16W700Primary(context),
           ),

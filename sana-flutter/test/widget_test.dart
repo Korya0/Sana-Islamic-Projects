@@ -17,7 +17,8 @@ void main() {
 
   testWidgets('app launches to home', (tester) async {
     await tester.pumpWidget(const App());
-    await tester.pumpAndSettle();
+    // Finite pumps only: the home showcase skeleton/marquee keep animating.
+    await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('سَـنَـا'), findsOneWidget);
   });

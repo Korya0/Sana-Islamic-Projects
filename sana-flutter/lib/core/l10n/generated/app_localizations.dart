@@ -129,6 +129,276 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الصفحة غير موجودة'**
   String get errorPageNotFound;
+
+  /// No description provided for @backButtonTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع'**
+  String get backButtonTooltip;
+
+  /// No description provided for @colorsSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألوان الثيم'**
+  String get colorsSection;
+
+  /// No description provided for @widgetsSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'الويدجتس الأساسية'**
+  String get widgetsSection;
+
+  /// No description provided for @buttonsSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأزرار'**
+  String get buttonsSection;
+
+  /// No description provided for @buttonPrimary.
+  ///
+  /// In ar, this message translates to:
+  /// **'أساسي'**
+  String get buttonPrimary;
+
+  /// No description provided for @buttonOutline.
+  ///
+  /// In ar, this message translates to:
+  /// **'محوّط'**
+  String get buttonOutline;
+
+  /// No description provided for @buttonText.
+  ///
+  /// In ar, this message translates to:
+  /// **'نصّي'**
+  String get buttonText;
+
+  /// No description provided for @buttonDisabled.
+  ///
+  /// In ar, this message translates to:
+  /// **'معطّل'**
+  String get buttonDisabled;
+
+  /// No description provided for @buttonLoading.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحميل'**
+  String get buttonLoading;
+
+  /// No description provided for @pressableLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغطني'**
+  String get pressableLabel;
+
+  /// No description provided for @textFieldLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get textFieldLabel;
+
+  /// No description provided for @textFieldHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب الاسم هنا'**
+  String get textFieldHint;
+
+  /// No description provided for @textFieldError.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الحقل مطلوب'**
+  String get textFieldError;
+
+  /// No description provided for @textFieldPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور'**
+  String get textFieldPassword;
+
+  /// No description provided for @showDialog.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار حوار'**
+  String get showDialog;
+
+  /// No description provided for @dialogTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان تجريبي'**
+  String get dialogTitle;
+
+  /// No description provided for @dialogMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه رسالة الحوار التجريبية.'**
+  String get dialogMessage;
+
+  /// No description provided for @dialogConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get dialogConfirm;
+
+  /// No description provided for @dialogCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get dialogCancel;
+
+  /// No description provided for @showBottomSheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار ورقة سفلية'**
+  String get showBottomSheet;
+
+  /// No description provided for @sheetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورقة سفلية'**
+  String get sheetTitle;
+
+  /// No description provided for @sheetMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتوى الورقة السفلية التجريبي.'**
+  String get sheetMessage;
+
+  /// No description provided for @toastSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم بنجاح'**
+  String get toastSuccess;
+
+  /// No description provided for @toastError.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدث خطأ'**
+  String get toastError;
+
+  /// No description provided for @toastInfo.
+  ///
+  /// In ar, this message translates to:
+  /// **'معلومة'**
+  String get toastInfo;
+
+  /// No description provided for @statesSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'حالات العرض'**
+  String get statesSection;
+
+  /// No description provided for @emptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد محتوى'**
+  String get emptyTitle;
+
+  /// No description provided for @emptyMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيظهر المحتوى هنا لاحقاً.'**
+  String get emptyMessage;
+
+  /// No description provided for @errorMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل المحتوى.'**
+  String get errorMessage;
+
+  /// No description provided for @horizontalScrollSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'سكرول جانبي'**
+  String get horizontalScrollSection;
+
+  /// No description provided for @colorGroupBrand.
+  ///
+  /// In ar, this message translates to:
+  /// **'العلامة'**
+  String get colorGroupBrand;
+
+  /// No description provided for @colorGroupBackgrounds.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخلفيات والأسطح'**
+  String get colorGroupBackgrounds;
+
+  /// No description provided for @colorGroupText.
+  ///
+  /// In ar, this message translates to:
+  /// **'النصوص'**
+  String get colorGroupText;
+
+  /// No description provided for @colorGroupIcons.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأيقونات'**
+  String get colorGroupIcons;
+
+  /// No description provided for @colorGroupBorders.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحدود والفواصل'**
+  String get colorGroupBorders;
+
+  /// No description provided for @colorGroupOnColors.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألوان فوق الأساسي'**
+  String get colorGroupOnColors;
+
+  /// No description provided for @colorGroupState.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالات والمشترك'**
+  String get colorGroupState;
+
+  /// No description provided for @sheetSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get sheetSave;
+
+  /// No description provided for @marqueeSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص متحرك'**
+  String get marqueeSection;
+
+  /// No description provided for @marqueeDemo.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا نص تجريبي طويل يتحرك أفقياً عندما يتجاوز العرض المتاح له في الشاشة'**
+  String get marqueeDemo;
+
+  /// No description provided for @stateErrorTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدث خطأ'**
+  String get stateErrorTitle;
+
+  /// No description provided for @stateRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاول مرة أخرى'**
+  String get stateRetry;
+
+  /// No description provided for @stateStep1.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوة الأولى للتجربة'**
+  String get stateStep1;
+
+  /// No description provided for @stateStep2.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوة الثانية للتجربة'**
+  String get stateStep2;
+
+  /// No description provided for @stateStep3.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوة الثالثة للتجربة'**
+  String get stateStep3;
 }
 
 class _AppLocalizationsDelegate

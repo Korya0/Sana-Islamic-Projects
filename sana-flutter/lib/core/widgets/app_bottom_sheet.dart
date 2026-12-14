@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import 'package:sana/core/extensions/context_extensions.dart';
+import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/colors/app_colors_common.dart';
@@ -55,9 +56,9 @@ abstract final class AppBottomSheet {
                   ),
                 Padding(
                   padding: const EdgeInsetsDirectional.fromSTEB(
-                    AppSpacing.screenPaddingX,
+                    AppSpacing.s16,
                     AppSpacing.s8,
-                    AppSpacing.screenPaddingX,
+                    AppSpacing.s16,
                     AppSpacing.s8,
                   ),
                   child: AppSheetHeader(
@@ -74,9 +75,9 @@ abstract final class AppBottomSheet {
                 Flexible(
                   child: SingleChildScrollView(
                     padding: EdgeInsetsDirectional.fromSTEB(
-                      AppSpacing.screenPaddingX,
                       AppSpacing.s16,
-                      AppSpacing.screenPaddingX,
+                      AppSpacing.s16,
+                      AppSpacing.s16,
                       context.screenBottom,
                     ),
                     child: body,

@@ -40,7 +40,7 @@ class AppSheetHeader extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            maxLines: AppConstants.maxOneLine,
+            maxLines: AppConstants.max1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.start,
             style: AppTextStyles.font16W700Primary(context),

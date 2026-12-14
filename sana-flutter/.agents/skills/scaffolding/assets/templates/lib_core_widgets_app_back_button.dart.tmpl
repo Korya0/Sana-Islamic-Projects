@@ -1,17 +1,19 @@
-import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+﻿import 'package:flutter/material.dart';
 
+import 'package:{{PACKAGE_NAME}}/core/router/app_navigation_extensions.dart';
 import 'package:{{PACKAGE_NAME}}/core/theme/icons/app_icons.dart';
 
 class AppBackButton extends StatelessWidget {
-  const AppBackButton({super.key});
+  const AppBackButton({super.key, this.tooltip});
+
+  final String? tooltip;
 
   @override
   Widget build(BuildContext context) {
-    final canPop = GoRouter.of(context).canPop();
     return IconButton(
+      tooltip: tooltip,
       icon: const Icon(AppIcons.back),
-      onPressed: canPop ? () => GoRouter.of(context).pop() : null,
+      onPressed: context.canPop ? () => context.pop() : null,
     );
   }
 }
