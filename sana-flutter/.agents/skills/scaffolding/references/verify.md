@@ -2,7 +2,7 @@
 
 ## Exit checks (all must pass before reporting done)
 - `flutter pub get` clean; every `{{PLACEHOLDER}}` replaced (grep for `{{` returns nothing outside templates)
-- `analysis_options.yaml` matches the template: flutter_lints include plus analyzer excludes for `build/**`, generated l10n output, and local-only platform dirs when present
+- `analysis_options.yaml` matches the template: flutter_lints include plus analyzer excludes for `build/**`, generated l10n output, and local-only platform dirs when present (the flutter tool re-adds an `android/**` exclude on every `pub get` — that line is tool-managed and expected, not drift)
 - No direct `MediaQuery.of`/`Theme.of`/`AppLocalizations.of` in features or the app root: grep outside `core/extensions/context_extensions.dart` and `core/theme/app_theme.dart` (where the colors/assets accessors live) returns nothing; same for `GoRouter.of`/`Navigator.of` outside `core/router/app_navigation_extensions.dart`, and for inline `TextStyle(` literals outside `AppTextStyles`
 - `dart format .` applied; `flutter analyze` zero warnings
 - `flutter test` passes (skeleton/smoke tests green)

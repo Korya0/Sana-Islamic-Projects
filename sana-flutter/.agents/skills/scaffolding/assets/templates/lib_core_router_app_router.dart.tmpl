@@ -12,6 +12,8 @@ abstract final class AppRoutes {
   static const homeName = 'home';
 }
 
+final GoRouter appRouter = createAppRouter();
+
 GoRouter createAppRouter() => GoRouter(
   initialLocation: AppRoutes.home,
   routes: [

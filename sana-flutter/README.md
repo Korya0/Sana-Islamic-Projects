@@ -1,12 +1,15 @@
-﻿<div align="center">
+<!-- README theme: derive every color from the app theme tokens (intake palette):
+     typing header = brand primary, badges = secondary background + brand primary logo.
+     Never introduce colors outside the app palette. -->
+<div align="center">
 
-<img src="https://readme-typing-svg.herokuapp.com/?font=Almarai&weight=800&size=50&center=true&vCenter=true&width=500&height=100&duration=4000&color=D4AF37&lines=%D8%B3%D9%8E%D9%80%D9%86%D9%8E%D9%80%D8%A7" alt="سَـنَـا"/>
+<img src="https://readme-typing-svg.herokuapp.com/?font=Almarai&weight=800&size=50&center=true&vCenter=true&width=500&height=100&duration=4000&color=2E7D32&lines=%D8%B3%D9%8E%D9%80%D9%86%D9%8E%D9%80%D8%A7" alt="سَـنَـا"/>
 
-<h3>A simple and clear modern Islamic companion.</h3>
+<h3>Islamic companion app — Quran, Adhkar, prayer times and more</h3>
 
 <p>
-  <img src="https://img.shields.io/badge/Flutter-18624B?style=for-the-badge&logoColor=D4AF37" alt="Flutter"/>
-  <img src="https://img.shields.io/badge/Dart-18624B?style=for-the-badge&logoColor=D4AF37" alt="Dart"/>
+  <img src="https://img.shields.io/badge/Flutter-246B3B?style=for-the-badge&logoColor=2E7D32" alt="Flutter"/>
+  <img src="https://img.shields.io/badge/Dart-246B3B?style=for-the-badge&logoColor=2E7D32" alt="Dart"/>
 </p>
 
 </div>
@@ -17,7 +20,7 @@
 
 - **Framework**: Flutter (pinned version in `.agents/standards/project.md`)
 - **Language**: Dart
-- **State**: Cubit (flutter_bloc) with sealed states, including `ThemeCubit`
+- **State**: Cubit (flutter_bloc) with sealed states
 - **DI**: GetIt (one container, `lib/core/di/`)
 - **Routing**: go_router (single app-layer router, `lib/core/router/`)
 - **Localization**: gen-l10n (arb files in `lib/core/l10n/`)
@@ -40,16 +43,15 @@ Quality gates: `dart format .` · `flutter analyze` (zero warnings) · `flutter 
 
 ## Features
 
-Planned v1 scope (docs added per feature at closing): Quran · Tasmee · Khatmah ·
-Adhkar · Tasbih · Qibla · SalatAlaNabi · IslamicLibrary · PrayerTimes · Adhan · Zakat
+<!-- One row per shipped feature: name, one-line description, link to its feature README. -->
+<!-- Populate only when the feature closes; never link to files that do not exist yet. -->
 
 ## Screenshots
 
-Organized per feature (developer-captured; replace, never accumulate stale images).
-A feature's row appears only when its files exist under `screenshots/<feature>/`:
+Organized per feature during documentation closing (developer-captured; replace, never accumulate stale images). Add a feature's row only when its files exist under `screenshots/<feature>/`, named `<screen>_<state>_<light|dark>.png`:
 
 | Feature | Light | Dark |
 |---|---|---|
-| Home (placeholder) | `screenshots/home/home_default_light.png` | `screenshots/home/home_default_dark.png` |
+| home | `screenshots/home/home_default_light.png` | `screenshots/home/home_default_dark.png` |
 
-Full gallery: [`screenshots/home/README.md`](screenshots/home/README.md)
+Full gallery: `screenshots/home/README.md`

@@ -25,7 +25,7 @@ class App extends StatelessWidget {
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
           themeMode: state.mode,
-          routerConfig: createAppRouter(),
+          routerConfig: appRouter,
           debugShowCheckedModeBanner: false,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,

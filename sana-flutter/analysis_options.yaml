@@ -3,6 +3,7 @@ include: package:flutter_lints/flutter.yaml
 analyzer:
   exclude:
     - build/**
+    # Local-only platform dir (web for debug) is gitignored; excluded when present:
     - web/**
     - lib/core/l10n/generated/**
     - android/**

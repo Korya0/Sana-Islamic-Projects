@@ -4,6 +4,7 @@ Ask everything in one session; the developer may answer "default" per item. Neve
 
 ## Identity
 - App display name, Android `applicationId` (+ namespace), iOS bundle id if shipped
+- One-line description/tagline (goes into the pubspec `description:` and the README header)
 - Platforms shipped vs local-only (e.g. web for debug: generated but gitignored, never shipped)
 - Minimum OS versions; Flutter/Dart version (pin the current SDK or follow latest stable)
 - Orientation: portrait-locked (default for mobile apps) or free

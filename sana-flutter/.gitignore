@@ -18,12 +18,7 @@ migrate_working_dir/
 *.iws
 .idea/
 
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-#.vscode/
-
-# Flutter/Dart/Pub related
+# Flutter/Dart/Pub related (pubspec.lock and gen-l10n output are committed)
 **/doc/api/
 **/ios/Flutter/.last_build_id
 .dart_tool/
@@ -47,10 +42,10 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# Signing secrets — never commit (keystore itself lives outside the repo)
+# Secrets (release signing stays local; the keystore lives outside the repo)
 **/key.properties
 *.jks
 *.keystore
 
-# Web platform — local only for faster run/debug sometimes; never commit or ship
+# Local-only web platform (debug aid, never shipped or committed)
 /web/

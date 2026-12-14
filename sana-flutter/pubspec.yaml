@@ -1,80 +1,74 @@
 name: sana
-description: "Sana (سَـنَـا) - A premium Islamic companion application built with Flutter."
-publish_to: 'none' # Private app package; never publish to pub.dev
+description: "Sana Islamic companion app"
+publish_to: 'none'
 
-# Format: versionName+versionCode (build-name.build-number).
-version: 1.0.0+6 # versionCode must be > 5 (last published release)
+# versionCode must exceed the last published release (5) and increase on every upload (see project.md).
+version: 1.0.0+6
 
 environment:
   sdk: ^3.13.3
 
 dependencies:
-  # --- Core SDK & Localization ---
+  # Core SDK & Localization
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  cupertino_icons: ^1.0.9 # Framework Cupertino icons font
 
-  # --- Architecture & Navigation ---
+  # Architecture & Navigation
   go_router: ^18.2.0
 
-  # --- State Management & DI ---
+  # State & DI
   flutter_bloc: ^9.1.2
   get_it: ^9.3.0
 
-  # --- Local Storage ---
-  hive_flutter: ^1.1.0 # exports hive + path_provider-backed initFlutter()
-
-  # --- UI Feedback ---
+  # Storage & UI (foundation set approved in project.md)
+  hive_flutter: ^1.1.0
   toastification: ^3.2.2
 
 dev_dependencies:
-  # --- Testing ---
   flutter_test:
     sdk: flutter
+
+  # Testing
   integration_test:
     sdk: flutter
 
-  # --- Linting ---
+  # Linting
   flutter_lints: ^6.0.0
 
-  # --- Brand Asset Generation (build-time only) ---
+  # Build-time brand asset generators
   flutter_launcher_icons: ^0.14.4
   flutter_native_splash: ^2.4.8
 
 flutter:
   uses-material-design: true
-  generate: true # gen-l10n (arb files in lib/core/l10n/)
+  generate: true
 
   assets:
     - assets/images/
     - assets/svgs/
+    - assets/audio/
     - assets/json/
     - assets/json/azkar/
-    - assets/audio/
 
   fonts:
-    # UI font (variable font: weights via FontVariation)
     - family: Cairo
       fonts:
         - asset: assets/fonts/cairo/Cairo-VariableFont_slnt,wght.ttf
-    # Quranic text font
     - family: AmiriQuran
       fonts:
         - asset: assets/fonts/amiri_quran/AmiriQuran-Regular.ttf
 
-# App icon — pair mode: light set + night-qualified dark adaptive/monochrome
-# set (see scaffolding skill icon-splash.md). Colors are app theme tokens.
-# iOS is not a shipped platform; web is local-only (gitignored).
+# Brand assets (step 16): colors are the light/dark scaffold theme tokens.
 flutter_launcher_icons:
   android: true
   ios: false
   web:
-    generate: true
+    generate: false
     image_path: "assets/native/app_icon.png"
     background_color: "#F5F6F8"
-    theme_color: "#2E7D32"
+    theme_color: "#F5F6F8"
   remove_alpha_ios: true
   min_sdk_android: 24
   image_path: "assets/native/app_icon.png"
@@ -82,8 +76,6 @@ flutter_launcher_icons:
   adaptive_icon_foreground: "assets/native/icon_foreground.png"
   adaptive_icon_monochrome: "assets/native/icon_foreground.png"
 
-# Native splash — pair mode: backgrounds flip light/dark (theme tokens),
-# artwork recolored per mode. Android 12+ block configured.
 flutter_native_splash:
   color: "#F5F6F8"
   image: "assets/native/splash_light.png"
@@ -91,7 +83,7 @@ flutter_native_splash:
   image_dark: "assets/native/splash_dark.png"
   android: true
   ios: false
-  web: true
+  web: false
   android_gravity: center
   ios_content_mode: center
   android_12:

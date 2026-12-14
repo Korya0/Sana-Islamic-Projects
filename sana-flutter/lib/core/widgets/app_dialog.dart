@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import 'package:sana/core/extensions/context_extensions.dart';
 import 'package:sana/core/router/app_navigation_extensions.dart';

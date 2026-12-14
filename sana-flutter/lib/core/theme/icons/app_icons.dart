@@ -1,8 +1,6 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
-// Single icon source for the whole app — widgets never reference
-// Icons.* directly. The scaffold ships the Material core set only;
-// icon packs (Solar/Islamic/etc.) enter per intake dependency approval.
+// Single icon source; widgets never reference Icons.* directly.
 abstract final class AppIcons {
   static const IconData back = Icons.arrow_back_ios_new;
   static const IconData arrowForward = Icons.arrow_forward_ios;

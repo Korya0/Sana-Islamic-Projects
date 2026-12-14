@@ -21,6 +21,5 @@ Future<void> initDependencies() async {
     )
     ..registerSingleton<LocalStorage>(HiveLocalStorage(box))
     ..registerFactory<ThemeCubit>(() => ThemeCubit(getIt<LocalStorage>()));
-  // LocaleCubit: register only when >1 locale ships and manual switching confirmed.
-  // Per-feature: register<Feature>Dependencies() with Cubit factories.
+  // LocaleCubit and per-feature registrars are added only when confirmed.
 }

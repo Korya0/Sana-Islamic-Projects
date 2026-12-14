@@ -1,25 +1,28 @@
 import 'package:flutter_test/flutter_test.dart';
+
 import 'package:sana/app.dart';
 import 'package:sana/core/cubit/theme/theme_cubit.dart';
 import 'package:sana/core/di/service_locator.dart';
 import 'package:sana/core/storage/local_storage.dart';
+import 'package:sana/features/home/presentation/views/home_view.dart';
 
+// Root smoke test; in-memory storage avoids Hive platform directories here.
 void main() {
-  setUpAll(() {
-    // Real Hive init (path_provider) does not run inside testWidgets'
-    // fake-async zone; register the in-memory implementation instead.
-    if (!getIt.isRegistered<LocalStorage>()) {
+  setUp(() {
+    if (!getIt.isRegistered<ThemeCubit>()) {
       getIt
         ..registerSingleton<LocalStorage>(InMemoryLocalStorage())
         ..registerFactory<ThemeCubit>(() => ThemeCubit(getIt<LocalStorage>()));
     }
   });
 
-  testWidgets('app launches to home', (tester) async {
-    await tester.pumpWidget(const App());
-    // Finite pumps only: the home showcase skeleton/marquee keep animating.
-    await tester.pump(const Duration(milliseconds: 300));
+  tearDown(() async => getIt.reset());
 
+  testWidgets('app launches to placeholder home', (tester) async {
+    await tester.pumpWidget(const App());
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HomeView), findsOneWidget);
     expect(find.text('سَـنَـا'), findsOneWidget);
   });
 }
