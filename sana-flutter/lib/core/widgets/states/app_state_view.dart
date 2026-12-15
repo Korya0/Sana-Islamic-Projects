@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import 'package:sana/core/constants/app_constants.dart';
-import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/extensions/context_extensions.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
+import 'package:sana/core/widgets/animations/app_entrance_sequence.dart';
+import 'package:sana/core/widgets/animations/app_scale_in.dart';
 import 'package:sana/core/widgets/app_button.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/states/app_state_reveal.dart';
@@ -13,7 +13,7 @@ import 'package:sana/core/widgets/states/app_state_steps.dart';
 
 enum AppStateVariant { screen, sheet, dialog, inline }
 
-class AppStateView extends StatefulWidget {
+class AppStateView extends StatelessWidget {
   const AppStateView({
     super.key,
     required this.icon,
@@ -42,129 +42,38 @@ class AppStateView extends StatefulWidget {
   final Color? iconColor;
 
   @override
-  State<AppStateView> createState() => _AppStateViewState();
-}
-
-class _AppStateViewState extends State<AppStateView>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  final List<Animation<double>> _stepAnimations = [];
-  late final Animation<double> _headerAnimation;
-  late final Animation<double> _iconAnimation;
-  late final Animation<double> _buttonAnimation;
-  late final Animation<double> _inlineAnimation;
-  bool _started = false;
-
-  bool get _isScreen => widget.variant == AppStateVariant.screen;
-  bool get _isInline => widget.variant == AppStateVariant.inline;
-
-  Animation<double> _window(int startMs, int endMs, Curve curve, int totalMs) {
-    return CurvedAnimation(
-      parent: _controller,
-      curve: Interval(startMs / totalMs, endMs / totalMs, curve: curve),
-    );
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    final count = widget.steps.length;
-    final headerMs = AppDurations.ms300.inMilliseconds;
-    final stepStartMs = AppDurations.ms100.inMilliseconds;
-    final stepStaggerMs = AppDurations.ms50.inMilliseconds;
-    final stepDurationMs = AppDurations.ms200.inMilliseconds;
-    final buttonDurationMs = AppDurations.ms200.inMilliseconds;
-    final inlineDurationMs = AppDurations.ms200.inMilliseconds;
-    final stepsEnd = count == 0
-        ? headerMs
-        : stepStartMs + (count - 1) * stepStaggerMs + stepDurationMs;
-    final totalMs = _isInline
-        ? inlineDurationMs
-        : widget.buttonLabel == null
-        ? stepsEnd
-        : stepsEnd + buttonDurationMs;
-    _controller = AnimationController(
-      vsync: this,
-      duration: Duration(milliseconds: totalMs),
-    );
-
-    final animated = _isScreen;
-    final complete = kAlwaysCompleteAnimation;
-    _headerAnimation = animated
-        ? _window(0, headerMs, Curves.easeOut, totalMs)
-        : complete;
-    _iconAnimation = animated
-        ? _window(0, headerMs, Curves.easeOutBack, totalMs)
-        : complete;
-    _stepAnimations.addAll([
-      for (var i = 0; i < count; i++)
-        animated
-            ? _window(
-                stepStartMs + i * stepStaggerMs,
-                stepStartMs + i * stepStaggerMs + stepDurationMs,
-                Curves.easeOut,
-                totalMs,
-              )
-            : complete,
-    ]);
-    _buttonAnimation = animated
-        ? _window(
-            stepsEnd,
-            stepsEnd + buttonDurationMs,
-            Curves.easeOut,
-            totalMs,
-          )
-        : complete;
-    _inlineAnimation = _isInline
-        ? _window(0, inlineDurationMs, Curves.easeOut, totalMs)
-        : complete;
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_started) return;
-    _started = true;
-    if (context.shouldReduceMotion || !(_isScreen || _isInline)) {
-      _controller.value = AppConstants.p1;
-    } else {
-      _controller.forward();
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final body = switch (widget.variant) {
-      AppStateVariant.screen => _StateScreenBody(
-        icon: widget.icon,
-        iconColor: widget.iconColor,
-        title: widget.title,
-        message: widget.message,
-        steps: widget.steps,
-        buttonLabel: widget.buttonLabel,
-        onPressed: widget.onPressed,
-        fillHeight: widget.fillHeight,
-        headerAnimation: _headerAnimation,
-        iconAnimation: _iconAnimation,
-        stepAnimations: _stepAnimations,
-        buttonAnimation: _buttonAnimation,
+    return switch (variant) {
+      AppStateVariant.screen => AppEntranceSequence(
+        stepCount: steps.length,
+        hasButton: buttonLabel != null,
+        animated: true,
+        inline: false,
+        builder: (context, animations) => _StateScreenBody(
+          icon: icon,
+          iconColor: iconColor,
+          title: title,
+          message: message,
+          steps: steps,
+          buttonLabel: buttonLabel,
+          onPressed: onPressed,
+          fillHeight: fillHeight,
+          headerAnimation: animations.header,
+          iconAnimation: animations.icon,
+          stepAnimations: animations.steps,
+          buttonAnimation: animations.button,
+        ),
       ),
       AppStateVariant.sheet => _StateCompact(
-        icon: widget.icon,
-        iconColor: widget.iconColor,
-        title: widget.title,
-        message: widget.message,
-        steps: widget.steps,
-        buttonLabel: widget.buttonLabel,
-        onPressed: widget.onPressed,
-        secondaryButtonLabel: widget.secondaryButtonLabel,
-        onSecondaryPressed: widget.onSecondaryPressed,
+        icon: icon,
+        iconColor: iconColor,
+        title: title,
+        message: message,
+        steps: steps,
+        buttonLabel: buttonLabel,
+        onPressed: onPressed,
+        secondaryButtonLabel: secondaryButtonLabel,
+        onSecondaryPressed: onSecondaryPressed,
         padding: const EdgeInsetsDirectional.fromSTEB(
           AppSpacing.s24,
           AppSpacing.s8,
@@ -176,40 +85,45 @@ class _AppStateViewState extends State<AppStateView>
         expandButton: true,
       ),
       AppStateVariant.dialog => _StateCompact(
-        icon: widget.icon,
-        iconColor: widget.iconColor,
-        title: widget.title,
-        message: widget.message,
-        steps: widget.steps,
-        buttonLabel: widget.buttonLabel,
-        onPressed: widget.onPressed,
-        secondaryButtonLabel: widget.secondaryButtonLabel,
-        onSecondaryPressed: widget.onSecondaryPressed,
+        icon: icon,
+        iconColor: iconColor,
+        title: title,
+        message: message,
+        steps: steps,
+        buttonLabel: buttonLabel,
+        onPressed: onPressed,
+        secondaryButtonLabel: secondaryButtonLabel,
+        onSecondaryPressed: onSecondaryPressed,
         padding: const EdgeInsets.all(AppSpacing.s20),
         iconBeside: true,
         buttonGap: AppSpacing.s20,
         expandButton: true,
       ),
-      AppStateVariant.inline => _StateCompact(
-        icon: widget.icon,
-        iconColor: widget.iconColor,
-        title: widget.title,
-        message: widget.message,
-        steps: widget.steps,
-        buttonLabel: widget.buttonLabel,
-        onPressed: widget.onPressed,
-        secondaryButtonLabel: widget.secondaryButtonLabel,
-        onSecondaryPressed: widget.onSecondaryPressed,
-        padding: const EdgeInsets.all(AppSpacing.s16),
-        iconBeside: true,
-        buttonGap: AppSpacing.s16,
-        expandButton: false,
+      AppStateVariant.inline => AppEntranceSequence(
+        stepCount: steps.length,
+        hasButton: buttonLabel != null,
+        animated: false,
+        inline: true,
+        builder: (context, animations) => AppStateReveal(
+          animation: animations.inline,
+          child: _StateCompact(
+            icon: icon,
+            iconColor: iconColor,
+            title: title,
+            message: message,
+            steps: steps,
+            buttonLabel: buttonLabel,
+            onPressed: onPressed,
+            secondaryButtonLabel: secondaryButtonLabel,
+            onSecondaryPressed: onSecondaryPressed,
+            padding: const EdgeInsets.all(AppSpacing.s16),
+            iconBeside: true,
+            buttonGap: AppSpacing.s16,
+            expandButton: false,
+          ),
+        ),
       ),
     };
-    if (_isInline) {
-      return AppStateReveal(animation: _inlineAnimation, child: body);
-    }
-    return body;
   }
 }
 
@@ -297,7 +211,6 @@ class _StateScreenBody extends StatelessWidget {
 class _StateCompact extends StatelessWidget {
   const _StateCompact({
     required this.icon,
-    this.iconColor,
     required this.title,
     required this.message,
     required this.steps,
@@ -309,6 +222,7 @@ class _StateCompact extends StatelessWidget {
     required this.iconBeside,
     required this.buttonGap,
     required this.expandButton,
+    this.iconColor,
   });
 
   final IconData icon;
@@ -412,15 +326,8 @@ class _StateHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final message = this.message;
-    final iconWidget = AnimatedBuilder(
+    final iconWidget = AppScaleIn(
       animation: iconAnimation,
-      builder: (context, child) => Transform.scale(
-        scale:
-            AppConstants.iconScale85 +
-            (AppConstants.p1 - AppConstants.iconScale85) * iconAnimation.value,
-        alignment: AlignmentDirectional.centerStart,
-        child: child,
-      ),
       child: Icon(
         icon,
         size: iconSize,

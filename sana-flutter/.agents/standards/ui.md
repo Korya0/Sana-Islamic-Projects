@@ -66,7 +66,7 @@ lib/core/constants/  app_constants.dart, app_durations.dart, app_assets.dart, st
 `Form` + `TextFormField`; validators return l10n messages (validators in `core/utils` or feature `domain/validators`); validate on submit and blur, not every keystroke by default. Set `keyboardType`, `textInputAction`, `autofillHints`. Dismiss keyboard at the app root via `context.unfocus()` (forbid per-screen tap-to-unfocus `GestureDetector`s) and on submit/scroll. Disable submit while pending. Preserve input across rebuilds and rotation.
 
 ## Animation
-Prefer implicit animations. `AnimationController` only when needed, always disposed. Durations/curves from tokens. Animation never blocks interaction and respects reduce-motion. Page transitions follow router configuration.
+Prefer implicit animations. `AnimationController` only when needed, always disposed. Durations/curves from tokens. Animation never blocks interaction and respects reduce-motion. Reusable animation widgets live in `lib/core/widgets/animations/`; consumers wrap through them instead of hand-rolling controllers, curves, or implicit animations elsewhere. Page transitions follow router configuration.
 
 ## Overlays and feedback
 Use `AppToast` (forbid `SnackBar`), dialogs, and bottom sheets: triggered from cubit state via `BlocListener` (use `listenWhen: previous is! Error && current is Error` so one failure shows one message), text from l10n, one shared helper per type, content widgets separate from the show helper. Destructive actions need confirmation. A modal sheet is already height-bounded. Resolve overlay colors inside the builder, not when the route opens, so an open overlay follows a live theme switch. Pop routes once via `context.popOnce()`; sheets return typed nullable results.
