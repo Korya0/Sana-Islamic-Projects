@@ -20,7 +20,7 @@ Playbook version copied from: local copy on 2026-12-13 from `C:\Users\mahmo\Down
 | HTTP client | Dio, but only when a backend exists; none now | No backend yet |
 | JSON / models | manual, no codegen (no build_runner / json_serializable / freezed) | Simplicity for v1 |
 | Local storage | Hive via `HiveLocalStorage` behind the `LocalStorage` abstraction (active now for theme/locale persistence; feature data adds its own keys/boxes when needed) | Owner choice |
-| Themes | light + dark with `ThemeCubit` (sealed states, defaults to system until a settings UI switches it); persistence only via the `LocalStorage` abstraction backed by Hive | Owner choice |
+| Themes | light + dark with `ThemeCubit` (`Cubit<ThemeMode>` enum state, defaults to system until a settings UI switches it); persistence only via the `LocalStorage` abstraction backed by Hive | Owner choice |
 | Fonts (cover every shipped script) | Cairo variable font (UI) + AmiriQuran (Quranic text) | Actual font files found in the previous app assets; UthmanTaha file was not present there — add it later if wanted |
 | Generated files committed? | `pubspec.lock` + gen-l10n output: yes. Other generated output: no (gitignored) | Reproducible builds; generated output elsewhere only adds diff noise |
 | Route isolation | app-layer only (single main router) | Owner choice, simplicity |
@@ -56,7 +56,7 @@ Build:      see the Build and Release skill (ship AAB to Google Play)
 (Format, analyze, test are in `AGENTS.md`.)
 
 ## Dependencies in use
-Foundation only (added by the scaffolding skill, verified on pub.dev): `flutter_localizations` (SDK), `go_router`, `flutter_bloc` (Cubit), `get_it`, `hive_flutter` (LocalStorage; re-exports Hive), `toastification` (AppToast); dev: `integration_test` (SDK), `flutter_lints`, brand-asset generators. Everything else enters per feature, with owner approval, after verifying the package on pub.dev.
+Foundation only (added by the scaffolding skill, verified on pub.dev): `flutter_localizations` (SDK), `go_router`, `flutter_bloc` (Cubit), `get_it`, `hive_flutter` (LocalStorage; re-exports Hive), `logger` (PrettyPrinter behind `AppLogger`), `toastification` (AppToast); dev: `integration_test` (SDK), `flutter_lints`, brand-asset generators. Everything else enters per feature, with owner approval, after verifying the package on pub.dev.
 
 ## Environments and config
 Single environment for now. Release signing secrets stay local only: `android/key.properties` (gitignored) points to the upload keystore outside the repo at `D:/flutter_workspace/flutter_Projects/new-release-key.jks`. Never commit secrets.

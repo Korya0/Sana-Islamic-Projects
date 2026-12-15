@@ -49,8 +49,8 @@ Files, folders, packages: `snake_case`. Types: `PascalCase`. Members, variables,
 | Dialog / sheet | `<Purpose>Dialog` with static `show`; `BottomSheet` suffix | `QiblaHelpDialog` |
 | Loading / painter / content | `Skeleton` / `Painter` / `Content` suffix | `QiblaLoadingSkeleton` |
 - Contracts: an abstract contract (plus `Impl`) is the default for repositories. For services and data sources only when substitution or testing needs one. A pure contract is `abstract interface class`.
-- Static-only utility classes use a private constructor (`AppSize._()`).
-- Storage keys: members of `AppStorageKeys` (camelCase) with `snake_case` values. Renaming a stored value breaks existing data.
+- Static-only utility classes are `abstract final class` (e.g. `AppSpacing`), never instantiated.
+- Storage keys: members of `StorageKeys` (camelCase) with `snake_case` values. Renaming a stored value breaks existing data.
 - Callbacks `on<Event>`; private handlers `_handle<Event>`.
 - Test doubles: shared fakes `Fake<Type>` in `test/helpers/`; file-local `_Fake<Type>`.
 - Widget `ValueKey`: `snake_case` `<owner>_<part>` (e.g. `'tasbeeh_counting'`).
@@ -76,7 +76,7 @@ Order: `dart:`, `package:`, relative. Relative imports inside the package's `lib
 - One place logs an error: the catch site at the data boundary. It logs, converts to a `Failure`, returns `Result`. Cubits do not log (stream `onError` handlers are the exception).
 - At that boundary use `on Object catch (error, stackTrace)` (never a bare `catch`, never `on Exception`); log `error:` and `stackTrace:` together. Everywhere else catch specific types; no empty catch; `rethrow` to propagate.
 - All logging goes through `AppLogger`. No `print` / `debugPrint`. Message: `'<ClassNameWithoutImpl>: <operation> failed'`. Never log PII, tokens, or secrets. Suppress console output in release builds inside `AppLogger`.
-- Crash reporting sits behind a small `ErrorReporter` sink interface inside `AppLogger`. Expected/handled failures (invalid input, 401/404, timeout, offline) pass `report: false`; unexpected errors pass `report: true` with stack trace. `FlutterError.onError` and `PlatformDispatcher.onError` route to it.
+- Crash reporting sits behind `ErrorReporter`, a small concrete sink wrapping `AppLogger`; a remote crash service attaches inside `ErrorReporter` (never behind `AppLogger`'s debug-only console filter, so reports still send in release). `FlutterError.onError` and `PlatformDispatcher.onError` route to it.
 - No user-facing text inside exceptions or logs.
 
 ## Async

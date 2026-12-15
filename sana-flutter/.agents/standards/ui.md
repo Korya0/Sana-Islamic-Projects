@@ -7,16 +7,19 @@ Base: Flutter docs and the official `flutter-*` skills. This file records our st
 Structure is fixed across projects; VALUES live in `project.md`.
 ```
 lib/core/theme/
-  colors/      app_colors.dart (+ colors_light.dart, colors_dark.dart when there are 2+ themes)
-  extensions/  theme extension(s) exposing the colors/assets that differ per theme
-  font/        app_font_family.dart, app_text_styles.dart
+  app_theme.dart        light/dark ThemeData builders + context.colors/assets accessors
+  app_colors.dart       AppColors ThemeExtension (light/dark instances)
+  app_assets_theme.dart AppAssetTheme extension (mode-dependent assets)
+  app_spacing.dart      spacing/radius/font/icon/border size tokens, named by value
+  colors/      app_colors_common.dart, colors_light.dart, colors_dark.dart (raw values)
+  fonts/       app_fonts_family.dart, app_text_styles.dart
   icons/       app_icons.dart    every icon used in the app, referenced only from here
-lib/core/constants/  app_sizes.dart, app_durations.dart, assets, keys
+lib/core/constants/  app_constants.dart, app_durations.dart, app_assets.dart, storage keys
 ```
 1. Widgets never contain raw `Color(...)`, `Colors.*`, font sizes, magic paddings/radii/durations, or `Icons.x` / `Icon(...)` data literals. Use tokens; icons come from `AppIcons`.
 2. One theme only: plain `ThemeData`, no extension needed. Two or more themes: `ThemeExtension` exposing `context.color.*` holding light/dark values; colors common to all themes are used directly. Never branch on `context.isDark` inside widgets.
 3. Map every Material 3 `ColorScheme` slot explicitly and set `NoSplash` so framework defaults never leak. Add a short usage comment above every color declaration.
-4. Size and duration tokens are `const`, named by value (`AppSize.p16`, `AppDurations.ms200`). Never name a token by its use. Scale a value by screen only when the design needs it, in the widget, not in the token.
+4. Size and duration tokens are `const`, named by value (`AppSpacing.s16`, `AppDurations.ms200`). Never name a token by its use. Scale a value by screen only when the design needs it, in the widget, not in the token.
 5. Light and dark both exist from the first view if the project ships dark.
 6. Figma to tokens: map variables/styles once. A Figma value off the scale: use the nearest token and log it in `docs/decisions.md`. Never hardcode.
 
@@ -29,10 +32,10 @@ lib/core/constants/  app_sizes.dart, app_durations.dart, assets, keys
 
 ## Layout, scrolling, safe area
 - Layout is driven by available space (`LayoutBuilder`, `MediaQuery.sizeOf`, `context.sizeClass`), never by device model or `Platform`. Breakpoints are tokens; the spec defines compact/medium/expanded behavior. Must hold on small phone, large phone, tablet/landscape, 200% text scale, long translations; no fixed heights for text containers.
-- **Edge-to-edge:** enable `SystemUiMode.edgeToEdge` once at startup and apply `context.systemUiOverlay(child)` at the app root. Forbid per-screen `SystemUiOverlayStyle`, `immersive`, or `leanBack`.
+- **Edge-to-edge:** enable `SystemUiMode.edgeToEdge` once at startup and apply `AnnotatedRegion<SystemUiOverlayStyle>` (transparent status/navigation bars, icon brightness from the theme) once at the app root. Forbid per-screen `SystemUiOverlayStyle`, `immersive`, or `leanBack`.
 - **Safe area:** scrollables are NOT wrapped in `SafeArea` (it clips content while scrolling). Let the scrollable reach the screen edge; use `SliverSafeArea` or padding from `MediaQuery.paddingOf(context)` (at least the bottom, so the last item clears the gesture bar). Fixed (non-scrolling) content uses `SafeArea`. Pass `bottom: false` to `SliverSafeArea` when a bottom bar owns that edge. `Scaffold` + `AppBar` already handle the top inset.
 - Screen-level scroll container: `CustomScrollView` with slivers when there is an app bar or mixed content; `ListView.builder` is fine for a simple list. A `ListView`/`GridView` wrapped with `shrinkWrap` inside a scroll view loses laziness: avoid.
-- Every branch of a `switch`/`BlocBuilder` inside a `sliver:` slot must return a sliver. Tab-bar root `CommonSliverAppBar` passes `showBack: false`. `Scrollable.ensureVisible` and drag boundaries subtract `AppSize.appBarInset(context)`.
+- Every branch of a `switch`/`BlocBuilder` inside a `sliver:` slot must return a sliver. Tab-bar root `CommonSliverAppBar` passes `showBack: false`. `Scrollable.ensureVisible` and drag boundaries subtract the app-bar inset.
 - A max content width on tablets lives inside the child (e.g. `Align` + constrained box) or in the sliver padding, never around the `CustomScrollView`.
 - Do not nest a second screen-level scrollable inside a sliver. A bounded inner scroll area is allowed only as a deliberate part of a fixed layout (e.g. long reading text inside a card).
 - A view whose content fits must not scroll (`ScrollPosition.extentAfter == 0`), and its app bar must not be draggable away. If it can scroll, pin the app bar.
@@ -56,7 +59,7 @@ lib/core/constants/  app_sizes.dart, app_durations.dart, assets, keys
 - Tap targets at least 48x48 dp. Contrast at least 4.5:1 (3:1 large text). Never color alone for state.
 - Use `AppPressable` for taps (fade-only, 48x48 floor, single-finger guard); forbid `GestureDetector`/`InkWell` for taps.
 - `Semantics`/`tooltip` for icon-only buttons and meaningful images; exclude decorative images. Logical focus/reading order.
-- Honor reduce-motion via `context.reduceMotion` (`MediaQuery.disableAnimationsOf`).
+- Honor reduce-motion via `context.shouldReduceMotion` (`MediaQuery.disableAnimationsOf`).
 - Verify: widget tests with `meetsGuideline(androidTapTargetGuideline)`, `labeledTapTargetGuideline`, `textContrastGuideline`, plus a manual TalkBack/VoiceOver pass on new views.
 
 ## Forms and input

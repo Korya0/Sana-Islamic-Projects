@@ -26,7 +26,7 @@ Legend: `[DECIDE]` = choose per project (record in `project.md`). `[VERIFY]` = c
 
 ## Local storage [DECIDE]
 - Small settings/flags: `shared_preferences`. Structured/queryable data: a SQL or key-value DB (e.g. `drift`, `sqflite`) [VERIFY the package is maintained]. Secrets: `flutter_secure_storage`. One per need.
-- Access only through a data source/repository. All keys in `AppStorageKeys`. Versioned schema with migrations; persisted lists/objects carry a schema version. When renaming a persisted key, read the new key with read-only fallback to the old key and write the new key only. Timestamps in UTC. Large reads/writes off the UI thread.
+- Access only through a data source/repository. All keys in `StorageKeys`. Versioned schema with migrations; persisted lists/objects carry a schema version. When renaming a persisted key, read the new key with read-only fallback to the old key and write the new key only. Timestamps in UTC. Large reads/writes off the UI thread.
 
 ## Offline and caching
 Each data type declares its strategy in the spec: cache-first, network-first, or stale-while-revalidate, plus freshness limit and what the UI shows offline. No strategy declared = ask. Offline is a UI state (see `ui.md`).

@@ -4,10 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:{{PACKAGE_NAME}}/core/storage/local_storage.dart';
 import 'package:{{PACKAGE_NAME}}/core/storage/storage_keys.dart';
 
-import 'theme_state.dart';
-
-class ThemeCubit extends Cubit<ThemeState> {
-  ThemeCubit(this._storage) : super(const ThemeSystem()) {
+class ThemeCubit extends Cubit<ThemeMode> {
+  ThemeCubit(this._storage) : super(ThemeMode.system) {
     _restore();
   }
 
@@ -21,7 +19,7 @@ class ThemeCubit extends Cubit<ThemeState> {
         (value) => value.name == saved,
         orElse: () => ThemeMode.system,
       );
-      emit(_stateForMode(mode));
+      emit(mode);
     } catch (_) {
       // System default when persistence is unavailable.
     }
@@ -29,7 +27,7 @@ class ThemeCubit extends Cubit<ThemeState> {
 
   Future<void> setMode(ThemeMode mode) async {
     if (isClosed) return;
-    emit(_stateForMode(mode));
+    emit(mode);
     try {
       await _storage.write(StorageKeys.themeMode, mode.name);
     } catch (_) {
@@ -38,11 +36,5 @@ class ThemeCubit extends Cubit<ThemeState> {
   }
 
   Future<void> toggle() =>
-      setMode(state.mode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark);
-
-  static ThemeState _stateForMode(ThemeMode mode) => switch (mode) {
-    ThemeMode.light => const ThemeLight(),
-    ThemeMode.dark => const ThemeDark(),
-    ThemeMode.system => const ThemeSystem(),
-  };
+      setMode(state == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark);
 }
