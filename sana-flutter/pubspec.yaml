@@ -22,9 +22,14 @@ dependencies:
   flutter_bloc: ^9.1.2
   get_it: ^9.3.0
 
-  # Storage & UI (foundation set approved in project.md)
+  # Storage
   hive_flutter: ^1.1.0
+
+  # UI
   toastification: ^3.2.2
+
+  # Logging
+  logger: ^2.8.0
 
 dev_dependencies:
   flutter_test:

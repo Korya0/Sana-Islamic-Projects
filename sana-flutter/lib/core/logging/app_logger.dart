@@ -1,24 +1,33 @@
-import 'package:flutter/foundation.dart';
+import 'package:logger/logger.dart';
 
 // Release-redacted. Never log secrets/PII.
 class AppLogger {
-  const AppLogger();
+  AppLogger([Logger? logger])
+    : _logger =
+          logger ??
+          Logger(
+            filter: DevelopmentFilter(),
+            printer: PrettyPrinter(
+              methodCount: 2,
+              errorMethodCount: 8,
+              lineLength: 120,
+              colors: true,
+              printEmojis: true,
+              dateTimeFormat: DateTimeFormat.onlyTimeAndSinceStart,
+            ),
+          );
 
-  void debug(String message) {
-    if (kDebugMode) debugPrint('[DEBUG] $message');
-  }
+  final Logger _logger;
 
-  void info(String message) {
-    if (kDebugMode) debugPrint('[INFO] $message');
-  }
+  void debug(String message) => _logger.d(message);
+
+  void info(String message) => _logger.i(message);
 
   void warning(String message, {Object? error, StackTrace? stackTrace}) {
-    debugPrint('[WARN] $message${error == null ? '' : ' error=$error'}');
-    if (kDebugMode && stackTrace != null) debugPrint('$stackTrace');
+    _logger.w(message, error: error, stackTrace: stackTrace);
   }
 
   void error(String message, {Object? error, StackTrace? stackTrace}) {
-    debugPrint('[ERROR] $message${error == null ? '' : ' error=$error'}');
-    if (kDebugMode && stackTrace != null) debugPrint('$stackTrace');
+    _logger.e(message, error: error, stackTrace: stackTrace);
   }
 }
