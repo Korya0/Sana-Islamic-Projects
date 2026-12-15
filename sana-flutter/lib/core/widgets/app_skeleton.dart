@@ -30,7 +30,7 @@ class AppSkeletonBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: width,
+      width: width ?? (isCircle ? height : null),
       height: height,
       decoration: BoxDecoration(
         color: context.colors.textDisabled,

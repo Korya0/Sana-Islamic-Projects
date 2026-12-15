@@ -20,7 +20,9 @@ void main() {
 
   testWidgets('app launches to placeholder home', (tester) async {
     await tester.pumpWidget(const App());
-    await tester.pumpAndSettle();
+    // No pumpAndSettle: the temporary preview animates forever.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.byType(HomeView), findsOneWidget);
     expect(find.text('سَـنَـا'), findsOneWidget);

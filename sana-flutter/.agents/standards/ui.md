@@ -29,7 +29,7 @@ lib/core/constants/  app_constants.dart, app_durations.dart, app_assets.dart, st
 - `presentation/views/` holds routed views that wire the cubit; `presentation/widgets/` holds the small parts (stateless: take state + callbacks). Shared widgets live in `core/widgets`; promote on the second real use.
 - Every view handles ALL states: loading, empty, error (with retry), offline, content. The spec lists them.
 - A view that only needs to show a state uses one shared state widget (empty/error/loading) rather than a per-view copy.
-- Loading skeletons are built from the real widget tree with dummy data (e.g. `skeletonizer`), never a parallel hand-drawn layout that drifts from the real one. Stop shimmer under reduce-motion.
+- Content loading states are skeleton shimmer (`AppSkeleton`/`AppShimmer`), never a circular progress indicator: a loading component keeps its real layout and exact dimensions (no layout shift when data arrives), only data-bound parts (fetched text, values, images) become placeholders, and static text known upfront (titles, labels) renders normally. Transient action progress (button loading, general spinners) uses `AppCircleProgress` instead — shimmer is the wrong signal there. Shimmer duration/colors are settings in `AppShimmerTheme`, registered via `AppTheme` from the app root. Stop shimmer under reduce-motion.
 
 ## Layout, scrolling, safe area
 - Layout is driven by available space (`LayoutBuilder`, `MediaQuery.sizeOf`, `context.sizeClass`), never by device model or `Platform`. Breakpoints are tokens; the spec defines compact/medium/expanded behavior. Must hold on small phone, large phone, tablet/landscape, 200% text scale, long translations; no fixed heights for text containers.

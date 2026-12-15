@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
+import 'package:sana/core/widgets/animations/app_circle_progress.dart';
+import 'package:sana/core/widgets/app_skeleton.dart';
 import 'package:sana/core/widgets/controls/app_button.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
@@ -30,6 +32,65 @@ class HomeView extends StatelessWidget {
             Text(
               context.l10n.appTitle,
               style: AppTextStyles.font16W700Brand(context),
+            ),
+            const AppGap(AppSpacing.s24),
+            Text(
+              'مؤشر دائري بمقاسات مختلفة',
+              style: AppTextStyles.font16W700Brand(context),
+            ),
+            const AppGap(AppSpacing.s12),
+            const Row(
+              children: [
+                AppCircleProgress(size: AppSpacing.s16),
+                AppGap.horizontal(AppSpacing.s16),
+                AppCircleProgress(size: AppSpacing.s24),
+                AppGap.horizontal(AppSpacing.s16),
+                AppCircleProgress(size: AppSpacing.s32),
+              ],
+            ),
+            const AppGap(AppSpacing.s24),
+            Text(
+              'زرار بحالة تحميل',
+              style: AppTextStyles.font16W700Brand(context),
+            ),
+            const AppGap(AppSpacing.s12),
+            AppButton(label: 'جارٍ الحفظ', isLoading: true, onPressed: () {}),
+            const AppGap(AppSpacing.s24),
+            Text(
+              'هيكل تحميل بلمعة',
+              style: AppTextStyles.font16W700Brand(context),
+            ),
+            const AppGap(AppSpacing.s12),
+            const AppSkeleton(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      AppSkeletonBox(
+                        width: AppSpacing.s48,
+                        height: AppSpacing.s48,
+                        isCircle: true,
+                      ),
+                      AppGap.horizontal(AppSpacing.s12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            AppSkeletonBox(height: AppSpacing.s16),
+                            AppGap(AppSpacing.s8),
+                            AppSkeletonBox(height: AppSpacing.s16),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  AppGap(AppSpacing.s16),
+                  AppSkeletonBox(height: AppSpacing.s48),
+                  AppGap(AppSpacing.s8),
+                  AppSkeletonBox(height: AppSpacing.s16),
+                ],
+              ),
             ),
             const AppGap(AppSpacing.s24),
             AppButton(

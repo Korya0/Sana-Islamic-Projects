@@ -1,9 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:{{PACKAGE_NAME}}/core/constants/app_constants.dart';
 import 'package:{{PACKAGE_NAME}}/core/constants/app_durations.dart';
 import 'package:{{PACKAGE_NAME}}/core/utils/extensions/context_extensions.dart';
-import 'package:{{PACKAGE_NAME}}/core/theme/colors/app_colors_common.dart';
+
+import 'app_shimmer_theme.dart';
 
 class AppShimmer extends StatefulWidget {
   const AppShimmer({super.key, required this.child});
@@ -20,10 +23,17 @@ class _AppShimmerState extends State<AppShimmer>
     vsync: this,
     duration: AppDurations.ms1400,
   );
+  AppShimmerTheme _settings = AppShimmerTheme.defaults;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _settings =
+        Theme.of(context).extension<AppShimmerTheme>() ??
+        AppShimmerTheme.defaults;
+    if (_controller.duration != _settings.duration) {
+      _controller.duration = _settings.duration;
+    }
     if (context.shouldReduceMotion) {
       _controller
         ..stop()
@@ -40,24 +50,32 @@ class _AppShimmerState extends State<AppShimmer>
   }
 
   Shader _bandShader(Rect bounds) {
-    final sweep = (_controller.value / AppConstants.sweep80).clamp(
+    final sweep = (_controller.value / _settings.sweepFactor).clamp(
       AppConstants.p0,
       AppConstants.p1,
     );
-    final band = bounds.width * AppConstants.band50;
-    final travel = -band + sweep * (bounds.width + band);
-    final dx = context.directionality == TextDirection.rtl
-        ? bounds.width - band - travel
-        : travel;
+    final isRtl = context.directionality == TextDirection.rtl;
+    final diagonal = math.sqrt(
+      bounds.width * bounds.width + bounds.height * bounds.height,
+    );
+    final bandPx = bounds.width * _settings.bandFactor;
+    final halfStop = diagonal == 0 ? AppConstants.p0 : (bandPx / 2) / diagonal;
+    final center = -halfStop + sweep * (1 + 2 * halfStop);
+    double clamped(double stop) => stop.clamp(AppConstants.p0, AppConstants.p1);
     return LinearGradient(
+      begin: isRtl ? Alignment.topRight : Alignment.topLeft,
+      end: isRtl ? Alignment.bottomLeft : Alignment.bottomRight,
       colors: [
-        AppColorsCommon.white.withValues(alpha: AppConstants.p0),
-        AppColorsCommon.white.withValues(
-          alpha: AppConstants.peak100,
-        ),
-        AppColorsCommon.white.withValues(alpha: AppConstants.p0),
+        _settings.color.withValues(alpha: AppConstants.p0),
+        _settings.color.withValues(alpha: _settings.peakAlpha),
+        _settings.color.withValues(alpha: AppConstants.p0),
       ],
-    ).createShader(Rect.fromLTWH(dx, bounds.top, band, bounds.height));
+      stops: [
+        clamped(center - halfStop),
+        clamped(center),
+        clamped(center + halfStop),
+      ],
+    ).createShader(bounds);
   }
 
   @override

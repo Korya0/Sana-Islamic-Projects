@@ -12,6 +12,7 @@ Future<void> pumpApp(
   Widget child, {
   Brightness brightness = Brightness.light,
   Locale locale = const Locale('ar'),
+  bool settle = true,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -25,5 +26,10 @@ Future<void> pumpApp(
       home: child,
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+  }
 }

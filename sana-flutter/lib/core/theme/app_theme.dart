@@ -1,15 +1,24 @@
 import 'package:flutter/material.dart';
 
+import 'package:sana/core/widgets/animations/app_shimmer_theme.dart';
+
 import 'app_assets_theme.dart';
 import 'app_colors.dart';
 import 'fonts/app_fonts_family.dart';
 
 abstract final class AppTheme {
-  static ThemeData light() => _build(Brightness.light, AppColors.light);
+  static ThemeData light({
+    AppShimmerTheme shimmer = AppShimmerTheme.defaults,
+  }) => _build(Brightness.light, AppColors.light, shimmer);
 
-  static ThemeData dark() => _build(Brightness.dark, AppColors.dark);
+  static ThemeData dark({AppShimmerTheme shimmer = AppShimmerTheme.defaults}) =>
+      _build(Brightness.dark, AppColors.dark, shimmer);
 
-  static ThemeData _build(Brightness brightness, AppColors colors) {
+  static ThemeData _build(
+    Brightness brightness,
+    AppColors colors,
+    AppShimmerTheme shimmer,
+  ) {
     final scheme = ColorScheme.fromSeed(
       seedColor: colors.primary,
       brightness: brightness,
@@ -26,6 +35,7 @@ abstract final class AppTheme {
       fontFamily: AppFontsFamily.ui,
       extensions: [
         colors,
+        shimmer,
         brightness == Brightness.dark
             ? AppAssetTheme.dark
             : AppAssetTheme.light,

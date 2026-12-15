@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:sana/core/theme/app_colors.dart';
 import 'package:sana/core/theme/app_theme.dart';
+import 'package:sana/core/widgets/animations/app_circle_progress.dart';
 import 'package:sana/core/widgets/controls/app_button.dart';
 
 import '../../../helpers/pump_app.dart';
@@ -38,10 +39,10 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('loading shows the spinner instead of the label', (
+    testWidgets('loading shows the circle indicator instead of the label', (
       tester,
     ) async {
-      // No pumpAndSettle here: the spinner animates forever.
+      // No pumpAndSettle here: the indicator animates forever.
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.light(),
@@ -50,6 +51,7 @@ void main() {
       );
       await tester.pump();
 
+      expect(find.byType(AppCircleProgress), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
       expect(find.text('Save'), findsNothing);
     });
