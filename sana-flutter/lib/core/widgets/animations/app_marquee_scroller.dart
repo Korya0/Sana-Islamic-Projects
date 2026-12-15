@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_durations.dart';
+import 'package:sana/core/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 
 class AppMarqueeScroller extends StatefulWidget {
@@ -28,6 +29,7 @@ class _AppMarqueeScrollerWidgetState extends State<AppMarqueeScroller>
   late final _controller = AnimationController(vsync: this)
     ..addListener(_onTick);
   double _pauseFraction = 0;
+  bool _reducedMotion = false;
 
   double get _gap => widget.viewportWidth * AppConstants.blank10;
 
@@ -40,11 +42,28 @@ class _AppMarqueeScrollerWidgetState extends State<AppMarqueeScroller>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncMotion();
+  }
+
+  @override
   void didUpdateWidget(covariant AppMarqueeScroller oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.contentWidth != widget.contentWidth ||
         oldWidget.viewportWidth != widget.viewportWidth) {
       _start();
+      if (!_reducedMotion) _controller.repeat();
+    }
+  }
+
+  void _syncMotion() {
+    _reducedMotion = context.shouldReduceMotion;
+    if (_reducedMotion) {
+      _controller.stop();
+      if (_scroll.hasClients) _scroll.jumpTo(AppConstants.p0);
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
     }
   }
 
@@ -62,11 +81,11 @@ class _AppMarqueeScrollerWidgetState extends State<AppMarqueeScroller>
     _pauseFraction = pauseMs / (pauseMs + safeTravelMs);
     _controller
       ..value = AppConstants.p0
-      ..duration = Duration(milliseconds: pauseMs + safeTravelMs)
-      ..repeat();
+      ..duration = Duration(milliseconds: pauseMs + safeTravelMs);
   }
 
   void _onTick() {
+    if (_reducedMotion) return;
     if (!_scroll.hasClients || !_scroll.position.hasContentDimensions) return;
     final t = ((_controller.value - _pauseFraction) / (1 - _pauseFraction))
         .clamp(AppConstants.p0, AppConstants.p1);

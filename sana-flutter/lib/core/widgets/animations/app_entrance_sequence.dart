@@ -44,7 +44,7 @@ class AppEntranceSequence extends StatefulWidget {
 class _AppEntranceSequenceState extends State<AppEntranceSequence>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-  late final AppEntranceAnimations _animations;
+  late AppEntranceAnimations _animations;
   bool _started = false;
 
   Animation<double> _window(int startMs, int endMs, Curve curve, int totalMs) {
@@ -54,32 +54,37 @@ class _AppEntranceSequenceState extends State<AppEntranceSequence>
     );
   }
 
-  @override
-  void initState() {
-    super.initState();
-    final count = widget.stepCount;
+  int get _totalMs {
     final headerMs = AppDurations.ms300.inMilliseconds;
     final stepStartMs = AppDurations.ms100.inMilliseconds;
     final stepStaggerMs = AppDurations.ms50.inMilliseconds;
     final stepDurationMs = AppDurations.ms200.inMilliseconds;
     final buttonDurationMs = AppDurations.ms200.inMilliseconds;
     final inlineDurationMs = AppDurations.ms200.inMilliseconds;
-    final stepsEnd = count == 0
+    final stepsEnd = widget.stepCount == 0
         ? headerMs
-        : stepStartMs + (count - 1) * stepStaggerMs + stepDurationMs;
-    final totalMs = widget.inline
+        : stepStartMs + (widget.stepCount - 1) * stepStaggerMs + stepDurationMs;
+    return widget.inline
         ? inlineDurationMs
         : widget.hasButton
         ? stepsEnd + buttonDurationMs
         : stepsEnd;
-    _controller = AnimationController(
-      vsync: this,
-      duration: Duration(milliseconds: totalMs),
-    );
+  }
 
+  AppEntranceAnimations _buildAnimations() {
+    final totalMs = _totalMs;
+    final headerMs = AppDurations.ms300.inMilliseconds;
+    final stepStartMs = AppDurations.ms100.inMilliseconds;
+    final stepStaggerMs = AppDurations.ms50.inMilliseconds;
+    final stepDurationMs = AppDurations.ms200.inMilliseconds;
+    final buttonDurationMs = AppDurations.ms200.inMilliseconds;
+    final inlineDurationMs = AppDurations.ms200.inMilliseconds;
+    final stepsEnd = widget.stepCount == 0
+        ? headerMs
+        : stepStartMs + (widget.stepCount - 1) * stepStaggerMs + stepDurationMs;
     final animated = widget.animated;
     final complete = kAlwaysCompleteAnimation;
-    _animations = AppEntranceAnimations(
+    return AppEntranceAnimations(
       header: animated
           ? _window(0, headerMs, Curves.easeOut, totalMs)
           : complete,
@@ -87,7 +92,7 @@ class _AppEntranceSequenceState extends State<AppEntranceSequence>
           ? _window(0, headerMs, Curves.easeOutBack, totalMs)
           : complete,
       steps: [
-        for (var i = 0; i < count; i++)
+        for (var i = 0; i < widget.stepCount; i++)
           animated
               ? _window(
                   stepStartMs + i * stepStaggerMs,
@@ -111,9 +116,7 @@ class _AppEntranceSequenceState extends State<AppEntranceSequence>
     );
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
+  void _begin() {
     if (_started) return;
     _started = true;
     if (context.shouldReduceMotion || !(widget.animated || widget.inline)) {
@@ -121,6 +124,38 @@ class _AppEntranceSequenceState extends State<AppEntranceSequence>
     } else {
       _controller.forward();
     }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: Duration(milliseconds: _totalMs),
+    );
+    _animations = _buildAnimations();
+  }
+
+  @override
+  void didUpdateWidget(covariant AppEntranceSequence oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.stepCount != widget.stepCount ||
+        oldWidget.hasButton != widget.hasButton ||
+        oldWidget.animated != widget.animated ||
+        oldWidget.inline != widget.inline) {
+      _controller
+        ..duration = Duration(milliseconds: _totalMs)
+        ..value = AppConstants.p0;
+      _animations = _buildAnimations();
+      _started = false;
+      _begin();
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _begin();
   }
 
   @override

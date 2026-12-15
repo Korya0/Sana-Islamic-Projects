@@ -16,7 +16,7 @@ extension AppBuildContextX on BuildContext {
 
   double get screenHeight => MediaQuery.sizeOf(this).height;
 
-  TextScaler get clampedTextScaler => MediaQuery.of(this).textScaler.clamp(
+  TextScaler get clampedTextScaler => MediaQuery.textScalerOf(this).clamp(
     minScaleFactor: AppConstants.scale80,
     maxScaleFactor: AppConstants.scale200,
   );
@@ -28,7 +28,7 @@ extension AppBuildContextX on BuildContext {
     child: child,
   );
 
-  bool get shouldReduceMotion => MediaQuery.of(this).disableAnimations;
+  bool get shouldReduceMotion => MediaQuery.disableAnimationsOf(this);
 
   double get keyboardHeight => MediaQuery.viewInsetsOf(this).bottom;
 

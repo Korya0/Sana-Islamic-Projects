@@ -61,6 +61,29 @@ void main() {
       expect(captured!.button.value, 1);
     });
 
+    testWidgets('recomputes windows when stepCount changes', (tester) async {
+      AppEntranceAnimations? captured;
+      Widget sequence(int count) => AppEntranceSequence(
+        stepCount: count,
+        hasButton: true,
+        animated: true,
+        inline: false,
+        builder: (context, animations) {
+          captured = animations;
+          return const SizedBox.shrink();
+        },
+      );
+
+      await pumpApp(tester, sequence(1));
+      expect(captured!.steps, hasLength(1));
+
+      await pumpApp(tester, sequence(3));
+
+      expect(captured!.steps, hasLength(3));
+      expect(captured!.steps.every((a) => a.value == 1), isTrue);
+      expect(captured!.button.value, 1);
+    });
+
     testWidgets('inline reveal completes on settle', (tester) async {
       AppEntranceAnimations? captured;
       await pumpApp(

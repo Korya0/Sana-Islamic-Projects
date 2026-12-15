@@ -7,7 +7,7 @@ Base: docs.flutter.dev/perf/best-practices. Prevention rules apply while writing
 1. `const` constructors and const widgets wherever possible.
 2. No expensive work in `build()` (parsing, sorting large lists, creating controllers, I/O). It can run every frame.
 3. Keep `build()` small. Split big widgets into classes by encapsulation and by how often parts change.
-4. Rebuild narrowly: scope `setState` low; `BlocBuilder` with `buildWhen`, or `BlocSelector`, on the smallest subtree.
+4. Rebuild narrowly: scope `setState` low; `BlocBuilder` with `buildWhen`, or `BlocSelector`, on the smallest subtree. Subscribe to inherited widgets by aspect (`MediaQuery.disableAnimationsOf`/`textScalerOf`/`paddingOf`, ...) instead of whole-object reads like `MediaQuery.of`, except when constructing a new inherited widget from the full data.
 5. Widget classes over helper methods (const widgets short-circuit rebuilds; functions do not).
 6. Long or unbounded lists/grids: lazy builders (`ListView.builder`, `GridView.builder`, slivers). A short fixed list can be a plain `ListView`. Stable `Key`s for stateful items that reorder.
 7. Avoid intrinsic-size widgets (`IntrinsicHeight/Width`) inside lists and grids.
