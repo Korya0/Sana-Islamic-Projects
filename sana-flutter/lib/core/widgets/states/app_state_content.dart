@@ -6,7 +6,7 @@ import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/widgets/animations/app_entrance_sequence.dart';
 import 'package:sana/core/widgets/animations/app_scale_in.dart';
-import 'package:sana/core/widgets/app_button.dart';
+import 'package:sana/core/widgets/controls/app_button.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/animations/app_fade_slide.dart';
 import 'package:sana/core/widgets/states/app_state_steps.dart';

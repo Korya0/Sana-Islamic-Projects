@@ -3,9 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:sana/core/theme/app_colors.dart';
 import 'package:sana/core/theme/app_theme.dart';
-import 'package:sana/core/widgets/app_button.dart';
+import 'package:sana/core/widgets/controls/app_button.dart';
 
-import '../../helpers/pump_app.dart';
+import '../../../helpers/pump_app.dart';
 
 void main() {
   group('AppButton', () {

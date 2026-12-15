@@ -9,7 +9,7 @@ import 'package:sana/core/l10n/generated/app_localizations.dart';
 import 'package:sana/core/router/app_router.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/colors/app_colors_common.dart';
-import 'package:sana/core/widgets/app_scroll_behavior.dart';
+import 'package:sana/core/widgets/controls/app_scroll_behavior.dart';
 
 class App extends StatelessWidget {
   const App({super.key});

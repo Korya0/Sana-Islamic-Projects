@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:sana/core/theme/icons/app_icons.dart';
-import 'package:sana/core/widgets/app_back_button.dart';
+import 'package:sana/core/widgets/controls/app_back_button.dart';
 
-import '../../helpers/pump_app.dart';
+import '../../../helpers/pump_app.dart';
 
 void main() {
   group('AppBackButton', () {

@@ -5,7 +5,7 @@ import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/core/widgets/app_divider.dart';
-import 'package:sana/core/widgets/app_sheet_header.dart';
+import 'package:sana/core/widgets/overlays/app_sheet_header.dart';
 
 abstract final class AppBottomSheet {
   static Future<T?> show<T>(

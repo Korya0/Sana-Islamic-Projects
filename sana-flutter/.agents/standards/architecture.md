@@ -18,7 +18,7 @@ lib/
     services/storage/        local storage abstraction + engine impl + storage keys
     theme/                   app_theme, app_colors, app_assets_theme, app_spacing, colors/, fonts/, icons/
     utils/                   extensions/ (context extensions), logging/ (logger, bloc observer)
-    widgets/                 shared widgets, incl. animations/, states/, overlays/
+    widgets/                 shared widgets, incl. animations/, states/, overlays/, controls/
   features/<feature>/
     data/{repositories, data_sources, models}
     domain/{entities, repositories, use_cases}     optional, per feature
