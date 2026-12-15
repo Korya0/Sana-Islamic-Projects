@@ -1,0 +1,35 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:{{PACKAGE_NAME}}/core/utils/extensions/context_extensions.dart';
+import 'package:{{PACKAGE_NAME}}/core/l10n/generated/app_localizations.dart';
+import 'package:{{PACKAGE_NAME}}/core/theme/app_theme.dart';
+import 'package:{{PACKAGE_NAME}}/core/widgets/controls/app_scroll_behavior.dart';
+
+// Pumps a widget under the app theme, RTL Arabic locale, and text clamp.
+Future<void> pumpApp(
+  WidgetTester tester,
+  Widget child, {
+  Brightness brightness = Brightness.light,
+  Locale locale = const Locale('ar'),
+  bool settle = true,
+}) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: brightness == Brightness.dark ? AppTheme.dark() : AppTheme.light(),
+      locale: locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      scrollBehavior: const AppScrollBehavior(),
+      builder: (context, child) =>
+          context.withClampedTextScale(child ?? const SizedBox.shrink()),
+      home: child,
+    ),
+  );
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}

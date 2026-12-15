@@ -1,0 +1,16 @@
+﻿import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import 'package:{{PACKAGE_NAME}}/app.dart';
+import 'package:{{PACKAGE_NAME}}/core/app_initializer.dart';
+
+Future<void> main() async {
+  await runZonedGuarded(
+    () async {
+      await AppInitializer.initialize();
+      runApp(const App());
+    },
+    AppInitializer.handleZoneError,
+  );
+}

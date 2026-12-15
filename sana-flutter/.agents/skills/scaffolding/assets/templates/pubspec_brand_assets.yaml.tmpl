@@ -1,0 +1,33 @@
+# Brand assets — replace booleans/paths/colors from intake (see references/icon-splash.md).
+# Colors are theme tokens: light scaffold, dark scaffold, brand primary.
+# Hex placeholders INCLUDE the leading '#' (the generators reject bare hex).
+flutter_launcher_icons:
+  android: {{ShippedAndroid}}
+  ios: {{ShippedIos}}
+  web:
+    generate: {{ShippedWeb}}
+    image_path: "assets/native/app_icon.png"
+    background_color: "{{LIGHT_SCAFFOLD_HEX}}"
+    theme_color: "{{LIGHT_SCAFFOLD_HEX}}"
+  remove_alpha_ios: true
+  min_sdk_android: {{MIN_SDK_ANDROID}}
+  image_path: "assets/native/app_icon.png"
+  adaptive_icon_background: "{{LIGHT_SCAFFOLD_HEX}}"
+  adaptive_icon_foreground: "assets/native/icon_foreground.png"
+  adaptive_icon_monochrome: "assets/native/icon_foreground.png"
+
+flutter_native_splash:
+  color: "{{LIGHT_SCAFFOLD_HEX}}"
+  image: "assets/native/splash.png"
+  color_dark: "{{DARK_SCAFFOLD_HEX}}"
+  image_dark: "assets/native/splash_dark.png"
+  android: {{ShippedAndroid}}
+  ios: {{ShippedIos}}
+  web: {{ShippedWeb}}
+  android_gravity: center
+  ios_content_mode: center
+  android_12:
+    image: "assets/native/splash.png"
+    icon_background_color: "{{LIGHT_SCAFFOLD_HEX}}"
+    image_dark: "assets/native/splash_dark.png"
+    icon_background_color_dark: "{{DARK_SCAFFOLD_HEX}}"
