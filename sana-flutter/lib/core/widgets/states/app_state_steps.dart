@@ -4,8 +4,9 @@ import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/widgets/app_gap.dart';
-import 'package:sana/core/widgets/states/app_state_reveal.dart';
+import 'package:sana/core/widgets/animations/app_fade_slide.dart';
 
+// Short instruction lists; callers keep steps short or scroll the parent.
 class AppStateSteps extends StatelessWidget {
   const AppStateSteps({super.key, required this.steps, this.animations});
 
@@ -23,27 +24,14 @@ class AppStateSteps extends StatelessWidget {
             padding: EdgeInsetsDirectional.only(
               bottom: i == steps.length - 1 ? 0 : AppSpacing.s12,
             ),
-            child: AppStateReveal(
-              animation: animations?[i] ?? kAlwaysCompleteAnimation,
+            child: AppFadeSlide(
+              animation: animations != null && i < animations.length
+                  ? animations[i]
+                  : kAlwaysCompleteAnimation,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: AppSpacing.s24,
-                    height: AppSpacing.s24,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: context.colors.iconBrand,
-                        width: AppSpacing.bw2,
-                      ),
-                    ),
-                    child: Text(
-                      '${i + 1}',
-                      style: AppTextStyles.font12W700Brand(context),
-                    ),
-                  ),
+                  _StepBadge(number: i + 1),
                   const AppGap.horizontal(AppSpacing.s12),
                   Expanded(
                     child: Padding(
@@ -61,6 +49,32 @@ class AppStateSteps extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+class _StepBadge extends StatelessWidget {
+  const _StepBadge({required this.number});
+
+  final int number;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: const BoxConstraints(
+        minWidth: AppSpacing.s24,
+        minHeight: AppSpacing.s24,
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s4),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: context.colors.iconBrand,
+          width: AppSpacing.bw2,
+        ),
+      ),
+      child: Text('$number', style: AppTextStyles.font12W700Brand(context)),
     );
   }
 }

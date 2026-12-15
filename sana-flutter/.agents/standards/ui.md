@@ -22,6 +22,7 @@ lib/core/constants/  app_constants.dart, app_durations.dart, app_assets.dart, st
 4. Size and duration tokens are `const`, named by value (`AppSpacing.s16`, `AppDurations.ms200`). Never name a token by its use. Scale a value by screen only when the design needs it, in the widget, not in the token.
 5. Light and dark both exist from the first view if the project ships dark.
 6. Figma to tokens: map variables/styles once. A Figma value off the scale: use the nearest token and log it in `docs/decisions.md`. Never hardcode.
+7. Boxes wrapping scalable content (badges, chips, text containers) size with `BoxConstraints(minWidth/minHeight)` from tokens instead of fixed `width`/`height`, so scaled content can grow them; add `maxWidth`/`maxHeight` only when the layout contract needs a hard cap. Purely decorative fixed geometry (spacers, dividers, handles, border widths, icon/spinner boxes, clipped images/avatars) keeps exact sizes.
 
 ## Widgets
 - Compose small widget CLASSES, never `_buildX()` helpers; mark them `const`.

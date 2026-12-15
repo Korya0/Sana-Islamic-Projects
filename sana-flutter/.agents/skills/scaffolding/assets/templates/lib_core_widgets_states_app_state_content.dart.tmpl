@@ -8,7 +8,7 @@ import 'package:{{PACKAGE_NAME}}/core/widgets/animations/app_entrance_sequence.d
 import 'package:{{PACKAGE_NAME}}/core/widgets/animations/app_scale_in.dart';
 import 'package:{{PACKAGE_NAME}}/core/widgets/app_button.dart';
 import 'package:{{PACKAGE_NAME}}/core/widgets/app_gap.dart';
-import 'package:{{PACKAGE_NAME}}/core/widgets/states/app_state_reveal.dart';
+import 'package:{{PACKAGE_NAME}}/core/widgets/animations/app_fade_slide.dart';
 import 'package:{{PACKAGE_NAME}}/core/widgets/states/app_state_steps.dart';
 
 enum AppStateVariant { screen, sheet, dialog, inline }
@@ -104,7 +104,7 @@ class AppStateContent extends StatelessWidget {
         hasButton: buttonLabel != null,
         animated: false,
         inline: true,
-        builder: (context, animations) => AppStateReveal(
+        builder: (context, animations) => AppFadeSlide(
           animation: animations.inline,
           child: _StateCompact(
             icon: icon,
@@ -170,7 +170,7 @@ class _StateScreenBody extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AppStateReveal(
+          AppFadeSlide(
             animation: headerAnimation,
             child: _StateHeader(
               icon: icon,
@@ -190,7 +190,7 @@ class _StateScreenBody extends StatelessWidget {
           const Spacer(),
           if (buttonLabel != null) ...[
             const AppGap(AppSpacing.s24),
-            AppStateReveal(
+            AppFadeSlide(
               animation: buttonAnimation,
               child: AppButton(
                 label: buttonLabel!,
