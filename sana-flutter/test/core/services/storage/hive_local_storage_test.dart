@@ -3,9 +3,9 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
-import 'package:sana/core/logging/app_logger.dart';
-import 'package:sana/core/storage/hive_local_storage.dart';
-import 'package:sana/core/storage/storage_keys.dart';
+import 'package:sana/core/utils/logging/app_logger.dart';
+import 'package:sana/core/services/storage/hive_local_storage.dart';
+import 'package:sana/core/services/storage/storage_keys.dart';
 
 void main() {
   group('HiveLocalStorage', () {

@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/app.dart';
 import 'package:sana/core/cubit/theme/theme_cubit.dart';
 import 'package:sana/core/di/service_locator.dart';
-import 'package:sana/core/storage/local_storage.dart';
+import 'package:sana/core/services/storage/local_storage.dart';
 import 'package:sana/features/home/presentation/views/home_view.dart';
 
 // Root smoke test; in-memory storage avoids Hive platform directories here.

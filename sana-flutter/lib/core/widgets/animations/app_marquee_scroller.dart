@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_durations.dart';
-import 'package:sana/core/extensions/context_extensions.dart';
+import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 
 class AppMarqueeScroller extends StatefulWidget {

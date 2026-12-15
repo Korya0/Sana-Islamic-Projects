@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import 'package:sana/core/logging/app_logger.dart';
+import 'package:sana/core/utils/logging/app_logger.dart';
 
 // Single funnel for uncaught errors.
 class ErrorReporter {

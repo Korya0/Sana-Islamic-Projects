@@ -7,10 +7,10 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:sana/core/cubit/theme/theme_cubit.dart';
 import 'package:sana/core/di/service_locator.dart';
 import 'package:sana/core/error/error_reporter.dart';
-import 'package:sana/core/logging/app_logger.dart';
-import 'package:sana/core/storage/hive_local_storage.dart';
-import 'package:sana/core/storage/local_storage.dart';
-import 'package:sana/core/storage/storage_keys.dart';
+import 'package:sana/core/utils/logging/app_logger.dart';
+import 'package:sana/core/services/storage/hive_local_storage.dart';
+import 'package:sana/core/services/storage/local_storage.dart';
+import 'package:sana/core/services/storage/storage_keys.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

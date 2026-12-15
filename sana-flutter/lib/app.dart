@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:sana/core/cubit/theme/theme_cubit.dart';
 import 'package:sana/core/di/service_locator.dart';
-import 'package:sana/core/extensions/context_extensions.dart';
+import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/l10n/generated/app_localizations.dart';
 import 'package:sana/core/router/app_router.dart';
 import 'package:sana/core/theme/app_theme.dart';

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:sana/core/extensions/context_extensions.dart';
+import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/widgets/app_button.dart';

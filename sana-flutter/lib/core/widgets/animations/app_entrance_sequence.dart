@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_durations.dart';
-import 'package:sana/core/extensions/context_extensions.dart';
+import 'package:sana/core/utils/extensions/context_extensions.dart';
 
 class AppEntranceAnimations {
   const AppEntranceAnimations({

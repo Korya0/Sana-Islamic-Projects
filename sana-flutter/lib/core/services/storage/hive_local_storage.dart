@@ -1,6 +1,6 @@
-﻿import 'package:hive_flutter/hive_flutter.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 
-import 'package:{{PACKAGE_NAME}}/core/logging/app_logger.dart';
+import 'package:sana/core/utils/logging/app_logger.dart';
 
 import 'local_storage.dart';
 

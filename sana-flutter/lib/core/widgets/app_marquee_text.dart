@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:sana/core/constants/app_constants.dart';
-import 'package:sana/core/extensions/context_extensions.dart';
+import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/animations/app_marquee_scroller.dart';
 
 class AppMarqueeText extends StatefulWidget {

@@ -1,4 +1,4 @@
-﻿import 'dart:io';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,10 +7,10 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:{{PACKAGE_NAME}}/core/cubit/theme/theme_cubit.dart';
 import 'package:{{PACKAGE_NAME}}/core/di/service_locator.dart';
 import 'package:{{PACKAGE_NAME}}/core/error/error_reporter.dart';
-import 'package:{{PACKAGE_NAME}}/core/logging/app_logger.dart';
-import 'package:{{PACKAGE_NAME}}/core/storage/hive_local_storage.dart';
-import 'package:{{PACKAGE_NAME}}/core/storage/local_storage.dart';
-import 'package:{{PACKAGE_NAME}}/core/storage/storage_keys.dart';
+import 'package:{{PACKAGE_NAME}}/core/utils/logging/app_logger.dart';
+import 'package:{{PACKAGE_NAME}}/core/services/storage/hive_local_storage.dart';
+import 'package:{{PACKAGE_NAME}}/core/services/storage/local_storage.dart';
+import 'package:{{PACKAGE_NAME}}/core/services/storage/storage_keys.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

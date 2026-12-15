@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:sana/core/error/error_reporter.dart';
-import 'package:sana/core/logging/app_logger.dart';
+import 'package:sana/core/utils/logging/app_logger.dart';
 
 void main() {
   group('ErrorReporter', () {

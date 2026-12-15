@@ -1,8 +1,8 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:{{PACKAGE_NAME}}/core/storage/local_storage.dart';
-import 'package:{{PACKAGE_NAME}}/core/storage/storage_keys.dart';
+import 'package:{{PACKAGE_NAME}}/core/services/storage/local_storage.dart';
+import 'package:{{PACKAGE_NAME}}/core/services/storage/storage_keys.dart';
 
 class ThemeCubit extends Cubit<ThemeMode> {
   ThemeCubit(this._storage) : super(ThemeMode.system) {

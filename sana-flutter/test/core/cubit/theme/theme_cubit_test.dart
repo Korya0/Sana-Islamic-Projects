@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:sana/core/cubit/theme/theme_cubit.dart';
-import 'package:sana/core/storage/local_storage.dart';
-import 'package:sana/core/storage/storage_keys.dart';
+import 'package:sana/core/services/storage/local_storage.dart';
+import 'package:sana/core/services/storage/storage_keys.dart';
 
 // Cubit shell test (the scaffold ships no HomeCubit to test instead).
 void main() {

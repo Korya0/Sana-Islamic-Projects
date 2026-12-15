@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:sana/core/extensions/context_extensions.dart';
+import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/l10n/generated/app_localizations.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/widgets/app_scroll_behavior.dart';

@@ -14,12 +14,11 @@ lib/
     app_initializer.dart     bootstrap sequence (called from main)
     di/                      service_locator.dart, features/<feature>_di.dart
     error/                   failure, result, error_reporter
-    extensions/              context extensions
-    logging/                 logger, bloc observer
     router/                  app_router.dart (AppRoutes path+name pairs), app_navigation_extensions.dart, features/<feature>_router.dart
-    storage/                 local storage abstraction + engine impl + storage keys
+    services/storage/        local storage abstraction + engine impl + storage keys
     theme/                   app_theme, app_colors, app_assets_theme, app_spacing, colors/, fonts/, icons/
-    widgets/                 shared widgets
+    utils/                   extensions/ (context extensions), logging/ (logger, bloc observer)
+    widgets/                 shared widgets, incl. animations/, states/, overlays/
   features/<feature>/
     data/{repositories, data_sources, models}
     domain/{entities, repositories, use_cases}     optional, per feature
