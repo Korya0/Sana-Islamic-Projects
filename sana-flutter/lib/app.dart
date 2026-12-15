@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:sana/core/cubit/theme/theme_cubit.dart';
-import 'package:sana/core/cubit/theme/theme_state.dart';
 import 'package:sana/core/di/service_locator.dart';
 import 'package:sana/core/extensions/context_extensions.dart';
 import 'package:sana/core/l10n/generated/app_localizations.dart';
@@ -19,12 +18,12 @@ class App extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider<ThemeCubit>(
       create: (_) => getIt<ThemeCubit>(),
-      child: BlocBuilder<ThemeCubit, ThemeState>(
-        builder: (context, state) => MaterialApp.router(
+      child: BlocBuilder<ThemeCubit, ThemeMode>(
+        builder: (context, mode) => MaterialApp.router(
           onGenerateTitle: (context) => context.l10n.appTitle,
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
-          themeMode: state.mode,
+          themeMode: mode,
           routerConfig: appRouter,
           debugShowCheckedModeBanner: false,
           localizationsDelegates: AppLocalizations.localizationsDelegates,

@@ -19,7 +19,7 @@ Future<void> initDependencies() async {
     ..registerLazySingleton<ErrorReporter>(
       () => ErrorReporter(getIt<AppLogger>()),
     )
-    ..registerSingleton<LocalStorage>(HiveLocalStorage(box))
+    ..registerSingleton<LocalStorage>(HiveLocalStorage(box, getIt<AppLogger>()))
     ..registerFactory<ThemeCubit>(() => ThemeCubit(getIt<LocalStorage>()));
   // LocaleCubit and per-feature registrars are added only when confirmed.
 }
