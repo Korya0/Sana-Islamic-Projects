@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:sana/core/extensions/context_extensions.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
-import 'package:sana/core/widgets/states/app_state_view.dart';
+import 'package:sana/core/widgets/states/app_state_content.dart';
 import 'package:sana/features/home/presentation/views/home_view.dart';
 
 abstract final class AppRoutes {
@@ -24,7 +24,7 @@ GoRouter createAppRouter() => GoRouter(
     ),
   ],
   errorBuilder: (context, state) => Scaffold(
-    body: AppStateView(
+    body: AppStateContent(
       icon: AppIcons.error,
       iconColor: context.colors.errorText,
       title: context.l10n.errorPageNotFound,

@@ -13,8 +13,8 @@ import 'package:sana/core/widgets/states/app_state_steps.dart';
 
 enum AppStateVariant { screen, sheet, dialog, inline }
 
-class AppStateView extends StatelessWidget {
-  const AppStateView({
+class AppStateContent extends StatelessWidget {
+  const AppStateContent({
     super.key,
     required this.icon,
     required this.title,

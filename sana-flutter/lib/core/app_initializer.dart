@@ -14,7 +14,7 @@ import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/router/app_router.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
-import 'package:sana/core/widgets/states/app_state_view.dart';
+import 'package:sana/core/widgets/states/app_state_content.dart';
 
 abstract final class AppInitializer {
   static ErrorReporter? _reporter;
@@ -34,7 +34,7 @@ abstract final class AppInitializer {
           AppLocalizations,
         );
         return Scaffold(
-          body: AppStateView(
+          body: AppStateContent(
             icon: AppIcons.error,
             iconColor: context.colors.errorText,
             title: l10n?.errorPageNotFound ?? AppConstants.errorGenericFallback,
