@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'package:sana/core/extensions/context_extensions.dart';
-import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
@@ -45,7 +43,7 @@ abstract final class AppDialog {
                   IconButton(
                     tooltip: closeTooltip,
                     icon: const Icon(AppIcons.close),
-                    onPressed: () => context.pop(),
+                    onPressed: () => Navigator.pop(context),
                   ),
                   const AppGap.horizontal(AppSpacing.s4),
                   Expanded(
@@ -60,38 +58,44 @@ abstract final class AppDialog {
               ),
             ),
             const AppDivider(),
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(
-                AppSpacing.s16,
-                AppSpacing.s16,
-                AppSpacing.s16,
-                AppSpacing.s16,
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  AppSpacing.s16,
+                  AppSpacing.s16,
+                  AppSpacing.s16,
+                  AppSpacing.s16,
+                ),
+                child: content,
               ),
-              child: content,
             ),
             if (outlineLabel != null || primaryLabel != null)
               Padding(
-                padding: EdgeInsetsDirectional.fromSTEB(
+                padding: const EdgeInsetsDirectional.fromSTEB(
                   AppSpacing.s16,
                   0,
                   AppSpacing.s16,
-                  context.screenBottom,
+                  AppSpacing.s16,
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     if (outlineLabel != null)
-                      AppButton(
-                        label: outlineLabel,
-                        variant: AppButtonVariant.outline,
-                        onPressed: onOutlinePressed,
+                      Flexible(
+                        child: AppButton(
+                          label: outlineLabel,
+                          variant: AppButtonVariant.outline,
+                          onPressed: onOutlinePressed,
+                        ),
                       ),
                     if (outlineLabel != null && primaryLabel != null)
                       const AppGap.horizontal(AppSpacing.s8),
                     if (primaryLabel != null)
-                      AppButton(
-                        label: primaryLabel,
-                        onPressed: onPrimaryPressed,
+                      Flexible(
+                        child: AppButton(
+                          label: primaryLabel,
+                          onPressed: onPrimaryPressed,
+                        ),
                       ),
                   ],
                 ),

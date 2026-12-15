@@ -1,0 +1,57 @@
+﻿import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:{{PACKAGE_NAME}}/core/theme/app_colors.dart';
+import 'package:{{PACKAGE_NAME}}/core/theme/app_theme.dart';
+import 'package:{{PACKAGE_NAME}}/core/widgets/app_button.dart';
+
+import '../../helpers/pump_app.dart';
+
+void main() {
+  group('AppButton', () {
+    Color labelColor(WidgetTester tester) =>
+        tester.widget<Text>(find.text('Save')).style!.color!;
+
+    Color textDisabledOf(WidgetTester tester) =>
+        Theme.of(tester.element(find.byType(AppButton)))
+            .extension<AppColors>()!
+            .textDisabled;
+
+    testWidgets('enabled tap calls onPressed with the brand label color', (
+      tester,
+    ) async {
+      var taps = 0;
+      await pumpApp(tester, AppButton(label: 'Save', onPressed: () => taps++));
+
+      expect(labelColor(tester), isNot(textDisabledOf(tester)));
+      await tester.tap(find.byType(AppButton));
+      expect(taps, 1);
+    });
+
+    testWidgets('disabled renders the label in the faded token color', (
+      tester,
+    ) async {
+      await pumpApp(tester, const AppButton(label: 'Save'));
+
+      expect(labelColor(tester), textDisabledOf(tester));
+      await tester.tap(find.byType(AppButton));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('loading shows the spinner instead of the label', (
+      tester,
+    ) async {
+      // No pumpAndSettle here: the spinner animates forever.
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: AppButton(label: 'Save', isLoading: true, onPressed: () {}),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.text('Save'), findsNothing);
+    });
+  });
+}

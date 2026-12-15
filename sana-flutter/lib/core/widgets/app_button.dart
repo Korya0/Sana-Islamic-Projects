@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
-import 'package:sana/core/theme/app_spacing.dart';
 
 enum AppButtonVariant { primary, outline, text }
 
@@ -29,6 +29,7 @@ class AppButton extends StatelessWidget {
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppRadius.r16),
     );
+    final isDisabled = !isLoading && onPressed == null;
     final child = isLoading
         ? SizedBox(
             width: AppSpacing.s16,
@@ -43,7 +44,9 @@ class AppButton extends StatelessWidget {
             label,
             style: AppTextStyles.withOverrides(
               AppTextStyles.font14W700Primary(context),
-              color: variant == AppButtonVariant.primary
+              color: isDisabled
+                  ? colors.textDisabled
+                  : variant == AppButtonVariant.primary
                   ? colors.textOnPrimary
                   : colors.textBrand,
             ),
@@ -52,6 +55,8 @@ class AppButton extends StatelessWidget {
       AppButtonVariant.primary => ElevatedButton(
         onPressed: isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
+          disabledBackgroundColor: colors.surfaceDisabled,
+          disabledForegroundColor: colors.textDisabled,
           backgroundColor: colors.actionPrimary,
           foregroundColor: colors.textOnPrimary,
           shape: shape,
@@ -62,6 +67,7 @@ class AppButton extends StatelessWidget {
       AppButtonVariant.outline => OutlinedButton(
         onPressed: isLoading ? null : onPressed,
         style: OutlinedButton.styleFrom(
+          disabledForegroundColor: colors.textDisabled,
           foregroundColor: colors.textBrand,
           side: BorderSide(color: colors.borderBrand),
           shape: shape,
@@ -72,6 +78,7 @@ class AppButton extends StatelessWidget {
       AppButtonVariant.text => TextButton(
         onPressed: isLoading ? null : onPressed,
         style: TextButton.styleFrom(
+          disabledForegroundColor: colors.textDisabled,
           foregroundColor: colors.textBrand,
           shape: shape,
           minimumSize: const Size(AppConstants.tap48, AppConstants.tap48),
