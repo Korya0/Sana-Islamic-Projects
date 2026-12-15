@@ -12,14 +12,25 @@ final GetIt getIt = GetIt.instance;
 
 Future<void> initDependencies() async {
   if (getIt.isRegistered<AppLogger>()) return;
-  await Hive.initFlutter();
-  final box = await Hive.openBox<String>(StorageKeys.hiveBoxName);
   getIt
     ..registerLazySingleton<AppLogger>(AppLogger.new)
     ..registerLazySingleton<ErrorReporter>(
       () => ErrorReporter(getIt<AppLogger>()),
-    )
-    ..registerSingleton<LocalStorage>(HiveLocalStorage(box, getIt<AppLogger>()))
-    ..registerFactory<ThemeCubit>(() => ThemeCubit(getIt<LocalStorage>()));
+    );
+  try {
+    await Hive.initFlutter();
+    final box = await Hive.openBox<String>(StorageKeys.hiveBoxName);
+    getIt.registerSingleton<LocalStorage>(
+      HiveLocalStorage(box, getIt<AppLogger>()),
+    );
+  } on Object catch (error, stackTrace) {
+    getIt<AppLogger>().error(
+      'ServiceLocator: Hive initialization failed',
+      error: error,
+      stackTrace: stackTrace,
+    );
+    getIt.registerSingleton<LocalStorage>(InMemoryLocalStorage());
+  }
+  getIt.registerFactory<ThemeCubit>(() => ThemeCubit(getIt<LocalStorage>()));
   // LocaleCubit and per-feature registrars are added only when confirmed.
 }
