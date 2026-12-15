@@ -48,7 +48,9 @@ Quality gates: `dart format .` · `flutter analyze` (zero warnings) · `flutter 
 
 ## Screenshots
 
-Organized per feature during documentation closing (developer-captured; replace, never accumulate stale images). Add a feature's row only when its files exist under `screenshots/<feature>/`, named `<screen>_<state>_<light|dark>.png`:
+Organized per feature during documentation closing (developer-captured; replace, never accumulate stale images). Add a feature's row only when its files exist under `screenshots/<feature>/`, named `<screen>_<state>_<light|dark>.png`. Display rule: captures are shown as one composed showcase sheet (framed sections, light/dark side by side with a divider, caption under each image):
+
+![Native splash and launcher icon, light and dark](screenshots/native/sana-showcase.png)
 
 | Feature | Light | Dark |
 |---|---|---|

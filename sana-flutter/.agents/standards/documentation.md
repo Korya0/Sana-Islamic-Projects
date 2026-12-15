@@ -56,6 +56,8 @@ Behavior claims come from the code. A reason ("why") cannot be proven from code:
 ## Screenshots (the developer takes them)
 After any visible change (resize, spacing, new or removed element, color, type, icon, layout restructure) the agent asks the developer to capture the affected view/state, stored as `screenshots/<feature>/<screen>_<state>_<light|dark>.png`. Replace the old image; never keep stale ones. Reference them under `## Screenshots` in the feature README. Applies to cosmetic changes too.
 
+Display rule (composed showcase sheet): never embed raw per-image tables in a README. Compose the captures into one showcase sheet — group images into framed sections by screen/topic (e.g. Native Splash, Launcher Icon), place each pair (light | dark) side by side inside its frame separated by a vertical divider, and put a caption naming each image under it. Embed only the composed sheet under `## Screenshots`; keep the individual captures in the same folder as source files. Worked example: `screenshots/native/sana-showcase.png`.
+
 ## Checklist (before finishing a task)
 - [ ] Behavior/flow/decision changed -> docs updated, `Last reviewed` updated
 - [ ] Sources of Truth are 3 to 6 files and still exist

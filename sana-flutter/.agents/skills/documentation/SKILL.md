@@ -34,7 +34,7 @@ Goal: keep project and feature docs accurate, concise, and aligned with `lib/` s
 3. Never mark a spec requirement `[x]` or feature status `Production` yourself — only the developer confirms production verification.
 4. Write all docs in English. Never translate code identifiers, widget names, or file paths; use one term per concept matching `lib/`.
 5. Delete empty template sections; never write file-by-file lists or pasted code blocks. Split into `flows.md` / `decisions.md` only past ~300 lines.
-6. After any visible UI change, ask the developer to capture `screenshots/<feature>/<screen>_<state>_<light|dark>.png` and link them under `## Screenshots`.
+6. After any visible UI change, ask the developer to capture `screenshots/<feature>/<screen>_<state>_<light|dark>.png` and display them under `## Screenshots` as one composed showcase sheet (framed sections by screen/topic, light/dark pair side by side with a divider, caption under each image — see the Screenshots section in `.agents/standards/documentation.md`).
 
 ## Output checklist
 - [ ] `README.md` matches `lib/` with 3–6 valid `Sources of Truth` files and a Mermaid diagram

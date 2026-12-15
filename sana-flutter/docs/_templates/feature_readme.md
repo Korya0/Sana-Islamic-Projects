@@ -40,4 +40,4 @@ Storage keys, formats, schema version, influential constants.
 ## Tech Debt / Incomplete (optional)
 
 ## Screenshots
-Files under `screenshots/<feature>/`, referenced here.
+Files under `screenshots/<feature>/`, displayed here as one composed showcase sheet (framed sections by screen/topic, light/dark pair side by side with a divider, caption under each image — see documentation.md).
