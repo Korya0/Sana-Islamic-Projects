@@ -8,7 +8,7 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/states/app_state_content.dart';
 import 'package:sana/features/adhkar/presentation/cubits/categories/categories_cubit.dart';
-import 'package:sana/features/adhkar/presentation/views/adhkar_section_view.dart';
+import 'package:sana/features/adhkar/presentation/widgets/adhkar_home_section/adhkar_home_section.dart';
 import 'package:sana/features/home/presentation/views/home_view.dart';
 
 abstract final class AppRoutes {
@@ -30,7 +30,7 @@ GoRouter createAppRouter() => GoRouter(
         // wired by their own tasks; the section already renders/loads.
         create: (_) => getIt<CategoriesCubit>()..load(),
         child: HomeView(
-          adhkarSection: AdhkarSectionView(
+          adhkarSection: AdhkarHomeSection(
             onCategoryTap: (_) {},
             onAddCategoryTap: () {},
             onOptionsPressed: () {},
