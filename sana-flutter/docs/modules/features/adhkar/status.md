@@ -89,17 +89,63 @@
   C-09/C-10 Later appended to `docs/backlog.md`), phase order confirmed with the help dialog
   postponed entirely to the final stage, C-07/C-08 confirmed In (now Part 1 requirements),
   verifier: محمود محمد. Next gate: Gate 2 (plan approval) before any feature code.
+- Wrote master `plan.md` (2026-12-16): split P1 reading+settings+audio, P2 tasbeeh,
+  P3 custom, P4 reminders, P5 favorites/badge, P6 help dialog (postponed last), plus an
+  integration phase. Split approved by developer (Gate 2 Stage 1); per-phase plans follow
+  one by one, each run through coding (plan → implement → verify) and testing, with a
+  fresh-context code-review per phase; documentation closing and build-and-release stay
+  at the end (orchestrator pipeline).
+- Wrote `⁦plan-p1.md⁩` (2026-12-16): 13 tasks bottom-up (audio + volume spikes first, then
+  domain/data/settings, audio + volume services, reader cubit, home/reader/settings views,
+  wiring, integration test), checkpoints C1 spikes-on-device / C2 runnable reading / C3 review-ready.
+  Verified against the live codebase and pub.dev (`⁦just_audio 0.10.6⁩`; old-app volume bridge
+  pattern `⁦sana/volume_buttons⁩` located in `⁦muslim_app⁩`). Gate 2 approval of plan-p1 pending;
+  no feature code yet.
+- Developer approved the volume-bridge native edit and the three plan-p1 assumptions
+  (2026-12-16); `just_audio` held pending its size. Size probe (throwaway app in temp,
+  repo `pubspec.yaml` untouched, probe deleted): release AAB 42.207 -> 43.798 MB
+  (+1.591 MB on disk; ~0.98 MB is unshipped proguard-map/symbol metadata, ~+0.56 MB
+  reaches a device: classes.dex +0.53 MB compressed, libdartjni.so ~26 KB/one ABI,
+  Dart ~4 KB). Probe builds hit the Kotlin incremental-cache compile failure in
+  `:audio_session` twice; `kotlin.incremental=false` (probe only) fixed it — sana will
+  likely need the same `android/gradle.properties` line (build config, ask-first) or a
+  file-lock fix when the package lands.
+- Plan-p1 approved and spikes implemented (2026-12-16): `just_audio` added to
+  `pubspec.yaml`; audio + volume contracts (domain) with `just_audio` and
+  MethodChannel implementations (data); Android volume bridge in `MainActivity.kt`
+  (channel `sana/volume_buttons`); temporary spike view + route + temporary home entry
+  (checkpoint C1, removed at integration); `adhkar_*` l10n keys generated. The sana
+  build reproduced the Kotlin incremental-cache failure in `:audio_session`, so
+  `kotlin.incremental=false` was added to `android/gradle.properties`; the debug APK
+  then builds. `flutter analyze` clean; full `flutter test` 76/76. Spec status is now
+  In progress. Next: developer C1 device check (playback auto-continue + volume
+  counting), then plan-p1 tasks 3-5. Nothing committed yet.
+- C1 passed on the developer's device (2026-12-16): bundled playback auto-continued to
+  the next item and volume buttons counted without changing system volume. Cleanup per
+  developer feedback: `pubspec.yaml` audio comment shortened to `# Audio`; volume
+  channel/method/payload strings collected into `VolumeButtonsKeys` (mirrored in
+  `MainActivity.kt`) and used by the service + its test; all spike-only artifacts
+  deleted (spike view, spike route, temporary home entry in `home_view.dart`, spike
+  l10n keys, spike view test) — the two services, the Android bridge, and their DI
+  registrations stay. After cleanup: analyze clean, `flutter test` 72/72, no
+  `adhkarSpike` references left in `lib/` or `test/`. Next: plan-p1 tasks 3-5.
+- Developer clarified the cleanup missed the pre-existing TEMP showcase in
+  `home_view.dart`; removed it all (2026-12-16): the placeholder home is now
+  title-only (222 -> 29 lines) until the real home composition lands at
+  integration. The showcased core widgets are untouched and keep their own tests.
+  `home_view_test` updated (settle back on — no forever animations left);
+  analyze clean, `flutter test` 72/72.
 
 ## In progress
-- Gate 1: developer review/approval of the `spec.md` draft, including its Open Questions
-  (Goal/Out confirmation, verifier name, combined morning/evening reminder meaning, shared
-  notification service/package, C-07..C-10 verdicts, implementation phase order).
+- Plan-p1 tasks 1-2 (audio + volume spikes) implemented; the C1 device check gates
+  tasks 3-5. Ask-first decision outstanding: notification package + shared service
+  approach (P4).
 
 ## Next
-- On confirmation: append confirmed Out items to `docs/backlog.md`; Stage C — draft
-  `docs/modules/features/adhkar/spec.md` from `docs/_templates/spec.md` (all `[ ]`, Goal/Out of
-  Scope/Open Questions from developer answers); stop at Gate 1 for approval.
-- No code, no dependency/native edits before Gate 1 (and ask-first approvals at Gate 2).
+- After C1 passes: plan-p1 tasks 3-5 (domain, data, settings storage), then 6-13 per
+  `plan-p1.md`, with format/analyze/tests per task and checkpoints C2/C3.
+- The spike screen, spike route, and temporary home entry are removed when the reader
+  lands (tasks 6/10) and composed properly at integration.
 
 ## Open questions
 - G-01…G-06 in `discovery.md` (slug, Out list, verifier name, phase order, Goal wording).

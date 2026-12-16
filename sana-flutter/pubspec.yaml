@@ -25,6 +25,9 @@ dependencies:
   # Storage
   hive_flutter: ^1.1.0
 
+  # Audio
+  just_audio: ^0.10.6
+
   # UI
   toastification: ^3.2.2
 

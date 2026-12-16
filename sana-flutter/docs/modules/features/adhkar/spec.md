@@ -1,6 +1,6 @@
 # Spec: Adhkar
 
-> **Status:** Draft
+> **Status:** In progress
 > **Created:** 2026-12-16
 > **Note:** Derived in requirements Light mode from the old app's azkar spec (148 requirements across reading, tasbeeh, custom azkar, reminders, and shared behavior) plus developer decisions recorded in `discovery.md` on 2026-12-16. All requirements start unchecked. Gate 1 approved by the developer on 2026-12-16 (Goal and Out of Scope confirmed; verifier: محمود محمد). Status becomes In progress when implementation starts.
 
