@@ -135,6 +135,37 @@
   integration. The showcased core widgets are untouched and keep their own tests.
   `home_view_test` updated (settle back on — no forever animations left);
   analyze clean, `flutter test` 72/72.
+- Plan-p1 tasks 3–5 implemented (2026-12-16): `Result`/`Success`/`FailureResult`
+  added to `core/error`; domain entities (`AzkarCategory`, `AzkarItem`,
+  `ReadingSettings` with step range 0–4) and repository contracts; manual JSON
+  models (audio paths normalized to `assets/...`), `BundledAzkarDataSource` over an
+  injected `AssetBundle`, `AdhkarRepositoryImpl` returning `Result`, in-memory fakes;
+  settings storage as one JSON blob under `adhkar_reading_settings` (defaults on
+  first read, explicit volume opt-out kept, clamped steps, corrupt payload falls
+  back without being destroyed); DI registrations for datasource + both
+  repositories. Analyze clean; `flutter test` 100/100 (28 new tests). Next: task 8
+  reader cubit (task 6 audio service and task 7 volume bridge already exist from
+  the spikes; registration hooks land with the reader).
+- Committed the pre-tasks-3–5 work separately as `523fc4f` (spikes + cleanups,
+  18 files) at the developer's request; verified standalone in a temporary
+  worktree (analyze clean, 72/72). Tasks 3–5 above remain uncommitted in the
+  working tree for their own commit.
+- Developer review of tasks 3–5 (constants): JSON keys collected into
+  `AzkarCategoryKeys`/`AzkarItemKeys`/`ReadingSettingsKeys` under
+  `data/constants/`; font-size step range/default moved to
+  `AppSpacing.adhkarFontSizeStepMin/Max/Default` (entity-owned statics removed,
+  tests updated); `assets/` prefix centralized as `AppAssets.assetsRoot`.
+  Analyze clean, 100/100. Root-cause note: the standards only ban raw literals
+  in widgets and scatter keys rules per topic, with no umbrella data/domain
+  rule and no constants item in the architecture checklist — a proposed
+  `code-style.md` constants rule + checklist item (drafted in chat) awaits
+  developer approval before the standards are edited.
+- Standards amended with developer approval (2026-12-16): the constants-and-keys
+  rule added to `code-style.md` (new section after Naming) and the literals
+  checklist item to `architecture.md` — applied both in this project's
+  `.agents/standards/` and in the canonical template at
+  `D:/flutter_workspace/flutter_Projects/f/playbook/template/.agents/standards/`
+  (identical placement; uncommitted in both repos, rides the next sana commit).
 
 ## In progress
 - Plan-p1 tasks 1-2 (audio + volume spikes) implemented; the C1 device check gates

@@ -31,6 +31,11 @@ abstract final class AppSpacing {
   static const double icon40 = 40;
   static const double bw1 = 1;
   static const double bw2 = 2;
+
+  // Adhkar reading font-size steps (settings range, not sizes)
+  static const int adhkarFontSizeStepMin = 0;
+  static const int adhkarFontSizeStepMax = 4;
+  static const int adhkarFontSizeStepDefault = 2;
 }
 
 abstract final class AppRadius {

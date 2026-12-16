@@ -79,6 +79,7 @@ Abstract repository contracts plus flavors (dev/staging/prod) selected through c
 - [ ] Registered in GetIt (own `_di` only if over the threshold); route registered
 - [ ] All states modeled: loading, empty, error, offline, content
 - [ ] No cross-feature imports; `core` imports no feature
+- [ ] No meaningful string/number literals in data/domain: JSON/channel keys collected in `*_keys.dart` / `StorageKeys`; ranges and defaults in token constants
 - [ ] Decisions logged in `docs/decisions.md`
 
 Verify: reviewer checks import direction, that no widget touches data classes or `sl`, and `isClosed` after awaits.

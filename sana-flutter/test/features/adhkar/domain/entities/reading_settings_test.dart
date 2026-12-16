@@ -1,0 +1,49 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:sana/core/theme/app_spacing.dart';
+import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
+
+void main() {
+  test('defaults: middle font step, haptics and volume counting on', () {
+    const settings = ReadingSettings.defaults();
+
+    expect(settings.fontSizeStep, AppSpacing.adhkarFontSizeStepDefault);
+    expect(settings.hapticsEnabled, isTrue);
+    expect(settings.volumeCountingEnabled, isTrue);
+  });
+
+  test('copyWith changes only the given fields', () {
+    const settings = ReadingSettings.defaults();
+
+    final changed = settings.copyWith(
+      fontSizeStep: AppSpacing.adhkarFontSizeStepMax,
+      volumeCountingEnabled: false,
+    );
+
+    expect(changed.fontSizeStep, AppSpacing.adhkarFontSizeStepMax);
+    expect(changed.hapticsEnabled, isTrue);
+    expect(changed.volumeCountingEnabled, isFalse);
+  });
+
+  test('equality and hashCode cover all fields', () {
+    const a = ReadingSettings(
+      fontSizeStep: 1,
+      hapticsEnabled: false,
+      volumeCountingEnabled: true,
+    );
+    const b = ReadingSettings(
+      fontSizeStep: 1,
+      hapticsEnabled: false,
+      volumeCountingEnabled: true,
+    );
+    const c = ReadingSettings(
+      fontSizeStep: 2,
+      hapticsEnabled: false,
+      volumeCountingEnabled: true,
+    );
+
+    expect(a, b);
+    expect(a.hashCode, b.hashCode);
+    expect(a, isNot(c));
+  });
+}

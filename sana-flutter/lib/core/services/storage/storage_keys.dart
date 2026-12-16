@@ -2,4 +2,5 @@ abstract final class StorageKeys {
   static const String hiveBoxName = 'app_storage';
   static const String themeMode = 'theme_mode';
   static const String localeCode = 'locale_code';
+  static const String adhkarReadingSettings = 'adhkar_reading_settings';
 }
