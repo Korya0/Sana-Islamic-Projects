@@ -1,0 +1,58 @@
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:get_it/get_it.dart';
+
+import 'package:sana/core/services/storage/local_storage.dart';
+import 'package:sana/core/utils/logging/app_logger.dart';
+import 'package:sana/features/adhkar/data/data_sources/bundled_adhkar_data_source.dart';
+import 'package:sana/features/adhkar/data/repositories/adhkar_repository_impl.dart';
+import 'package:sana/features/adhkar/data/repositories/adhkar_settings_repository_impl.dart';
+import 'package:sana/features/adhkar/data/services/just_audio_adhkar_player.dart';
+import 'package:sana/features/adhkar/data/services/volume_buttons_channel_service.dart';
+import 'package:sana/features/adhkar/domain/repositories/adhkar_repository.dart';
+import 'package:sana/features/adhkar/domain/repositories/adhkar_settings_repository.dart';
+import 'package:sana/features/adhkar/domain/services/adhkar_audio_player.dart';
+import 'package:sana/features/adhkar/domain/services/volume_buttons_service.dart';
+import 'package:sana/features/adhkar/presentation/cubits/categories/categories_cubit.dart';
+import 'package:sana/features/adhkar/presentation/cubits/reader/reader_cubit.dart';
+import 'package:sana/features/adhkar/presentation/cubits/settings/reading_settings_cubit.dart';
+
+/// Adhkar registrations, called from `initDependencies`.
+///
+/// Services, data sources, and repositories are lazy singletons; cubits are
+/// factories so every view gets its own instance.
+void setupAdhkarDependencies(GetIt getIt) {
+  getIt
+    ..registerLazySingleton<AdhkarAudioPlayer>(JustAudioAdhkarPlayer.new)
+    ..registerLazySingleton<VolumeButtonsService>(
+      VolumeButtonsChannelService.new,
+    )
+    ..registerLazySingleton<BundledAzkarDataSource>(
+      () => BundledAzkarDataSource(bundle: rootBundle),
+    )
+    ..registerLazySingleton<AdhkarRepository>(
+      () => AdhkarRepositoryImpl(
+        getIt<BundledAzkarDataSource>(),
+        logger: getIt<AppLogger>(),
+      ),
+    )
+    ..registerLazySingleton<AdhkarSettingsRepository>(
+      () => AdhkarSettingsRepositoryImpl(
+        getIt<LocalStorage>(),
+        logger: getIt<AppLogger>(),
+      ),
+    )
+    ..registerFactory<CategoriesCubit>(
+      () => CategoriesCubit(getIt<AdhkarRepository>()),
+    )
+    ..registerFactory<ReadingSettingsCubit>(
+      () => ReadingSettingsCubit(getIt<AdhkarSettingsRepository>()),
+    )
+    ..registerFactory<ReaderCubit>(
+      () => ReaderCubit(
+        repository: getIt<AdhkarRepository>(),
+        settingsRepository: getIt<AdhkarSettingsRepository>(),
+        audioPlayer: getIt<AdhkarAudioPlayer>(),
+        volumeButtons: getIt<VolumeButtonsService>(),
+      ),
+    );
+}

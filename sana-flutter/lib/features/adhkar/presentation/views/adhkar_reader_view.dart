@@ -66,7 +66,7 @@ class AdhkarReaderView extends StatelessWidget {
                   AdhkarReaderHeader(
                     title: state is ReaderLoaded ? state.categoryTitle : '',
                     onBackPressed: () => unawaited(_handleExit(context)),
-                    onOptionsPressed: () => _openSettings(context),
+                    onOptionsPressed: () => unawaited(_openSettings(context)),
                   ),
                   const AppGap(AppSpacing.s12),
                   Expanded(
@@ -96,26 +96,39 @@ class AdhkarReaderView extends StatelessWidget {
   }
 
   Future<void> _handleExit(BuildContext context) async {
+    final cubit = context.read<ReaderCubit>();
+    final needsConfirmation = switch (cubit.state) {
+      ReaderLoaded(:final needsExitConfirmation) => needsExitConfirmation,
+      _ => false,
+    };
+    if (!needsConfirmation) {
+      context.pop();
+      return;
+    }
+    await cubit.setVolumeInterceptionActive(false);
+    if (!context.mounted) return;
     final confirmed = await _confirmExit(context);
+    if (!cubit.isClosed) await cubit.setVolumeInterceptionActive(true);
     if (confirmed && context.mounted) context.pop();
   }
 
-  void _openSettings(BuildContext context) {
-    final state = context.read<ReaderCubit>().state;
-    if (state is! ReaderLoaded) return;
+  Future<void> _openSettings(BuildContext context) async {
     final cubit = context.read<ReaderCubit>();
-    unawaited(
-      AppBottomSheet.show<void>(
-        context,
-        title: context.l10n.adhkarSettingsTitle,
-        closeTooltip: context.l10n.adhkarBack,
-        body: AdhkarSettingsSheet(
-          settings: state.settings,
-          onChanged: (settings) =>
-              unawaited(_saveSettings(context, cubit, settings)),
-        ),
+    final state = cubit.state;
+    if (state is! ReaderLoaded) return;
+    await cubit.setVolumeInterceptionActive(false);
+    if (!context.mounted) return;
+    await AppBottomSheet.show<void>(
+      context,
+      title: context.l10n.adhkarSettingsTitle,
+      closeTooltip: context.l10n.adhkarBack,
+      body: AdhkarSettingsSheet(
+        settings: state.settings,
+        onChanged: (settings) =>
+            unawaited(_saveSettings(context, cubit, settings)),
       ),
     );
+    if (!cubit.isClosed) await cubit.setVolumeInterceptionActive(true);
   }
 
   Future<void> _saveSettings(

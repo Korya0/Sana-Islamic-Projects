@@ -34,7 +34,8 @@ class ReaderCubit extends Cubit<ReaderState> {
     required this._audioPlayer,
     this._hapticFeedback,
     VolumeButtonsService? volumeButtons,
-  }) : super(const ReaderInitial()) {
+  }) : _volumeButtons = volumeButtons,
+       super(const ReaderInitial()) {
     _volumeSubscription = volumeButtons?.events.listen(_onVolumeDirection);
     _playingSubscription = _audioPlayer.playingStream.listen(_onPlayingChanged);
   }
@@ -43,8 +44,12 @@ class ReaderCubit extends Cubit<ReaderState> {
   final AdhkarSettingsRepository _settingsRepository;
   final AdhkarAudioPlayer _audioPlayer;
   final ReaderHapticFeedback? _hapticFeedback;
+  final VolumeButtonsService? _volumeButtons;
   StreamSubscription<VolumeDirection>? _volumeSubscription;
   StreamSubscription<bool>? _playingSubscription;
+
+  /// Whether the counter is actually visible (no sheet or dialog over it).
+  bool _volumeInterceptionActive = true;
 
   /// Whether the audio playlist for this session is loaded, so toggling
   /// resumes it instead of restarting from the current card.
@@ -68,6 +73,7 @@ class ReaderCubit extends Cubit<ReaderState> {
             categoryTitle: _titleOf(categoriesResult, categoryKey),
           ),
         );
+        await _syncVolumeInterception();
       case FailureResult(:final failure):
         emit(ReaderFailed(failure));
     }
@@ -95,8 +101,30 @@ class ReaderCubit extends Cubit<ReaderState> {
     final current = state;
     if (result is Success<void> && current is ReaderLoaded) {
       emit(current.copyWith(settings: settings));
+      await _syncVolumeInterception();
     }
     return result;
+  }
+
+  /// Disables hardware volume interception while a sheet or dialog covers
+  /// the counter, and restores it afterwards (spec Part 5).
+  Future<void> setVolumeInterceptionActive(bool active) async {
+    if (isClosed) return;
+    _volumeInterceptionActive = active;
+    await _syncVolumeInterception();
+  }
+
+  Future<void> _syncVolumeInterception() async {
+    final current = state;
+    final enabled =
+        current is ReaderLoaded &&
+        _volumeInterceptionActive &&
+        current.settings.volumeCountingEnabled;
+    try {
+      await _volumeButtons?.setEnabled(enabled);
+    } on MissingPluginException {
+      // Platform without the native bridge (non-Android).
+    }
   }
 
   void increment() {
@@ -281,6 +309,11 @@ class ReaderCubit extends Cubit<ReaderState> {
   Future<void> close() async {
     await _volumeSubscription?.cancel();
     await _playingSubscription?.cancel();
+    try {
+      await _volumeButtons?.setEnabled(false);
+    } on MissingPluginException {
+      // Platform without the native bridge (non-Android).
+    }
     await _stopAudio();
     return super.close();
   }

@@ -19,12 +19,13 @@ import '../../../../helpers/fake_adhkar_audio_player.dart';
 final class _FakeVolumeButtons implements VolumeButtonsService {
   final StreamController<VolumeDirection> controller =
       StreamController<VolumeDirection>.broadcast();
+  final List<bool> setEnabledCalls = [];
 
   @override
   Stream<VolumeDirection> get events => controller.stream;
 
   @override
-  Future<void> setEnabled(bool enabled) async {}
+  Future<void> setEnabled(bool enabled) async => setEnabledCalls.add(enabled);
 
   @override
   Future<void> dispose() => controller.close();
@@ -460,6 +461,72 @@ void main() {
       await cubit.togglePlayback();
 
       expect(audio.playCalls, isEmpty);
+    });
+  });
+
+  group('volume interception', () {
+    test('load enables interception when the setting is on', () async {
+      final cubit = makeCubit();
+      addTearDown(cubit.close);
+
+      await load(cubit);
+
+      expect(volume.setEnabledCalls, [true]);
+    });
+
+    test('interception stays off when the setting is off', () async {
+      final cubit = makeCubit(
+        initialSettings: const ReadingSettings(
+          fontSizeStep: 2,
+          hapticsEnabled: true,
+          volumeCountingEnabled: false,
+        ),
+      );
+      addTearDown(cubit.close);
+
+      await load(cubit);
+
+      expect(volume.setEnabledCalls, [false]);
+    });
+
+    test(
+      'hiding the counter disables interception until shown again',
+      () async {
+        final cubit = makeCubit();
+        addTearDown(cubit.close);
+        await load(cubit);
+
+        await cubit.setVolumeInterceptionActive(false);
+        await cubit.setVolumeInterceptionActive(true);
+
+        expect(volume.setEnabledCalls, [true, false, true]);
+      },
+    );
+
+    test(
+      'turning the setting off through updateSettings disables interception',
+      () async {
+        final cubit = makeCubit();
+        addTearDown(cubit.close);
+        await load(cubit);
+
+        await cubit.updateSettings(
+          const ReadingSettings.defaults().copyWith(
+            volumeCountingEnabled: false,
+          ),
+        );
+
+        expect(volume.setEnabledCalls.last, isFalse);
+      },
+    );
+
+    test('close disables interception', () async {
+      final cubit = makeCubit();
+      await load(cubit);
+
+      await cubit.close();
+
+      expect(volume.setEnabledCalls.last, isFalse);
     });
   });
 

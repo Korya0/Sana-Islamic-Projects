@@ -391,15 +391,31 @@
   `ReaderCubit.updateSettings` (a failed save shows an error toast). Home
   entry wiring rides task 12 (the home has no settings cubit yet).
   5 sheet tests + 1 reader entry test; analyze clean, 164/164.
+- Task 12 implemented (2026-12-16): adhkar DI moved to
+  `core/di/features/adhkar_di.dart` (`setupAdhkarDependencies`, called from
+  the locator) registering the audio player, volume service, data source,
+  both repositories, and the Categories/ReadingSettings/Reader cubit
+  factories. `core/router/features/adhkar_router.dart` owns the adhkar
+  fragments: the reader route `/reader/:categoryKey` (cubit created above
+  the screen with `..load(key)`) and the home section composition that now
+  opens the reader on a category tap and the shared settings sheet from the
+  options action (through the new `ReadingSettingsCubit`; add-category
+  stays TEMP until the custom phase). The reader disables the volume bridge
+  while the settings sheet or exit dialog covers the counter and restores
+  it afterwards (`ReaderCubit.setVolumeInterceptionActive`, synced on
+  load, settings change, and close). Ruling: the plan's standalone
+  `/adhkar` route and temporary home entry are obsolete since the section
+  lives inside the home. 5 bridge tests + 3 settings-cubit tests; analyze
+  clean, 172/172, debug APK builds. Not committed yet.
 
 ## In progress
-- Task 11 done in the working tree (not committed yet). Next: task 12
-  (wiring: DI, routes, home settings entry, ARB). Ask-first decision
-  outstanding: notification package + shared service approach (P4).
+- Task 12 done in the working tree (not committed yet). Next: task 13
+  (integration test) → checkpoint C2. Ask-first decision outstanding:
+  notification package + shared service approach (P4).
 
 ## Next
-- Task 12 (wiring) then task 13 (integration test) → checkpoint C2 per
-  `plan-p1.md`.
+- Task 13 (integration test) then checkpoint C2 on the developer's device
+  per `plan-p1.md`.
 
 ## Open questions
 - G-01…G-06 in `discovery.md` (slug, Out list, verifier name, phase order, Goal wording).
