@@ -17,6 +17,7 @@ import 'package:sana/features/adhkar/domain/repositories/adhkar_repository.dart'
 import 'package:sana/features/adhkar/domain/repositories/adhkar_settings_repository.dart';
 import 'package:sana/features/adhkar/domain/services/adhkar_audio_player.dart';
 import 'package:sana/features/adhkar/domain/services/volume_buttons_service.dart';
+import 'package:sana/features/adhkar/presentation/cubits/categories/categories_cubit.dart';
 
 final GetIt getIt = GetIt.instance;
 
@@ -62,5 +63,8 @@ Future<void> initDependencies() async {
         logger: getIt<AppLogger>(),
       ),
     );
+  getIt.registerFactory<CategoriesCubit>(
+    () => CategoriesCubit(getIt<AdhkarRepository>()),
+  );
   // LocaleCubit and per-feature registrars are added only when confirmed.
 }

@@ -7,5 +7,9 @@
   "errorValidation": "تحقق من البيانات المدخلة",
   "errorPageNotFound": "الصفحة غير موجودة",
   "stateErrorTitle": "حدث خطأ",
-  "stateRetry": "حاول مرة أخرى"
+  "stateRetry": "حاول مرة أخرى",
+  "adhkarSectionTitle": "الأذكار",
+  "adhkarOptions": "خيارات",
+  "adhkarEmptyCategories": "لا توجد فئات أذكار متاحة حاليًا",
+  "adhkarAddCategory": "إضافة ذكر"
 }

@@ -141,6 +141,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حاول مرة أخرى'**
   String get stateRetry;
+
+  /// No description provided for @adhkarSectionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذكار'**
+  String get adhkarSectionTitle;
+
+  /// No description provided for @adhkarOptions.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات'**
+  String get adhkarOptions;
+
+  /// No description provided for @adhkarEmptyCategories.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد فئات أذكار متاحة حاليًا'**
+  String get adhkarEmptyCategories;
+
+  /// No description provided for @adhkarAddCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة ذكر'**
+  String get adhkarAddCategory;
 }
 
 class _AppLocalizationsDelegate

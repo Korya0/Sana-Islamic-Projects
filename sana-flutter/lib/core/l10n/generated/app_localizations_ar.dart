@@ -32,4 +32,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get stateRetry => 'حاول مرة أخرى';
+
+  @override
+  String get adhkarSectionTitle => 'الأذكار';
+
+  @override
+  String get adhkarOptions => 'خيارات';
+
+  @override
+  String get adhkarEmptyCategories => 'لا توجد فئات أذكار متاحة حاليًا';
+
+  @override
+  String get adhkarAddCategory => 'إضافة ذكر';
 }

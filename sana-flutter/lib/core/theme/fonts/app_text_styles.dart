@@ -32,6 +32,14 @@ abstract final class AppTextStyles {
     color: context.colors.textPrimary,
   );
 
+  static TextStyle font12W700PrimaryLabel(BuildContext context) =>
+      _app.copyWith(
+        fontSize: AppSpacing.f12,
+        fontWeight: UiFontWeight.w700.weight,
+        height: AppConstants.lh13,
+        color: context.colors.textPrimary,
+      );
+
   static TextStyle font12W700Brand(BuildContext context) => _app.copyWith(
     fontSize: AppSpacing.f12,
     fontWeight: UiFontWeight.w700.weight,

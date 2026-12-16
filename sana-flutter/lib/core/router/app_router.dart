@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:sana/core/utils/extensions/context_extensions.dart';
+import 'package:sana/core/di/service_locator.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
+import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/states/app_state_content.dart';
+import 'package:sana/features/adhkar/presentation/cubits/categories/categories_cubit.dart';
+import 'package:sana/features/adhkar/presentation/views/adhkar_section_view.dart';
 import 'package:sana/features/home/presentation/views/home_view.dart';
 
 abstract final class AppRoutes {
@@ -20,7 +24,19 @@ GoRouter createAppRouter() => GoRouter(
     GoRoute(
       name: AppRoutes.homeName,
       path: AppRoutes.home,
-      builder: (context, state) => const HomeView(),
+      builder: (context, state) => BlocProvider<CategoriesCubit>(
+        // TEMP callbacks: reader navigation (task 10), the add-category
+        // flow (custom-azkar phase), and the options sheet (task 11) are
+        // wired by their own tasks; the section already renders/loads.
+        create: (_) => getIt<CategoriesCubit>()..load(),
+        child: HomeView(
+          adhkarSection: AdhkarSectionView(
+            onCategoryTap: (_) {},
+            onAddCategoryTap: () {},
+            onOptionsPressed: () {},
+          ),
+        ),
+      ),
     ),
   ],
   errorBuilder: (context, state) => Scaffold(
