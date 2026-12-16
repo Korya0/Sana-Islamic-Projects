@@ -1,0 +1,61 @@
+import 'package:flutter/material.dart';
+
+import 'package:sana/core/theme/app_spacing.dart';
+import 'package:sana/core/theme/app_theme.dart';
+import 'package:sana/core/theme/fonts/app_text_styles.dart';
+import 'package:sana/core/theme/icons/app_icons.dart';
+import 'package:sana/core/utils/extensions/context_extensions.dart';
+import 'package:sana/core/widgets/app_gap.dart';
+import 'package:sana/core/widgets/app_marquee_text.dart';
+import 'package:sana/core/widgets/controls/app_pressable.dart';
+import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
+import 'package:sana/features/adhkar/presentation/utils/adhkar_category_icon.dart';
+
+/// One home-grid cell: a category card, or the trailing add-category cell
+/// when [category] is null. The loading look is produced by [AppSkeleton]
+/// around this real tree (ui.md), so the cell has no skeleton mode; the
+/// label takes the space the grid extent leaves.
+class AdhkarHomeGridCell extends StatelessWidget {
+  const AdhkarHomeGridCell({required this.onTap, this.category, super.key});
+
+  final AzkarCategory? category;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final category = this.category;
+    return AppPressable(
+      onPressed: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.s4,
+          vertical: AppSpacing.s6,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              height: AppSpacing.icon24,
+              child: Icon(
+                category == null
+                    ? AppIcons.add
+                    : adhkarCategoryIcon(category.key),
+                size: AppSpacing.icon24,
+                color: context.colors.iconPrimary,
+              ),
+            ),
+            const AppGap(AppSpacing.s4),
+            Expanded(
+              child: Center(
+                child: AppMarqueeText(
+                  text: category?.cardTitle ?? context.l10n.adhkarAddCategory,
+                  style: AppTextStyles.font12W700PrimaryLabel(context),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

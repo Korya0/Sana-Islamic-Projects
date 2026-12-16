@@ -159,6 +159,89 @@
   gated by settings), injectable haptics (light/medium/heavy), settings updates
   persisted through the cubit. 16 new tests; analyze clean, 116/116 overall.
   Next: task 9 categories home cubit/view.
+- Task 9 implemented (2026-12-16): `CategoriesCubit` + sealed states and
+  `AdhkarHomeView` — no app bar, section header with options action (callback;
+  the sheet itself lands in tasks 11/12), 3-column grid of
+  `AdhkarCategoryCard` (plain icon above centered two-line title; icons from
+  `AppIcons` selected by category slug from `AdhkarCategorySlugs`), 200 ms
+  fade-in skipped under reduce-motion, skeleton loading, error state with
+  retry and an empty state via `AppStateContent`. 3 cubit + 5 widget tests;
+  analyze clean, 124/124 overall. Next: task 10 reader view.
+- Developer review of task 9 (2026-12-16): the fade-in moved out of the view
+  into a shared core widget `AppFadeIn` (`core/widgets/animations/`; private
+  `_FadeIn` deleted — its cost was negligible, the issue was duplication, and
+  the reader cross-fade in task 10 reuses it); the slug-to-icon switch moved
+  from the card widget to `presentation/utils/adhkar_category_icon.dart`;
+  `maxLines: 2` became `AppConstants.max2`. Also added at developer request
+  for on-device UI inspection: a TEMP `الأذكار` entry button on the placeholder
+  home, the `/adhkar` home route, and the `CategoriesCubit` factory
+  registration (early partial task-12 wiring; card/options callbacks are TEMP
+  no-ops until tasks 10–12, entry removed at integration). Analyze clean,
+  126/126 tests, debug APK builds.
+- Developer review of the task-9 UI (2026-12-16): press feedback is now a fade
+  like the buttons — core `AppPressable` rebuilt on `Listener` +
+  `GestureDetector` + `AnimatedOpacity` (`pressOpacity06`, 100 ms, no ink
+  splash anywhere; only adhkar uses it so far) with its own test; the real
+  category card now matches the skeleton (icon in a circle frame, name below);
+  the grid is 4 columns (`AppConstants.aspect55`).
+- Developer review of the skeleton (2026-12-16): the loading state now renders
+  the same widget tree as the loaded state — `AdhkarCategoryCard.isSkeleton`
+  swaps only icon/text for placeholder boxes inside the identical padding/
+  column, one shared grid delegate, and the real section header (static
+  chrome, no options action while loading). Root cause recorded: `ui.md:32`
+  already requires exact-dimension skeletons with static text rendered
+  normally; the view was written without loading `ui.md`, hand-copying a
+  parallel skeleton instead. Added the matching architecture-checklist gate
+  item in this repo and in the canonical template (f repo, uncommitted there).
+  Load-pattern decision:
+  `AdhkarHomeView` is Stateless again — loading starts above the screen via
+  `CategoriesCubit..load()` in the route's `BlocProvider.create` (same in
+  tests), and the reader route in task 10 follows the same pattern. The
+  performance difference is negligible either way; the win is dumb views.
+  Analyze clean, 128/128.
+- Developer review of the category card (2026-12-16): the outer card surface
+  is removed entirely — the card is now only the circled icon + title on the
+  scaffold background (matching the skeleton, no wasted surface area around
+  it); the press fade still covers the whole content. Analyze clean, 128/128.
+- Developer review of grid spacing (2026-12-16): row gaps and the
+  header-to-first-row gap were far too large — cells were too tall
+  (`aspect55`) with content centered in the slack, plus 12px row spacing
+  and 16px under the header. Now `AppConstants.aspect68` cells, 8px row
+  spacing, and 8px under the header (the same delegate/paddings drive
+  skeleton and loaded states). Analyze clean, 128/128.
+- Developer asked whether the card is exactly the old app's (2026-12-16): it
+  was not — only dimensions had been adopted. The grid/cell now mirror
+  `muslim_app`'s `azkar_categories_grid.dart` within sana tokens: bordered
+  outer surface (secondary scaffold + inner divider frame, padding 6h/2v),
+  1px row/cell dividers, cell padding 4h/6v, plain 24px icon (circle frame
+  removed), 4px gap, reserved two-line label box (12px text scaled by
+  textScaler x lh13 x 2) via the new `font12W700PrimaryLabel` style; the
+  skeleton renders the same surface/rows with placeholder boxes. Column
+  count stays 4 per the developer's earlier choice (old app: 3). Analyze
+  clean, 126/126.
+- Developer direction change (2026-12-16): no standalone adhkar/tasbeeh
+  home screen — the adhkar section lives inside the main home instead.
+  `AdhkarHomeView` became `AdhkarSectionView` (header + bordered card, no
+  Scaffold), composed into the placeholder `HomeView` by the app router
+  (home takes the section as a widget slot; TEMP callbacks until tasks
+  10–12); the `/adhkar` route and temporary home entry button are deleted.
+  The card scrolls internally with a ceiling of about 2.5 visible rows
+  (next row peeks), has 8px under the header, and gains a trailing
+  add-category cell (`إضافة ذكر`, creation flow is the custom-azkar phase).
+  Side-padding note: card edges align with the header (both at the 16px
+  screen inset) but content sits 11px further in due to the old card's
+  inner margin (4) + padding (6) frame — left as-is pending developer call.
+  Analyze clean, 127/127 (app smoke test updated for the composed home).
+- Developer review round 2 (2026-12-16): fade-in animation deleted from the
+  home grid (skeleton alone signals loading; core `AppFadeIn` + its test
+  deleted as now-unused). Grid/cell dimensions adopted from the old app
+  (`muslim_app` `azkar_categories_grid.dart`: cell padding 4h/6v, icon 24,
+  gap 4, label font 12 on two reserved lines, ~1px row separation) mapped to
+  sana tokens (`s4`/`s6` new, `s4` gap, `font12W700Primary`, row spacing
+  `bw1`, column spacing `s8`, `aspect80` cells, 4px under the header); column
+  count stays 4 per the developer's earlier choice (old app used 3). The
+  circled-icon frame and skeleton parity are unchanged. Analyze clean,
+  126/126.
 - Developer review of tasks 3–5 (constants): JSON keys collected into
   `AzkarCategoryKeys`/`AzkarItemKeys`/`ReadingSettingsKeys` under
   `data/constants/`; font-size step range/default moved to
@@ -175,17 +258,94 @@
   `.agents/standards/` and in the canonical template at
   `D:/flutter_workspace/flutter_Projects/f/playbook/template/.agents/standards/`
   (identical placement; uncommitted in both repos, rides the next sana commit).
+- Developer review round 3 (2026-12-16): the cell label is now a one-line
+  `AppMarqueeText` (long labels marquee, short ones stay static, reduce-motion
+  ellipsizes) with a one-line reserved label box; the section options icon
+  always renders (never a skeleton); the app title was removed from the home;
+  the clothes category is renamed `أذكار الثوب` / `الثوب` in `categories.json`.
+  Icon sourcing: the old app's icons come from `solar_icons_flutter ^1.0.0`
+  and `flutter_islamic_icons ^1.0.2` (both verified on pub.dev; the latter's
+  `<3.0.0` SDK bound is language-versioned and resolves under Dart 3). Their
+  adoption plus the release-size measurement is paused until the developer
+  returns: baseline release AAB of the current sana build is 52.655 MB. The
+  full old icon catalog and final icon choices are left for that round.
+- Icon packages adopted (2026-12-16, developer asked for the old app's
+  adhkar icons): `solar_icons_flutter ^1.0.0` + `flutter_islamic_icons
+  ^1.0.2` added; `AppIcons` now mirrors the old app (Solar bold/outline for
+  UI icons, Flutter Islamic icons for adhkar categories: sunrise for the
+  combined morning/evening, tasbih hand after prayer, moon sleep, alarm
+  waking up, mosque, hanger clothes, sajadah prayer supplications).
+  Measured on real release AABs (52.655 -> 53.576 MB): +0.966 MB on the
+  file, essentially all delivered; ~0.92 MB is Solar font families the
+  icon tree-shaker does not shrink (four unused families plus the full
+  Outline font stay bundled) while actually-used glyphs are only ~3.4 KB
+  (Bold 2.9 KB + Islamic 2.5 KB). Same cost the old app pays. Also added a
+  widget test proving the card scrolls internally with 20 categories.
+  Analyze clean, 128/128.
+- Developer review of the presentation structure (2026-12-16): the section is
+  a widget used by the home, not a routed view, so
+  `presentation/views/adhkar_section_view.dart` moved into
+  `presentation/widgets/adhkar_home_section/` and everything used with it is
+  grouped there and renamed with an `AdhkarHome*` prefix:
+  `adhkar_home_section.dart` (`AdhkarHomeSection`),
+  `adhkar_home_category_card.dart`, `adhkar_home_add_category_card.dart`,
+  `adhkar_home_cell_shell.dart`; its test moved to the matching test folder.
+  Empty `views/` folders removed. Analyze clean, 128/128.
+- Developer review of the section structure (2026-12-16): the two near-identical
+  cell widgets merged into one `AdhkarHomeGridCell` (a category card, or the
+  trailing add cell when `category` is null) in a single file
+  (`adhkar_home_add_category_card.dart` and `adhkar_home_category_card.dart`
+  deleted); the hand-built row/divider loop replaced by a plain `GridView`
+  (4 columns, fixed `mainAxisExtent` from the cell content height, 1px gaps
+  over a divider-colored background to keep the separators, slots rounded up
+  to full rows). The bordered surface and skeleton parity are unchanged.
+  Analyze clean, 128/128.
+- Developer review of the cell shell (2026-12-16): `AdhkarHomeCellShell` deleted
+  (over-general: padding + icon + gap + a widget label with a hand-reserved
+  label box). `AdhkarHomeGridCell` now renders icon and marquee label itself;
+  the label sits in an `Expanded` and takes the remaining cell space, and the
+  single `mainAxisExtent` (padding + icon + gap + one scaled label line) is
+  computed once in the section. Analyze clean, 128/128.
+- Skeleton approach unified on the old app's way (2026-12-16, developer
+  confirmed `skeletonizer`): `AppSkeleton` now wraps `Skeletonizer` (shimmer
+  colors/duration from `AppShimmerTheme` + tokens, solid bone under
+  reduce-motion), and the adhkar cell has no skeleton mode at all — the
+  loading state renders the real cell with fake data inside `AppSkeleton`.
+  `AppSkeletonBox` deleted (no manual placeholder boxes anymore). Standards
+  updated in this repo and in the canonical template: the skeleton rule now
+  requires the real widget + `AppSkeleton`, plus a new press-feedback rule
+  (fade via `AppPressable`, never an ink splash). Release AAB measured
+  53.870 -> 53.943 MB (+0.073 MB). Analyze clean, 128/128.
+- Developer review of the section file size (2026-12-16): split by
+  responsibility. The bordered card surface became the reusable core
+  `AppCard` (`core/widgets/app_card.dart`, with its own tests) for any card
+  in the app, and the bounded category grid moved to its own
+  `AdhkarHomeGrid` widget (`adhkar_home_grid.dart`); `AdhkarHomeSection`
+  now only holds the state switch, the header, and the header+card
+  composition. Analyze clean, 130/130.
+- State previews for review (2026-12-16): a temporary golden generator
+  (`test/preview/adhkar_states_preview_test.dart`, real Cairo/Solar fonts
+  loaded) writes PNGs to `screenshots/adhkar/`; the loading state is
+  generated first (`loading_state.png`). Delete the generator once the
+  developer finishes reviewing states.
+- Paused by the developer (2026-12-16): commit the current work, then wait for
+  them before the icon-package adoption and the remaining plan-p1 tasks.
+  Correction: the first checkpoint commit included all uncommitted work by
+  mistake; it was undone (local, unpushed, nothing lost) and redone as
+  `38781e2` with exactly the developer-selected files only. Everything else
+  (including the `الثوب` rename in `categories.json`) stays uncommitted for
+  review, so that checkpoint alone does not build.
 
 ## In progress
-- Plan-p1 tasks 1-2 (audio + volume spikes) implemented; the C1 device check gates
-  tasks 3-5. Ask-first decision outstanding: notification package + shared service
+- Nothing running: paused at the developer's request after a checkpoint
+  commit. Ask-first decisions outstanding: icon packages adoption (measure
+  against the 52.655 MB baseline), notification package + shared service
   approach (P4).
 
 ## Next
-- After C1 passes: plan-p1 tasks 3-5 (domain, data, settings storage), then 6-13 per
-  `plan-p1.md`, with format/analyze/tests per task and checkpoints C2/C3.
-- The spike screen, spike route, and temporary home entry are removed when the reader
-  lands (tasks 6/10) and composed properly at integration.
+- On the developer's return: adopt the old app's icon set (solar + islamic
+  icons), measure the release delta against the baseline, then continue
+  plan-p1 tasks (home/reader/settings views and wiring) per `plan-p1.md`.
 
 ## Open questions
 - G-01…G-06 in `discovery.md` (slug, Out list, verifier name, phase order, Goal wording).

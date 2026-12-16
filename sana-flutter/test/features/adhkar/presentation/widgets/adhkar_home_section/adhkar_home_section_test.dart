@@ -12,9 +12,9 @@ import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
 import 'package:sana/features/adhkar/domain/repositories/adhkar_repository.dart';
 import 'package:sana/features/adhkar/presentation/cubits/categories/categories_cubit.dart';
-import 'package:sana/features/adhkar/presentation/views/adhkar_section_view.dart';
+import 'package:sana/features/adhkar/presentation/widgets/adhkar_home_section/adhkar_home_section.dart';
 
-import '../../../../helpers/pump_app.dart';
+import '../../../../../helpers/pump_app.dart';
 
 const _sleep = AzkarCategory(
   key: 'sleep',
@@ -67,7 +67,7 @@ void main() {
       tester,
       BlocProvider<CategoriesCubit>(
         create: (_) => CategoriesCubit(repository)..load(),
-        child: AdhkarSectionView(
+        child: AdhkarHomeSection(
           onCategoryTap: tapped.add,
           onAddCategoryTap: () => addCalls++,
           onOptionsPressed: () => optionsCalls++,
@@ -118,10 +118,7 @@ void main() {
     final scrollable = tester.state<ScrollableState>(find.byType(Scrollable));
     expect(scrollable.position.maxScrollExtent, greaterThan(0));
 
-    await tester.drag(
-      find.byType(SingleChildScrollView),
-      const Offset(0, -200),
-    );
+    await tester.drag(find.byType(GridView), const Offset(0, -200));
     await tester.pump();
 
     expect(scrollable.position.pixels, greaterThan(0));
@@ -167,5 +164,7 @@ void main() {
     await pumpSection(tester);
 
     expect(find.text('لا توجد فئات أذكار متاحة حاليًا'), findsOneWidget);
+    // The empty state offers creating the first category.
+    expect(find.text('إضافة ذكر'), findsOneWidget);
   });
 }

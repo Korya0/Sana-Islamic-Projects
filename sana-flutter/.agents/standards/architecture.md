@@ -80,6 +80,7 @@ Abstract repository contracts plus flavors (dev/staging/prod) selected through c
 - [ ] All states modeled: loading, empty, error, offline, content
 - [ ] No cross-feature imports; `core` imports no feature
 - [ ] No meaningful string/number literals in data/domain: JSON/channel keys collected in `*_keys.dart` / `StorageKeys`; ranges and defaults in token constants
+- [ ] Loading skeleton reuses the real widget's layout and dimensions; static chrome (headers, known titles/labels) renders real — only data-bound parts become placeholders
 - [ ] Decisions logged in `docs/decisions.md`
 
 Verify: reviewer checks import direction, that no widget touches data classes or `sl`, and `isClosed` after awaits.

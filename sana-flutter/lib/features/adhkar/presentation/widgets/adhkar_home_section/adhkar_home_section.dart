@@ -1,0 +1,154 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sana/core/theme/app_spacing.dart';
+import 'package:sana/core/theme/app_theme.dart';
+import 'package:sana/core/theme/icons/app_icons.dart';
+import 'package:sana/core/utils/extensions/context_extensions.dart';
+import 'package:sana/core/widgets/app_card.dart';
+import 'package:sana/core/widgets/app_gap.dart';
+import 'package:sana/core/widgets/app_section_header.dart';
+import 'package:sana/core/widgets/controls/app_pressable.dart';
+import 'package:sana/core/widgets/states/app_state_content.dart';
+import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
+import 'package:sana/features/adhkar/presentation/cubits/categories/categories_cubit.dart';
+import 'package:sana/features/adhkar/presentation/cubits/categories/categories_state.dart';
+import 'package:sana/features/adhkar/presentation/widgets/adhkar_home_section/adhkar_home_grid.dart';
+
+/// Adhkar section for the main home (spec Part 1): section header with
+/// the options action above the categories card. Loading starts above
+/// this widget (`CategoriesCubit..load()` in the route builder); taps
+/// are reported through callbacks for the router to wire.
+class AdhkarHomeSection extends StatelessWidget {
+  const AdhkarHomeSection({
+    required this.onCategoryTap,
+    required this.onAddCategoryTap,
+    required this.onOptionsPressed,
+    super.key,
+  });
+
+  final ValueChanged<AzkarCategory> onCategoryTap;
+  final VoidCallback onAddCategoryTap;
+  final VoidCallback onOptionsPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<CategoriesCubit, CategoriesState>(
+      buildWhen: (previous, current) =>
+          previous.runtimeType != current.runtimeType,
+      builder: (context, state) => switch (state) {
+        CategoriesInitial() || CategoriesLoading() => _CategoriesContent(
+          categories: const [],
+          onCategoryTap: (_) {},
+          onAddCategoryTap: () {},
+          onOptionsPressed: onOptionsPressed,
+          isSkeleton: true,
+        ),
+        CategoriesFailed(:final failure) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _SectionHeader(onOptionsPressed: onOptionsPressed),
+            const AppGap(AppSpacing.s8),
+            AppStateContent(
+              icon: AppIcons.error,
+              iconColor: context.colors.errorText,
+              title: context.l10n.stateErrorTitle,
+              message: failure.message(context.l10n),
+              buttonLabel: context.l10n.stateRetry,
+              onPressed: () => context.read<CategoriesCubit>().load(),
+              variant: AppStateVariant.inline,
+            ),
+          ],
+        ),
+        CategoriesLoaded(:final categories) =>
+          categories.isEmpty
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _SectionHeader(onOptionsPressed: onOptionsPressed),
+                    const AppGap(AppSpacing.s8),
+                    AppStateContent(
+                      icon: AppIcons.empty,
+                      title: context.l10n.adhkarEmptyCategories,
+                      buttonLabel: context.l10n.adhkarAddCategory,
+                      onPressed: onAddCategoryTap,
+                      variant: AppStateVariant.inline,
+                    ),
+                  ],
+                )
+              : _CategoriesContent(
+                  categories: categories,
+                  onCategoryTap: onCategoryTap,
+                  onAddCategoryTap: onAddCategoryTap,
+                  onOptionsPressed: onOptionsPressed,
+                ),
+      },
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.onOptionsPressed});
+
+  final VoidCallback onOptionsPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppSectionHeader(
+      title: context.l10n.adhkarSectionTitle,
+      trailing: Semantics(
+        label: context.l10n.adhkarOptions,
+        button: true,
+        child: AppPressable(
+          onPressed: onOptionsPressed,
+          child: Icon(
+            AppIcons.more,
+            size: AppSpacing.icon24,
+            color: context.colors.iconBrand,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CategoriesContent extends StatelessWidget {
+  const _CategoriesContent({
+    required this.categories,
+    required this.onCategoryTap,
+    required this.onAddCategoryTap,
+    required this.onOptionsPressed,
+    this.isSkeleton = false,
+  });
+
+  final List<AzkarCategory> categories;
+  final ValueChanged<AzkarCategory> onCategoryTap;
+  final VoidCallback onAddCategoryTap;
+  final VoidCallback onOptionsPressed;
+  final bool isSkeleton;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _SectionHeader(onOptionsPressed: onOptionsPressed),
+        const AppGap(AppSpacing.s8),
+        AppCard(
+          // The grid draws its own separators; the card only adds its
+          // frame padding around it.
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.s6,
+            vertical: AppSpacing.s2,
+          ),
+          child: AdhkarHomeGrid(
+            categories: categories,
+            onCategoryTap: onCategoryTap,
+            onAddCategoryTap: onAddCategoryTap,
+            isSkeleton: isSkeleton,
+          ),
+        ),
+      ],
+    );
+  }
+}
