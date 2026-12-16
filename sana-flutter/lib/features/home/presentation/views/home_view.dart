@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
-
 import 'package:sana/core/theme/app_spacing.dart';
-import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 
-// Placeholder home. The TEMP widget showcase that used to live here was
-// removed 2026-12-16; the real home composition lands with integration.
+// Main home scaffold: feature sections composed by the router. The
+// tasbeeh card (phase 2) joins above the adhkar section here.
 class HomeView extends StatelessWidget {
-  const HomeView({super.key});
+  const HomeView({required this.adhkarSection, super.key});
+
+  /// Adhkar section composed by the app router (no cross-feature import).
+  final Widget adhkarSection;
 
   @override
   Widget build(BuildContext context) {
@@ -19,10 +20,7 @@ class HomeView extends StatelessWidget {
           AppSpacing.s16,
           context.screenBottom,
         ),
-        child: Text(
-          context.l10n.appTitle,
-          style: AppTextStyles.font16W700Brand(context),
-        ),
+        child: adhkarSection,
       ),
     );
   }
