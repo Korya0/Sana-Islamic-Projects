@@ -407,15 +407,40 @@
   `/adhkar` route and temporary home entry are obsolete since the section
   lives inside the home. 5 bridge tests + 3 settings-cubit tests; analyze
   clean, 172/172, debug APK builds. Not committed yet.
+- Committed the wiring as `1d17079` (2026-12-16, developer asked) and ran
+  task 13 on the developer's device (SM A226B, Android 13):
+  `integration_test/adhkar_reading_test.dart` with the real app bootstrap
+  and a recording fake audio player registered in GetIt. Three flows pass
+  3/3: counting the sleep category to completion auto-closes the reader
+  back to the home; changing the font step in the reader sheet survives
+  leaving and reopening (a fresh cubit reads Hive back, slider at max);
+  audio play starts the playlist, the second tap pauses, and manual
+  navigation stops it. The integration test file is not committed yet.
+- Device-review round (2026-12-16): haptics ported from the old app
+  (`HapticFeedback.vibrate()` per count, double vibrate 200 ms apart on
+  completion; `ReaderHapticKind` is now `count/completion`); manual
+  navigation clears the playing state so the pause icon cannot stick;
+  volume-button counting now defaults OFF (developer decision; spec line
+  125 still says default on and needs the developer's own edit);
+  `ReadingSettingsModel` fallbacks derive from `ReadingSettings.defaults()`;
+  the counter ring mirrors the old app (56 ring, 4 px stroke, faint
+  fingerprint cue, brand number, 32 check circle; new tokens `icon56`,
+  `icon32`, `bw4`, `opacity40`, `font24W700Brand`, `AppIcons.checkCircle`);
+  the copy and audio actions moved from the card top into the reading bar
+  beside the counter; 7 glued basmala line breaks fixed in the bundled JSON
+  (`after_prayer` 2, `morning_evening` 2, `sleep` 3) after scanning all 13
+  occurrences (the rest are text starts or non-Quranic phrases); JSON
+  validated and the diff is only `\n` insertions. Analyze clean, 173/173.
 
 ## In progress
-- Task 12 done in the working tree (not committed yet). Next: task 13
-  (integration test) → checkpoint C2. Ask-first decision outstanding:
-  notification package + shared service approach (P4).
+- Task 13 done and passing on the device (integration test file not
+  committed yet). P1 is code-complete: next is checkpoint C2 (developer
+  runs the app) then the fresh-context code review. Ask-first decision
+  outstanding: notification package + shared service approach (P4).
 
 ## Next
-- Task 13 (integration test) then checkpoint C2 on the developer's device
-  per `plan-p1.md`.
+- Checkpoint C2 on the developer's device, then the independent code
+  review of the P1 branch before closing the phase.
 
 ## Open questions
 - G-01…G-06 in `discovery.md` (slug, Out list, verifier name, phase order, Goal wording).

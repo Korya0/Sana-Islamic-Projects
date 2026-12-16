@@ -18,15 +18,15 @@ class ReadingSettings {
   const ReadingSettings.defaults()
     : fontSizeStep = AppSpacing.adhkarFontSizeStepDefault,
       hapticsEnabled = true,
-      volumeCountingEnabled = true;
+      volumeCountingEnabled = false;
 
   /// Reader font-size preset index, within the [AppSpacing] step range.
   final int fontSizeStep;
 
   final bool hapticsEnabled;
 
-  /// Hardware volume-button counting. Defaults to on (first open on
-  /// Android); an explicit opt-out is kept across restarts.
+  /// Hardware volume-button counting. Off by default; the user turns it on
+  /// and that choice is kept across restarts.
   final bool volumeCountingEnabled;
 
   ReadingSettings copyWith({

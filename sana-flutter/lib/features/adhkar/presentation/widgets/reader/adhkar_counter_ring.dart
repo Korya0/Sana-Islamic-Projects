@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
@@ -9,13 +10,14 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/animations/app_animated_value.dart';
 import 'package:sana/core/widgets/animations/app_cross_fade.dart';
 
-/// Circular counter for the reader pill: shows the remaining repetitions in
-/// a progress ring, or a check when the item is complete.
+/// Circular counter for the reader pill (mirrors the old app's ring): the
+/// remaining repetitions in a progress ring over a faint fingerprint cue,
+/// or a check circle when the item is complete.
 class AdhkarCounterRing extends StatelessWidget {
   const AdhkarCounterRing({
     required this.count,
     required this.target,
-    this.dimension = AppSpacing.icon40,
+    this.dimension = AppSpacing.icon56,
     super.key,
   });
 
@@ -38,27 +40,42 @@ class AdhkarCounterRing extends StatelessWidget {
             trackColor: context.colors.dividerColor,
             progressColor: context.colors.iconNeutral,
           ),
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.s6),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: AppCrossFade(
-                  child: isComplete
-                      ? Icon(
-                          AppIcons.check,
-                          key: const ValueKey('adhkar_counter_done'),
-                          size: AppSpacing.icon16,
-                          color: context.colors.iconNeutral,
-                        )
-                      : Text(
-                          '$remaining',
-                          key: ValueKey<int>(remaining),
-                          style: AppTextStyles.font14W700Primary(context),
-                        ),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              // Touch cue — decorative only, never intercepts taps.
+              IgnorePointer(
+                child: ExcludeSemantics(
+                  child: Icon(
+                    AppIcons.fingerprint,
+                    size: dimension,
+                    color: context.colors.iconNeutral.withValues(
+                      alpha: AppConstants.opacity40,
+                    ),
+                  ),
                 ),
               ),
-            ),
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.s8),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: AppCrossFade(
+                    child: isComplete
+                        ? Icon(
+                            AppIcons.checkCircle,
+                            key: const ValueKey('adhkar_counter_done'),
+                            size: AppSpacing.icon32,
+                            color: context.colors.iconPrimary,
+                          )
+                        : Text(
+                            '$remaining',
+                            key: ValueKey<int>(remaining),
+                            style: AppTextStyles.font24W700Brand(context),
+                          ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -83,13 +100,13 @@ class _RingPainter extends CustomPainter {
     final radius = size.shortestSide / 2 - AppSpacing.bw2;
     final track = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = AppSpacing.bw2
+      ..strokeWidth = AppSpacing.bw4
       ..color = trackColor;
     canvas.drawCircle(center, radius, track);
     if (progress <= 0) return;
     final arc = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = AppSpacing.bw2
+      ..strokeWidth = AppSpacing.bw4
       ..strokeCap = StrokeCap.round
       ..color = progressColor;
     canvas.drawArc(

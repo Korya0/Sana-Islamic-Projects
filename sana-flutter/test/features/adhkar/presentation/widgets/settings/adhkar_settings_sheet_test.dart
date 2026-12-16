@@ -70,7 +70,8 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('adhkar_volume_toggle')));
     await tester.pumpAndSettle();
 
-    expect(changes.single.volumeCountingEnabled, isFalse);
+    // Off by default: the first tap turns it on.
+    expect(changes.single.volumeCountingEnabled, isTrue);
   });
 
   testWidgets('volume counting is disabled off Android with an explanation', (

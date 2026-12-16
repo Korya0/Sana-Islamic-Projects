@@ -46,15 +46,15 @@ void main() {
     expect(restored, written);
   });
 
-  test('explicit volume opt-out is kept across restarts', () async {
+  test('explicit volume opt-in is kept across restarts', () async {
     final storage = InMemoryLocalStorage();
     await AdhkarSettingsRepositoryImpl(storage).writeSettings(
-      const ReadingSettings.defaults().copyWith(volumeCountingEnabled: false),
+      const ReadingSettings.defaults().copyWith(volumeCountingEnabled: true),
     );
 
     final restored = await AdhkarSettingsRepositoryImpl(storage).readSettings();
 
-    expect(restored.volumeCountingEnabled, isFalse);
+    expect(restored.volumeCountingEnabled, isTrue);
   });
 
   test('corrupt payload falls back to defaults and is preserved', () async {

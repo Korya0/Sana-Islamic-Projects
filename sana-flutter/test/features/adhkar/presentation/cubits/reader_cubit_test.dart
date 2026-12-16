@@ -37,6 +37,13 @@ const _items = [
   AzkarItem(id: 3, text: 'ثالث', targetCount: 3),
 ];
 
+// Volume counting defaults off; tests that exercise it opt in.
+const _countingSettings = ReadingSettings(
+  fontSizeStep: 2,
+  hapticsEnabled: true,
+  volumeCountingEnabled: true,
+);
+
 void main() {
   final hapticKinds = <ReaderHapticKind>[];
 
@@ -145,7 +152,7 @@ void main() {
     expect(state.counts, [1, 0, 0]);
     expect(state.currentCount, 1);
     expect(state.needsExitConfirmation, isTrue);
-    expect(hapticKinds, [ReaderHapticKind.light]);
+    expect(hapticKinds, [ReaderHapticKind.count]);
   });
 
   test('completing an item jumps to the first incomplete', () async {
@@ -161,7 +168,7 @@ void main() {
     expect(state.counts, [2, 0, 0]);
     expect(state.currentIndex, 1);
     expect(state.completedItems, 1);
-    expect(hapticKinds, contains(ReaderHapticKind.medium));
+    expect(hapticKinds, contains(ReaderHapticKind.completion));
     // Jump by completion is not manual navigation: audio keeps playing.
     expect(audio.stopCalls, 1); // only the stop issued by load()
   });
@@ -182,7 +189,7 @@ void main() {
     expect(state.isComplete, isTrue);
     expect(state.completionSignal, 1);
     expect(state.needsExitConfirmation, isFalse);
-    expect(hapticKinds, contains(ReaderHapticKind.heavy));
+    expect(hapticKinds, contains(ReaderHapticKind.completion));
   });
 
   test('decrement floors at zero', () async {
@@ -239,7 +246,7 @@ void main() {
   });
 
   test('volume up counts the first incomplete item', () async {
-    final cubit = makeCubit();
+    final cubit = makeCubit(initialSettings: _countingSettings);
     addTearDown(cubit.close);
     await load(cubit);
 
@@ -255,7 +262,7 @@ void main() {
   });
 
   test('volume down decrements the current item, floored at zero', () async {
-    final cubit = makeCubit();
+    final cubit = makeCubit(initialSettings: _countingSettings);
     addTearDown(cubit.close);
     await load(cubit);
 
@@ -442,6 +449,20 @@ void main() {
       expect(audio.playCalls.last.startIndex, 1);
     });
 
+    test('manual navigation clears the playing state', () async {
+      final cubit = makeCubit(items: audioItems);
+      addTearDown(cubit.close);
+      await load(cubit);
+      audio.emitPlaying(true);
+      await flush();
+      expect((cubit.state as ReaderLoaded).isPlaying, isTrue);
+
+      cubit.next();
+      await flush();
+
+      expect((cubit.state as ReaderLoaded).isPlaying, isFalse);
+    });
+
     test('togglePlayback is a no-op when no audio remains', () async {
       final cubit = makeCubit(
         items: const [
@@ -466,7 +487,7 @@ void main() {
 
   group('volume interception', () {
     test('load enables interception when the setting is on', () async {
-      final cubit = makeCubit();
+      final cubit = makeCubit(initialSettings: _countingSettings);
       addTearDown(cubit.close);
 
       await load(cubit);
@@ -492,7 +513,7 @@ void main() {
     test(
       'hiding the counter disables interception until shown again',
       () async {
-        final cubit = makeCubit();
+        final cubit = makeCubit(initialSettings: _countingSettings);
         addTearDown(cubit.close);
         await load(cubit);
 
@@ -506,7 +527,7 @@ void main() {
     test(
       'turning the setting off through updateSettings disables interception',
       () async {
-        final cubit = makeCubit();
+        final cubit = makeCubit(initialSettings: _countingSettings);
         addTearDown(cubit.close);
         await load(cubit);
 
@@ -521,7 +542,7 @@ void main() {
     );
 
     test('close disables interception', () async {
-      final cubit = makeCubit();
+      final cubit = makeCubit(initialSettings: _countingSettings);
       await load(cubit);
 
       await cubit.close();

@@ -38,6 +38,7 @@ abstract final class AppConstants {
   static const double aspect68 = 0.68;
   static const double aspect80 = 0.8;
   static const double pressOpacity06 = 0.6;
+  static const double opacity40 = 0.4;
   static const double skeletonBar72 = 0.72;
   static const double rows25 = 2.5;
 

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart'
     show HapticFeedback, MissingPluginException;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
@@ -15,8 +16,10 @@ import 'package:sana/features/adhkar/domain/services/volume_buttons_service.dart
 import 'package:sana/features/adhkar/domain/services/volume_direction.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_state.dart';
 
-/// Kind of haptic feedback the reader requests while counting.
-enum ReaderHapticKind { light, medium, heavy }
+/// Kind of haptic feedback the reader requests while counting: a strong
+/// pulse per count and a double strong pulse when an item completes
+/// (the old app's proven pattern).
+enum ReaderHapticKind { count, completion }
 
 /// Performs haptic feedback. Injectable so cubit tests fake it instead
 /// of going through platform channels; defaults to [HapticFeedback].
@@ -146,7 +149,7 @@ class ReaderCubit extends Cubit<ReaderState> {
     }
     if (current.counts[current.currentIndex] == 0) return;
     final counts = [...current.counts]..[current.currentIndex] = 0;
-    _hapticLight(current.settings);
+    _hapticCount(current.settings);
     emit(current.copyWith(counts: counts));
   }
 
@@ -199,9 +202,10 @@ class ReaderCubit extends Cubit<ReaderState> {
       current.items.length - 1,
     );
     if (target == current.currentIndex) return;
-    // Manual card navigation stops playback, like leaving (Part 6).
+    // Manual card navigation stops playback, like leaving (Part 6); the
+    // card's control must reflect that instead of a stuck pause icon.
     unawaited(_stopAudio());
-    emit(current.copyWith(currentIndex: target));
+    emit(current.copyWith(currentIndex: target, isPlaying: false));
   }
 
   void _onVolumeDirection(VolumeDirection direction) {
@@ -228,16 +232,15 @@ class ReaderCubit extends Cubit<ReaderState> {
 
     final counts = [...current.counts];
     counts[index]++;
-    _hapticLight(current.settings);
+    _hapticCount(current.settings);
 
     var currentIndex = current.currentIndex;
     var completionSignal = current.completionSignal;
     if (counts[index] >= item.targetCount) {
-      _hapticMedium(current.settings);
+      _hapticCompletion(current.settings);
       final firstIncomplete = _firstIncompleteIndex(current, counts);
       if (firstIncomplete == -1) {
         completionSignal++;
-        _hapticHeavy(current.settings);
       } else {
         currentIndex = firstIncomplete;
       }
@@ -256,7 +259,7 @@ class ReaderCubit extends Cubit<ReaderState> {
     if (current.counts[index] == 0) return;
     final counts = [...current.counts];
     counts[index]--;
-    _hapticLight(current.settings);
+    _hapticCount(current.settings);
     emit(current.copyWith(counts: counts));
   }
 
@@ -267,14 +270,11 @@ class ReaderCubit extends Cubit<ReaderState> {
     return -1;
   }
 
-  void _hapticLight(ReadingSettings settings) =>
-      unawaited(_haptic(ReaderHapticKind.light, settings));
+  void _hapticCount(ReadingSettings settings) =>
+      unawaited(_haptic(ReaderHapticKind.count, settings));
 
-  void _hapticMedium(ReadingSettings settings) =>
-      unawaited(_haptic(ReaderHapticKind.medium, settings));
-
-  void _hapticHeavy(ReadingSettings settings) =>
-      unawaited(_haptic(ReaderHapticKind.heavy, settings));
+  void _hapticCompletion(ReadingSettings settings) =>
+      unawaited(_haptic(ReaderHapticKind.completion, settings));
 
   Future<void> _haptic(ReaderHapticKind kind, ReadingSettings settings) async {
     if (!settings.hapticsEnabled) return;
@@ -287,11 +287,14 @@ class ReaderCubit extends Cubit<ReaderState> {
   }
 
   static Future<void> _systemHaptics(ReaderHapticKind kind) async {
-    await switch (kind) {
-      ReaderHapticKind.light => HapticFeedback.lightImpact(),
-      ReaderHapticKind.medium => HapticFeedback.mediumImpact(),
-      ReaderHapticKind.heavy => HapticFeedback.heavyImpact(),
-    };
+    switch (kind) {
+      case ReaderHapticKind.count:
+        await HapticFeedback.vibrate();
+      case ReaderHapticKind.completion:
+        await HapticFeedback.vibrate();
+        await Future<void>.delayed(AppDurations.ms200);
+        await HapticFeedback.vibrate();
+    }
   }
 
   Future<void> _stopAudio() async {

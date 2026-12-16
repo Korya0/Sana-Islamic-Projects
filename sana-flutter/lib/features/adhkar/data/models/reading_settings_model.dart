@@ -23,6 +23,7 @@ class ReadingSettingsModel extends ReadingSettings {
   }
 
   factory ReadingSettingsModel.fromJson(Map<String, dynamic> json) {
+    const defaults = ReadingSettings.defaults();
     final step = json[ReadingSettingsKeys.fontSizeStepField];
     final haptics = json[ReadingSettingsKeys.hapticsEnabledField];
     final volume = json[ReadingSettingsKeys.volumeCountingEnabledField];
@@ -32,9 +33,11 @@ class ReadingSettingsModel extends ReadingSettings {
               AppSpacing.adhkarFontSizeStepMin,
               AppSpacing.adhkarFontSizeStepMax,
             )
-          : AppSpacing.adhkarFontSizeStepDefault,
-      hapticsEnabled: haptics is bool ? haptics : true,
-      volumeCountingEnabled: volume is bool ? volume : true,
+          : defaults.fontSizeStep,
+      hapticsEnabled: haptics is bool ? haptics : defaults.hapticsEnabled,
+      volumeCountingEnabled: volume is bool
+          ? volume
+          : defaults.volumeCountingEnabled,
     );
   }
 

@@ -8,8 +8,9 @@ import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_counter_ring.dart';
 
-/// Bottom bar of the reader (spec Part 1): the counting hint beside one
-/// outlined pill holding the circular counter, decrement, and reset.
+/// Bottom bar of the reader (spec Part 1): the outlined counter pill
+/// (circular counter, decrement, reset) on one side and the copy and audio
+/// actions on the other.
 class AdhkarReaderActionsBar extends StatelessWidget {
   const AdhkarReaderActionsBar({
     required this.count,
@@ -17,6 +18,10 @@ class AdhkarReaderActionsBar extends StatelessWidget {
     required this.onIncrement,
     required this.onDecrement,
     required this.onReset,
+    this.hasAudio = false,
+    this.isPlaying = false,
+    this.onCopyPressed,
+    this.onPlaybackPressed,
     super.key,
   });
 
@@ -25,60 +30,81 @@ class AdhkarReaderActionsBar extends StatelessWidget {
   final VoidCallback onIncrement;
   final VoidCallback onDecrement;
   final VoidCallback onReset;
+  final bool hasAudio;
+  final bool isPlaying;
+  final VoidCallback? onCopyPressed;
+  final VoidCallback? onPlaybackPressed;
 
   @override
   Widget build(BuildContext context) {
     final canAdjust = count > 0;
     final canIncrement = count < target;
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.s8,
-          vertical: AppSpacing.s4,
-        ),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppRadius.r24),
-          border: Border.all(
-            width: AppSpacing.bw1,
-            color: context.colors.dividerColor,
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.s8,
+            vertical: AppSpacing.s4,
           ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Semantics(
-              label: context.l10n.adhkarCounterHint,
-              value: context.l10n.adhkarRemainingCount(
-                (target - count).clamp(0, AppSpacing.adhkarCountCap),
-                target,
-              ),
-              child: AppPressable(
-                key: const ValueKey('adhkar_counter_tap'),
-                onPressed: canIncrement ? onIncrement : null,
-                child: SizedBox.square(
-                  dimension: AppConstants.tap48,
-                  child: Center(
-                    child: AdhkarCounterRing(count: count, target: target),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.r24),
+            border: Border.all(
+              width: AppSpacing.bw1,
+              color: context.colors.dividerColor,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Semantics(
+                label: context.l10n.adhkarCounterHint,
+                value: context.l10n.adhkarRemainingCount(
+                  (target - count).clamp(0, AppSpacing.adhkarCountCap),
+                  target,
+                ),
+                child: AppPressable(
+                  key: const ValueKey('adhkar_counter_tap'),
+                  onPressed: canIncrement ? onIncrement : null,
+                  child: SizedBox.square(
+                    dimension: AppSpacing.icon56,
+                    child: Center(
+                      child: AdhkarCounterRing(count: count, target: target),
+                    ),
                   ),
                 ),
               ),
-            ),
-            _AdjustButton(
-              key: const ValueKey('adhkar_decrement'),
-              icon: AppIcons.minus,
-              label: context.l10n.adhkarDecrementOne,
-              onPressed: canAdjust ? onDecrement : null,
-            ),
-            _AdjustButton(
-              key: const ValueKey('adhkar_reset'),
-              icon: AppIcons.refresh,
-              label: context.l10n.adhkarResetCounter,
-              onPressed: canAdjust ? onReset : null,
-            ),
-          ],
+              _AdjustButton(
+                key: const ValueKey('adhkar_decrement'),
+                icon: AppIcons.minus,
+                label: context.l10n.adhkarDecrementOne,
+                onPressed: canAdjust ? onDecrement : null,
+              ),
+              _AdjustButton(
+                key: const ValueKey('adhkar_reset'),
+                icon: AppIcons.refresh,
+                label: context.l10n.adhkarResetCounter,
+                onPressed: canAdjust ? onReset : null,
+              ),
+            ],
+          ),
         ),
-      ),
+        const Spacer(),
+        _ActionButton(
+          key: const ValueKey('adhkar_copy_chip'),
+          icon: AppIcons.copy,
+          semanticLabel: context.l10n.adhkarCopy,
+          onPressed: onCopyPressed,
+        ),
+        if (hasAudio)
+          _ActionButton(
+            key: const ValueKey('adhkar_playback_chip'),
+            icon: isPlaying ? AppIcons.pause : AppIcons.play,
+            semanticLabel: isPlaying
+                ? context.l10n.adhkarPauseAudio
+                : context.l10n.adhkarPlayAudio,
+            onPressed: onPlaybackPressed,
+          ),
+      ],
     );
   }
 }
@@ -109,6 +135,38 @@ class _AdjustButton extends StatelessWidget {
             color: onPressed == null
                 ? context.colors.iconDisabled
                 : context.colors.iconNeutral,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ActionButton extends StatelessWidget {
+  const _ActionButton({
+    required this.icon,
+    required this.semanticLabel,
+    this.onPressed,
+    super.key,
+  });
+
+  final IconData icon;
+  final String semanticLabel;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: semanticLabel,
+      button: true,
+      child: AppPressable(
+        onPressed: onPressed,
+        child: SizedBox.square(
+          dimension: AppConstants.tap48,
+          child: Icon(
+            icon,
+            size: AppSpacing.icon20,
+            color: context.colors.iconNeutral,
           ),
         ),
       ),

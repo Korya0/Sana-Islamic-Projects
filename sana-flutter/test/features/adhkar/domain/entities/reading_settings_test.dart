@@ -4,12 +4,12 @@ import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
 
 void main() {
-  test('defaults: middle font step, haptics and volume counting on', () {
+  test('defaults: middle font step, haptics on, volume counting off', () {
     const settings = ReadingSettings.defaults();
 
     expect(settings.fontSizeStep, AppSpacing.adhkarFontSizeStepDefault);
     expect(settings.hapticsEnabled, isTrue);
-    expect(settings.volumeCountingEnabled, isTrue);
+    expect(settings.volumeCountingEnabled, isFalse);
   });
 
   test('copyWith changes only the given fields', () {
