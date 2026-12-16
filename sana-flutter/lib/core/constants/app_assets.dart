@@ -6,10 +6,10 @@ abstract final class AppAssets {
   static const String logoDark = 'assets/svgs/logo_dark.svg';
 
   // Audio
-  static const String salawatNabi1 = 'assets/audio/salawat_nabi_1.mp3';
-  static const String salawatNabi2 = 'assets/audio/salawat_nabi_2.mp3';
-  static const String salawatNabi3 = 'assets/audio/salawat_nabi_3.mp3';
-  static const String salawatNabi4 = 'assets/audio/salawat_nabi_4.mp3';
+  static const String salawatNabi1 = 'assets/audio/salawat_nabi/salawat_nabi_1.mp3';
+  static const String salawatNabi2 = 'assets/audio/salawat_nabi/salawat_nabi_2.mp3';
+  static const String salawatNabi3 = 'assets/audio/salawat_nabi/salawat_nabi_3.mp3';
+  static const String salawatNabi4 = 'assets/audio/salawat_nabi/salawat_nabi_4.mp3';
 
   // Azkar JSON (category files load dynamically as azkarDir + slug)
   static const String azkarDir = 'assets/json/azkar/';

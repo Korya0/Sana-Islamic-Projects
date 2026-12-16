@@ -54,6 +54,8 @@ flutter:
     - assets/images/
     - assets/svgs/
     - assets/audio/
+    - assets/audio/azkar/
+    - assets/audio/salawat_nabi/
     - assets/json/
     - assets/json/azkar/
 
