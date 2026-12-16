@@ -18,7 +18,7 @@ Feature folder: `lib/features/adhkar/` (feature-first clean architecture, copyin
 
 | ID | Phase | Spec lines covered | Depends on | Parallel-safe with | Plan file | Status |
 |---|---|---|---|---|---|---|
-| P1 | Reading + shared settings + audio: bundled categories/reader, session counter, copy, font-size/haptics/volume settings, per-item audio playback | Parts 1, 5 (settings/volume/haptics), 6, 7 | — | — | `plan-p1.md` | in progress — tasks 1-5 done, reader cubit next |
+| P1 | Reading + shared settings + audio: bundled categories/reader, session counter, copy, font-size/haptics/volume settings, per-item audio playback | Parts 1, 5 (settings/volume/haptics), 6, 7 | — | — | `plan-p1.md` | in progress — tasks 1-8 done, home cubit/view next |
 | P2 | Tasbeeh: home card, counter screen, presets/items, persisted counts | Part 2 | P1 (reading card, counter pill, settings) | — | `plan-p2.md` | not planned |
 | P3 | Custom azkar: custom categories, built-in overrides/restore, full-screen zikr form, reorder | Part 3 | P1 (categories resolution, reader) | — | `plan-p3.md` | not planned |
 | P4 | Reminders: any category eligible (max 5, morning/evening two schedules), form, permissions states, schedule consistency | Part 4 | P1, P3 (custom categories; delete/restore interactions) | — | `plan-p4.md` | not planned |

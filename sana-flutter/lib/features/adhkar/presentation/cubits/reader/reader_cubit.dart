@@ -1,0 +1,227 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart'
+    show HapticFeedback, MissingPluginException;
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:sana/core/error/result.dart';
+import 'package:sana/core/theme/app_spacing.dart';
+import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
+import 'package:sana/features/adhkar/domain/repositories/adhkar_repository.dart';
+import 'package:sana/features/adhkar/domain/repositories/adhkar_settings_repository.dart';
+import 'package:sana/features/adhkar/domain/services/adhkar_audio_player.dart';
+import 'package:sana/features/adhkar/domain/services/volume_buttons_service.dart';
+import 'package:sana/features/adhkar/domain/services/volume_direction.dart';
+import 'package:sana/features/adhkar/presentation/cubits/reader/reader_state.dart';
+
+/// Kind of haptic feedback the reader requests while counting.
+enum ReaderHapticKind { light, medium, heavy }
+
+/// Performs haptic feedback. Injectable so cubit tests fake it instead
+/// of going through platform channels; defaults to [HapticFeedback].
+typedef ReaderHapticFeedback = Future<void> Function(ReaderHapticKind kind);
+
+/// Reading session logic (spec Parts 1, 5, 6): session-only counters,
+/// navigation to the first incomplete item, exit-confirmation and
+/// completion signals, haptics, and volume-button counting hooks.
+/// Audio itself is owned by [AdhkarAudioPlayer] (task 6); this cubit only
+/// stops it on manual navigation, load, and close.
+class ReaderCubit extends Cubit<ReaderState> {
+  ReaderCubit({
+    required this._repository,
+    required this._settingsRepository,
+    required this._audioPlayer,
+    this._hapticFeedback,
+    VolumeButtonsService? volumeButtons,
+  }) : super(const ReaderInitial()) {
+    _volumeSubscription = volumeButtons?.events.listen(_onVolumeDirection);
+  }
+
+  final AdhkarRepository _repository;
+  final AdhkarSettingsRepository _settingsRepository;
+  final AdhkarAudioPlayer _audioPlayer;
+  final ReaderHapticFeedback? _hapticFeedback;
+  StreamSubscription<VolumeDirection>? _volumeSubscription;
+
+  Future<void> load(String categoryKey) async {
+    emit(const ReaderLoading());
+    await _stopAudio();
+    final settings = await _settingsRepository.readSettings();
+    final result = await _repository.getItems(categoryKey);
+    if (isClosed) return;
+    switch (result) {
+      case Success(:final value):
+        emit(
+          ReaderLoaded(
+            items: value,
+            counts: List<int>.filled(value.length, 0),
+            currentIndex: 0,
+            settings: settings,
+          ),
+        );
+      case FailureResult(:final failure):
+        emit(ReaderFailed(failure));
+    }
+  }
+
+  /// Persists [settings] and applies them to the live session. On failure
+  /// the current state is kept and the [Result] is returned for the view.
+  Future<Result<void>> updateSettings(ReadingSettings settings) async {
+    final result = await _settingsRepository.writeSettings(settings);
+    if (isClosed) return result;
+    final current = state;
+    if (result is Success<void> && current is ReaderLoaded) {
+      emit(current.copyWith(settings: settings));
+    }
+    return result;
+  }
+
+  void increment() {
+    final current = state;
+    if (isClosed || current is! ReaderLoaded) return;
+    _incrementAt(current, current.currentIndex);
+  }
+
+  void decrement() {
+    final current = state;
+    if (isClosed || current is! ReaderLoaded) return;
+    _decrementAt(current, current.currentIndex);
+  }
+
+  void resetCurrent() {
+    final current = state;
+    if (isClosed || current is! ReaderLoaded || current.items.isEmpty) {
+      return;
+    }
+    if (current.counts[current.currentIndex] == 0) return;
+    final counts = [...current.counts]..[current.currentIndex] = 0;
+    _hapticLight(current.settings);
+    emit(current.copyWith(counts: counts));
+  }
+
+  void next() => _navigate(1);
+
+  void previous() => _navigate(-1);
+
+  void _navigate(int delta) {
+    final current = state;
+    if (isClosed || current is! ReaderLoaded || current.items.isEmpty) {
+      return;
+    }
+    final target = (current.currentIndex + delta).clamp(
+      0,
+      current.items.length - 1,
+    );
+    if (target == current.currentIndex) return;
+    // Manual card navigation stops playback, like leaving (Part 6).
+    unawaited(_stopAudio());
+    emit(current.copyWith(currentIndex: target));
+  }
+
+  void _onVolumeDirection(VolumeDirection direction) {
+    final current = state;
+    if (isClosed || current is! ReaderLoaded) return;
+    if (!current.settings.volumeCountingEnabled) return;
+    switch (direction) {
+      case VolumeDirection.up:
+        final firstIncomplete = current.firstIncompleteIndex;
+        _incrementAt(
+          current,
+          firstIncomplete == -1 ? current.currentIndex : firstIncomplete,
+        );
+      case VolumeDirection.down:
+        _decrementAt(current, current.currentIndex);
+    }
+  }
+
+  void _incrementAt(ReaderLoaded current, int index) {
+    if (index < 0 || index >= current.items.length) return;
+    final item = current.items[index];
+    if (current.counts[index] >= item.targetCount) return;
+    if (current.counts[index] >= AppSpacing.adhkarCountCap) return;
+
+    final counts = [...current.counts];
+    counts[index]++;
+    _hapticLight(current.settings);
+
+    var currentIndex = current.currentIndex;
+    var completionSignal = current.completionSignal;
+    if (counts[index] >= item.targetCount) {
+      _hapticMedium(current.settings);
+      final firstIncomplete = _firstIncompleteIndex(current, counts);
+      if (firstIncomplete == -1) {
+        completionSignal++;
+        _hapticHeavy(current.settings);
+      } else {
+        currentIndex = firstIncomplete;
+      }
+    }
+    emit(
+      current.copyWith(
+        counts: counts,
+        currentIndex: currentIndex,
+        completionSignal: completionSignal,
+      ),
+    );
+  }
+
+  void _decrementAt(ReaderLoaded current, int index) {
+    if (index < 0 || index >= current.items.length) return;
+    if (current.counts[index] == 0) return;
+    final counts = [...current.counts];
+    counts[index]--;
+    _hapticLight(current.settings);
+    emit(current.copyWith(counts: counts));
+  }
+
+  int _firstIncompleteIndex(ReaderLoaded current, List<int> counts) {
+    for (var i = 0; i < current.items.length; i++) {
+      if (counts[i] < current.items[i].targetCount) return i;
+    }
+    return -1;
+  }
+
+  void _hapticLight(ReadingSettings settings) =>
+      unawaited(_haptic(ReaderHapticKind.light, settings));
+
+  void _hapticMedium(ReadingSettings settings) =>
+      unawaited(_haptic(ReaderHapticKind.medium, settings));
+
+  void _hapticHeavy(ReadingSettings settings) =>
+      unawaited(_haptic(ReaderHapticKind.heavy, settings));
+
+  Future<void> _haptic(ReaderHapticKind kind, ReadingSettings settings) async {
+    if (!settings.hapticsEnabled) return;
+    try {
+      await (_hapticFeedback ?? _systemHaptics)(kind);
+    } on MissingPluginException {
+      // Platform without haptics (e.g. desktop/web debug runs).
+      return;
+    }
+  }
+
+  static Future<void> _systemHaptics(ReaderHapticKind kind) async {
+    await switch (kind) {
+      ReaderHapticKind.light => HapticFeedback.lightImpact(),
+      ReaderHapticKind.medium => HapticFeedback.mediumImpact(),
+      ReaderHapticKind.heavy => HapticFeedback.heavyImpact(),
+    };
+  }
+
+  Future<void> _stopAudio() async {
+    try {
+      await _audioPlayer.stop();
+    } on Object {
+      // Best effort: stopping already-finished playback must not break
+      // navigation, loading, or closing.
+      return;
+    }
+  }
+
+  @override
+  Future<void> close() async {
+    await _volumeSubscription?.cancel();
+    await _stopAudio();
+    return super.close();
+  }
+}

@@ -36,6 +36,9 @@ abstract final class AppSpacing {
   static const int adhkarFontSizeStepMin = 0;
   static const int adhkarFontSizeStepMax = 4;
   static const int adhkarFontSizeStepDefault = 2;
+
+  // Adhkar counter cap (spec Part 5: counts are capped at 9999)
+  static const int adhkarCountCap = 9999;
 }
 
 abstract final class AppRadius {

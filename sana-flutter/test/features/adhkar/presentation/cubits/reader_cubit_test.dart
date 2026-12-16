@@ -1,0 +1,377 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:sana/core/error/failure.dart';
+import 'package:sana/core/error/result.dart';
+import 'package:sana/features/adhkar/data/repositories/fake_adhkar_repository.dart';
+import 'package:sana/features/adhkar/data/repositories/fake_adhkar_settings_repository.dart';
+import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
+import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
+import 'package:sana/features/adhkar/domain/services/adhkar_audio_player.dart';
+import 'package:sana/features/adhkar/domain/services/volume_buttons_service.dart';
+import 'package:sana/features/adhkar/domain/services/volume_direction.dart';
+import 'package:sana/features/adhkar/presentation/cubits/reader/reader_cubit.dart';
+import 'package:sana/features/adhkar/presentation/cubits/reader/reader_state.dart';
+
+final class _FakeAudioPlayer implements AdhkarAudioPlayer {
+  final StreamController<int?> _indexController =
+      StreamController<int?>.broadcast();
+  final StreamController<bool> _playingController =
+      StreamController<bool>.broadcast();
+
+  int stopCalls = 0;
+
+  @override
+  Future<void> playItems(List<String> assetPaths, {int startIndex = 0}) async {}
+
+  @override
+  Future<void> pause() async {}
+
+  @override
+  Future<void> resume() async {}
+
+  @override
+  Future<void> stop() async => stopCalls++;
+
+  @override
+  Stream<int?> get currentIndexStream => _indexController.stream;
+
+  @override
+  Stream<bool> get playingStream => _playingController.stream;
+
+  @override
+  Future<void> dispose() async {
+    await _indexController.close();
+    await _playingController.close();
+  }
+}
+
+final class _FakeVolumeButtons implements VolumeButtonsService {
+  final StreamController<VolumeDirection> controller =
+      StreamController<VolumeDirection>.broadcast();
+
+  @override
+  Stream<VolumeDirection> get events => controller.stream;
+
+  @override
+  Future<void> setEnabled(bool enabled) async {}
+
+  @override
+  Future<void> dispose() => controller.close();
+}
+
+const _items = [
+  AzkarItem(id: 1, text: 'أول', targetCount: 2),
+  AzkarItem(id: 2, text: 'ثانٍ', targetCount: 1),
+  AzkarItem(id: 3, text: 'ثالث', targetCount: 3),
+];
+
+void main() {
+  final hapticKinds = <ReaderHapticKind>[];
+
+  late _FakeAudioPlayer audio;
+  late _FakeVolumeButtons volume;
+
+  setUp(() {
+    hapticKinds.clear();
+    audio = _FakeAudioPlayer();
+    volume = _FakeVolumeButtons();
+  });
+
+  tearDown(() async {
+    await audio.dispose();
+    await volume.dispose();
+  });
+
+  ReaderCubit makeCubit({
+    List<AzkarItem> items = _items,
+    Failure? itemsFailure,
+    ReadingSettings? initialSettings,
+    FakeAdhkarSettingsRepository? settings,
+  }) {
+    return ReaderCubit(
+      repository: FakeAdhkarRepository(
+        itemsByKey: {'test': items},
+        itemsFailure: itemsFailure,
+      ),
+      settingsRepository:
+          settings ??
+          FakeAdhkarSettingsRepository(
+            initialSettings:
+                initialSettings ?? const ReadingSettings.defaults(),
+          ),
+      audioPlayer: audio,
+      hapticFeedback: (kind) async => hapticKinds.add(kind),
+      volumeButtons: volume,
+    );
+  }
+
+  Future<ReaderLoaded> load(ReaderCubit cubit) async {
+    await cubit.load('test');
+    return cubit.state as ReaderLoaded;
+  }
+
+  Future<void> flush() async {
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
+  }
+
+  test('load success emits counts at zero with repo settings', () async {
+    final cubit = makeCubit(
+      initialSettings: const ReadingSettings(
+        fontSizeStep: 3,
+        hapticsEnabled: true,
+        volumeCountingEnabled: true,
+      ),
+    );
+    addTearDown(cubit.close);
+
+    final state = await load(cubit);
+
+    expect(state.items, _items);
+    expect(state.counts, [0, 0, 0]);
+    expect(state.currentIndex, 0);
+    expect(state.settings.fontSizeStep, 3);
+    expect(state.completedItems, 0);
+    expect(state.needsExitConfirmation, isFalse);
+  });
+
+  test('load failure emits ReaderFailed', () async {
+    final cubit = makeCubit(itemsFailure: const UnknownFailure());
+    addTearDown(cubit.close);
+
+    await cubit.load('test');
+
+    expect(cubit.state, isA<ReaderFailed>());
+    expect((cubit.state as ReaderFailed).failure, isA<UnknownFailure>());
+  });
+
+  test('load with no items yields an empty loaded state', () async {
+    final cubit = makeCubit(items: const []);
+    addTearDown(cubit.close);
+
+    final state = await load(cubit);
+
+    expect(state.totalItems, 0);
+    expect(state.currentItem, isNull);
+    expect(state.isComplete, isFalse);
+    expect(state.needsExitConfirmation, isFalse);
+  });
+
+  test('increment counts the current item with a light haptic', () async {
+    final cubit = makeCubit();
+    addTearDown(cubit.close);
+    await load(cubit);
+
+    cubit.increment();
+    await flush();
+
+    final state = cubit.state as ReaderLoaded;
+    expect(state.counts, [1, 0, 0]);
+    expect(state.currentCount, 1);
+    expect(state.needsExitConfirmation, isTrue);
+    expect(hapticKinds, [ReaderHapticKind.light]);
+  });
+
+  test('completing an item jumps to the first incomplete', () async {
+    final cubit = makeCubit();
+    addTearDown(cubit.close);
+    await load(cubit);
+
+    cubit.increment();
+    cubit.increment();
+    await flush();
+
+    final state = cubit.state as ReaderLoaded;
+    expect(state.counts, [2, 0, 0]);
+    expect(state.currentIndex, 1);
+    expect(state.completedItems, 1);
+    expect(hapticKinds, contains(ReaderHapticKind.medium));
+    // Jump by completion is not manual navigation: audio keeps playing.
+    expect(audio.stopCalls, 1); // only the stop issued by load()
+  });
+
+  test('completing everything signals completion exactly once', () async {
+    final cubit = makeCubit(
+      items: const [AzkarItem(id: 1, text: 'أول', targetCount: 1)],
+    );
+    addTearDown(cubit.close);
+    await load(cubit);
+
+    cubit.increment();
+    await flush();
+    cubit.increment();
+    await flush();
+
+    final state = cubit.state as ReaderLoaded;
+    expect(state.isComplete, isTrue);
+    expect(state.completionSignal, 1);
+    expect(state.needsExitConfirmation, isFalse);
+    expect(hapticKinds, contains(ReaderHapticKind.heavy));
+  });
+
+  test('decrement floors at zero', () async {
+    final cubit = makeCubit();
+    addTearDown(cubit.close);
+    await load(cubit);
+
+    cubit.decrement(); // already zero: stays zero
+    cubit.increment();
+    cubit.decrement();
+    cubit.decrement(); // floors at zero again
+
+    final state = cubit.state as ReaderLoaded;
+    expect(state.counts, [0, 0, 0]);
+  });
+
+  test('reset clears only the current item', () async {
+    final cubit = makeCubit(
+      items: const [
+        AzkarItem(id: 1, text: 'أول', targetCount: 3),
+        AzkarItem(id: 2, text: 'ثانٍ', targetCount: 3),
+        AzkarItem(id: 3, text: 'ثالث', targetCount: 3),
+      ],
+    );
+    addTearDown(cubit.close);
+    await load(cubit);
+
+    cubit.increment();
+    cubit.increment();
+    cubit.next();
+    cubit.increment();
+    cubit.increment();
+    cubit.resetCurrent();
+
+    final state = cubit.state as ReaderLoaded;
+    expect(state.counts, [2, 0, 0]);
+  });
+
+  test('manual navigation clamps and stops audio', () async {
+    final cubit = makeCubit();
+    addTearDown(cubit.close);
+    await load(cubit);
+    final stopsAfterLoad = audio.stopCalls;
+
+    cubit.previous();
+    expect((cubit.state as ReaderLoaded).currentIndex, 0);
+    cubit.next();
+    cubit.next();
+    cubit.next();
+
+    final state = cubit.state as ReaderLoaded;
+    expect(state.currentIndex, 2);
+    expect(audio.stopCalls, stopsAfterLoad + 2);
+  });
+
+  test('volume up counts the first incomplete item', () async {
+    final cubit = makeCubit();
+    addTearDown(cubit.close);
+    await load(cubit);
+
+    cubit.increment();
+    cubit.increment(); // completes item 1, lands on item 2
+    cubit.previous(); // manual: back to completed item 1
+    volume.controller.add(VolumeDirection.up);
+    await flush();
+
+    final state = cubit.state as ReaderLoaded;
+    expect(state.counts, [2, 1, 0]);
+    expect(state.currentIndex, 2);
+  });
+
+  test('volume down decrements the current item, floored at zero', () async {
+    final cubit = makeCubit();
+    addTearDown(cubit.close);
+    await load(cubit);
+
+    cubit.increment();
+    volume.controller.add(VolumeDirection.down);
+    await flush();
+    volume.controller.add(VolumeDirection.down);
+    await flush();
+
+    expect((cubit.state as ReaderLoaded).counts, [0, 0, 0]);
+  });
+
+  test('volume counting is ignored when the setting is off', () async {
+    final cubit = makeCubit(
+      initialSettings: const ReadingSettings(
+        fontSizeStep: 2,
+        hapticsEnabled: true,
+        volumeCountingEnabled: false,
+      ),
+    );
+    addTearDown(cubit.close);
+    await load(cubit);
+
+    volume.controller.add(VolumeDirection.up);
+    await flush();
+
+    expect((cubit.state as ReaderLoaded).counts, [0, 0, 0]);
+  });
+
+  test('haptics off means no feedback calls', () async {
+    final cubit = makeCubit(
+      initialSettings: const ReadingSettings(
+        fontSizeStep: 2,
+        hapticsEnabled: false,
+        volumeCountingEnabled: true,
+      ),
+    );
+    addTearDown(cubit.close);
+    await load(cubit);
+
+    cubit.increment();
+    await flush();
+
+    expect((cubit.state as ReaderLoaded).counts, [1, 0, 0]);
+    expect(hapticKinds, isEmpty);
+  });
+
+  test('updateSettings persists and applies on success', () async {
+    final settings = FakeAdhkarSettingsRepository();
+    final cubit = makeCubit(settings: settings);
+    addTearDown(cubit.close);
+    await load(cubit);
+
+    final updated = const ReadingSettings.defaults().copyWith(
+      fontSizeStep: 4,
+      hapticsEnabled: false,
+    );
+    final result = await cubit.updateSettings(updated);
+
+    expect(result, isA<Success<void>>());
+    expect(settings.lastWritten, updated);
+    expect((cubit.state as ReaderLoaded).settings, updated);
+  });
+
+  test('updateSettings keeps state when writing fails', () async {
+    final settings = FakeAdhkarSettingsRepository(
+      writeFailure: const UnknownFailure(),
+    );
+    final cubit = makeCubit(settings: settings);
+    addTearDown(cubit.close);
+    final loaded = await load(cubit);
+
+    final result = await cubit.updateSettings(
+      const ReadingSettings.defaults().copyWith(fontSizeStep: 0),
+    );
+
+    expect(result, isA<FailureResult<void>>());
+    expect((cubit.state as ReaderLoaded).settings, loaded.settings);
+  });
+
+  test('close stops audio and unsubscribes volume', () async {
+    final cubit = makeCubit();
+    await load(cubit);
+    final stopsBeforeClose = audio.stopCalls;
+
+    await cubit.close();
+    volume.controller.add(VolumeDirection.up);
+    await flush();
+
+    expect(audio.stopCalls, greaterThan(stopsBeforeClose));
+    expect(cubit.isClosed, isTrue);
+  });
+}

@@ -150,6 +150,15 @@
   18 files) at the developer's request; verified standalone in a temporary
   worktree (analyze clean, 72/72). Tasks 3–5 above remain uncommitted in the
   working tree for their own commit.
+- Committed tasks 3–5 as `ddefadd` (32 files) and verified it standalone in a
+  temp worktree (analyze clean, 100/100). Task 8 implemented (2026-12-16):
+  `ReaderCubit` + sealed states — session-only counters capped at
+  `AppSpacing.adhkarCountCap`, jump to first incomplete on completion,
+  completion signaled once, exit-confirmation getter, manual navigation stops
+  audio, volume up counts first incomplete / down decrements current (both
+  gated by settings), injectable haptics (light/medium/heavy), settings updates
+  persisted through the cubit. 16 new tests; analyze clean, 116/116 overall.
+  Next: task 9 categories home cubit/view.
 - Developer review of tasks 3–5 (constants): JSON keys collected into
   `AzkarCategoryKeys`/`AzkarItemKeys`/`ReadingSettingsKeys` under
   `data/constants/`; font-size step range/default moved to
