@@ -1,0 +1,171 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:sana/core/error/failure.dart';
+import 'package:sana/core/error/result.dart';
+import 'package:sana/core/theme/icons/app_icons.dart';
+import 'package:sana/core/widgets/app_skeleton.dart';
+import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
+import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
+import 'package:sana/features/adhkar/domain/repositories/adhkar_repository.dart';
+import 'package:sana/features/adhkar/presentation/cubits/categories/categories_cubit.dart';
+import 'package:sana/features/adhkar/presentation/views/adhkar_section_view.dart';
+
+import '../../../../helpers/pump_app.dart';
+
+const _sleep = AzkarCategory(
+  key: 'sleep',
+  title: 'أذكار النوم',
+  cardTitle: 'النوم',
+);
+const _mosque = AzkarCategory(
+  key: 'mosque',
+  title: 'أذكار المسجد',
+  cardTitle: 'المسجد',
+);
+
+final class _StubRepository implements AdhkarRepository {
+  List<AzkarCategory> categories = const [_sleep, _mosque];
+  Failure? failure;
+  Completer<void>? gate;
+  int attempts = 0;
+
+  @override
+  Future<Result<List<AzkarCategory>>> getCategories() async {
+    attempts++;
+    final currentGate = gate;
+    if (currentGate != null) await currentGate.future;
+    final currentFailure = failure;
+    if (currentFailure != null) return FailureResult(currentFailure);
+    return Success(categories);
+  }
+
+  @override
+  Future<Result<List<AzkarItem>>> getItems(String categoryKey) async {
+    return const Success([]);
+  }
+}
+
+void main() {
+  late _StubRepository repository;
+  late List<AzkarCategory> tapped;
+  late int optionsCalls;
+  late int addCalls;
+
+  setUp(() {
+    repository = _StubRepository();
+    tapped = [];
+    optionsCalls = 0;
+    addCalls = 0;
+  });
+
+  Future<void> pumpSection(WidgetTester tester, {bool settle = true}) {
+    return pumpApp(
+      tester,
+      BlocProvider<CategoriesCubit>(
+        create: (_) => CategoriesCubit(repository)..load(),
+        child: AdhkarSectionView(
+          onCategoryTap: tapped.add,
+          onAddCategoryTap: () => addCalls++,
+          onOptionsPressed: () => optionsCalls++,
+        ),
+      ),
+      settle: settle,
+    );
+  }
+
+  testWidgets('shows the loading skeleton before data arrives', (tester) async {
+    repository.gate = Completer<void>();
+
+    await pumpSection(tester, settle: false);
+
+    expect(find.byType(AppSkeleton), findsOneWidget);
+    // Static chrome renders for real; only data-bound content is held back.
+    expect(find.text('الأذكار'), findsOneWidget);
+    expect(find.byIcon(AppIcons.more), findsOneWidget);
+    repository.gate!.complete();
+  });
+
+  testWidgets('loaded grid shows cards and reports taps', (tester) async {
+    await pumpSection(tester);
+
+    expect(find.text('الأذكار'), findsOneWidget);
+    expect(find.text('النوم'), findsOneWidget);
+    expect(find.text('المسجد'), findsOneWidget);
+    expect(find.text('إضافة ذكر'), findsOneWidget);
+
+    await tester.tap(find.text('المسجد'));
+    await tester.pump();
+
+    expect(tapped.map((category) => category.key), ['mosque']);
+  });
+
+  testWidgets('many categories scroll inside the card', (tester) async {
+    repository.categories = List.generate(
+      20,
+      (index) => AzkarCategory(
+        key: 'category_$index',
+        title: 'فئة $index',
+        cardTitle: 'فئة $index',
+      ),
+    );
+
+    await pumpSection(tester);
+
+    final scrollable = tester.state<ScrollableState>(find.byType(Scrollable));
+    expect(scrollable.position.maxScrollExtent, greaterThan(0));
+
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -200),
+    );
+    await tester.pump();
+
+    expect(scrollable.position.pixels, greaterThan(0));
+  });
+
+  testWidgets('add-category cell reports its tap', (tester) async {
+    await pumpSection(tester);
+
+    await tester.tap(find.text('إضافة ذكر'));
+    await tester.pump();
+
+    expect(addCalls, 1);
+  });
+
+  testWidgets('options action in the section header fires', (tester) async {
+    await pumpSection(tester);
+
+    await tester.tap(find.byIcon(AppIcons.more));
+    await tester.pump();
+
+    expect(optionsCalls, 1);
+  });
+
+  testWidgets('failure shows error state and retry reloads', (tester) async {
+    repository.failure = const UnknownFailure();
+
+    await pumpSection(tester);
+
+    expect(find.text('حدث خطأ'), findsOneWidget);
+    expect(find.text('حدث خطأ غير متوقع'), findsOneWidget);
+
+    repository.failure = null;
+    await tester.tap(find.text('حاول مرة أخرى'));
+    await tester.pumpAndSettle();
+
+    expect(repository.attempts, 2);
+    expect(find.text('النوم'), findsOneWidget);
+  });
+
+  testWidgets('empty categories show the empty state', (tester) async {
+    repository.categories = const [];
+
+    await pumpSection(tester);
+
+    expect(find.text('لا توجد فئات أذكار متاحة حاليًا'), findsOneWidget);
+  });
+}

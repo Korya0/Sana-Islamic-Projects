@@ -30,6 +30,8 @@ dependencies:
 
   # UI
   toastification: ^3.2.2
+  solar_icons_flutter: ^1.0.0
+  flutter_islamic_icons: ^1.0.2
 
   # Logging
   logger: ^2.8.0

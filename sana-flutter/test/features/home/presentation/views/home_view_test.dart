@@ -5,18 +5,24 @@ import 'package:sana/features/home/presentation/views/home_view.dart';
 
 import '../../../../helpers/pump_app.dart';
 
-// Placeholder home renders its localized title in light and dark.
+// Main home renders the composed adhkar section in light and dark.
 void main() {
-  testWidgets('shows app title in light', (tester) async {
-    await pumpApp(tester, const HomeView());
+  const section = SizedBox(key: Key('adhkarSection'), height: 10);
+
+  testWidgets('shows the composed section in light', (tester) async {
+    await pumpApp(tester, const HomeView(adhkarSection: section));
 
     expect(find.byType(HomeView), findsOneWidget);
-    expect(find.text('سَـنَـا'), findsOneWidget);
+    expect(find.byKey(const Key('adhkarSection')), findsOneWidget);
   });
 
-  testWidgets('shows app title in dark', (tester) async {
-    await pumpApp(tester, const HomeView(), brightness: Brightness.dark);
+  testWidgets('shows the composed section in dark', (tester) async {
+    await pumpApp(
+      tester,
+      const HomeView(adhkarSection: section),
+      brightness: Brightness.dark,
+    );
 
-    expect(find.text('سَـنَـا'), findsOneWidget);
+    expect(find.byKey(const Key('adhkarSection')), findsOneWidget);
   });
 }

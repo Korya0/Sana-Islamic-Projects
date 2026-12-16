@@ -4,6 +4,9 @@ import 'package:sana/app.dart';
 import 'package:sana/core/cubit/theme/theme_cubit.dart';
 import 'package:sana/core/di/service_locator.dart';
 import 'package:sana/core/services/storage/local_storage.dart';
+import 'package:sana/features/adhkar/data/repositories/fake_adhkar_repository.dart';
+import 'package:sana/features/adhkar/domain/repositories/adhkar_repository.dart';
+import 'package:sana/features/adhkar/presentation/cubits/categories/categories_cubit.dart';
 import 'package:sana/features/home/presentation/views/home_view.dart';
 
 // Root smoke test; in-memory storage avoids Hive platform directories here.
@@ -12,7 +15,11 @@ void main() {
     if (!getIt.isRegistered<ThemeCubit>()) {
       getIt
         ..registerSingleton<LocalStorage>(InMemoryLocalStorage())
-        ..registerFactory<ThemeCubit>(() => ThemeCubit(getIt<LocalStorage>()));
+        ..registerFactory<ThemeCubit>(() => ThemeCubit(getIt<LocalStorage>()))
+        ..registerLazySingleton<AdhkarRepository>(FakeAdhkarRepository.new)
+        ..registerFactory<CategoriesCubit>(
+          () => CategoriesCubit(getIt<AdhkarRepository>()),
+        );
     }
   });
 
@@ -20,11 +27,9 @@ void main() {
 
   testWidgets('app launches to placeholder home', (tester) async {
     await tester.pumpWidget(const App());
-    // No pumpAndSettle: the temporary preview animates forever.
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
 
     expect(find.byType(HomeView), findsOneWidget);
-    expect(find.text('سَـنَـا'), findsOneWidget);
+    expect(find.text('الأذكار'), findsOneWidget);
   });
 }

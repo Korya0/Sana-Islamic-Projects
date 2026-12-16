@@ -20,6 +20,7 @@ abstract final class AppConstants {
 
   static const double sheet90 = 0.9;
   static const int max1 = 1;
+  static const int max2 = 2;
   static const double speed28 = 28;
   static const double blank10 = 0.1;
   static const double p0 = 0;
@@ -32,6 +33,13 @@ abstract final class AppConstants {
   static const double sweep80 = 0.8;
   static const double band50 = 0.5;
   static const double peak100 = 1;
+  static const double aspect85 = 0.85;
+  static const double aspect55 = 0.55;
+  static const double aspect68 = 0.68;
+  static const double aspect80 = 0.8;
+  static const double pressOpacity06 = 0.6;
+  static const double skeletonBar72 = 0.72;
+  static const double rows25 = 2.5;
 
   // Shown only if localization is unavailable (e.g. very first frame)
   static const String errorGenericFallback = 'حدث خطأ ما';
