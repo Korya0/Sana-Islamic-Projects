@@ -11,5 +11,36 @@
   "adhkarSectionTitle": "الأذكار",
   "adhkarOptions": "خيارات",
   "adhkarEmptyCategories": "لا توجد فئات أذكار متاحة حاليًا",
-  "adhkarAddCategory": "إضافة ذكر"
+  "adhkarAddCategory": "إضافة ذكر",
+  "adhkarCounterHint": "اضغط للعدّ",
+  "adhkarCopy": "نسخ",
+  "adhkarCopyError": "تعذّر نسخ الذكر",
+  "adhkarVirtue": "الفضل",
+  "adhkarReadProgress": "تم قراءة {completed} من {total}",
+  "@adhkarReadProgress": {
+    "placeholders": {
+      "completed": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "adhkarPrevious": "السابق",
+  "adhkarNext": "التالي",
+  "adhkarExitTitle": "إنهاء القراءة؟",
+  "adhkarExitMessage": "لسه فيه أذكار بدأتها ومكملتهاش. الخروج دلوقتي هيضيّع العدّ الحالي.",
+  "adhkarExitConfirm": "خروج",
+  "adhkarExitCancel": "استمرار",
+  "adhkarCompleted": "تم إتمام الأذكار",
+  "adhkarPlayAudio": "تشغيل الصوت",
+  "adhkarPauseAudio": "إيقاف الصوت",
+  "adhkarDecrementOne": "إنقاص واحد",
+  "adhkarResetCounter": "تصفير العداد",
+  "adhkarRemainingCount": "باقي {remaining} من {total}",
+  "@adhkarRemainingCount": {
+    "placeholders": {
+      "remaining": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "adhkarEmptyItems": "لا توجد أذكار في هذا القسم",
+  "adhkarBack": "رجوع"
 }

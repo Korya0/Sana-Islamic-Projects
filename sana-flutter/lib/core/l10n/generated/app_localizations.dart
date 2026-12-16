@@ -165,6 +165,120 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إضافة ذكر'**
   String get adhkarAddCategory;
+
+  /// No description provided for @adhkarCounterHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط للعدّ'**
+  String get adhkarCounterHint;
+
+  /// No description provided for @adhkarCopy.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ'**
+  String get adhkarCopy;
+
+  /// No description provided for @adhkarCopyError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر نسخ الذكر'**
+  String get adhkarCopyError;
+
+  /// No description provided for @adhkarVirtue.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفضل'**
+  String get adhkarVirtue;
+
+  /// No description provided for @adhkarReadProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم قراءة {completed} من {total}'**
+  String adhkarReadProgress(int completed, int total);
+
+  /// No description provided for @adhkarPrevious.
+  ///
+  /// In ar, this message translates to:
+  /// **'السابق'**
+  String get adhkarPrevious;
+
+  /// No description provided for @adhkarNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'التالي'**
+  String get adhkarNext;
+
+  /// No description provided for @adhkarExitTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنهاء القراءة؟'**
+  String get adhkarExitTitle;
+
+  /// No description provided for @adhkarExitMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه فيه أذكار بدأتها ومكملتهاش. الخروج دلوقتي هيضيّع العدّ الحالي.'**
+  String get adhkarExitMessage;
+
+  /// No description provided for @adhkarExitConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'خروج'**
+  String get adhkarExitConfirm;
+
+  /// No description provided for @adhkarExitCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'استمرار'**
+  String get adhkarExitCancel;
+
+  /// No description provided for @adhkarCompleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إتمام الأذكار'**
+  String get adhkarCompleted;
+
+  /// No description provided for @adhkarPlayAudio.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشغيل الصوت'**
+  String get adhkarPlayAudio;
+
+  /// No description provided for @adhkarPauseAudio.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف الصوت'**
+  String get adhkarPauseAudio;
+
+  /// No description provided for @adhkarDecrementOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنقاص واحد'**
+  String get adhkarDecrementOne;
+
+  /// No description provided for @adhkarResetCounter.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفير العداد'**
+  String get adhkarResetCounter;
+
+  /// No description provided for @adhkarRemainingCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي {remaining} من {total}'**
+  String adhkarRemainingCount(int remaining, int total);
+
+  /// No description provided for @adhkarEmptyItems.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أذكار في هذا القسم'**
+  String get adhkarEmptyItems;
+
+  /// No description provided for @adhkarBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع'**
+  String get adhkarBack;
 }
 
 class _AppLocalizationsDelegate

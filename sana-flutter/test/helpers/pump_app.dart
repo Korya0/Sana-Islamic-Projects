@@ -33,3 +33,24 @@ Future<void> pumpApp(
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
+
+// Pumps a router-driven app under the same theme, locale, and text clamp.
+Future<void> pumpRouterApp(
+  WidgetTester tester,
+  RouterConfig<Object> routerConfig, {
+  Brightness brightness = Brightness.light,
+  Locale locale = const Locale('ar'),
+}) async {
+  await tester.pumpWidget(
+    MaterialApp.router(
+      routerConfig: routerConfig,
+      theme: brightness == Brightness.dark ? AppTheme.dark() : AppTheme.light(),
+      locale: locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      scrollBehavior: const AppScrollBehavior(),
+      builder: (context, child) =>
+          context.withClampedTextScale(child ?? const SizedBox.shrink()),
+    ),
+  );
+}

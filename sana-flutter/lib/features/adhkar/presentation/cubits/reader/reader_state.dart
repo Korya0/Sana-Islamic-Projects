@@ -20,6 +20,8 @@ final class ReaderLoaded extends ReaderState {
     required this.counts,
     required this.currentIndex,
     required this.settings,
+    this.categoryTitle = '',
+    this.isPlaying = false,
     this.completionSignal = 0,
   });
 
@@ -32,6 +34,12 @@ final class ReaderLoaded extends ReaderState {
   final int currentIndex;
 
   final ReadingSettings settings;
+
+  /// Full category name shown in the header and copied text.
+  final String categoryTitle;
+
+  /// Whether the bundled audio playlist is playing right now.
+  final bool isPlaying;
 
   /// Increments by one each time normal counting completes the whole
   /// session; the view listens for it to show feedback and auto-close.
@@ -69,12 +77,16 @@ final class ReaderLoaded extends ReaderState {
     List<int>? counts,
     int? currentIndex,
     ReadingSettings? settings,
+    String? categoryTitle,
+    bool? isPlaying,
     int? completionSignal,
   }) => ReaderLoaded(
     items: items,
     counts: counts ?? this.counts,
     currentIndex: currentIndex ?? this.currentIndex,
     settings: settings ?? this.settings,
+    categoryTitle: categoryTitle ?? this.categoryTitle,
+    isPlaying: isPlaying ?? this.isPlaying,
     completionSignal: completionSignal ?? this.completionSignal,
   );
 }

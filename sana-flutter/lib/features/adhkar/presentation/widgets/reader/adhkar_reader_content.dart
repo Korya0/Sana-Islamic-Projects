@@ -1,0 +1,99 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:sana/core/router/app_navigation_extensions.dart';
+import 'package:sana/core/theme/app_spacing.dart';
+import 'package:sana/core/theme/icons/app_icons.dart';
+import 'package:sana/core/utils/clipboard_copy.dart';
+import 'package:sana/core/utils/extensions/context_extensions.dart';
+import 'package:sana/core/widgets/animations/app_cross_fade.dart';
+import 'package:sana/core/widgets/app_gap.dart';
+import 'package:sana/core/widgets/overlays/app_toast.dart';
+import 'package:sana/core/widgets/states/app_state_content.dart';
+import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
+import 'package:sana/features/adhkar/presentation/cubits/reader/reader_cubit.dart';
+import 'package:sana/features/adhkar/presentation/cubits/reader/reader_state.dart';
+import 'package:sana/features/adhkar/presentation/utils/adhkar_copy_text.dart';
+import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_actions_bar.dart';
+import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_card.dart';
+import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_progress_bar.dart';
+
+/// Loaded reader body: progress strip, the focused zikr card, and the
+/// counting bar (spec Part 1).
+class AdhkarReaderContent extends StatelessWidget {
+  const AdhkarReaderContent({required this.state, super.key});
+
+  final ReaderLoaded state;
+
+  @override
+  Widget build(BuildContext context) {
+    final item = state.currentItem;
+    if (item == null) {
+      return AppStateContent(
+        icon: AppIcons.empty,
+        title: context.l10n.adhkarEmptyItems,
+        buttonLabel: context.l10n.adhkarBack,
+        onPressed: () => context.pop(),
+        variant: AppStateVariant.inline,
+      );
+    }
+    final cubit = context.read<ReaderCubit>();
+    final fontSize =
+        AppSpacing.adhkarReadingFontSizes[state.settings.fontSizeStep];
+    return Column(
+      children: [
+        AdhkarReaderProgressBar(
+          completed: state.completedItems,
+          total: state.totalItems,
+          canGoPrevious: state.currentIndex > 0,
+          canGoNext: state.currentIndex < state.items.length - 1,
+          onPrevious: cubit.previous,
+          onNext: cubit.next,
+        ),
+        const AppGap(AppSpacing.s12),
+        Expanded(
+          child: AppCrossFade(
+            expand: true,
+            child: AdhkarReaderCard(
+              key: ValueKey<int>(item.id),
+              text: item.text,
+              virtue: item.description,
+              fontSize: fontSize,
+              hasAudio: item.audioAsset != null,
+              isPlaying: state.isPlaying,
+              onCopyPressed: () => unawaited(_copy(context, item)),
+              onPlaybackPressed: () => unawaited(cubit.togglePlayback()),
+            ),
+          ),
+        ),
+        const AppGap(AppSpacing.s12),
+        AdhkarReaderActionsBar(
+          count: state.currentCount,
+          target: item.targetCount,
+          onIncrement: cubit.increment,
+          onDecrement: cubit.decrement,
+          onReset: cubit.resetCurrent,
+        ),
+      ],
+    );
+  }
+
+  Future<void> _copy(BuildContext context, AzkarItem item) async {
+    final text = buildAdhkarCopyText(
+      categoryTitle: state.categoryTitle,
+      zikrText: item.text,
+      virtueLabel: context.l10n.adhkarVirtue,
+      virtue: item.description,
+    );
+    final copied = await copyTextToClipboard(text);
+    if (!copied && context.mounted) {
+      AppToast.show(
+        context,
+        context.l10n.adhkarCopyError,
+        type: AppToastType.error,
+      );
+    }
+  }
+}

@@ -335,17 +335,56 @@
   `38781e2` with exactly the developer-selected files only. Everything else
   (including the `الثوب` rename in `categories.json`) stays uncommitted for
   review, so that checkpoint alone does not build.
+- Committed the accumulated review work as `1830744` (2026-12-16, developer
+  asked): icon-package adoption, `AppCard`, the home-section restructure,
+  the unified skeleton, standards and plan updates. Analyze clean, 130/130
+  before the commit.
+- Task 10 implemented (2026-12-16): `AdhkarReaderView` under `views/` with
+  reader widgets in `widgets/reader/` (header with back/title/options,
+  progress strip with previous/next + read/total label over an animated
+  33-dot strip, focused card with copy chip and per-item play/pause chip,
+  virtue section under a divider, centered reading text scrolling inside
+  the card, counter pill with circular counter + decrement + reset beside
+  the hint). `ReaderCubit` gained the category-title lookup (copied text),
+  playing-state tracking from the audio stream, and `togglePlayback`
+  (play from the current card / resume / pause); font-size steps map to
+  `AppSpacing.adhkarReadingFontSizes`; new `adhkar_*` l10n keys; `AppCurves`
+  added. Exit uses `PopScope` + `AppDialog` confirmation only with started
+  incomplete progress; completion shows a toast and auto-closes. Tests:
+  +8 cubit, +2 clipboard/copy-text helpers, +15 view (tap targets, 200%
+  text scale, long-text inner scroll); analyze clean, full suite 158/158.
+  Not committed yet (commit on request).
+- Developer review of task 10 (2026-12-16): navigation in the reader now
+  goes through the project's `AppNavigationContextX` extension
+  (`context.pop` / `context.pop(result)`) instead of raw `Navigator`
+  calls (header back runs the same exit handler as the system back via
+  `PopScope`, the exit dialog buttons, completion auto-close, and the
+  empty-state back action). Hand-rolled implicit animations were
+  replaced by two new core animation widgets in
+  `core/widgets/animations/`: `AppCrossFade` (reduce-motion-aware fade
+  switcher, used by the reader card switch and the counter number) and
+  `AppAnimatedValue` (reduce-motion-aware tween builder, used by the
+  dotted strip and the counter arc). The reader view tests now run under
+  `GoRouter` (new `pumpRouterApp` helper in `test/helpers/pump_app.dart`).
+  The home section's options button also got a 48x48 tap target.
+  Analyze clean, full suite 158/158.
+- TEMP review entry added (2026-12-16, developer asked): a demo button at
+  the bottom of the home opens `/reader-demo` (bundled morning/evening
+  category, ReaderCubit built from the registered deps) so the reader can
+  be inspected on device. Clearly marked TEMP in `app_router.dart` plus a
+  TEMP `adhkarDemoReaderEntry` l10n key; deleted together with the next
+  commit (the developer says when). Debug APK builds; analyze clean;
+  158/158.
 
 ## In progress
-- Nothing running: paused at the developer's request after a checkpoint
-  commit. Ask-first decisions outstanding: icon packages adoption (measure
-  against the 52.655 MB baseline), notification package + shared service
-  approach (P4).
+- Task 10 done in the working tree (not committed yet). Next: task 11
+  (shared settings sheet). Ask-first decision outstanding: notification
+  package + shared service approach (P4).
 
 ## Next
-- On the developer's return: adopt the old app's icon set (solar + islamic
-  icons), measure the release delta against the baseline, then continue
-  plan-p1 tasks (home/reader/settings views and wiring) per `plan-p1.md`.
+- Task 11 (shared settings sheet reused by home + reader), then task 12
+  (wiring: DI, routes, ARB) and task 13 (integration test) → checkpoint C2
+  per `plan-p1.md`.
 
 ## Open questions
 - G-01…G-06 in `discovery.md` (slug, Out list, verifier name, phase order, Goal wording).

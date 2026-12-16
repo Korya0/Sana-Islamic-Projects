@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/theme/app_spacing.dart';
+import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
 import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
 import 'package:sana/features/adhkar/domain/repositories/adhkar_repository.dart';
 import 'package:sana/features/adhkar/domain/repositories/adhkar_settings_repository.dart';
@@ -35,6 +36,7 @@ class ReaderCubit extends Cubit<ReaderState> {
     VolumeButtonsService? volumeButtons,
   }) : super(const ReaderInitial()) {
     _volumeSubscription = volumeButtons?.events.listen(_onVolumeDirection);
+    _playingSubscription = _audioPlayer.playingStream.listen(_onPlayingChanged);
   }
 
   final AdhkarRepository _repository;
@@ -42,12 +44,18 @@ class ReaderCubit extends Cubit<ReaderState> {
   final AdhkarAudioPlayer _audioPlayer;
   final ReaderHapticFeedback? _hapticFeedback;
   StreamSubscription<VolumeDirection>? _volumeSubscription;
+  StreamSubscription<bool>? _playingSubscription;
+
+  /// Whether the audio playlist for this session is loaded, so toggling
+  /// resumes it instead of restarting from the current card.
+  bool _hasPlaylist = false;
 
   Future<void> load(String categoryKey) async {
     emit(const ReaderLoading());
     await _stopAudio();
     final settings = await _settingsRepository.readSettings();
     final result = await _repository.getItems(categoryKey);
+    final categoriesResult = await _repository.getCategories();
     if (isClosed) return;
     switch (result) {
       case Success(:final value):
@@ -57,11 +65,26 @@ class ReaderCubit extends Cubit<ReaderState> {
             counts: List<int>.filled(value.length, 0),
             currentIndex: 0,
             settings: settings,
+            categoryTitle: _titleOf(categoriesResult, categoryKey),
           ),
         );
       case FailureResult(:final failure):
         emit(ReaderFailed(failure));
     }
+  }
+
+  /// Full category name for the header and copied text; empty when the
+  /// categories lookup fails, since the reader itself still works.
+  String _titleOf(Result<List<AzkarCategory>> result, String categoryKey) {
+    switch (result) {
+      case Success(:final value):
+        for (final category in value) {
+          if (category.key == categoryKey) return category.title;
+        }
+      case FailureResult():
+        break;
+    }
+    return '';
   }
 
   /// Persists [settings] and applies them to the live session. On failure
@@ -102,6 +125,41 @@ class ReaderCubit extends Cubit<ReaderState> {
   void next() => _navigate(1);
 
   void previous() => _navigate(-1);
+
+  /// Play/pause for the bundled audio (spec Part 6): starts the playlist at
+  /// the current card, resumes a paused one, or pauses while playing.
+  Future<void> togglePlayback() async {
+    final current = state;
+    if (isClosed || current is! ReaderLoaded || current.items.isEmpty) return;
+    if (current.isPlaying) {
+      await _audioPlayer.pause();
+      return;
+    }
+    if (_hasPlaylist) {
+      await _audioPlayer.resume();
+      return;
+    }
+    final paths = <String>[];
+    var startIndex = -1;
+    for (var i = 0; i < current.items.length; i++) {
+      final asset = current.items[i].audioAsset;
+      if (asset == null) continue;
+      if (i >= current.currentIndex && startIndex < 0) {
+        startIndex = paths.length;
+      }
+      paths.add(asset);
+    }
+    if (paths.isEmpty || startIndex < 0) return;
+    _hasPlaylist = true;
+    await _audioPlayer.playItems(paths, startIndex: startIndex);
+  }
+
+  void _onPlayingChanged(bool isPlaying) {
+    final current = state;
+    if (isClosed || current is! ReaderLoaded) return;
+    if (current.isPlaying == isPlaying) return;
+    emit(current.copyWith(isPlaying: isPlaying));
+  }
 
   void _navigate(int delta) {
     final current = state;
@@ -209,6 +267,7 @@ class ReaderCubit extends Cubit<ReaderState> {
   }
 
   Future<void> _stopAudio() async {
+    _hasPlaylist = false;
     try {
       await _audioPlayer.stop();
     } on Object {
@@ -221,6 +280,7 @@ class ReaderCubit extends Cubit<ReaderState> {
   @override
   Future<void> close() async {
     await _volumeSubscription?.cancel();
+    await _playingSubscription?.cancel();
     await _stopAudio();
     return super.close();
   }

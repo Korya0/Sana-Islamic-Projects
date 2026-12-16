@@ -44,4 +44,66 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adhkarAddCategory => 'إضافة ذكر';
+
+  @override
+  String get adhkarCounterHint => 'اضغط للعدّ';
+
+  @override
+  String get adhkarCopy => 'نسخ';
+
+  @override
+  String get adhkarCopyError => 'تعذّر نسخ الذكر';
+
+  @override
+  String get adhkarVirtue => 'الفضل';
+
+  @override
+  String adhkarReadProgress(int completed, int total) {
+    return 'تم قراءة $completed من $total';
+  }
+
+  @override
+  String get adhkarPrevious => 'السابق';
+
+  @override
+  String get adhkarNext => 'التالي';
+
+  @override
+  String get adhkarExitTitle => 'إنهاء القراءة؟';
+
+  @override
+  String get adhkarExitMessage =>
+      'لسه فيه أذكار بدأتها ومكملتهاش. الخروج دلوقتي هيضيّع العدّ الحالي.';
+
+  @override
+  String get adhkarExitConfirm => 'خروج';
+
+  @override
+  String get adhkarExitCancel => 'استمرار';
+
+  @override
+  String get adhkarCompleted => 'تم إتمام الأذكار';
+
+  @override
+  String get adhkarPlayAudio => 'تشغيل الصوت';
+
+  @override
+  String get adhkarPauseAudio => 'إيقاف الصوت';
+
+  @override
+  String get adhkarDecrementOne => 'إنقاص واحد';
+
+  @override
+  String get adhkarResetCounter => 'تصفير العداد';
+
+  @override
+  String adhkarRemainingCount(int remaining, int total) {
+    return 'باقي $remaining من $total';
+  }
+
+  @override
+  String get adhkarEmptyItems => 'لا توجد أذكار في هذا القسم';
+
+  @override
+  String get adhkarBack => 'رجوع';
 }

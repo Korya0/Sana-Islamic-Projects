@@ -6,46 +6,15 @@ import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/features/adhkar/data/repositories/fake_adhkar_repository.dart';
 import 'package:sana/features/adhkar/data/repositories/fake_adhkar_settings_repository.dart';
+import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
 import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
-import 'package:sana/features/adhkar/domain/services/adhkar_audio_player.dart';
 import 'package:sana/features/adhkar/domain/services/volume_buttons_service.dart';
 import 'package:sana/features/adhkar/domain/services/volume_direction.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_state.dart';
 
-final class _FakeAudioPlayer implements AdhkarAudioPlayer {
-  final StreamController<int?> _indexController =
-      StreamController<int?>.broadcast();
-  final StreamController<bool> _playingController =
-      StreamController<bool>.broadcast();
-
-  int stopCalls = 0;
-
-  @override
-  Future<void> playItems(List<String> assetPaths, {int startIndex = 0}) async {}
-
-  @override
-  Future<void> pause() async {}
-
-  @override
-  Future<void> resume() async {}
-
-  @override
-  Future<void> stop() async => stopCalls++;
-
-  @override
-  Stream<int?> get currentIndexStream => _indexController.stream;
-
-  @override
-  Stream<bool> get playingStream => _playingController.stream;
-
-  @override
-  Future<void> dispose() async {
-    await _indexController.close();
-    await _playingController.close();
-  }
-}
+import '../../../../helpers/fake_adhkar_audio_player.dart';
 
 final class _FakeVolumeButtons implements VolumeButtonsService {
   final StreamController<VolumeDirection> controller =
@@ -70,12 +39,12 @@ const _items = [
 void main() {
   final hapticKinds = <ReaderHapticKind>[];
 
-  late _FakeAudioPlayer audio;
+  late FakeAdhkarAudioPlayer audio;
   late _FakeVolumeButtons volume;
 
   setUp(() {
     hapticKinds.clear();
-    audio = _FakeAudioPlayer();
+    audio = FakeAdhkarAudioPlayer();
     volume = _FakeVolumeButtons();
   });
 
@@ -89,11 +58,15 @@ void main() {
     Failure? itemsFailure,
     ReadingSettings? initialSettings,
     FakeAdhkarSettingsRepository? settings,
+    List<AzkarCategory> categories = const [],
+    Failure? categoriesFailure,
   }) {
     return ReaderCubit(
       repository: FakeAdhkarRepository(
         itemsByKey: {'test': items},
         itemsFailure: itemsFailure,
+        categories: categories,
+        categoriesFailure: categoriesFailure,
       ),
       settingsRepository:
           settings ??
@@ -373,5 +346,149 @@ void main() {
 
     expect(audio.stopCalls, greaterThan(stopsBeforeClose));
     expect(cubit.isClosed, isTrue);
+  });
+
+  group('audio playback', () {
+    const audioItems = [
+      AzkarItem(
+        id: 1,
+        text: 'أول',
+        targetCount: 2,
+        audioAsset: 'assets/audio/azkar/a.mp3',
+      ),
+      AzkarItem(id: 2, text: 'ثانٍ', targetCount: 2),
+      AzkarItem(
+        id: 3,
+        text: 'ثالث',
+        targetCount: 2,
+        audioAsset: 'assets/audio/azkar/c.mp3',
+      ),
+    ];
+
+    test('the playing stream updates the loaded state', () async {
+      final cubit = makeCubit(items: audioItems);
+      addTearDown(cubit.close);
+      await load(cubit);
+
+      audio.emitPlaying(true);
+      await flush();
+      expect((cubit.state as ReaderLoaded).isPlaying, isTrue);
+
+      audio.emitPlaying(false);
+      await flush();
+      expect((cubit.state as ReaderLoaded).isPlaying, isFalse);
+    });
+
+    test('togglePlayback plays the playlist from the current item', () async {
+      final cubit = makeCubit(items: audioItems);
+      addTearDown(cubit.close);
+      await load(cubit);
+      cubit.next(); // silent item: playback starts at the next audio one
+
+      await cubit.togglePlayback();
+
+      expect(audio.playCalls, hasLength(1));
+      expect(audio.playCalls.single.paths, [
+        'assets/audio/azkar/a.mp3',
+        'assets/audio/azkar/c.mp3',
+      ]);
+      expect(audio.playCalls.single.startIndex, 1);
+    });
+
+    test('togglePlayback pauses while audio is playing', () async {
+      final cubit = makeCubit(items: audioItems);
+      addTearDown(cubit.close);
+      await load(cubit);
+      audio.emitPlaying(true);
+      await flush();
+
+      await cubit.togglePlayback();
+
+      expect(audio.pauseCalls, 1);
+      expect(audio.playCalls, isEmpty);
+    });
+
+    test(
+      'togglePlayback resumes a paused playlist instead of restarting',
+      () async {
+        final cubit = makeCubit(items: audioItems);
+        addTearDown(cubit.close);
+        await load(cubit);
+
+        await cubit.togglePlayback(); // starts the playlist
+        audio.emitPlaying(true);
+        await flush();
+        await cubit.togglePlayback(); // pause
+        audio.emitPlaying(false);
+        await flush();
+        await cubit.togglePlayback(); // resume
+
+        expect(audio.playCalls, hasLength(1));
+        expect(audio.resumeCalls, 1);
+      },
+    );
+
+    test('manual navigation restarts playback from the new card', () async {
+      final cubit = makeCubit(items: audioItems);
+      addTearDown(cubit.close);
+      await load(cubit);
+
+      await cubit.togglePlayback();
+      cubit.next();
+      await cubit.togglePlayback();
+
+      expect(audio.playCalls, hasLength(2));
+      expect(audio.playCalls.last.startIndex, 1);
+    });
+
+    test('togglePlayback is a no-op when no audio remains', () async {
+      final cubit = makeCubit(
+        items: const [
+          AzkarItem(
+            id: 1,
+            text: 'أول',
+            targetCount: 1,
+            audioAsset: 'assets/audio/azkar/a.mp3',
+          ),
+          AzkarItem(id: 2, text: 'ثانٍ', targetCount: 1),
+        ],
+      );
+      addTearDown(cubit.close);
+      await load(cubit);
+      cubit.next();
+
+      await cubit.togglePlayback();
+
+      expect(audio.playCalls, isEmpty);
+    });
+  });
+
+  group('category title', () {
+    test('load resolves the category title for copying', () async {
+      final cubit = makeCubit(
+        categories: const [
+          AzkarCategory(
+            key: 'test',
+            title: 'أذكار الصباح',
+            cardTitle: 'الصباح',
+          ),
+        ],
+      );
+      addTearDown(cubit.close);
+
+      final state = await load(cubit);
+
+      expect(state.categoryTitle, 'أذكار الصباح');
+    });
+
+    test('load keeps an empty title when categories fail', () async {
+      final cubit = makeCubit(categoriesFailure: const UnknownFailure());
+      addTearDown(cubit.close);
+
+      final state = await load(cubit);
+
+      expect(state.categoryTitle, isEmpty);
+      expect(state.items, _items);
+    });
   });
 }

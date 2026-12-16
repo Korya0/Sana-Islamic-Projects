@@ -19,6 +19,7 @@ abstract final class AppSpacing {
   static const double f16 = 16;
   static const double f20 = 20;
   static const double f24 = 24;
+  static const double f28 = 28;
   static const double f32 = 32;
   static const double f48 = 48;
 
@@ -40,6 +41,9 @@ abstract final class AppSpacing {
   static const int adhkarFontSizeStepMin = 0;
   static const int adhkarFontSizeStepMax = 4;
   static const int adhkarFontSizeStepDefault = 2;
+
+  // Adhkar reading font size per settings step (index = step)
+  static const List<double> adhkarReadingFontSizes = [f16, f20, f24, f28, f32];
 
   // Adhkar counter cap (spec Part 5: counts are capped at 9999)
   static const int adhkarCountCap = 9999;

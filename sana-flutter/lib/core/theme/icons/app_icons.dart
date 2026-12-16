@@ -21,6 +21,7 @@ abstract final class AppIcons {
   static const IconData check = Icons.check_rounded;
   static const IconData bookmark = SolarIconsBold.bookmark;
   static const IconData play = SolarIconsBold.play;
+  static const IconData pause = SolarIconsBold.pause;
   static const IconData clock = SolarIconsBold.clockCircle;
   static const IconData edit = SolarIconsOutline.pen;
   static const IconData delete = SolarIconsBold.trashBinMinimalistic;

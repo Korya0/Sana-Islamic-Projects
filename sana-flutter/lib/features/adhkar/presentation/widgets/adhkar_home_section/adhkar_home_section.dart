@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
@@ -100,10 +101,14 @@ class _SectionHeader extends StatelessWidget {
         button: true,
         child: AppPressable(
           onPressed: onOptionsPressed,
-          child: Icon(
-            AppIcons.more,
-            size: AppSpacing.icon24,
-            color: context.colors.iconBrand,
+          child: SizedBox(
+            width: AppConstants.tap48,
+            height: AppConstants.tap48,
+            child: Icon(
+              AppIcons.more,
+              size: AppSpacing.icon24,
+              color: context.colors.iconBrand,
+            ),
           ),
         ),
       ),

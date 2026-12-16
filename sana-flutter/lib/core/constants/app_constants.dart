@@ -41,6 +41,9 @@ abstract final class AppConstants {
   static const double skeletonBar72 = 0.72;
   static const double rows25 = 2.5;
 
+  // Adhkar reader dotted progress strip
+  static const int adhkarProgressDots = 33;
+
   // Shown only if localization is unavailable (e.g. very first frame)
   static const String errorGenericFallback = 'حدث خطأ ما';
 }
