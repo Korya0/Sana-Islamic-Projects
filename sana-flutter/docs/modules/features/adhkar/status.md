@@ -375,16 +375,31 @@
   TEMP `adhkarDemoReaderEntry` l10n key; deleted together with the next
   commit (the developer says when). Debug APK builds; analyze clean;
   158/158.
+- Developer review of the reader card and counter bar (2026-12-16): copy and
+  audio controls are icon-only with no borders (audio sits beside copy),
+  the counter hint text is gone, and the counter pill (ring + decrement +
+  reset) moved to the start side. The TEMP demo entry, its route, and its
+  l10n key were removed as requested. Committed as `302c38e`
+  (feat(adhkar): add reader view and widgets (P1 task 10)).
+- Task 11 implemented (2026-12-16): `AdhkarSettingsSheet` in
+  `presentation/widgets/settings/` — presentational with local live state
+  and settled changes reported through `onChanged`: haptics toggle,
+  volume-counting toggle (disabled with an explanation off Android),
+  font-size slider over the five steps with a live preview at the reading
+  size. The reader's options action opens it in the shared
+  `AppBottomSheet` and persists each change through
+  `ReaderCubit.updateSettings` (a failed save shows an error toast). Home
+  entry wiring rides task 12 (the home has no settings cubit yet).
+  5 sheet tests + 1 reader entry test; analyze clean, 164/164.
 
 ## In progress
-- Task 10 done in the working tree (not committed yet). Next: task 11
-  (shared settings sheet). Ask-first decision outstanding: notification
-  package + shared service approach (P4).
+- Task 11 done in the working tree (not committed yet). Next: task 12
+  (wiring: DI, routes, home settings entry, ARB). Ask-first decision
+  outstanding: notification package + shared service approach (P4).
 
 ## Next
-- Task 11 (shared settings sheet reused by home + reader), then task 12
-  (wiring: DI, routes, ARB) and task 13 (integration test) → checkpoint C2
-  per `plan-p1.md`.
+- Task 12 (wiring) then task 13 (integration test) → checkpoint C2 per
+  `plan-p1.md`.
 
 ## Open questions
 - G-01…G-06 in `discovery.md` (slug, Out list, verifier name, phase order, Goal wording).

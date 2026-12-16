@@ -42,5 +42,12 @@
     }
   },
   "adhkarEmptyItems": "لا توجد أذكار في هذا القسم",
-  "adhkarBack": "رجوع"
+  "adhkarBack": "رجوع",
+  "adhkarSettingsTitle": "الإعدادات",
+  "adhkarHapticsLabel": "الاهتزاز عند العدّ",
+  "adhkarVolumeCountingLabel": "العدّ بأزرار الصوت",
+  "adhkarVolumeCountingUnsupported": "العدّ بأزرار الصوت متاح على أندرويد فقط",
+  "adhkarFontSizeLabel": "حجم الخط",
+  "adhkarFontSample": "أ",
+  "adhkarFontPreview": "سبحان الله وبحمده، سبحان الله العظيم"
 }

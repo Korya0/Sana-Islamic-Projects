@@ -106,4 +106,26 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adhkarBack => 'رجوع';
+
+  @override
+  String get adhkarSettingsTitle => 'الإعدادات';
+
+  @override
+  String get adhkarHapticsLabel => 'الاهتزاز عند العدّ';
+
+  @override
+  String get adhkarVolumeCountingLabel => 'العدّ بأزرار الصوت';
+
+  @override
+  String get adhkarVolumeCountingUnsupported =>
+      'العدّ بأزرار الصوت متاح على أندرويد فقط';
+
+  @override
+  String get adhkarFontSizeLabel => 'حجم الخط';
+
+  @override
+  String get adhkarFontSample => 'أ';
+
+  @override
+  String get adhkarFontPreview => 'سبحان الله وبحمده، سبحان الله العظيم';
 }

@@ -279,6 +279,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'رجوع'**
   String get adhkarBack;
+
+  /// No description provided for @adhkarSettingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get adhkarSettingsTitle;
+
+  /// No description provided for @adhkarHapticsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاهتزاز عند العدّ'**
+  String get adhkarHapticsLabel;
+
+  /// No description provided for @adhkarVolumeCountingLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'العدّ بأزرار الصوت'**
+  String get adhkarVolumeCountingLabel;
+
+  /// No description provided for @adhkarVolumeCountingUnsupported.
+  ///
+  /// In ar, this message translates to:
+  /// **'العدّ بأزرار الصوت متاح على أندرويد فقط'**
+  String get adhkarVolumeCountingUnsupported;
+
+  /// No description provided for @adhkarFontSizeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم الخط'**
+  String get adhkarFontSizeLabel;
+
+  /// No description provided for @adhkarFontSample.
+  ///
+  /// In ar, this message translates to:
+  /// **'أ'**
+  String get adhkarFontSample;
+
+  /// No description provided for @adhkarFontPreview.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبحان الله وبحمده، سبحان الله العظيم'**
+  String get adhkarFontPreview;
 }
 
 class _AppLocalizationsDelegate

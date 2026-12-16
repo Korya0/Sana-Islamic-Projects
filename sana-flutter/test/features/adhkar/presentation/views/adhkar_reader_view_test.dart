@@ -67,10 +67,7 @@ GoRouter _router(ReaderCubit cubit, {required bool readerFirst}) => GoRouter(
       path: '/reader',
       builder: (context, state) => BlocProvider<ReaderCubit>.value(
         value: cubit,
-        child: AdhkarReaderView(
-          categoryKey: _categoryKey,
-          onOptionsPressed: () {},
-        ),
+        child: AdhkarReaderView(categoryKey: _categoryKey),
       ),
     ),
   ],
@@ -272,6 +269,18 @@ void main() {
     expect(find.byKey(const ValueKey('adhkar_playback_chip')), findsNothing);
   });
 
+  testWidgets('options action opens the shared settings sheet', (tester) async {
+    await pumpView(tester, await loadedCubit());
+
+    await tester.tap(find.byIcon(AppIcons.more));
+    await tester.pumpAndSettle();
+
+    expect(find.text('الإعدادات'), findsOneWidget);
+    expect(find.text('الاهتزاز عند العدّ'), findsOneWidget);
+    expect(find.text('العدّ بأزرار الصوت'), findsOneWidget);
+    expect(find.text('حجم الخط'), findsOneWidget);
+  });
+
   testWidgets('long zikr text scrolls inside the card, not the screen', (
     tester,
   ) async {
@@ -384,10 +393,7 @@ void main() {
           builder: (context) => MediaQuery(
             data: MediaQuery.of(context)
                 .copyWith(textScaler: const TextScaler.linear(2)),
-            child: AdhkarReaderView(
-              categoryKey: _categoryKey,
-              onOptionsPressed: () {},
-            ),
+            child: AdhkarReaderView(categoryKey: _categoryKey),
           ),
         ),
       ),
