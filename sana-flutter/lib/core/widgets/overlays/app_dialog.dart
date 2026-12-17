@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
@@ -50,7 +51,7 @@ abstract final class AppDialog {
                   Expanded(
                     child: Text(
                       title,
-                      maxLines: 1,
+                      maxLines: AppConstants.max1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.font16W700Primary(context),
                     ),

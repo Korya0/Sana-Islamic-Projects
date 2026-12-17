@@ -11,7 +11,6 @@ import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/utils/formatters/app_input_formatters.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_skeleton.dart';
-import 'package:sana/core/widgets/controls/app_back_button.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/core/widgets/controls/app_text_field.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
@@ -22,6 +21,7 @@ import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
 import 'package:sana/features/adhkar/domain/validators/tasbeeh_validators.dart';
 import 'package:sana/features/adhkar/presentation/cubits/editor/category_editor_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/editor/category_editor_state.dart';
+import 'package:sana/features/adhkar/presentation/widgets/editor/editor_header.dart';
 import 'package:sana/features/adhkar/presentation/widgets/editor/editor_item_tile.dart';
 
 /// Full-screen category editor (spec Part 3): the name field with its red
@@ -86,9 +86,10 @@ class _CategoryEditorViewState extends State<CategoryEditorView> {
                 ),
                 child: Column(
                   children: [
-                    _EditorHeader(
+                    EditorHeader(
                       title: _title(context, ready),
                       canSave: ready?.canSave ?? false,
+                      saveButtonKey: const ValueKey('category_editor_save'),
                       onBackPressed: () => _handleClose(context),
                       onSavePressed: () => _save(context),
                     ),
@@ -254,59 +255,6 @@ class _CategoryEditorViewState extends State<CategoryEditorView> {
       closeTooltip: context.l10n.discardChangesCancel,
     );
     if ((discard ?? false) && context.mounted) widget.onBackPressed();
-  }
-}
-
-class _EditorHeader extends StatelessWidget {
-  const _EditorHeader({
-    required this.title,
-    required this.canSave,
-    required this.onBackPressed,
-    required this.onSavePressed,
-  });
-
-  final String title;
-  final bool canSave;
-  final VoidCallback onBackPressed;
-  final VoidCallback onSavePressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        AppBackButton(
-          tooltip: context.l10n.adhkarBack,
-          onPressed: onBackPressed,
-        ),
-        Expanded(
-          child: Text(
-            title,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.font16W700Primary(context),
-          ),
-        ),
-        AppPressable(
-          key: const ValueKey('category_editor_save'),
-          onPressed: canSave ? onSavePressed : null,
-          child: Padding(
-            padding: const EdgeInsetsDirectional.symmetric(
-              horizontal: AppSpacing.s8,
-              vertical: AppSpacing.s12,
-            ),
-            child: Text(
-              context.l10n.save,
-              style: AppTextStyles.font14W700Primary(context).copyWith(
-                color: canSave
-                    ? context.colors.textBrand
-                    : context.colors.textDisabled,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
   }
 }
 

@@ -150,13 +150,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tasbeehTargetLabel => 'عدد المرات (اختياري)';
 
   @override
-  String get tasbeehTextTooShort => 'اكتب 3 حروف عربية على الأقل';
+  String get textTooShort => 'اكتب 3 حروف عربية على الأقل';
 
   @override
-  String get tasbeehTextDuplicate => 'الذكر ده موجود بالفعل';
+  String get textDuplicate => 'الذكر ده موجود بالفعل';
 
   @override
-  String get tasbeehTargetInvalid => 'من 1 لـ 9999';
+  String get targetInvalid => 'من 1 لـ 9999';
 
   @override
   String get save => 'حفظ';
@@ -217,6 +217,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get categoryEditorReorder => 'اسحب للترتيب';
+
+  @override
+  String get zikrFormCreateTitle => 'إضافة ذكر';
+
+  @override
+  String get zikrFormEditTitle => 'تعديل الذكر';
+
+  @override
+  String get zikrFormTextLabel => 'نص الذكر';
+
+  @override
+  String get zikrFormVirtueLabel => 'فضل الذكر (اختياري)';
+
+  @override
+  String get zikrFormTargetLabel => 'عدد المرات (اختياري)';
 
   @override
   String get adhkarSettingsTitle => 'الإعدادات';

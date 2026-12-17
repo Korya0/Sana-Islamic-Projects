@@ -151,10 +151,10 @@ class _TasbeehFormBodyState extends State<_TasbeehFormBody> {
     final text = _textController.text;
     if (text.isEmpty) return null;
     if (!TasbeehValidators.hasEnoughLetters(text)) {
-      return context.l10n.tasbeehTextTooShort;
+      return context.l10n.textTooShort;
     }
     if (TasbeehValidators.isDuplicate(text, widget.existingTexts)) {
-      return context.l10n.tasbeehTextDuplicate;
+      return context.l10n.textDuplicate;
     }
     return null;
   }
@@ -164,7 +164,7 @@ class _TasbeehFormBodyState extends State<_TasbeehFormBody> {
     final text = _targetController.text;
     if (text.isEmpty) return null;
     if (!TasbeehValidators.isValidTarget(int.tryParse(text))) {
-      return context.l10n.tasbeehTargetInvalid;
+      return context.l10n.targetInvalid;
     }
     return null;
   }

@@ -364,23 +364,23 @@ abstract class AppLocalizations {
   /// **'عدد المرات (اختياري)'**
   String get tasbeehTargetLabel;
 
-  /// No description provided for @tasbeehTextTooShort.
+  /// No description provided for @textTooShort.
   ///
   /// In ar, this message translates to:
   /// **'اكتب 3 حروف عربية على الأقل'**
-  String get tasbeehTextTooShort;
+  String get textTooShort;
 
-  /// No description provided for @tasbeehTextDuplicate.
+  /// No description provided for @textDuplicate.
   ///
   /// In ar, this message translates to:
   /// **'الذكر ده موجود بالفعل'**
-  String get tasbeehTextDuplicate;
+  String get textDuplicate;
 
-  /// No description provided for @tasbeehTargetInvalid.
+  /// No description provided for @targetInvalid.
   ///
   /// In ar, this message translates to:
   /// **'من 1 لـ 9999'**
-  String get tasbeehTargetInvalid;
+  String get targetInvalid;
 
   /// No description provided for @save.
   ///
@@ -495,6 +495,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اسحب للترتيب'**
   String get categoryEditorReorder;
+
+  /// No description provided for @zikrFormCreateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة ذكر'**
+  String get zikrFormCreateTitle;
+
+  /// No description provided for @zikrFormEditTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الذكر'**
+  String get zikrFormEditTitle;
+
+  /// No description provided for @zikrFormTextLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص الذكر'**
+  String get zikrFormTextLabel;
+
+  /// No description provided for @zikrFormVirtueLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'فضل الذكر (اختياري)'**
+  String get zikrFormVirtueLabel;
+
+  /// No description provided for @zikrFormTargetLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد المرات (اختياري)'**
+  String get zikrFormTargetLabel;
 
   /// No description provided for @adhkarSettingsTitle.
   ///
