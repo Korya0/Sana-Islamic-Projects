@@ -132,6 +132,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tasbeehPresetAlhamdulillah => 'الحمد لله';
 
   @override
+  String get tasbeehList => 'قائمة السبح';
+
+  @override
+  String get tasbeehEdit => 'تعديل';
+
+  @override
+  String get tasbeehDelete => 'حذف';
+
+  @override
   String get adhkarSettingsTitle => 'الإعدادات';
 
   @override

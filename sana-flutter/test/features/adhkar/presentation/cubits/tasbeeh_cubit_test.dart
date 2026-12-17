@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:sana/core/error/failure.dart';
+import 'package:sana/core/error/result.dart';
+import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
 import 'package:sana/features/adhkar/domain/entities/saved_tasbeeh.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
@@ -185,5 +187,23 @@ void main() {
     await Future<void>.delayed(Duration.zero);
 
     expect((cubit.state as TasbeehLoaded).selectedId, isNull);
+  });
+
+  test('updateSettings persists and applies on success', () async {
+    final settingsRepository = FakeAdhkarSettingsRepository();
+    final cubit = TasbeehCubit(
+      repository: repository,
+      settingsRepository: settingsRepository,
+      hapticFeedback: (kind) async => haptics.add(kind),
+    );
+    addTearDown(cubit.close);
+    await loaded(cubit);
+    final updated = const ReadingSettings.defaults().copyWith(fontSizeStep: 4);
+
+    final result = await cubit.updateSettings(updated);
+
+    expect(result, isA<Success<void>>());
+    expect(settingsRepository.lastWritten, updated);
+    expect((cubit.state as TasbeehLoaded).settings, updated);
   });
 }

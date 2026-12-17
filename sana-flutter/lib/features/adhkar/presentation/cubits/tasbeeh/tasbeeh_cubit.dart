@@ -41,8 +41,22 @@ class TasbeehCubit extends Cubit<TasbeehState> {
         selectedId:
             saved.selectedId ??
             (saved.items.isEmpty ? null : saved.items.first.id),
+        settings: settings,
       ),
     );
+  }
+
+  /// Persists [settings] and applies them to the live screen. On failure the
+  /// current state is kept and the [Result] is returned for the view.
+  Future<Result<void>> updateSettings(ReadingSettings settings) async {
+    final result = await _settingsRepository.writeSettings(settings);
+    if (isClosed) return result;
+    final current = state;
+    if (result is Success<void> && current is TasbeehLoaded) {
+      _settings = settings;
+      emit(current.copyWith(settings: settings));
+    }
+    return result;
   }
 
   void select(int id) {

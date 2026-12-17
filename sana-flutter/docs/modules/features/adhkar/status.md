@@ -519,6 +519,12 @@
   with 33 and the create action - and `TasbeehSavedCard` - gauge, two-line
   zikr, continue action; loading is the boned real card). 4 + 5 widget
   tests; analyze clean, 215/215.
+- P2 task 6 done (2026-12-16): `TasbeehView` (header with the settings
+  sheet, list/create actions, focused card, counting pill) plus the
+  shared counter widgets extracted from the reader (`AdhkarCounterTap`,
+  `AdhkarCounterButton`), `TasbeehReadingCard`, and
+  `TasbeehCubit.updateSettings` with the settings in the loaded state.
+  7 view tests + 1 settings test; analyze clean, 223/223.
 
 ## In progress
 - Task 13 done and passing on the device (integration test file not

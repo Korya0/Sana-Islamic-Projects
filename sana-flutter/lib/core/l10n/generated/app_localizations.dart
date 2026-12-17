@@ -328,6 +328,24 @@ abstract class AppLocalizations {
   /// **'الحمد لله'**
   String get tasbeehPresetAlhamdulillah;
 
+  /// No description provided for @tasbeehList.
+  ///
+  /// In ar, this message translates to:
+  /// **'قائمة السبح'**
+  String get tasbeehList;
+
+  /// No description provided for @tasbeehEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get tasbeehEdit;
+
+  /// No description provided for @tasbeehDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get tasbeehDelete;
+
   /// No description provided for @adhkarSettingsTitle.
   ///
   /// In ar, this message translates to:
