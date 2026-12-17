@@ -560,6 +560,33 @@
   validation messages. `AppSectionHeader` gained a nullable
   `trailingMaxWidth`; `AppTextField` accepts `inputFormatters`.
   Analyze clean, 245/245. Integration tests not re-run (device gone).
+- Independent P2 review (2026-12-17, fresh-context reviewer; range
+  1cdb406..5f3d323): verdict Request changes — 4 Must fix, 3 Should fix,
+  4 Optional. All verified in code and fixed with failing-first tests:
+  the shared counter bar no longer blocks the tap-at-target cycle restart
+  or free counting past 1000 (`incrementEnabled` override; tasbeeh enables
+  at target and until the 9999 cap); deleting an item preserves the loaded
+  reading settings (copyWith); volume-button counting now works on the
+  tasbeeh screen (service subscription gated on screen visibility, cover
+  count for sheets/dialogs, lifecycle resync, settings resync; the cubit
+  defaults to invisible because it also serves the home section);
+  select/add/edit/delete await persistence, roll back targetedly on
+  failure (plus a corrective persist so memory matches storage), and the
+  router/form report failures instead of false success. Writes are now a
+  coalescing pump (bursts settle in at most two writes; a failed counter
+  write reverts only the count on the latest item; `close()` awaits the
+  pump). Presets/duplicates select the existing item; a dangling stored
+  selection normalizes to the first item on load. The edit form seeds
+  Save from initial validity, routes system back through the discard
+  confirmation (PopScope), and guards double-submit including the exit
+  animation. Skeleton mirrors the loaded actions; corrupt entries without
+  a positive id/text are skipped on read; 200% text-scale tests added for
+  the tasbeeh view and home saved card. The reviewer re-verified the fix
+  set twice (remaining Should/Optional edges in the rollback and form
+  were also fixed) and returned Approve. Analyze clean, 273/273. Device
+  integration suite re-run after the fixes (2026-12-17): 5/5 passed on
+  the SM A226B, including the extended tasbeeh flow (count to completion,
+  then tap to restart the cycle).
 
 ## In progress
 - Task 13 done and passing on the device (integration test file not

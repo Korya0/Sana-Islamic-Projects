@@ -124,4 +124,40 @@ void main() {
     expect(text.maxLines, 2);
     expect(text.overflow, TextOverflow.ellipsis);
   });
+
+  testWidgets('saved card holds up at 200% text scale', (tester) async {
+    repository = FakeTasbeehRepository(
+      saved: const SavedTasbeeh(
+        items: [TasbeehItem(id: 1, text: 'سبحان الله وبحمده', count: 5)],
+        selectedId: 1,
+      ),
+    );
+    final cubit = TasbeehCubit(
+      repository: repository,
+      settingsRepository: FakeAdhkarSettingsRepository(),
+    );
+    addTearDown(cubit.close);
+    await cubit.load();
+
+    await pumpApp(
+      tester,
+      BlocProvider<TasbeehCubit>.value(
+        value: cubit,
+        child: Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(2)),
+            child: TasbeehHomeSection(
+              onPresetSelected: presetSelections.add,
+              onCreatePressed: () => createCalls++,
+              onContinuePressed: () => continueCalls++,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('متابعة التسبيح'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

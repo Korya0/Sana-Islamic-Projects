@@ -17,6 +17,7 @@ class AdhkarCounterBar extends StatelessWidget {
     required this.onIncrement,
     required this.onDecrement,
     required this.onReset,
+    this.incrementEnabled,
     this.actions = const [],
     super.key,
   });
@@ -27,6 +28,12 @@ class AdhkarCounterBar extends StatelessWidget {
   final VoidCallback onDecrement;
   final VoidCallback onReset;
 
+  /// Whether the ring accepts another tap. Null derives it from the display
+  /// target (`count < target`), which is right for the reader; tasbeeh
+  /// passes its own rule because a tap at the target restarts the cycle
+  /// and free counting runs to the count cap, past the gauge wrap.
+  final bool? incrementEnabled;
+
   /// Extra 48x48 actions shown after a divider inside the pill (copy,
   /// audio, edit, delete...).
   final List<Widget> actions;
@@ -34,7 +41,7 @@ class AdhkarCounterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final canAdjust = count > 0;
-    final canIncrement = count < target;
+    final canIncrement = incrementEnabled ?? count < target;
     return Row(
       children: [
         AdhkarCounterTap(

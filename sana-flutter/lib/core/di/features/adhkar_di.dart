@@ -68,6 +68,7 @@ void setupAdhkarDependencies(GetIt getIt) {
       () => TasbeehCubit(
         repository: getIt<TasbeehRepository>(),
         settingsRepository: getIt<AdhkarSettingsRepository>(),
+        volumeButtons: getIt<VolumeButtonsService>(),
       ),
     );
 }

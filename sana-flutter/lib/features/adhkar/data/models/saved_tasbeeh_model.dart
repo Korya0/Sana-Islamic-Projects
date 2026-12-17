@@ -14,12 +14,16 @@ class SavedTasbeehModel extends SavedTasbeeh {
     final items = json[TasbeehKeys.itemsField];
     final selected = json[TasbeehKeys.selectedIdField];
     return SavedTasbeehModel(
+      // Entries without a positive id or any text are unusable (they would
+      // collapse onto duplicate id 0), so they are skipped on read.
       items: items is List
           ? [
-              for (final entry in items)
-                if (entry is Map)
-                  TasbeehItemModel.fromJson(entry.cast<String, dynamic>()),
-            ]
+                  for (final entry in items)
+                    if (entry is Map)
+                      TasbeehItemModel.fromJson(entry.cast<String, dynamic>()),
+                ]
+                .where((item) => item.id > 0 && item.text.trim().isNotEmpty)
+                .toList()
           : const [],
       selectedId: selected is num ? selected.toInt() : null,
     );

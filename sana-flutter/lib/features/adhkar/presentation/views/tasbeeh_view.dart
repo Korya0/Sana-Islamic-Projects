@@ -29,8 +29,9 @@ import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_preset
 
 /// Tasbeeh screen (spec Part 2): the shared header, the focused reading card,
 /// and the shared counter bar with edit/delete. The screen itself never
-/// scrolls; long text scrolls in the card.
-class TasbeehView extends StatelessWidget {
+/// scrolls; long text scrolls in the card. Like the reader, it owns the
+/// volume-button interception lifetime while it is on screen (spec Part 5).
+class TasbeehView extends StatefulWidget {
   const TasbeehView({
     required this.onListPressed,
     required this.onCreatePressed,
@@ -43,6 +44,41 @@ class TasbeehView extends StatelessWidget {
   final VoidCallback onCreatePressed;
   final ValueChanged<TasbeehItem> onEditPressed;
   final ValueChanged<TasbeehItem> onDeletePressed;
+
+  @override
+  State<TasbeehView> createState() => _TasbeehViewState();
+}
+
+class _TasbeehViewState extends State<TasbeehView> {
+  late final TasbeehCubit _cubit;
+  late final AppLifecycleListener _lifecycleListener;
+
+  @override
+  void initState() {
+    super.initState();
+    // Captured here rather than read in dispose: the element is already
+    // deactivated by then, and looking up ancestors would throw.
+    _cubit = context.read<TasbeehCubit>();
+    // The native bridge drops interception while backgrounded; restore it
+    // when tasbeeh comes back to the foreground.
+    _lifecycleListener = AppLifecycleListener(
+      onResume: _resyncVolumeInterception,
+    );
+    unawaited(_cubit.setVolumeInterceptionActive(true));
+  }
+
+  @override
+  void dispose() {
+    _lifecycleListener.dispose();
+    if (!_cubit.isClosed) {
+      unawaited(_cubit.setVolumeInterceptionActive(false));
+    }
+    super.dispose();
+  }
+
+  void _resyncVolumeInterception() {
+    if (!_cubit.isClosed) unawaited(_cubit.resyncVolumeInterception());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,22 +104,9 @@ class TasbeehView extends StatelessWidget {
                   // The initial card already offers create, so the screen's
                   // own actions only appear once an item is shown.
                   if (selected != null)
-                    Row(
-                      children: [
-                        _TextAction(
-                          key: const ValueKey('tasbeeh_list_action'),
-                          icon: AppIcons.listCheck,
-                          label: context.l10n.tasbeehList,
-                          onPressed: onListPressed,
-                        ),
-                        const Spacer(),
-                        _TextAction(
-                          key: const ValueKey('tasbeeh_create_action'),
-                          icon: AppIcons.add,
-                          label: context.l10n.tasbeehCreate,
-                          onPressed: onCreatePressed,
-                        ),
-                      ],
+                    _ActionsRow(
+                      onListPressed: widget.onListPressed,
+                      onCreatePressed: widget.onCreatePressed,
                     ),
                   const AppGap(AppSpacing.s12),
                   Expanded(
@@ -102,9 +125,8 @@ class TasbeehView extends StatelessWidget {
                                   ),
                                   const AppGap(AppSpacing.s12),
                                   TasbeehPresetChips(
-                                    onPresetSelected: (text) => context
-                                        .read<TasbeehCubit>()
-                                        .addPreset(text),
+                                    onPresetSelected: (text) =>
+                                        unawaited(_addPreset(context, text)),
                                   ),
                                 ],
                               )
@@ -125,6 +147,13 @@ class TasbeehView extends StatelessWidget {
                                     target:
                                         selected.targetCount ??
                                         AdhkarLimits.tasbeehGaugeWrap,
+                                    // A tap at the target starts the next
+                                    // cycle; free counting runs to the cap,
+                                    // past the 1000 gauge wrap.
+                                    incrementEnabled: selected.hasTarget
+                                        ? true
+                                        : selected.count <
+                                              AdhkarLimits.countCap,
                                     onIncrement: context
                                         .read<TasbeehCubit>()
                                         .increment,
@@ -139,7 +168,7 @@ class TasbeehView extends StatelessWidget {
                                         label: context.l10n.tasbeehEdit,
                                         size: AppSpacing.icon20,
                                         onPressed: () =>
-                                            onEditPressed(selected),
+                                            widget.onEditPressed(selected),
                                       ),
                                       AdhkarCounterButton(
                                         key: const ValueKey('tasbeeh_delete'),
@@ -147,7 +176,7 @@ class TasbeehView extends StatelessWidget {
                                         label: context.l10n.tasbeehDelete,
                                         size: AppSpacing.icon20,
                                         onPressed: () =>
-                                            onDeletePressed(selected),
+                                            widget.onDeletePressed(selected),
                                       ),
                                     ],
                                   ),
@@ -164,10 +193,23 @@ class TasbeehView extends StatelessWidget {
     );
   }
 
+  Future<void> _addPreset(BuildContext context, String text) async {
+    final result = await context.read<TasbeehCubit>().addPreset(text);
+    if (result is FailureResult<void> && context.mounted) {
+      AppToast.show(
+        context,
+        result.failure.message(context.l10n),
+        type: AppToastType.error,
+      );
+    }
+  }
+
   Future<void> _openSettings(BuildContext context) async {
     final cubit = context.read<TasbeehCubit>();
     final state = cubit.state;
     if (state is! TasbeehLoaded) return;
+    await cubit.pushVolumeCover();
+    if (!context.mounted) return;
     await AppBottomSheet.show<void>(
       context,
       title: context.l10n.adhkarSettingsTitle,
@@ -177,6 +219,7 @@ class TasbeehView extends StatelessWidget {
         onChanged: (settings) => _saveSettings(context, cubit, settings),
       ),
     );
+    if (!cubit.isClosed) await cubit.popVolumeCover();
   }
 
   Future<bool> _saveSettings(
@@ -196,6 +239,37 @@ class TasbeehView extends StatelessWidget {
       return false;
     }
     return true;
+  }
+}
+
+class _ActionsRow extends StatelessWidget {
+  const _ActionsRow({
+    required this.onListPressed,
+    required this.onCreatePressed,
+  });
+
+  final VoidCallback onListPressed;
+  final VoidCallback onCreatePressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        _TextAction(
+          key: const ValueKey('tasbeeh_list_action'),
+          icon: AppIcons.listCheck,
+          label: context.l10n.tasbeehList,
+          onPressed: onListPressed,
+        ),
+        const Spacer(),
+        _TextAction(
+          key: const ValueKey('tasbeeh_create_action'),
+          icon: AppIcons.add,
+          label: context.l10n.tasbeehCreate,
+          onPressed: onCreatePressed,
+        ),
+      ],
+    );
   }
 }
 
@@ -240,6 +314,8 @@ class _TasbeehSkeleton extends StatelessWidget {
     return AppSkeleton(
       child: Column(
         children: [
+          _ActionsRow(onListPressed: () {}, onCreatePressed: () {}),
+          const AppGap(AppSpacing.s12),
           Expanded(
             child: AdhkarReaderCard(text: sample, fontSize: AppSpacing.f24),
           ),
@@ -250,6 +326,22 @@ class _TasbeehSkeleton extends StatelessWidget {
             onIncrement: () {},
             onDecrement: () {},
             onReset: () {},
+            actions: [
+              AdhkarCounterButton(
+                key: const ValueKey('tasbeeh_edit'),
+                icon: AppIcons.edit,
+                label: context.l10n.tasbeehEdit,
+                size: AppSpacing.icon20,
+                onPressed: () {},
+              ),
+              AdhkarCounterButton(
+                key: const ValueKey('tasbeeh_delete'),
+                icon: AppIcons.delete,
+                label: context.l10n.tasbeehDelete,
+                size: AppSpacing.icon20,
+                onPressed: () {},
+              ),
+            ],
           ),
         ],
       ),

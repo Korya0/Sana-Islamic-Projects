@@ -38,6 +38,20 @@ void main() {
       reason: 'remaining after one count',
     );
 
+    // Count to the target: the ring flips to its completion check.
+    final counter = find.byKey(const ValueKey('adhkar_counter_tap'));
+    for (var i = 0; i < 32; i++) {
+      await tester.tap(counter);
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('adhkar_counter_done')), findsOneWidget);
+
+    // The next tap starts a new counting cycle at one.
+    await tester.tap(counter);
+    await tester.pumpAndSettle();
+    expect(find.text('32'), findsOneWidget);
+
     // Back home: the card re-reads the saved state from storage.
     await tester.tap(find.byIcon(AppIcons.back));
     await tester.pumpAndSettle();

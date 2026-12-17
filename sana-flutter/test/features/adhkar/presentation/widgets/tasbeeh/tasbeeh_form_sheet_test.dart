@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -19,6 +21,7 @@ void main() {
     int? initialTarget,
     List<String> existingTexts = const [],
     bool saveSucceeds = true,
+    Completer<bool>? submitGate,
   }) async {
     final router = GoRouter(
       initialLocation: '/',
@@ -36,6 +39,8 @@ void main() {
                   existingTexts: existingTexts,
                   onSubmit: (text, target) async {
                     submitted.add((text: text, target: target));
+                    final gate = submitGate;
+                    if (gate != null) return gate.future;
                     return saveSucceeds;
                   },
                 ),
@@ -186,5 +191,60 @@ void main() {
     await enterText(tester, text: 'سبحان  الله');
 
     expect(find.text('الذكر ده موجود بالفعل'), findsOneWidget);
+  });
+
+  testWidgets('an untouched valid edit can save immediately', (tester) async {
+    await pumpForm(tester, initialText: 'سبحان الله', initialTarget: 33);
+
+    expect(saveButton(tester).onPressed, isNotNull);
+  });
+
+  testWidgets('system back asks before discarding changes', (tester) async {
+    await pumpForm(tester);
+    await enterText(tester, text: 'سبحان الله');
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.text('تجاهل التعديلات؟'), findsOneWidget);
+    expect(find.text('حفظ'), findsOneWidget);
+  });
+
+  testWidgets('a second save tap while submitting submits once', (
+    tester,
+  ) async {
+    final gate = Completer<bool>();
+    await pumpForm(tester, submitGate: gate);
+    await enterText(tester, text: 'سبحان الله');
+
+    await tester.tap(find.text('حفظ'));
+    await tester.pump();
+    await tester.tap(find.text('حفظ'));
+    await tester.pump();
+
+    expect(submitted, hasLength(1));
+    expect(saveButton(tester).onPressed, isNull);
+
+    gate.complete(true);
+    await tester.pumpAndSettle();
+
+    expect(submitted, hasLength(1));
+    expect(find.text('حفظ'), findsNothing);
+  });
+
+  testWidgets('save stays disabled while the sheet exits after success', (
+    tester,
+  ) async {
+    await pumpForm(tester);
+    await enterText(tester, text: 'سبحان الله');
+
+    await tester.tap(find.text('حفظ'));
+    await tester.pump();
+
+    expect(saveButton(tester).onPressed, isNull);
+
+    await tester.pumpAndSettle();
+    expect(submitted, hasLength(1));
+    expect(find.text('حفظ'), findsNothing);
   });
 }

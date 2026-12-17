@@ -86,6 +86,23 @@ void main() {
       expect(model.selectedId, isNull);
     });
 
+    test('entries without a positive id or text are skipped', () {
+      final model = SavedTasbeehModel.fromJson(const {
+        'items': [
+          {'id': 1, 'text': 'سبحان الله'},
+          {'text': 'بلا معرّف'},
+          {'id': 0, 'text': 'صفر'},
+          {'id': 2, 'text': ''},
+          {'id': 3, 'text': 'الحمد لله'},
+          {'id': 'x', 'text': 'ذكر'},
+        ],
+        'selectedId': 2,
+      });
+
+      expect(model.items.map((item) => item.id), [1, 3]);
+      expect(model.selected, isNull);
+    });
+
     test('toJson round-trips through fromJson', () {
       final saved = SavedTasbeehModel.fromJson(const {
         'items': [

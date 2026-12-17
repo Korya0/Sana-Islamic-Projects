@@ -75,10 +75,8 @@ List<RouteBase> adhkarRouteList() => [
 Widget buildTasbeehHomeSection(BuildContext context) {
   final cubit = context.read<TasbeehCubit>();
   return TasbeehHomeSection(
-    onPresetSelected: (text) {
-      cubit.addPreset(text);
-      unawaited(_openTasbeeh(context, cubit));
-    },
+    onPresetSelected: (text) =>
+        unawaited(_addPresetAndOpen(context, cubit, text)),
     onCreatePressed: () => unawaited(_showTasbeehForm(context, cubit)),
     onContinuePressed: () => unawaited(_openTasbeeh(context, cubit)),
   );
@@ -89,6 +87,26 @@ Widget buildTasbeehHomeSection(BuildContext context) {
 Future<void> _openTasbeeh(BuildContext context, TasbeehCubit cubit) async {
   await context.push(AdhkarRoutes.tasbeehPath);
   if (!cubit.isClosed) await cubit.load();
+}
+
+/// Saves a home preset (reporting a persistence failure instead of opening
+/// an empty screen), then opens the tasbeeh screen on success.
+Future<void> _addPresetAndOpen(
+  BuildContext context,
+  TasbeehCubit cubit,
+  String text,
+) async {
+  final result = await cubit.addPreset(text);
+  if (!context.mounted) return;
+  if (result is FailureResult<void>) {
+    AppToast.show(
+      context,
+      result.failure.message(context.l10n),
+      type: AppToastType.error,
+    );
+    return;
+  }
+  await _openTasbeeh(context, cubit);
 }
 
 /// The adhkar section for the main home, wired to the reader and the shared
@@ -137,41 +155,63 @@ Future<bool> _saveReadingSettings(
   return true;
 }
 
-Future<void> _showTasbeehItems(BuildContext context, TasbeehCubit cubit) {
-  return AppBottomSheet.show<void>(
-    context,
-    title: context.l10n.tasbeehList,
-    closeTooltip: context.l10n.adhkarBack,
-    body: BlocProvider<TasbeehCubit>.value(
-      value: cubit,
-      child: BlocBuilder<TasbeehCubit, TasbeehState>(
-        builder: (sheetContext, state) {
-          if (state is! TasbeehLoaded) return const SizedBox.shrink();
-          return TasbeehItemsSheet(
-            items: state.items,
-            selectedId: state.selectedId,
-            onSelect: (item) {
-              cubit.select(item.id);
-              sheetContext.pop();
-            },
-            onEdit: (item) {
-              sheetContext.pop();
-              unawaited(_showTasbeehForm(context, cubit, item: item));
-            },
-            onDelete: (item) =>
-                unawaited(_confirmDeleteTasbeeh(sheetContext, cubit, item)),
-          );
-        },
+Future<void> _showTasbeehItems(BuildContext context, TasbeehCubit cubit) async {
+  await cubit.pushVolumeCover();
+  try {
+    if (!context.mounted) return;
+    await AppBottomSheet.show<void>(
+      context,
+      title: context.l10n.tasbeehList,
+      closeTooltip: context.l10n.adhkarBack,
+      body: BlocProvider<TasbeehCubit>.value(
+        value: cubit,
+        child: BlocBuilder<TasbeehCubit, TasbeehState>(
+          builder: (sheetContext, state) {
+            if (state is! TasbeehLoaded) return const SizedBox.shrink();
+            return TasbeehItemsSheet(
+              items: state.items,
+              selectedId: state.selectedId,
+              onSelect: (item) =>
+                  unawaited(_selectItem(sheetContext, cubit, item)),
+              onEdit: (item) {
+                sheetContext.pop();
+                unawaited(_showTasbeehForm(context, cubit, item: item));
+              },
+              onDelete: (item) =>
+                  unawaited(_confirmDeleteTasbeeh(sheetContext, cubit, item)),
+            );
+          },
+        ),
       ),
-    ),
-  );
+    );
+  } finally {
+    if (!cubit.isClosed) await cubit.popVolumeCover();
+  }
+}
+
+Future<void> _selectItem(
+  BuildContext context,
+  TasbeehCubit cubit,
+  TasbeehItem item,
+) async {
+  final result = await cubit.select(item.id);
+  if (!context.mounted) return;
+  if (result is FailureResult<void>) {
+    AppToast.show(
+      context,
+      result.failure.message(context.l10n),
+      type: AppToastType.error,
+    );
+    return;
+  }
+  context.pop();
 }
 
 Future<void> _showTasbeehForm(
   BuildContext context,
   TasbeehCubit cubit, {
   TasbeehItem? item,
-}) {
+}) async {
   final state = cubit.state;
   final existingTexts = state is TasbeehLoaded
       ? [
@@ -179,21 +219,41 @@ Future<void> _showTasbeehForm(
             if (each.id != item?.id) each.text,
         ]
       : const <String>[];
-  return TasbeehFormSheet.show(
-    context,
-    title: item == null ? context.l10n.tasbeehCreate : context.l10n.tasbeehEdit,
-    initialText: item?.text ?? '',
-    initialTarget: item?.targetCount,
-    existingTexts: existingTexts,
-    onSubmit: (text, target) async {
-      if (item == null) {
-        cubit.addItem(text, targetCount: target);
-      } else {
-        cubit.editItem(item.id, text: text, targetCount: () => target);
-      }
-      return true;
-    },
-  );
+  await cubit.pushVolumeCover();
+  try {
+    if (!context.mounted) return;
+    await TasbeehFormSheet.show(
+      context,
+      title: item == null
+          ? context.l10n.tasbeehCreate
+          : context.l10n.tasbeehEdit,
+      initialText: item?.text ?? '',
+      initialTarget: item?.targetCount,
+      existingTexts: existingTexts,
+      onSubmit: (text, target) async {
+        final result = item == null
+            ? await cubit.addItem(text, targetCount: target)
+            : await cubit.editItem(
+                item.id,
+                text: text,
+                targetCount: () => target,
+              );
+        if (result is FailureResult<void>) {
+          if (context.mounted) {
+            AppToast.show(
+              context,
+              result.failure.message(context.l10n),
+              type: AppToastType.error,
+            );
+          }
+          return false;
+        }
+        return true;
+      },
+    );
+  } finally {
+    if (!cubit.isClosed) await cubit.popVolumeCover();
+  }
 }
 
 Future<void> _confirmDeleteTasbeeh(
@@ -201,18 +261,33 @@ Future<void> _confirmDeleteTasbeeh(
   TasbeehCubit cubit,
   TasbeehItem item,
 ) async {
-  final confirmed = await AppDialog.show(
-    context,
-    title: context.l10n.tasbeehDeleteTitle,
-    content: Text(
-      context.l10n.tasbeehDeleteMessage,
-      style: AppTextStyles.font14W500Secondary(context),
-    ),
-    outlineLabel: context.l10n.tasbeehCancel,
-    onOutlinePressed: () => context.pop(false),
-    primaryLabel: context.l10n.tasbeehDelete,
-    onPrimaryPressed: () => context.pop(true),
-    closeTooltip: context.l10n.tasbeehCancel,
-  );
-  if ((confirmed ?? false) && !cubit.isClosed) cubit.deleteItem(item.id);
+  await cubit.pushVolumeCover();
+  try {
+    if (!context.mounted) return;
+    final confirmed = await AppDialog.show(
+      context,
+      title: context.l10n.tasbeehDeleteTitle,
+      content: Text(
+        context.l10n.tasbeehDeleteMessage,
+        style: AppTextStyles.font14W500Secondary(context),
+      ),
+      outlineLabel: context.l10n.tasbeehCancel,
+      onOutlinePressed: () => context.pop(false),
+      primaryLabel: context.l10n.tasbeehDelete,
+      onPrimaryPressed: () => context.pop(true),
+      closeTooltip: context.l10n.tasbeehCancel,
+    );
+    if ((confirmed ?? false) && !cubit.isClosed) {
+      final result = await cubit.deleteItem(item.id);
+      if (result is FailureResult<void> && context.mounted) {
+        AppToast.show(
+          context,
+          result.failure.message(context.l10n),
+          type: AppToastType.error,
+        );
+      }
+    }
+  } finally {
+    if (!cubit.isClosed) await cubit.popVolumeCover();
+  }
 }

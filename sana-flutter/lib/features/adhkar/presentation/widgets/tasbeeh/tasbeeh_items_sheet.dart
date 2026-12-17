@@ -100,7 +100,7 @@ class _TasbeehItemTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   item.text,
-                  maxLines: 1,
+                  maxLines: AppConstants.max1,
                   overflow: TextOverflow.ellipsis,
                   // Selection is only a text-color change, never a card tint.
                   style: AppTextStyles.font14W700Primary(context).copyWith(

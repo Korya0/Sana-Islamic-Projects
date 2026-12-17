@@ -28,12 +28,17 @@ abstract final class TasbeehFormSheet {
     List<String> existingTexts = const [],
   }) {
     // The header listens to this until the sheet's exit animation ends, so
-    // it is left to the GC instead of being disposed mid-animation.
-    final saveEnabled = ValueNotifier<bool>(false);
+    // it is left to the GC instead of being disposed mid-animation. Seeded
+    // from the initial values so a valid edit can save without a keystroke.
+    final saveEnabled = ValueNotifier<bool>(
+      TasbeehValidators.isValidText(initialText, existing: existingTexts) &&
+          TasbeehValidators.isValidTarget(initialTarget),
+    );
 
-    Future<void> submit(String text, int? target) async {
+    Future<bool> submit(String text, int? target) async {
       final saved = await onSubmit(text, target);
       if (saved && context.mounted) context.pop();
+      return saved;
     }
 
     Future<void> close(bool isDirty) async {
@@ -57,6 +62,14 @@ abstract final class TasbeehFormSheet {
       if ((discard ?? false) && context.mounted) context.pop();
     }
 
+    // Header X and system back share this path, so the discard
+    // confirmation cannot be bypassed; a submit in flight blocks both.
+    void requestClose() {
+      final body = _TasbeehFormBody.instance;
+      if (body?.isSubmitting ?? false) return;
+      unawaited(close(body?.isDirty ?? false));
+    }
+
     return AppBottomSheet.show<void>(
       context,
       title: title,
@@ -68,10 +81,7 @@ abstract final class TasbeehFormSheet {
         if (body == null) return;
         unawaited(body.submit());
       },
-      onClose: () {
-        final body = _TasbeehFormBody.instance;
-        unawaited(close(body?.isDirty ?? false));
-      },
+      onClose: requestClose,
       isDismissible: false,
       enableDrag: false,
       body: _TasbeehFormBody(
@@ -80,6 +90,7 @@ abstract final class TasbeehFormSheet {
         initialTarget: initialTarget,
         existingTexts: existingTexts,
         onSubmit: submit,
+        onCloseRequested: requestClose,
       ),
     );
   }
@@ -92,6 +103,7 @@ class _TasbeehFormBody extends StatefulWidget {
     required this.initialTarget,
     required this.existingTexts,
     required this.onSubmit,
+    required this.onCloseRequested,
   });
 
   /// The current sheet body, so the header save/close actions reach it.
@@ -101,7 +113,10 @@ class _TasbeehFormBody extends StatefulWidget {
   final String initialText;
   final int? initialTarget;
   final List<String> existingTexts;
-  final Future<void> Function(String text, int? target) onSubmit;
+  final Future<bool> Function(String text, int? target) onSubmit;
+
+  /// Asks to close the sheet (system back), honoring the discard dialog.
+  final VoidCallback onCloseRequested;
 
   @override
   State<_TasbeehFormBody> createState() => _TasbeehFormBodyState();
@@ -114,6 +129,10 @@ class _TasbeehFormBodyState extends State<_TasbeehFormBody> {
   late final TextEditingController _targetController = TextEditingController(
     text: widget.initialTarget?.toString() ?? '',
   );
+
+  bool _submitting = false;
+
+  bool get isSubmitting => _submitting;
 
   bool get isDirty =>
       _textController.text != widget.initialText ||
@@ -165,43 +184,62 @@ class _TasbeehFormBodyState extends State<_TasbeehFormBody> {
     super.dispose();
   }
 
-  void _refresh() => setState(() => widget.saveEnabled.value = _isValid);
+  void _refresh() {
+    setState(() => widget.saveEnabled.value = !_submitting && _isValid);
+  }
 
   Future<void> submit() async {
-    if (!_isValid) return;
-    await widget.onSubmit(
+    if (_submitting || !_isValid) return;
+    setState(() => _submitting = true);
+    widget.saveEnabled.value = false;
+    final saved = await widget.onSubmit(
       TasbeehValidators.normalizeText(_textController.text),
       int.tryParse(_targetController.text),
     );
+    // On success the sheet is already popping: keep Save disabled through
+    // the exit animation so a stray tap cannot submit (and pop) twice.
+    if (!saved && mounted) {
+      setState(() => _submitting = false);
+      widget.saveEnabled.value = _isValid;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        AppTextField(
-          key: const ValueKey('tasbeeh_text_field'),
-          controller: _textController,
-          labelText: context.l10n.tasbeehTextLabel,
-          maxLines: AppConstants.max5,
-          minLines: AppConstants.max5,
-          errorText: _textError,
-          inputFormatters: TasbeehFormFormatters.text,
-          onChanged: (_) => _refresh(),
-        ),
-        const AppGap(AppSpacing.s12),
-        AppTextField(
-          key: const ValueKey('tasbeeh_target_field'),
-          controller: _targetController,
-          labelText: context.l10n.tasbeehTargetLabel,
-          keyboardType: TextInputType.number,
-          errorText: _targetError,
-          inputFormatters: TasbeehFormFormatters.target,
-          onChanged: (_) => _refresh(),
-        ),
-      ],
+    // Route the system back button through the same discard confirmation
+    // as the header close; isDismissible alone does not stop it.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop || _submitting) return;
+        widget.onCloseRequested();
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AppTextField(
+            key: const ValueKey('tasbeeh_text_field'),
+            controller: _textController,
+            labelText: context.l10n.tasbeehTextLabel,
+            maxLines: AppConstants.max5,
+            minLines: AppConstants.max5,
+            errorText: _textError,
+            inputFormatters: TasbeehFormFormatters.text,
+            onChanged: (_) => _refresh(),
+          ),
+          const AppGap(AppSpacing.s12),
+          AppTextField(
+            key: const ValueKey('tasbeeh_target_field'),
+            controller: _targetController,
+            labelText: context.l10n.tasbeehTargetLabel,
+            keyboardType: TextInputType.number,
+            errorText: _targetError,
+            inputFormatters: TasbeehFormFormatters.target,
+            onChanged: (_) => _refresh(),
+          ),
+        ],
+      ),
     );
   }
 }

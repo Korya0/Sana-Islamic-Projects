@@ -3,11 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/app_skeleton.dart';
 import 'package:sana/features/adhkar/domain/entities/saved_tasbeeh.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
+import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_state.dart';
 import 'package:sana/features/adhkar/presentation/views/tasbeeh_view.dart';
 
 import '../../../../helpers/fake_adhkar_settings_repository.dart';
@@ -82,6 +84,10 @@ void main() {
     await pumpView(tester, load: false, settle: false);
 
     expect(find.byType(AppSkeleton), findsOneWidget);
+    // The bones mirror the loaded layout, actions row included.
+    expect(find.byKey(const ValueKey('tasbeeh_list_action')), findsOneWidget);
+    expect(find.byKey(const ValueKey('tasbeeh_edit')), findsOneWidget);
+    expect(find.byKey(const ValueKey('tasbeeh_delete')), findsOneWidget);
   });
 
   testWidgets('shows the selected zikr and counts', (tester) async {
@@ -158,5 +164,84 @@ void main() {
 
     expect(repository.saved.items.single.targetCount, 33);
     expect(find.text('اختر ذكر'), findsNothing);
+  });
+
+  testWidgets('tapping at the target starts a new cycle', (tester) async {
+    await pumpView(tester);
+
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+      await tester.pumpAndSettle();
+    }
+    expect(find.byKey(const ValueKey('adhkar_counter_done')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('2'), findsOneWidget);
+  });
+
+  testWidgets('free counting keeps going past the gauge wrap', (tester) async {
+    repository = FakeTasbeehRepository(
+      saved: const SavedTasbeeh(
+        items: [TasbeehItem(id: 1, text: 'سبحان الله', count: 1000)],
+        selectedId: 1,
+      ),
+    );
+    final cubit = await pumpView(tester);
+
+    await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+    await tester.pumpAndSettle();
+
+    expect((cubit.state as TasbeehLoaded).selected?.count, 1001);
+  });
+
+  testWidgets('a failed preset save shows an error and stays initial', (
+    tester,
+  ) async {
+    repository = FakeTasbeehRepository(writeFailure: const UnknownFailure());
+    await pumpView(tester);
+
+    await tester.tap(find.text('سبحان الله'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('حدث خطأ غير متوقع'), findsOneWidget);
+    expect(find.text('اختر ذكر'), findsOneWidget);
+    expect(repository.saved.items, isEmpty);
+    // Let the toast auto-close so no timer outlives the test.
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('holds up at 200% text scale', (tester) async {
+    final cubit = TasbeehCubit(
+      repository: repository,
+      settingsRepository: FakeAdhkarSettingsRepository(),
+    );
+    addTearDown(cubit.close);
+    await cubit.load();
+
+    await pumpApp(
+      tester,
+      BlocProvider<TasbeehCubit>.value(
+        value: cubit,
+        child: Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(2)),
+            child: TasbeehView(
+              onListPressed: () {},
+              onCreatePressed: () {},
+              onEditPressed: (_) {},
+              onDeletePressed: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('سبحان الله وبحمده'), findsOneWidget);
+    expect(find.byKey(const ValueKey('adhkar_counter_tap')), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
