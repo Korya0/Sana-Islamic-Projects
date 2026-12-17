@@ -53,7 +53,8 @@ class EditorItemTile extends StatelessWidget {
             child: Semantics(
               label: context.l10n.categoryEditorReorder,
               child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.s8),
+                // 24 icon + 12 + 12 = the 48 dp tap-target baseline.
+                padding: const EdgeInsets.all(AppSpacing.s12),
                 child: Icon(
                   AppIcons.drag,
                   size: AppSpacing.icon24,

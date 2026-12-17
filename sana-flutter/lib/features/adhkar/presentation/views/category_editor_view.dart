@@ -8,6 +8,7 @@ import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/utils/formatters/app_input_formatters.dart';
+import 'package:sana/core/utils/text/arabic_text.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_skeleton.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
@@ -225,11 +226,17 @@ class _CategoryEditorViewState extends State<CategoryEditorView> {
     if (!TasbeehValidators.hasEnoughLetters(name)) {
       return context.l10n.categoryEditorNameTooShort;
     }
+    if (ArabicText.isDuplicate(name, state.existingNames)) {
+      return context.l10n.categoryEditorNameDuplicate;
+    }
     return null;
   }
 
   Future<void> _save(BuildContext context) async {
     final cubit = context.read<CategoryEditorCubit>();
+    final current = cubit.state;
+    // A second tap landing before the rebuild must not pop on a no-op.
+    if (current is! CategoryEditorReady || !current.canSave) return;
     final result = await cubit.save();
     if (!context.mounted) return;
     if (result is FailureResult<void>) {

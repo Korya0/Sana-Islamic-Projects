@@ -693,6 +693,24 @@ void main() {
       },
     );
 
+    test(
+      'applyUpdatedItems with identical items leaves audio playing',
+      () async {
+        final cubit = makeCubit();
+        addTearDown(cubit.close);
+        await load(cubit);
+        final state = cubit.state as ReaderLoaded;
+        final stopsBefore = audio.stopCalls;
+
+        cubit.applyUpdatedItems(
+          state.items,
+          categoryTitle: state.categoryTitle,
+        );
+
+        expect(audio.stopCalls, stopsBefore);
+      },
+    );
+
     test('applyUpdatedItems on an emptied list keeps the state safe', () async {
       final cubit = makeCubit();
       addTearDown(cubit.close);

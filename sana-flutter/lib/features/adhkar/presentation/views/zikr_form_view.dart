@@ -156,11 +156,11 @@ class _ZikrFormViewState extends State<ZikrFormView> {
       },
       child: Scaffold(
         body: SafeArea(
+          bottom: false,
           child: Padding(
             padding: EdgeInsetsDirectional.only(
               start: context.screenPaddingX,
               end: context.screenPaddingX,
-              bottom: context.screenBottom,
             ),
             child: Column(
               children: [
@@ -221,6 +221,9 @@ class _ZikrFormViewState extends State<ZikrFormView> {
                           ),
                           onChanged: (_) => setState(() {}),
                         ),
+                        // The navigation-bar inset rides inside the scroll,
+                        // after the last field, so nothing clips under it.
+                        SizedBox(height: context.screenBottom),
                       ],
                     ),
                   ),

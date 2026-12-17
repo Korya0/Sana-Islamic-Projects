@@ -8,10 +8,10 @@ import 'package:sana/features/adhkar/domain/entities/custom_azkar_data.dart';
 import 'package:sana/features/adhkar/domain/repositories/adhkar_repository.dart';
 import 'package:sana/features/adhkar/domain/repositories/custom_azkar_repository.dart';
 
-/// Bundled content merged with the user's custom data (spec Part 3): custom
-/// categories follow the bundled ones, and built-in edits override targets,
-/// append added items, and apply an explicit order. With no custom data the
-/// output is exactly the bundled content.
+/// Bundled content merged with the user's custom data (spec Part 3, line
+/// 23): custom categories precede the bundled ones, and built-in edits
+/// override targets, append added items, and apply an explicit order. With
+/// no custom data the output is exactly the bundled content.
 final class AdhkarRepositoryImpl implements AdhkarRepository {
   AdhkarRepositoryImpl(
     this._dataSource, {
@@ -28,8 +28,8 @@ final class AdhkarRepositoryImpl implements AdhkarRepository {
       final bundled = await _dataSource.loadCategories();
       final custom = await _customRepository.read();
       return Success([
-        ...bundled,
         for (final entry in custom.customCategories) entry.category,
+        ...bundled,
       ]);
     } on Object catch (error, stackTrace) {
       _logger?.error(

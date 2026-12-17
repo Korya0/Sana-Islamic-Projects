@@ -9,8 +9,8 @@ import 'package:sana/features/adhkar/domain/services/adhkar_audio_player.dart';
 /// The whole category is loaded as one playlist, so playback continues
 /// automatically with the next item's recording when one finishes
 /// (spec Part 6); callers stop it on manual navigation or exit.
-final class JustAudioAdhkarPlayer implements AdhkarAudioPlayer {
-  JustAudioAdhkarPlayer([AudioPlayer? player])
+final class JustAudioAdhkarPlayerImpl implements AdhkarAudioPlayer {
+  JustAudioAdhkarPlayerImpl([AudioPlayer? player])
     : _player = player ?? AudioPlayer();
 
   final AudioPlayer _player;

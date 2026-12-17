@@ -40,6 +40,7 @@ Future<void> pumpRouterApp(
   RouterConfig<Object> routerConfig, {
   Brightness brightness = Brightness.light,
   Locale locale = const Locale('ar'),
+  TextScaler? textScaler,
 }) async {
   await tester.pumpWidget(
     MaterialApp.router(
@@ -49,8 +50,10 @@ Future<void> pumpRouterApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       scrollBehavior: const AppScrollBehavior(),
-      builder: (context, child) =>
-          context.withClampedTextScale(child ?? const SizedBox.shrink()),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+        child: context.withClampedTextScale(child ?? const SizedBox.shrink()),
+      ),
     ),
   );
 }

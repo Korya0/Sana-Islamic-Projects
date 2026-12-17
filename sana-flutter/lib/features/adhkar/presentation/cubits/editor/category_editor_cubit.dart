@@ -58,11 +58,12 @@ class CategoryEditorCubit extends Cubit<CategoryEditorState> {
       _loadedName = '';
       _loadedItems = const [];
       emit(
-        const CategoryEditorReady(
+        CategoryEditorReady(
           mode: CategoryEditorMode.create,
           name: '',
-          items: [],
+          items: const [],
           canSave: false,
+          existingNames: _existingNames,
         ),
       );
       return;
@@ -89,6 +90,7 @@ class CategoryEditorCubit extends Cubit<CategoryEditorState> {
           name: _loadedName,
           items: items,
           canSave: false,
+          existingNames: _existingNames,
         ),
       );
       return;
@@ -128,6 +130,7 @@ class CategoryEditorCubit extends Cubit<CategoryEditorState> {
         name: title,
         items: items,
         canSave: false,
+        existingNames: _existingNames,
       ),
     );
   }

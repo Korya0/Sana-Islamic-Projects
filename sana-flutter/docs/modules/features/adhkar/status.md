@@ -591,16 +591,34 @@
   overrides/restore, full-screen zikr form, reorder (spec Part 3). Approved
   by the developer 2026-12-17 (Gate 2, D1-D5 as proposed, sequential
   execution); implementation started the same day.
+- P3 implementation (2026-12-17): all nine tasks done, committed locally
+  (`7a01fc9`, `861103d`, `7e39efd`, `5582029`, `72f427a`, `d9a0251`). Editor,
+  full-screen zikr form, reader session apply/clamping, reader options menu,
+  home add tile with grid reload, and `AppDelayedSkeleton` in core. Device
+  integration test `integration_test/adhkar_custom_test.dart` passed on the
+  SM A226B (7/7 integration, 372/372 unit at that point).
+- C7 final independent whole-P3 review (fresh context, 2026-12-17):
+  returned With fixes (3 Important, 10 Minor). Fixed with failing-first
+  tests: duplicate-name live message, 200% scale tests for the editor and
+  zikr form plus a tap-target guideline test, 48 dp drag handle, second Save
+  tap no longer pops, audio no longer stops on a no-edit editor visit,
+  unawaited comment, zikr-form route guard (redirect when `extra` is
+  missing), named error style for the required star, and one bottom inset in
+  the zikr form. Deferred with reasons: route-args naming (plan-locked),
+  editor delete/restore duplication (plan-specified), nullable custom
+  repository in the reader (keeps old tests intact), delayed-skeleton
+  collapse (the spec's anti-flicker behavior). Also renamed
+  `JustAudioAdhkarPlayerImpl` (developer approved). Re-review verdict:
+  Ready to merge: Yes. Analyze clean, 380/380.
 
 ## In progress
-- Task 13 done and passing on the device (integration test file not
-  committed yet). P1 is code-complete: next is checkpoint C2 (developer
-  runs the app) then the fresh-context code review. Ask-first decision
-  outstanding: notification package + shared service approach (P4).
+- P3 is code-complete and independently reviewed (Ready to merge).
+  Awaiting the developer: mark the covered Part 3 spec boxes, and decide
+  on committing the C7 fix set (uncommitted on top of `d9a0251`).
 
 ## Next
-- Checkpoint C2 on the developer's device, then the independent code
-  review of the P1 branch before closing the phase.
+- P3 close-out (developer marks the spec boxes), then P4 (reminders) is
+  the next phase once it is planned. P1/P2 remain closed and committed.
 
 ## Open questions
 - G-01…G-06 in `discovery.md` (slug, Out list, verifier name, phase order, Goal wording).

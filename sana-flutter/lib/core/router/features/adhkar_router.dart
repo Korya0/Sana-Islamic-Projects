@@ -112,8 +112,11 @@ List<RouteBase> adhkarRouteList() => [
   GoRoute(
     name: AdhkarRoutes.zikrFormName,
     path: AdhkarRoutes.zikrFormPath,
+    // The form needs its args from `extra`; a bare deep link is sent home
+    // instead of crashing on the cast.
+    redirect: (context, state) => state.extra is ZikrFormArgs ? null : '/',
     builder: (context, state) {
-      final args = state.extra! as ZikrFormArgs;
+      final args = state.extra as ZikrFormArgs;
       return ZikrFormView(
         initialItem: args.initialItem,
         isOriginal: args.isOriginal,

@@ -70,6 +70,12 @@ abstract final class AppTextStyles {
     color: context.colors.textSecondary,
   );
 
+  static TextStyle font14W500Error(BuildContext context) => _app.copyWith(
+    fontSize: AppSpacing.f14,
+    fontWeight: UiFontWeight.w500.weight,
+    color: context.colors.errorText,
+  );
+
   static TextStyle font14W700Primary(BuildContext context) => _app.copyWith(
     fontSize: AppSpacing.f14,
     fontWeight: UiFontWeight.w700.weight,

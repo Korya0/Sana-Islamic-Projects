@@ -71,7 +71,7 @@ class AppTextField extends StatelessWidget {
                     TextSpan(text: labelText),
                     TextSpan(
                       text: ' *',
-                      style: TextStyle(color: colors.errorText),
+                      style: AppTextStyles.font14W500Error(context),
                     ),
                   ],
                 ),

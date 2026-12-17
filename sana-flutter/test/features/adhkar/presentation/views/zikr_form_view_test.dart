@@ -23,6 +23,7 @@ void main() {
     AzkarItem? initialItem,
     bool isOriginal = false,
     List<String> existingTexts = const [],
+    TextScaler? textScaler,
   }) async {
     // A real router: the discard dialog pops itself through go_router.
     final router = GoRouter(
@@ -44,7 +45,7 @@ void main() {
         ),
       ],
     );
-    await pumpRouterApp(tester, router);
+    await pumpRouterApp(tester, router, textScaler: textScaler);
     await tester.pumpAndSettle();
   }
 
@@ -217,5 +218,20 @@ void main() {
 
     expect(find.text('تجاهل التعديلات؟'), findsNothing);
     expect(backCalls, 1);
+  });
+
+  testWidgets('holds up at 200% text scale', (tester) async {
+    await pumpForm(
+      tester,
+      initialItem: const AzkarItem(id: 1, text: 'سبحان الله', targetCount: 33),
+      textScaler: const TextScaler.linear(2),
+    );
+
+    expect(find.byKey(const ValueKey('zikr_form_text_field')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('zikr_form_target_field')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
   });
 }

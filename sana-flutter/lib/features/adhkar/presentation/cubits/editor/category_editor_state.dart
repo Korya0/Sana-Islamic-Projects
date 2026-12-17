@@ -37,6 +37,7 @@ final class CategoryEditorReady extends CategoryEditorState {
     required this.name,
     required this.items,
     required this.canSave,
+    this.existingNames = const [],
     this.isDirty = false,
     this.categoryKey,
     this.isSaving = false,
@@ -49,6 +50,9 @@ final class CategoryEditorReady extends CategoryEditorState {
 
   final String name;
   final List<EditorItem> items;
+
+  /// Titles of the other categories, for the duplicate-name message.
+  final List<String> existingNames;
 
   /// Whether Save may be pressed: valid, non-empty, and changed.
   final bool canSave;
@@ -73,6 +77,7 @@ final class CategoryEditorReady extends CategoryEditorState {
     categoryKey: categoryKey,
     name: name ?? this.name,
     items: items ?? this.items,
+    existingNames: existingNames,
     canSave: canSave ?? this.canSave,
     isDirty: isDirty ?? this.isDirty,
     isSaving: isSaving ?? this.isSaving,

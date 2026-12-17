@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart' show MissingPluginException;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -110,6 +111,12 @@ class ReaderCubit extends Cubit<ReaderState> {
   void applyUpdatedItems(List<AzkarItem> items, {String? categoryTitle}) {
     final current = state;
     if (isClosed || current is! ReaderLoaded) return;
+    // A visit to the editor that changed nothing must not disturb the
+    // session (or kill playback).
+    if (listEquals(items, current.items) &&
+        (categoryTitle == null || categoryTitle == current.categoryTitle)) {
+      return;
+    }
     final countsById = <int, int>{
       for (var i = 0; i < current.items.length; i++)
         current.items[i].id: current.counts[i],
@@ -121,6 +128,8 @@ class ReaderCubit extends Cubit<ReaderState> {
     final currentIndex = items.isEmpty
         ? 0
         : current.currentIndex.clamp(0, items.length - 1);
+    // Deliberately unawaited: the playlist may no longer match the items,
+    // so the player is stopped in the background before the new state.
     unawaited(_stopAudio());
     emit(
       current.copyWith(

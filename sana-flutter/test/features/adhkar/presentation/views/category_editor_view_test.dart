@@ -53,6 +53,7 @@ void main() {
     WidgetTester tester, {
     String? categoryKey,
     bool load = true,
+    TextScaler? textScaler,
   }) async {
     final cubit = CategoryEditorCubit(
       adhkarRepository: adhkarRepository,
@@ -83,7 +84,7 @@ void main() {
         ),
       ],
     );
-    await pumpRouterApp(tester, router);
+    await pumpRouterApp(tester, router, textScaler: textScaler);
     if (load) await tester.pumpAndSettle();
     return cubit;
   }
@@ -127,6 +128,18 @@ void main() {
     await tester.pump();
 
     expect(find.text('اكتب 3 حروف عربية على الأقل'), findsOneWidget);
+  });
+
+  testWidgets('a duplicate name shows its message', (tester) async {
+    await pumpEditor(tester);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('category_editor_name_field')),
+      'أذكار النوم',
+    );
+    await tester.pump();
+
+    expect(find.text('الاسم ده موجود بالفعل'), findsOneWidget);
   });
 
   testWidgets('add and edit actions reach the callbacks', (tester) async {
@@ -240,6 +253,22 @@ void main() {
     expect(savedCalls, 1);
   });
 
+  testWidgets('a second save tap while saving does not pop again', (
+    tester,
+  ) async {
+    final cubit = await pumpEditor(tester);
+    cubit.updateName('أذكاري');
+    cubit.addItem(const AzkarItem(id: 0, text: 'ذكر خاص', targetCount: 2));
+    await tester.pumpAndSettle();
+
+    final save = find.byKey(const ValueKey('category_editor_save'));
+    await tester.tap(save);
+    await tester.tap(save, warnIfMissed: false);
+    await tester.pumpAndSettle();
+
+    expect(savedCalls, 1);
+  });
+
   testWidgets('a failed save shows an error and does not finish', (
     tester,
   ) async {
@@ -304,5 +333,26 @@ void main() {
     await tester.pump();
 
     expect(retryCalls, 1);
+  });
+
+  testWidgets('the editor meets tap-target guidelines', (tester) async {
+    await pumpEditor(tester, categoryKey: 'sleep');
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+  });
+
+  testWidgets('holds up at 200% text scale', (tester) async {
+    await pumpEditor(
+      tester,
+      categoryKey: 'sleep',
+      textScaler: const TextScaler.linear(2),
+    );
+
+    expect(find.text('تعديل القسم'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('category_editor_name_field')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
   });
 }

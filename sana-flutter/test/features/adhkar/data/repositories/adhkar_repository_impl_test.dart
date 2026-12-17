@@ -114,7 +114,7 @@ void main() {
       expect(items.map((i) => i.targetCount), [3, 5, 7]);
     });
 
-    test('custom categories follow the bundled ones', () async {
+    test('custom categories precede the bundled ones', () async {
       final repo = repoWith(
         bundledFiles,
         custom: const CustomAzkarData(
@@ -134,8 +134,8 @@ void main() {
       final categories =
           (await repo.getCategories() as Success<List<AzkarCategory>>).value;
 
-      expect(categories.map((c) => c.key), ['sleep', 'custom_1']);
-      expect(categories.last.cardTitle, 'أذكاري');
+      expect(categories.map((c) => c.key), ['custom_1', 'sleep']);
+      expect(categories.first.cardTitle, 'أذكاري');
     });
 
     test('a custom category serves its own items without a bundled '
