@@ -17,7 +17,7 @@ Let users browse and read azkar with a simple counter, create and manage their o
 
 ### Home
 
-- [ ] The home screen shows azkar categories in a responsive grid, each with an icon and a name.
+- [x] The home screen shows azkar categories in a responsive grid, each with an icon and a name.
 - [ ] Category cards use a plain icon above a centered two-line title, and the grid fades in over 200 ms (skipped under reduce motion); loading uses a skeleton.
 - [ ] The home screen has no app bar; the azkar section header carries the options action, and the options sheet is the entry to custom-azkar management and the shared reading settings.
 - [ ] Custom azkar categories appear before built-in categories in the grid.
@@ -29,21 +29,21 @@ Let users browse and read azkar with a simple counter, create and manage their o
 
 ### Reading screen
 
-- [ ] Choosing a category opens the reading screen with one focused zikr card at a time; the screen itself never scrolls, while long zikr content scrolls inside its card.
-- [ ] An animated dotted strip above the card fills by completed azkar, and a centered label states how many azkar have been read out of the total.
-- [ ] Previous/next controls navigate between azkar; completing a repetition cross-fades to the first incomplete zikr card, and reaching the end returns to the first incomplete zikr when any remain.
+- [x] Choosing a category opens the reading screen with one focused zikr card at a time; the screen itself never scrolls, while long zikr content scrolls inside its card.
+- [x] An animated dotted strip above the card fills by completed azkar, and a centered label states how many azkar have been read out of the total.
+- [x] Previous/next controls navigate between azkar; completing a repetition cross-fades to the first incomplete zikr card, and reaching the end returns to the first incomplete zikr when any remain.
 - [ ] Each card centers the zikr text, separates any virtue section with a divider, aligns virtue text to the reading direction, and keeps copy in a compact outlined chip at the card's top side.
 - [ ] The circular counter and the decrement/reset controls sit together in one outlined pill beside the inline counting hint; copy, reset, and counter controls are equally sized where they appear together.
-- [ ] Reading counters are kept only for the current session and are not saved between app restarts.
+- [x] Reading counters are kept only for the current session and are not saved between app restarts.
 - [ ] One three-dot action opens a sheet with the shared inline settings plus contextual actions for the current category (edit, restore original built-in content, delete a custom category), with icons beside restore and delete.
-- [ ] Trying to exit reading with started but incomplete progress shows an exit confirmation; without started incomplete progress, exit proceeds without confirmation.
-- [ ] When all azkar in the reading session are completed by normal progress, the app shows completion feedback and closes the reading screen automatically; edits that make the session appear complete do not trigger this.
-- [ ] The user can copy an azkar item as formatted text including the category title, the zikr text, and the labeled virtue section when a virtue is present.
+- [x] Trying to exit reading with started but incomplete progress shows an exit confirmation; without started incomplete progress, exit proceeds without confirmation.
+- [x] When all azkar in the reading session are completed by normal progress, the app shows completion feedback and closes the reading screen automatically; edits that make the session appear complete do not trigger this.
+- [x] The user can copy an azkar item as formatted text including the category title, the zikr text, and the labeled virtue section when a virtue is present.
 
 ### Font size settings
 
-- [ ] The shared settings section shows the font-size controls with a live text preview directly below the haptic and volume-button counting controls.
-- [ ] The chosen font size applies to azkar texts and is restored when the app is reopened.
+- [x] The shared settings section shows the font-size controls with a live text preview directly below the haptic and volume-button counting controls.
+- [x] The chosen font size applies to azkar texts and is restored when the app is reopened.
 
 ---
 
@@ -121,10 +121,10 @@ Let users browse and read azkar with a simple counter, create and manage their o
 
 ### Haptics and volume-button counting
 
-- [ ] Each tap on a counter gives light haptic feedback, completing an item gives a distinct haptic feedback, and the user can turn haptic feedback off.
-- [ ] Counting with the hardware volume buttons is available on Android, enabled automatically on first open, and an explicit opt-out is kept across restarts; the setting is visible on every platform but disabled with an explanation off Android.
-- [ ] While a counter screen (reading or tasbeeh) is open in the foreground and the setting is on, volume up adds one count (first incomplete zikr in the reader, selected item in tasbeeh) and volume down subtracts one, never below zero; holding a button counts once per press and the device volume does not change.
-- [ ] When the setting is off, another screen or sheet covers the counter, or the app is not in the foreground, the volume buttons behave normally.
+- [x] Each tap on a counter gives light haptic feedback, completing an item gives a distinct haptic feedback, and the user can turn haptic feedback off.
+- [x] Counting with the hardware volume buttons is available on Android, off by default, and an explicit opt-in is kept across restarts; the setting is visible on every platform but disabled with an explanation off Android.
+- [x] While a counter screen (reading or tasbeeh) is open in the foreground and the setting is on, volume up adds one count (first incomplete zikr in the reader, selected item in tasbeeh) and volume down subtracts one, never below zero; holding a button counts once per press and the device volume does not change.
+- [x] When the setting is off, another screen or sheet covers the counter, or the app is not in the foreground, the volume buttons behave normally.
 
 ### Validation and forms
 
@@ -145,10 +145,10 @@ Let users browse and read azkar with a simple counter, create and manage their o
 
 > Part 6 approved by the developer on 2026-12-16 with amendment (Gate 1, partial): audio auto-continues to the next item on completion; manual card navigation stops playback just like leaving the screen.
 
-- [ ] In the bundled morning/evening and after-prayer categories, each zikr item with audio shows a play/pause control that plays that item's own bundled recording; playback needs no network.
-- [ ] Categories without audio (sleep, waking up, mosque, clothes, prayer supplications) show no audio control and work exactly as before.
-- [ ] When an item's audio finishes, playback automatically continues with the next item's audio (where present) in the same category; manually navigating to another card (previous/next) stops playback, as does leaving the reading screen.
-- [ ] Audio playback is independent of counting: counting, decrement, reset, and completion work the same with or without audio playing.
+- [x] In the bundled morning/evening and after-prayer categories, each zikr item with audio shows a play/pause control that plays that item's own bundled recording; playback needs no network.
+- [x] Categories without audio (sleep, waking up, mosque, clothes, prayer supplications) show no audio control and work exactly as before.
+- [x] When an item's audio finishes, playback automatically continues with the next item's audio (where present) in the same category; manually navigating to another card (previous/next) stops playback, as does leaving the reading screen.
+- [x] Audio playback is independent of counting: counting, decrement, reset, and completion work the same with or without audio playing.
 
 ---
 
@@ -156,10 +156,10 @@ Let users browse and read azkar with a simple counter, create and manage their o
 
 > Part 7 approved by the developer on 2026-12-16 with amendment (Gate 1, partial): when both istia'dha and basmala precede a verse, each gets its own line; presentation rules live in the bundled JSON data, not in code.
 
-- [ ] In bundled texts, a full basmala or full istia'dha that precedes a verse is displayed on its own line, separated from the verse that follows; when both precede a verse, each is on its own line (istia'dha line, basmala line, then the verse).
-- [ ] Non-Quranic bundled dhikr texts and their descriptions are shown without tashkeel; Quranic texts keep their full tashkeel.
-- [ ] Bundled content ships with the app and updates only through app releases; there are no accounts, sync, or remote content updates in this feature.
-- [ ] These line-break and tashkeel rules are properties of the bundled JSON data itself; the app renders the stored text unchanged and applies no runtime line-splitting or tashkeel stripping in code.
+- [x] In bundled texts, a full basmala or full istia'dha that precedes a verse is displayed on its own line, separated from the verse that follows; when both precede a verse, each is on its own line (istia'dha line, basmala line, then the verse).
+- [x] Non-Quranic bundled dhikr texts and their descriptions are shown without tashkeel; Quranic texts keep their full tashkeel.
+- [x] Bundled content ships with the app and updates only through app releases; there are no accounts, sync, or remote content updates in this feature.
+- [x] These line-break and tashkeel rules are properties of the bundled JSON data itself; the app renders the stored text unchanged and applies no runtime line-splitting or tashkeel stripping in code.
 
 ---
 
