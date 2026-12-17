@@ -1,0 +1,275 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:sana/features/adhkar/data/models/custom_azkar_model.dart';
+import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
+import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
+import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
+import 'package:sana/features/adhkar/domain/entities/custom_azkar_data.dart';
+
+void main() {
+  group('CustomAzkarDataModel', () {
+    test('fromJson parses the full payload', () {
+      final model = CustomAzkarDataModel.fromJson(const {
+        'customCategories': [
+          {
+            'key': 'custom_1',
+            'title': 'أذكار الصباح',
+            'items': [
+              {
+                'id': 1,
+                'text': 'سبحان الله',
+                'description': 'virtue',
+                'targetCount': 33,
+              },
+              {'id': 2, 'text': 'الحمد لله', 'targetCount': 7},
+            ],
+          },
+        ],
+        'builtInEdits': {
+          'morning_evening': {
+            'targetOverrides': {'3': 100},
+            'addedItems': [
+              {'id': 900, 'text': 'الله أكبر', 'targetCount': 5},
+            ],
+            'orderedIds': [3, 900, 1],
+          },
+        },
+      });
+
+      expect(model.customCategories, hasLength(1));
+      final custom = model.customCategories.single;
+      expect(
+        custom.category,
+        const AzkarCategory(
+          key: 'custom_1',
+          title: 'أذكار الصباح',
+          cardTitle: 'أذكار الصباح',
+        ),
+      );
+      expect(custom.items, hasLength(2));
+      expect(custom.items.first.description, 'virtue');
+      expect(custom.items.last.description, isNull);
+      expect(custom.items.last.targetCount, 7);
+
+      final edit = model.builtInEdits['morning_evening'];
+      expect(edit, isNotNull);
+      expect(edit!.targetOverrides, {3: 100});
+      expect(edit.addedItems.single.text, 'الله أكبر');
+      expect(edit.orderedIds, [3, 900, 1]);
+    });
+
+    test('corrupt whole shapes fall back to empty defaults', () {
+      final wrongTypes = CustomAzkarDataModel.fromJson(const {
+        'customCategories': 'nope',
+        'builtInEdits': 42,
+      });
+      expect(wrongTypes.customCategories, isEmpty);
+      expect(wrongTypes.builtInEdits, isEmpty);
+
+      final empty = CustomAzkarDataModel.fromJson(const {});
+      expect(empty, const CustomAzkarData());
+    });
+
+    test('categories without a usable key or title are skipped', () {
+      final model = CustomAzkarDataModel.fromJson(const {
+        'customCategories': [
+          {'title': 'بلا مفتاح', 'items': []},
+          {'key': '', 'title': 'مفتاح فارغ', 'items': []},
+          {'key': 7, 'title': 'مفتاح رقمي', 'items': []},
+          {'key': 'custom_2', 'items': []},
+          {'key': 'custom_3', 'title': '', 'items': []},
+          {'key': 'custom_4', 'title': '   ', 'items': []},
+          {'key': 'custom_5', 'title': 9, 'items': []},
+          'not a map',
+          {
+            'key': 'custom_1',
+            'title': 'صالحة',
+            'items': [
+              {'id': 1, 'text': 'سبحان الله', 'targetCount': 3},
+            ],
+          },
+        ],
+      });
+
+      expect(model.customCategories.map((c) => c.category.key), ['custom_1']);
+      expect(model.customCategories.single.category.cardTitle, 'صالحة');
+    });
+
+    test('items without a positive id or non-empty text are skipped', () {
+      final model = CustomAzkarDataModel.fromJson(const {
+        'customCategories': [
+          {
+            'key': 'custom_1',
+            'title': 'أذكار',
+            'items': [
+              {'id': 1, 'text': 'سبحان الله', 'targetCount': 3},
+              {'text': 'بلا معرّف', 'targetCount': 3},
+              {'id': 0, 'text': 'صفر', 'targetCount': 3},
+              {'id': -1, 'text': 'سالب', 'targetCount': 3},
+              {'id': 'x', 'text': 'ذكر', 'targetCount': 3},
+              {'id': 2, 'text': '', 'targetCount': 3},
+              {'id': 3, 'text': '   ', 'targetCount': 3},
+              {'id': 4, 'text': 5, 'targetCount': 3},
+              'not a map',
+              {'id': 5, 'text': 'الحمد لله', 'targetCount': 3},
+            ],
+          },
+        ],
+        'builtInEdits': {
+          'morning_evening': {
+            'addedItems': [
+              {'id': 900, 'text': 'الله أكبر', 'targetCount': 5},
+              {'id': 0, 'text': 'صفر', 'targetCount': 5},
+              {'id': 901, 'text': '', 'targetCount': 5},
+            ],
+          },
+        },
+      });
+
+      expect(model.customCategories.single.items.map((item) => item.id), [
+        1,
+        5,
+      ]);
+      expect(
+        model.builtInEdits['morning_evening']!.addedItems.map(
+          (item) => item.id,
+        ),
+        [900],
+      );
+    });
+
+    test('item target counts are defaulted and clamped', () {
+      final model = CustomAzkarDataModel.fromJson(const {
+        'customCategories': [
+          {
+            'key': 'custom_1',
+            'title': 'أذكار',
+            'items': [
+              {'id': 1, 'text': 'أول'},
+              {'id': 2, 'text': 'ثاني', 'targetCount': 'x'},
+              {'id': 3, 'text': 'ثالث', 'targetCount': 0},
+              {'id': 4, 'text': 'رابع', 'targetCount': -5},
+              {'id': 5, 'text': 'خامس', 'targetCount': 50000},
+              {'id': 6, 'text': 'سادس', 'targetCount': 2.9, 'description': 4},
+            ],
+          },
+        ],
+      });
+
+      final items = model.customCategories.single.items;
+      expect(items.map((item) => item.targetCount), [
+        1,
+        1,
+        1,
+        1,
+        AdhkarLimits.countCap,
+        2,
+      ]);
+      expect(items.last.description, isNull);
+    });
+
+    test('target overrides parse, skip invalid, and clamp', () {
+      final model = CustomAzkarDataModel.fromJson(const {
+        'builtInEdits': {
+          'morning_evening': {
+            'targetOverrides': {
+              '3': 33,
+              'x': 10,
+              '4': 0,
+              '5': -2,
+              '6': 20000,
+              '7': '9',
+              '8': 2.9,
+              '9': true,
+            },
+          },
+          'after_prayer': 'not a map',
+          '': {
+            'targetOverrides': {'1': 5},
+          },
+        },
+      });
+
+      expect(model.builtInEdits['morning_evening']!.targetOverrides, {
+        3: 33,
+        6: AdhkarLimits.countCap,
+        8: 2,
+      });
+      expect(model.builtInEdits.containsKey('after_prayer'), isFalse);
+      expect(model.builtInEdits.containsKey(''), isFalse);
+    });
+
+    test('orderedIds maps numeric lists and falls back to null', () {
+      CustomAzkarDataModel parse(Object? ordered) {
+        final edit = <String, dynamic>{};
+        if (ordered != null) edit['orderedIds'] = ordered;
+        return CustomAzkarDataModel.fromJson({
+          'builtInEdits': {'morning_evening': edit},
+        });
+      }
+
+      expect(parse(null).builtInEdits['morning_evening']!.orderedIds, isNull);
+      expect(parse('nope').builtInEdits['morning_evening']!.orderedIds, isNull);
+      expect(
+        parse(const [1, 2.0, 3]).builtInEdits['morning_evening']!.orderedIds,
+        [1, 2, 3],
+      );
+      expect(
+        parse(const [1, 'x', 3]).builtInEdits['morning_evening']!.orderedIds,
+        [1, 3],
+      );
+    });
+
+    test('toJson uses the persisted shape and round-trips', () {
+      const data = CustomAzkarData(
+        customCategories: [
+          CustomCategory(
+            category: AzkarCategory(
+              key: 'custom_1',
+              title: 'أذكار الصباح',
+              cardTitle: 'أذكار الصباح',
+            ),
+            items: [
+              AzkarItem(
+                id: 1,
+                text: 'سبحان الله',
+                description: 'virtue',
+                targetCount: 33,
+              ),
+              AzkarItem(id: 2, text: 'الحمد لله', targetCount: 7),
+            ],
+          ),
+        ],
+        builtInEdits: {
+          'morning_evening': BuiltInEdit(
+            targetOverrides: {3: 100},
+            addedItems: [AzkarItem(id: 900, text: 'الله أكبر', targetCount: 5)],
+            orderedIds: [3, 900, 1],
+          ),
+          'after_prayer': BuiltInEdit(targetOverrides: {1: 2}),
+        },
+      );
+
+      final json = CustomAzkarDataModel.fromEntity(data).toJson();
+
+      final categories = json['customCategories'] as List;
+      final category = categories.single as Map;
+      expect(category['key'], 'custom_1');
+      expect(category['title'], 'أذكار الصباح');
+      final items = category['items'] as List;
+      expect((items.first as Map)['targetCount'], 33);
+      expect((items.first as Map)['description'], 'virtue');
+      expect((items.last as Map).containsKey('description'), isFalse);
+
+      final edits = json['builtInEdits'] as Map;
+      final morning = edits['morning_evening'] as Map;
+      expect(morning['targetOverrides'], {'3': 100});
+      expect(morning['orderedIds'], [3, 900, 1]);
+      final afterPrayer = edits['after_prayer'] as Map;
+      expect(afterPrayer.containsKey('orderedIds'), isFalse);
+
+      final restored = CustomAzkarDataModel.fromJson(json);
+      expect(restored, data);
+    });
+  });
+}

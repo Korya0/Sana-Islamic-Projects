@@ -12,4 +12,7 @@ abstract final class AdhkarLimits {
 
   /// Longest accepted tasbeeh text (spec Part 2 line 75).
   static const int tasbeehTextMax = 500;
+
+  /// Longest accepted custom category name (spec Part 3).
+  static const int customCategoryNameMax = 50;
 }

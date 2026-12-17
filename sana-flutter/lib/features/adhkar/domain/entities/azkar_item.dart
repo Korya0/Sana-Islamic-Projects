@@ -23,6 +23,19 @@ class AzkarItem {
   /// Full asset path of the bundled recording, or null when silent.
   final String? audioAsset;
 
+  AzkarItem copyWith({
+    String? text,
+    String? Function()? description,
+    int? targetCount,
+    String? Function()? audioAsset,
+  }) => AzkarItem(
+    id: id,
+    text: text ?? this.text,
+    description: description == null ? this.description : description(),
+    targetCount: targetCount ?? this.targetCount,
+    audioAsset: audioAsset == null ? this.audioAsset : audioAsset(),
+  );
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||

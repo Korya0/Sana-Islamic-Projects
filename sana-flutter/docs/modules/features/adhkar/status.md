@@ -587,6 +587,10 @@
   integration suite re-run after the fixes (2026-12-17): 5/5 passed on
   the SM A226B, including the extended tasbeeh flow (count to completion,
   then tap to restart the cycle).
+- P3 plan drafted (`plan-p3.md`, 2026-12-17): custom categories, built-in
+  overrides/restore, full-screen zikr form, reorder (spec Part 3). Approved
+  by the developer 2026-12-17 (Gate 2, D1-D5 as proposed, sequential
+  execution); implementation started the same day.
 
 ## In progress
 - Task 13 done and passing on the device (integration test file not
