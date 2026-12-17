@@ -159,29 +159,64 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tasbeehTargetInvalid => 'من 1 لـ 9999';
 
   @override
-  String get tasbeehSave => 'حفظ';
+  String get save => 'حفظ';
 
   @override
-  String get tasbeehDiscardTitle => 'تجاهل التعديلات؟';
+  String get discardChangesTitle => 'تجاهل التعديلات؟';
 
   @override
-  String get tasbeehDiscardMessage =>
+  String get discardChangesMessage =>
       'فيه تعديلات مش محفوظة. متأكد إنك عايز تقفل؟';
 
   @override
-  String get tasbeehDiscardConfirm => 'تجاهل';
+  String get discardChangesConfirm => 'تجاهل';
 
   @override
-  String get tasbeehDiscardCancel => 'استمرار';
+  String get discardChangesCancel => 'استمرار';
 
   @override
-  String get tasbeehCancel => 'إلغاء';
+  String get cancel => 'إلغاء';
 
   @override
   String get tasbeehDeleteTitle => 'حذف السبحة؟';
 
   @override
   String get tasbeehDeleteMessage => 'هتتحذف نهائيًا. متأكد؟';
+
+  @override
+  String get categoryEditorCreateTitle => 'قسم جديد';
+
+  @override
+  String get categoryEditorEditTitle => 'تعديل القسم';
+
+  @override
+  String get categoryEditorNameLabel => 'اسم قسم الأذكار';
+
+  @override
+  String get categoryEditorAddZikr => 'إضافة ذكر';
+
+  @override
+  String get categoryEditorEmptyItems => 'أضف ذكرًا واحدًا على الأقل';
+
+  @override
+  String get categoryEditorNameTooShort => 'اكتب 3 حروف عربية على الأقل';
+
+  @override
+  String get categoryEditorNameDuplicate => 'الاسم ده موجود بالفعل';
+
+  @override
+  String categoryEditorNameTooLong(int max) {
+    return 'الاسم أطول من $max حرف';
+  }
+
+  @override
+  String get categoryEditorEditItem => 'تعديل الذكر';
+
+  @override
+  String get categoryEditorRemoveItem => 'حذف الذكر';
+
+  @override
+  String get categoryEditorReorder => 'اسحب للترتيب';
 
   @override
   String get adhkarSettingsTitle => 'الإعدادات';

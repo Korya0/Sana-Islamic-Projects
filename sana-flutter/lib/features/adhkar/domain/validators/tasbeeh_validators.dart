@@ -1,38 +1,33 @@
+import 'package:sana/core/utils/text/arabic_text.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 
 /// Form rules for tasbeeh items (spec Parts 2 and 5): at least three Arabic
 /// letters, at most 500 characters with collapsed whitespace, unique texts,
-/// and a target within the counted range.
+/// and a target within the counted range. The Arabic text primitives are the
+/// shared ones in [ArabicText]; this class only adds the tasbeeh rules.
 abstract final class TasbeehValidators {
-  static const int minArabicLetters = 3;
+  static const int minArabicLetters = ArabicText.minLetters;
 
-  /// Characters accepted in tasbeeh texts: Arabic letters, diacritics, and
-  /// spaces (no Latin letters, no digits).
-  static final RegExp allowedTextPattern = RegExp(r'[\u0621-\u0652\s]');
+  /// Characters accepted in tasbeeh texts (see [ArabicText.allowedPattern]).
+  static final RegExp allowedTextPattern = ArabicText.allowedPattern;
 
   /// Longest accepted target input: the count cap has four digits.
   static final int targetMaxDigits = '${AdhkarLimits.countCap}'.length;
 
   /// Collapses runs of whitespace into single spaces and trims the ends.
-  static String normalizeText(String text) =>
-      text.trim().replaceAll(RegExp(r'\s+'), ' ');
+  static String normalizeText(String text) => ArabicText.normalize(text);
 
   /// Counts Arabic letters (diacritics and punctuation do not count).
-  static int arabicLetters(String text) =>
-      RegExp(r'[\u0621-\u063A\u0641-\u064A]')
-          .allMatches(normalizeText(text))
-          .length;
+  static int arabicLetters(String text) => ArabicText.letterCount(text);
 
   static bool hasEnoughLetters(String text) =>
-      arabicLetters(text) >= minArabicLetters;
+      ArabicText.hasLetters(text, atLeast: minArabicLetters);
 
   static bool fitsMaxLength(String text) =>
-      normalizeText(text).length <= AdhkarLimits.tasbeehTextMax;
+      ArabicText.normalize(text).length <= AdhkarLimits.tasbeehTextMax;
 
-  static bool isDuplicate(String text, Iterable<String> existing) {
-    final normalized = normalizeText(text);
-    return existing.any((other) => normalizeText(other) == normalized);
-  }
+  static bool isDuplicate(String text, Iterable<String> existing) =>
+      ArabicText.isDuplicate(text, existing);
 
   static bool isValidTarget(int? target) =>
       target == null || (target >= 1 && target <= AdhkarLimits.countCap);

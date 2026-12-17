@@ -37,6 +37,7 @@ final class CategoryEditorReady extends CategoryEditorState {
     required this.name,
     required this.items,
     required this.canSave,
+    this.isDirty = false,
     this.categoryKey,
     this.isSaving = false,
   });
@@ -52,6 +53,9 @@ final class CategoryEditorReady extends CategoryEditorState {
   /// Whether Save may be pressed: valid, non-empty, and changed.
   final bool canSave;
 
+  /// Whether the draft differs from the loaded snapshot (valid or not).
+  final bool isDirty;
+
   /// A save/delete/restore write is in flight.
   final bool isSaving;
 
@@ -62,6 +66,7 @@ final class CategoryEditorReady extends CategoryEditorState {
     String? name,
     List<EditorItem>? items,
     bool? canSave,
+    bool? isDirty,
     bool? isSaving,
   }) => CategoryEditorReady(
     mode: mode,
@@ -69,6 +74,7 @@ final class CategoryEditorReady extends CategoryEditorState {
     name: name ?? this.name,
     items: items ?? this.items,
     canSave: canSave ?? this.canSave,
+    isDirty: isDirty ?? this.isDirty,
     isSaving: isSaving ?? this.isSaving,
   );
 }

@@ -1,8 +1,8 @@
+import 'package:sana/core/utils/text/arabic_text.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
-import 'package:sana/features/adhkar/domain/validators/tasbeeh_validators.dart';
 
 /// Form rules for custom azkar categories and items (spec Parts 3 and 5),
-/// reusing the tasbeeh text primitives.
+/// on top of the shared [ArabicText] primitives.
 abstract final class CustomAzkarValidators {
   /// True when the normalized name has at least three Arabic letters, fits
   /// the category name cap, and duplicates no existing name.
@@ -10,15 +10,17 @@ abstract final class CustomAzkarValidators {
     String name, {
     Iterable<String> existingNames = const [],
   }) =>
-      TasbeehValidators.hasEnoughLetters(name) &&
-      TasbeehValidators.normalizeText(name).length <=
-          AdhkarLimits.customCategoryNameMax &&
-      !TasbeehValidators.isDuplicate(name, existingNames);
+      ArabicText.hasLetters(name) &&
+      ArabicText.normalize(name).length <= AdhkarLimits.customCategoryNameMax &&
+      !ArabicText.isDuplicate(name, existingNames);
 
-  /// True when the zikr text passes every tasbeeh text rule against its
-  /// sibling items.
+  /// True when the zikr text has enough Arabic letters, fits the text cap,
+  /// and duplicates no sibling item.
   static bool validZikrText(
     String text, {
     Iterable<String> siblingTexts = const [],
-  }) => TasbeehValidators.isValidText(text, existing: siblingTexts);
+  }) =>
+      ArabicText.hasLetters(text) &&
+      ArabicText.normalize(text).length <= AdhkarLimits.tasbeehTextMax &&
+      !ArabicText.isDuplicate(text, siblingTexts);
 }

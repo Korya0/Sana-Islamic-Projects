@@ -196,18 +196,19 @@ class CategoryEditorCubit extends Cubit<CategoryEditorState> {
     );
   }
 
-  /// Reorders with the list-view semantics (`onReorder` indices): [newIndex]
-  /// is the slot before the moved item is taken out.
+  /// Reorders the draft to the final index the list reports (the
+  /// `onReorderItem` semantics: [newIndex] is already adjusted).
   void move(int oldIndex, int newIndex) {
     final current = state;
     if (current is! CategoryEditorReady) return;
     if (oldIndex < 0 || oldIndex >= current.items.length) return;
-    final target = newIndex > oldIndex ? newIndex - 1 : newIndex;
-    if (target < 0 || target >= current.items.length || target == oldIndex) {
+    if (newIndex < 0 ||
+        newIndex >= current.items.length ||
+        newIndex == oldIndex) {
       return;
     }
     final items = [...current.items];
-    items.insert(target, items.removeAt(oldIndex));
+    items.insert(newIndex, items.removeAt(oldIndex));
     _emitDraft(current.copyWith(items: items));
   }
 
@@ -236,7 +237,7 @@ class CategoryEditorCubit extends Cubit<CategoryEditorState> {
     _loadedItems = [for (final entry in current.items) entry.item];
     final latest = state;
     if (latest is CategoryEditorReady) {
-      emit(latest.copyWith(isSaving: false, canSave: false));
+      emit(latest.copyWith(isSaving: false, canSave: false, isDirty: false));
     }
     return result;
   }
@@ -390,7 +391,10 @@ class CategoryEditorCubit extends Cubit<CategoryEditorState> {
           for (final entry in draft.items) entry.item,
         ], _loadedItems);
     emit(
-      draft.copyWith(canSave: !draft.isSaving && isDirty && _isValid(draft)),
+      draft.copyWith(
+        isDirty: isDirty,
+        canSave: !draft.isSaving && isDirty && _isValid(draft),
+      ),
     );
   }
 

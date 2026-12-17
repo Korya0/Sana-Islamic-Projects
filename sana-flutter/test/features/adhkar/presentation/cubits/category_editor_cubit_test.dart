@@ -323,12 +323,12 @@ void main() {
   });
 
   group('shared', () {
-    test('move reorders with the list-view index semantics', () async {
+    test('move reorders to the final index', () async {
       final cubit = makeCubit();
       addTearDown(cubit.close);
       await loadEditor(cubit, categoryKey: 'sleep');
 
-      cubit.move(0, 2); // drag the first item below the second
+      cubit.move(0, 1); // the first item lands after the second
 
       expect(cubit.state.asReady.items.map((e) => e.item.id), [2, 1]);
       expect(cubit.state.asReady.canSave, isTrue);

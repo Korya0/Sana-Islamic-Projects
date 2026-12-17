@@ -7,11 +7,12 @@ import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
+import 'package:sana/core/utils/formatters/app_input_formatters.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/controls/app_text_field.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
-import 'package:sana/features/adhkar/presentation/utils/tasbeeh_form_formatters.dart';
+import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 import 'package:sana/features/adhkar/domain/validators/tasbeeh_validators.dart';
 
 /// Create/edit tasbeeh form (spec Part 2): a fixed-height text field that
@@ -48,16 +49,16 @@ abstract final class TasbeehFormSheet {
       }
       final discard = await AppDialog.show(
         context,
-        title: context.l10n.tasbeehDiscardTitle,
+        title: context.l10n.discardChangesTitle,
         content: Text(
-          context.l10n.tasbeehDiscardMessage,
+          context.l10n.discardChangesMessage,
           style: AppTextStyles.font14W500Secondary(context),
         ),
-        outlineLabel: context.l10n.tasbeehDiscardCancel,
+        outlineLabel: context.l10n.discardChangesCancel,
         onOutlinePressed: () => context.pop(false),
-        primaryLabel: context.l10n.tasbeehDiscardConfirm,
+        primaryLabel: context.l10n.discardChangesConfirm,
         onPrimaryPressed: () => context.pop(true),
-        closeTooltip: context.l10n.tasbeehDiscardCancel,
+        closeTooltip: context.l10n.discardChangesCancel,
       );
       if ((discard ?? false) && context.mounted) context.pop();
     }
@@ -74,7 +75,7 @@ abstract final class TasbeehFormSheet {
       context,
       title: title,
       closeTooltip: context.l10n.adhkarBack,
-      saveText: context.l10n.tasbeehSave,
+      saveText: context.l10n.save,
       saveEnabled: saveEnabled,
       onSave: () {
         final body = _TasbeehFormBody.instance;
@@ -225,7 +226,9 @@ class _TasbeehFormBodyState extends State<_TasbeehFormBody> {
             maxLines: AppConstants.max5,
             minLines: AppConstants.max5,
             errorText: _textError,
-            inputFormatters: TasbeehFormFormatters.text,
+            inputFormatters: AppInputFormatters.arabicText(
+              maxLength: AdhkarLimits.tasbeehTextMax,
+            ),
             onChanged: (_) => _refresh(),
           ),
           const AppGap(AppSpacing.s12),
@@ -235,7 +238,9 @@ class _TasbeehFormBodyState extends State<_TasbeehFormBody> {
             labelText: context.l10n.tasbeehTargetLabel,
             keyboardType: TextInputType.number,
             errorText: _targetError,
-            inputFormatters: TasbeehFormFormatters.target,
+            inputFormatters: AppInputFormatters.digits(
+              maxLength: TasbeehValidators.targetMaxDigits,
+            ),
             onChanged: (_) => _refresh(),
           ),
         ],

@@ -382,41 +382,41 @@ abstract class AppLocalizations {
   /// **'من 1 لـ 9999'**
   String get tasbeehTargetInvalid;
 
-  /// No description provided for @tasbeehSave.
+  /// No description provided for @save.
   ///
   /// In ar, this message translates to:
   /// **'حفظ'**
-  String get tasbeehSave;
+  String get save;
 
-  /// No description provided for @tasbeehDiscardTitle.
+  /// No description provided for @discardChangesTitle.
   ///
   /// In ar, this message translates to:
   /// **'تجاهل التعديلات؟'**
-  String get tasbeehDiscardTitle;
+  String get discardChangesTitle;
 
-  /// No description provided for @tasbeehDiscardMessage.
+  /// No description provided for @discardChangesMessage.
   ///
   /// In ar, this message translates to:
   /// **'فيه تعديلات مش محفوظة. متأكد إنك عايز تقفل؟'**
-  String get tasbeehDiscardMessage;
+  String get discardChangesMessage;
 
-  /// No description provided for @tasbeehDiscardConfirm.
+  /// No description provided for @discardChangesConfirm.
   ///
   /// In ar, this message translates to:
   /// **'تجاهل'**
-  String get tasbeehDiscardConfirm;
+  String get discardChangesConfirm;
 
-  /// No description provided for @tasbeehDiscardCancel.
+  /// No description provided for @discardChangesCancel.
   ///
   /// In ar, this message translates to:
   /// **'استمرار'**
-  String get tasbeehDiscardCancel;
+  String get discardChangesCancel;
 
-  /// No description provided for @tasbeehCancel.
+  /// No description provided for @cancel.
   ///
   /// In ar, this message translates to:
   /// **'إلغاء'**
-  String get tasbeehCancel;
+  String get cancel;
 
   /// No description provided for @tasbeehDeleteTitle.
   ///
@@ -429,6 +429,72 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'هتتحذف نهائيًا. متأكد؟'**
   String get tasbeehDeleteMessage;
+
+  /// No description provided for @categoryEditorCreateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قسم جديد'**
+  String get categoryEditorCreateTitle;
+
+  /// No description provided for @categoryEditorEditTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل القسم'**
+  String get categoryEditorEditTitle;
+
+  /// No description provided for @categoryEditorNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم قسم الأذكار'**
+  String get categoryEditorNameLabel;
+
+  /// No description provided for @categoryEditorAddZikr.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة ذكر'**
+  String get categoryEditorAddZikr;
+
+  /// No description provided for @categoryEditorEmptyItems.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف ذكرًا واحدًا على الأقل'**
+  String get categoryEditorEmptyItems;
+
+  /// No description provided for @categoryEditorNameTooShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب 3 حروف عربية على الأقل'**
+  String get categoryEditorNameTooShort;
+
+  /// No description provided for @categoryEditorNameDuplicate.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم ده موجود بالفعل'**
+  String get categoryEditorNameDuplicate;
+
+  /// No description provided for @categoryEditorNameTooLong.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم أطول من {max} حرف'**
+  String categoryEditorNameTooLong(int max);
+
+  /// No description provided for @categoryEditorEditItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الذكر'**
+  String get categoryEditorEditItem;
+
+  /// No description provided for @categoryEditorRemoveItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الذكر'**
+  String get categoryEditorRemoveItem;
+
+  /// No description provided for @categoryEditorReorder.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسحب للترتيب'**
+  String get categoryEditorReorder;
 
   /// No description provided for @adhkarSettingsTitle.
   ///

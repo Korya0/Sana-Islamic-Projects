@@ -271,11 +271,11 @@ Future<void> _confirmDeleteTasbeeh(
         context.l10n.tasbeehDeleteMessage,
         style: AppTextStyles.font14W500Secondary(context),
       ),
-      outlineLabel: context.l10n.tasbeehCancel,
+      outlineLabel: context.l10n.cancel,
       onOutlinePressed: () => context.pop(false),
       primaryLabel: context.l10n.tasbeehDelete,
       onPrimaryPressed: () => context.pop(true),
-      closeTooltip: context.l10n.tasbeehCancel,
+      closeTooltip: context.l10n.cancel,
     );
     if ((confirmed ?? false) && !cubit.isClosed) {
       final result = await cubit.deleteItem(item.id);
