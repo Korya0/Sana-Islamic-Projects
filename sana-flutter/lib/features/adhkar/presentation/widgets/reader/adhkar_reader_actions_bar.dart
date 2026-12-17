@@ -6,6 +6,7 @@ import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
+import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_counter_ring.dart';
 
 /// Bottom bar of the reader (spec Part 1): the free circular counter at the
@@ -44,7 +45,7 @@ class AdhkarReaderActionsBar extends StatelessWidget {
         Semantics(
           label: context.l10n.adhkarCounterHint,
           value: context.l10n.adhkarRemainingCount(
-            (target - count).clamp(0, AppSpacing.adhkarCountCap),
+            (target - count).clamp(0, AdhkarLimits.countCap),
             target,
           ),
           child: AppPressable(

@@ -500,6 +500,12 @@
   one pill (decrement, reset, copy, audio with a 24-high inset divider),
   the card is text + virtue only, and the home grid's column separators
   are inset so they never meet the row separators.
+- P2 started (2026-12-16, `plan-p2.md` approved by the developer with a
+  reuse note recorded in the plan): domain task 1 done - `TasbeehItem`
+  (immutable counter with the tap cycle, free cap, decrement/reset),
+  `SavedTasbeeh` aggregate, `TasbeehRepository` contract, and the shared
+  `AdhkarLimits` (`countCap`, now used by the reader too instead of
+  `AppSpacing`). 6 entity tests; analyze clean, 183/183. Uncommitted.
 
 ## In progress
 - Task 13 done and passing on the device (integration test file not

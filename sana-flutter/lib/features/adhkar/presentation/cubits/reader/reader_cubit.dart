@@ -6,7 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/error/result.dart';
-import 'package:sana/core/theme/app_spacing.dart';
+import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
 import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
 import 'package:sana/features/adhkar/domain/repositories/adhkar_repository.dart';
@@ -257,7 +257,7 @@ class ReaderCubit extends Cubit<ReaderState> {
     if (index < 0 || index >= current.items.length) return;
     final item = current.items[index];
     if (current.counts[index] >= item.targetCount) return;
-    if (current.counts[index] >= AppSpacing.adhkarCountCap) return;
+    if (current.counts[index] >= AdhkarLimits.countCap) return;
 
     final counts = [...current.counts];
     counts[index]++;

@@ -4,11 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
-import 'package:sana/core/theme/app_spacing.dart';
 
 import '../../../../helpers/fake_adhkar_repository.dart';
 import '../../../../helpers/fake_adhkar_settings_repository.dart';
 
+import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
 import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
@@ -212,24 +212,17 @@ void main() {
   test('increment never passes the 9999 cap', () async {
     final cubit = makeCubit(
       items: const [
-        AzkarItem(
-          id: 1,
-          text: 'ذكر',
-          targetCount: AppSpacing.adhkarCountCap + 1,
-        ),
+        AzkarItem(id: 1, text: 'ذكر', targetCount: AdhkarLimits.countCap + 1),
       ],
     );
     addTearDown(cubit.close);
     await load(cubit);
 
-    for (var i = 0; i < AppSpacing.adhkarCountCap + 3; i++) {
+    for (var i = 0; i < AdhkarLimits.countCap + 3; i++) {
       cubit.increment();
     }
 
-    expect(
-      (cubit.state as ReaderLoaded).counts.single,
-      AppSpacing.adhkarCountCap,
-    );
+    expect((cubit.state as ReaderLoaded).counts.single, AdhkarLimits.countCap);
   });
 
   test('decrement never changes the completion signal', () async {

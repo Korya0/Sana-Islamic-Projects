@@ -9,6 +9,7 @@ import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/animations/app_animated_value.dart';
 import 'package:sana/core/widgets/animations/app_cross_fade.dart';
+import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 
 /// Circular counter for the reader pill (mirrors the old app's ring): the
 /// remaining repetitions in a progress ring over a faint fingerprint cue,
@@ -28,7 +29,7 @@ class AdhkarCounterRing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isComplete = target > 0 && count >= target;
-    final remaining = (target - count).clamp(0, AppSpacing.adhkarCountCap);
+    final remaining = (target - count).clamp(0, AdhkarLimits.countCap);
     final progress = target <= 0 ? 0.0 : (count / target).clamp(0.0, 1.0);
     return SizedBox.square(
       dimension: dimension,
