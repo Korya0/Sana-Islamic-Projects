@@ -280,4 +280,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adhkarFontPreview => 'سبحان الله وبحمده، سبحان الله العظيم';
+
+  @override
+  String get adhkarReminderChannelName => 'تذكيرات الأذكار';
+
+  @override
+  String get adhkarReminderChannelDescription => 'إشعارات تذكير قراءة الأذكار';
 }

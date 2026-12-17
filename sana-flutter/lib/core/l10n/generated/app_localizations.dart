@@ -615,6 +615,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'سبحان الله وبحمده، سبحان الله العظيم'**
   String get adhkarFontPreview;
+
+  /// No description provided for @adhkarReminderChannelName.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكيرات الأذكار'**
+  String get adhkarReminderChannelName;
+
+  /// No description provided for @adhkarReminderChannelDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعارات تذكير قراءة الأذكار'**
+  String get adhkarReminderChannelDescription;
 }
 
 class _AppLocalizationsDelegate

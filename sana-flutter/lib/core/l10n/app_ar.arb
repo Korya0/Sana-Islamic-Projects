@@ -103,5 +103,7 @@
   "adhkarVolumeCountingUnsupported": "العدّ بأزرار الصوت متاح على أندرويد فقط",
   "adhkarFontSizeLabel": "حجم الخط",
   "adhkarFontSample": "أ",
-  "adhkarFontPreview": "سبحان الله وبحمده، سبحان الله العظيم"
+  "adhkarFontPreview": "سبحان الله وبحمده، سبحان الله العظيم",
+  "adhkarReminderChannelName": "تذكيرات الأذكار",
+  "adhkarReminderChannelDescription": "إشعارات تذكير قراءة الأذكار"
 }
