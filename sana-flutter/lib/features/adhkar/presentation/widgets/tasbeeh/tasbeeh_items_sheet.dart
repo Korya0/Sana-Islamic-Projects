@@ -1,0 +1,126 @@
+import 'package:flutter/material.dart';
+
+import 'package:sana/core/theme/app_spacing.dart';
+import 'package:sana/core/theme/app_theme.dart';
+import 'package:sana/core/theme/fonts/app_text_styles.dart';
+import 'package:sana/core/theme/icons/app_icons.dart';
+import 'package:sana/core/utils/extensions/context_extensions.dart';
+import 'package:sana/core/widgets/app_divider.dart';
+import 'package:sana/core/widgets/controls/app_pressable.dart';
+import 'package:sana/core/widgets/states/app_state_content.dart';
+import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
+import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_button.dart';
+
+/// Saved tasbeeh list (spec Part 2, «قائمة السبح»): selecting an item switches
+/// the counter in place; edit and delete sit on every shown item.
+class TasbeehItemsSheet extends StatelessWidget {
+  const TasbeehItemsSheet({
+    required this.items,
+    required this.onSelect,
+    required this.onEdit,
+    required this.onDelete,
+    this.selectedId,
+    super.key,
+  });
+
+  final List<TasbeehItem> items;
+  final int? selectedId;
+  final ValueChanged<TasbeehItem> onSelect;
+  final ValueChanged<TasbeehItem> onEdit;
+  final ValueChanged<TasbeehItem> onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    if (items.isEmpty) {
+      return AppStateContent(
+        icon: AppIcons.empty,
+        title: context.l10n.tasbeehEmptyList,
+        variant: AppStateVariant.inline,
+      );
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var index = 0; index < items.length; index++) ...[
+          if (index > 0) const AppDivider(),
+          _TasbeehItemTile(
+            item: items[index],
+            isSelected: items[index].id == selectedId,
+            onSelect: () => onSelect(items[index]),
+            onEdit: () => onEdit(items[index]),
+            onDelete: () => onDelete(items[index]),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _TasbeehItemTile extends StatelessWidget {
+  const _TasbeehItemTile({
+    required this.item,
+    required this.isSelected,
+    required this.onSelect,
+    required this.onEdit,
+    required this.onDelete,
+  });
+
+  final TasbeehItem item;
+  final bool isSelected;
+  final VoidCallback onSelect;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      key: ValueKey('tasbeeh_item_selected_${item.id}'),
+      selected: isSelected,
+      child: AppPressable(
+        onPressed: onSelect,
+        child: ColoredBox(
+          color: isSelected
+              ? context.colors.surfaceSelected
+              : Colors.transparent,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.s8,
+              vertical: AppSpacing.s4,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    item.text,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.font14W700Primary(context),
+                  ),
+                ),
+                if (item.count > 0)
+                  Text(
+                    '${item.count}',
+                    style: AppTextStyles.font12W500Secondary(context),
+                  ),
+                AdhkarCounterButton(
+                  key: const ValueKey('tasbeeh_item_edit'),
+                  icon: AppIcons.edit,
+                  label: context.l10n.tasbeehEdit,
+                  size: AppSpacing.icon20,
+                  onPressed: onEdit,
+                ),
+                AdhkarCounterButton(
+                  key: const ValueKey('tasbeeh_item_delete'),
+                  icon: AppIcons.delete,
+                  label: context.l10n.tasbeehDelete,
+                  size: AppSpacing.icon20,
+                  onPressed: onDelete,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

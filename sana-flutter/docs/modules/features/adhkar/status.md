@@ -525,6 +525,11 @@
   `AdhkarCounterButton`), `TasbeehReadingCard`, and
   `TasbeehCubit.updateSettings` with the settings in the loaded state.
   7 view tests + 1 settings test; analyze clean, 223/223.
+- P2 task 7 in progress (2026-12-16): tasbeeh validators (Arabic-letter
+  minimum, 500-char cap with whitespace collapse, duplicate check, target
+  range) and the saved-items sheet (select switches in place, edit/delete
+  per item, empty state). The create/edit form sheet is next. 10 tests;
+  analyze clean, 233/233.
 
 ## In progress
 - Task 13 done and passing on the device (integration test file not

@@ -346,6 +346,12 @@ abstract class AppLocalizations {
   /// **'حذف'**
   String get tasbeehDelete;
 
+  /// No description provided for @tasbeehEmptyList.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد سبح محفوظة'**
+  String get tasbeehEmptyList;
+
   /// No description provided for @adhkarSettingsTitle.
   ///
   /// In ar, this message translates to:

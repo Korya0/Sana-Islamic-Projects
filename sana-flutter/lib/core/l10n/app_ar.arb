@@ -54,6 +54,7 @@
   "tasbeehList": "قائمة السبح",
   "tasbeehEdit": "تعديل",
   "tasbeehDelete": "حذف",
+  "tasbeehEmptyList": "لا توجد سبح محفوظة",
   "adhkarSettingsTitle": "الإعدادات",
   "adhkarHapticsLabel": "الاهتزاز عند العدّ",
   "adhkarVolumeCountingLabel": "العدّ بأزرار الصوت",

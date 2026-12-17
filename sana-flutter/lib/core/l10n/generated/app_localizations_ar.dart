@@ -141,6 +141,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tasbeehDelete => 'حذف';
 
   @override
+  String get tasbeehEmptyList => 'لا توجد سبح محفوظة';
+
+  @override
   String get adhkarSettingsTitle => 'الإعدادات';
 
   @override

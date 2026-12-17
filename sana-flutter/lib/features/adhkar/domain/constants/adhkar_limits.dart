@@ -9,4 +9,7 @@ abstract final class AdhkarLimits {
   /// Free tasbeeh counting wraps the home gauge at this value
   /// (spec Part 2 line 71).
   static const int tasbeehGaugeWrap = 1000;
+
+  /// Longest accepted tasbeeh text (spec Part 2 line 75).
+  static const int tasbeehTextMax = 500;
 }
