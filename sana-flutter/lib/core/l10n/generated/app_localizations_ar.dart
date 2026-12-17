@@ -150,6 +150,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tasbeehTargetLabel => 'عدد المرات (اختياري)';
 
   @override
+  String get tasbeehTextTooShort => 'اكتب 3 حروف عربية على الأقل';
+
+  @override
+  String get tasbeehTextDuplicate => 'الذكر ده موجود بالفعل';
+
+  @override
+  String get tasbeehTargetInvalid => 'من 1 لـ 9999';
+
+  @override
   String get tasbeehSave => 'حفظ';
 
   @override
@@ -164,6 +173,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tasbeehDiscardCancel => 'استمرار';
+
+  @override
+  String get tasbeehCancel => 'إلغاء';
+
+  @override
+  String get tasbeehDeleteTitle => 'حذف السبحة؟';
+
+  @override
+  String get tasbeehDeleteMessage => 'هتتحذف نهائيًا. متأكد؟';
 
   @override
   String get adhkarSettingsTitle => 'الإعدادات';

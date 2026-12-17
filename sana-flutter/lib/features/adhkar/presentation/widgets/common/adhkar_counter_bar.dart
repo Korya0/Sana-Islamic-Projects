@@ -7,20 +7,17 @@ import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_button.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_tap.dart';
 
-/// Bottom bar of the reader (spec Part 1): the free circular counter at the
-/// start side and one outlined pill holding decrement, reset, copy, and the
-/// per-item audio control.
-class AdhkarReaderActionsBar extends StatelessWidget {
-  const AdhkarReaderActionsBar({
+/// Counter bar shared by the reading and tasbeeh screens (spec Parts 1/2):
+/// the free circular counter at the start side and one outlined pill with
+/// decrement, reset, and the screen's extra actions.
+class AdhkarCounterBar extends StatelessWidget {
+  const AdhkarCounterBar({
     required this.count,
     required this.target,
     required this.onIncrement,
     required this.onDecrement,
     required this.onReset,
-    this.hasAudio = false,
-    this.isPlaying = false,
-    this.onCopyPressed,
-    this.onPlaybackPressed,
+    this.actions = const [],
     super.key,
   });
 
@@ -29,10 +26,10 @@ class AdhkarReaderActionsBar extends StatelessWidget {
   final VoidCallback onIncrement;
   final VoidCallback onDecrement;
   final VoidCallback onReset;
-  final bool hasAudio;
-  final bool isPlaying;
-  final VoidCallback? onCopyPressed;
-  final VoidCallback? onPlaybackPressed;
+
+  /// Extra 48x48 actions shown after a divider inside the pill (copy,
+  /// audio, edit, delete...).
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) {
@@ -74,33 +71,21 @@ class AdhkarReaderActionsBar extends StatelessWidget {
                 label: context.l10n.adhkarResetCounter,
                 onPressed: canAdjust ? onReset : null,
               ),
-              // Separates counting from the copy/audio actions without
-              // touching the pill's border.
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s4),
-                child: SizedBox(
-                  width: AppSpacing.bw1,
-                  height: AppSpacing.icon24,
-                  child: ColoredBox(color: context.colors.dividerColor),
+              if (actions.isNotEmpty) ...[
+                // Separates counting from the screen's own actions without
+                // touching the pill's border.
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.s4,
+                  ),
+                  child: SizedBox(
+                    width: AppSpacing.bw1,
+                    height: AppSpacing.icon24,
+                    child: ColoredBox(color: context.colors.dividerColor),
+                  ),
                 ),
-              ),
-              AdhkarCounterButton(
-                key: const ValueKey('adhkar_copy_chip'),
-                icon: AppIcons.copy,
-                label: context.l10n.adhkarCopy,
-                size: AppSpacing.icon20,
-                onPressed: onCopyPressed,
-              ),
-              if (hasAudio)
-                AdhkarCounterButton(
-                  key: const ValueKey('adhkar_playback_chip'),
-                  icon: isPlaying ? AppIcons.pause : AppIcons.play,
-                  label: isPlaying
-                      ? context.l10n.adhkarPauseAudio
-                      : context.l10n.adhkarPlayAudio,
-                  size: AppSpacing.icon20,
-                  onPressed: onPlaybackPressed,
-                ),
+                ...actions,
+              ],
             ],
           ),
         ),

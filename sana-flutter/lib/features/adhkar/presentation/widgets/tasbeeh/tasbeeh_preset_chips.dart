@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
@@ -8,18 +9,12 @@ import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 
-/// The shared initial tasbeeh card (spec Part 2), used by the home card and
-/// the tasbeeh screen when nothing is saved or selected: title, hint, the
-/// three preset chips each showing 33 beneath, and the create action.
-class TasbeehInitialCard extends StatelessWidget {
-  const TasbeehInitialCard({
-    required this.onPresetSelected,
-    required this.onCreatePressed,
-    super.key,
-  });
+/// The three tasbeeh preset chips (each showing its 33 repetitions),
+/// shared by the home section and the tasbeeh screen.
+class TasbeehPresetChips extends StatelessWidget {
+  const TasbeehPresetChips({required this.onPresetSelected, super.key});
 
   final ValueChanged<String> onPresetSelected;
-  final VoidCallback onCreatePressed;
 
   @override
   Widget build(BuildContext context) {
@@ -28,48 +23,17 @@ class TasbeehInitialCard extends StatelessWidget {
       context.l10n.tasbeehPresetIstighfar,
       context.l10n.tasbeehPresetAlhamdulillah,
     ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
+    return Row(
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                context.l10n.tasbeehTitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.font14W700Primary(context),
-              ),
+        for (var index = 0; index < presets.length; index++) ...[
+          if (index > 0) const AppGap.horizontal(AppSpacing.s8),
+          Expanded(
+            child: _PresetChip(
+              text: presets[index],
+              onTap: () => onPresetSelected(presets[index]),
             ),
-            AppPressable(
-              onPressed: onCreatePressed,
-              child: Text(
-                context.l10n.tasbeehCreate,
-                style: AppTextStyles.font12W700Brand(context),
-              ),
-            ),
-          ],
-        ),
-        const AppGap(AppSpacing.s4),
-        Text(
-          context.l10n.tasbeehChooseZikr,
-          style: AppTextStyles.font12W500Secondary(context),
-        ),
-        const AppGap(AppSpacing.s12),
-        Row(
-          children: [
-            for (var index = 0; index < presets.length; index++) ...[
-              if (index > 0) const AppGap.horizontal(AppSpacing.s8),
-              Expanded(
-                child: _PresetChip(
-                  text: presets[index],
-                  onTap: () => onPresetSelected(presets[index]),
-                ),
-              ),
-            ],
-          ],
-        ),
+          ),
+        ],
       ],
     );
   }
@@ -102,7 +66,7 @@ class _PresetChip extends StatelessWidget {
           children: [
             Text(
               text,
-              maxLines: 1,
+              maxLines: AppConstants.max1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               style: AppTextStyles.font14W700Primary(context),

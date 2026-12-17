@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
+import 'package:sana/core/widgets/app_card.dart';
 import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/core/widgets/states/app_state_content.dart';
@@ -12,7 +14,8 @@ import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_button.dart';
 
 /// Saved tasbeeh list (spec Part 2, «قائمة السبح»): selecting an item switches
-/// the counter in place; edit and delete sit on every shown item.
+/// the counter in place; edit and delete sit on every shown item. The list is
+/// bounded to about five and a half items and scrolls inside its card.
 class TasbeehItemsSheet extends StatelessWidget {
   const TasbeehItemsSheet({
     required this.items,
@@ -38,20 +41,32 @@ class TasbeehItemsSheet extends StatelessWidget {
         variant: AppStateVariant.inline,
       );
     }
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var index = 0; index < items.length; index++) ...[
-          if (index > 0) const AppDivider(),
-          _TasbeehItemTile(
-            item: items[index],
-            isSelected: items[index].id == selectedId,
-            onSelect: () => onSelect(items[index]),
-            onEdit: () => onEdit(items[index]),
-            onDelete: () => onDelete(items[index]),
+    return AppCard(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.s6,
+        vertical: AppSpacing.s2,
+      ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: AppSpacing.icon56 * AppConstants.rows55,
+        ),
+        child: ListView.separated(
+          shrinkWrap: true,
+          padding: EdgeInsets.zero,
+          itemCount: items.length,
+          separatorBuilder: (context, index) => const AppDivider(),
+          itemBuilder: (context, index) => SizedBox(
+            height: AppSpacing.icon56,
+            child: _TasbeehItemTile(
+              item: items[index],
+              isSelected: items[index].id == selectedId,
+              onSelect: () => onSelect(items[index]),
+              onEdit: () => onEdit(items[index]),
+              onDelete: () => onDelete(items[index]),
+            ),
           ),
-        ],
-      ],
+        ),
+      ),
     );
   }
 }
@@ -78,46 +93,41 @@ class _TasbeehItemTile extends StatelessWidget {
       selected: isSelected,
       child: AppPressable(
         onPressed: onSelect,
-        child: ColoredBox(
-          color: isSelected
-              ? context.colors.surfaceSelected
-              : Colors.transparent,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.s8,
-              vertical: AppSpacing.s4,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    item.text,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.font14W700Primary(context),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s8),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  item.text,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  // Selection is only a text-color change, never a card tint.
+                  style: AppTextStyles.font14W700Primary(context).copyWith(
+                    color: isSelected ? context.colors.textBrand : null,
                   ),
                 ),
-                if (item.count > 0)
-                  Text(
-                    '${item.count}',
-                    style: AppTextStyles.font12W500Secondary(context),
-                  ),
-                AdhkarCounterButton(
-                  key: const ValueKey('tasbeeh_item_edit'),
-                  icon: AppIcons.edit,
-                  label: context.l10n.tasbeehEdit,
-                  size: AppSpacing.icon20,
-                  onPressed: onEdit,
+              ),
+              if (item.count > 0)
+                Text(
+                  '${item.count}',
+                  style: AppTextStyles.font12W500Secondary(context),
                 ),
-                AdhkarCounterButton(
-                  key: const ValueKey('tasbeeh_item_delete'),
-                  icon: AppIcons.delete,
-                  label: context.l10n.tasbeehDelete,
-                  size: AppSpacing.icon20,
-                  onPressed: onDelete,
-                ),
-              ],
-            ),
+              AdhkarCounterButton(
+                key: const ValueKey('tasbeeh_item_edit'),
+                icon: AppIcons.edit,
+                label: context.l10n.tasbeehEdit,
+                size: AppSpacing.icon20,
+                onPressed: onEdit,
+              ),
+              AdhkarCounterButton(
+                key: const ValueKey('tasbeeh_item_delete'),
+                icon: AppIcons.delete,
+                label: context.l10n.tasbeehDelete,
+                size: AppSpacing.icon20,
+                onPressed: onDelete,
+              ),
+            ],
           ),
         ),
       ),

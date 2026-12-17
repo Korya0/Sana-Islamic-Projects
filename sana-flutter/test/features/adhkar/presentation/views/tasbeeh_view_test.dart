@@ -90,7 +90,7 @@ void main() {
     expect(find.text('سبحان الله وبحمده'), findsOneWidget);
     expect(find.text('3'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('tasbeeh_counter_tap')));
+    await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
     await tester.pumpAndSettle();
 
     expect(find.text('2'), findsOneWidget);

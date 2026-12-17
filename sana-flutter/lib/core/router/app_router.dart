@@ -4,12 +4,15 @@ import 'package:go_router/go_router.dart';
 
 import 'package:sana/core/di/service_locator.dart';
 import 'package:sana/core/router/features/adhkar_router.dart';
+import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
+import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/states/app_state_content.dart';
 import 'package:sana/features/adhkar/presentation/cubits/categories/categories_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/settings/reading_settings_cubit.dart';
+import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
 import 'package:sana/features/home/presentation/views/home_view.dart';
 
 abstract final class AppRoutes {
@@ -33,10 +36,21 @@ GoRouter createAppRouter() => GoRouter(
           BlocProvider<ReadingSettingsCubit>(
             create: (_) => getIt<ReadingSettingsCubit>()..load(),
           ),
+          BlocProvider<TasbeehCubit>(
+            create: (_) => getIt<TasbeehCubit>()..load(),
+          ),
         ],
         child: Builder(
-          builder: (context) =>
-              HomeView(adhkarSection: buildAdhkarHomeSection(context)),
+          builder: (context) => HomeView(
+            sections: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                buildTasbeehHomeSection(context),
+                const AppGap(AppSpacing.s16),
+                Expanded(child: buildAdhkarHomeSection(context)),
+              ],
+            ),
+          ),
         ),
       ),
     ),

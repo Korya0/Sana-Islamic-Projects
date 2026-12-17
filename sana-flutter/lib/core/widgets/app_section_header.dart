@@ -6,10 +6,19 @@ import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 
 class AppSectionHeader extends StatelessWidget {
-  const AppSectionHeader({super.key, required this.title, this.trailing});
+  const AppSectionHeader({
+    super.key,
+    required this.title,
+    this.trailing,
+    this.trailingMaxWidth = AppSpacing.s48,
+  });
 
   final String title;
   final Widget? trailing;
+
+  /// Caps the trailing widget (an icon by default); null leaves it at its
+  /// natural width for text actions.
+  final double? trailingMaxWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -35,10 +44,13 @@ class AppSectionHeader extends StatelessWidget {
         ),
         if (trailingWidget != null) ...[
           const AppGap.horizontal(AppSpacing.s8),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: AppSpacing.s48),
-            child: trailingWidget,
-          ),
+          if (trailingMaxWidth == null)
+            trailingWidget
+          else
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: trailingMaxWidth!),
+              child: trailingWidget,
+            ),
         ],
       ],
     );

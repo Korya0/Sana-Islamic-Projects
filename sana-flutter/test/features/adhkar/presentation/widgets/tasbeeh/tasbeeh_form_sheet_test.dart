@@ -95,10 +95,10 @@ void main() {
     expect(saveButton(tester).onPressed, isNull);
   });
 
-  testWidgets('a target above the cap keeps save disabled', (tester) async {
+  testWidgets('a target of zero keeps save disabled', (tester) async {
     await pumpForm(tester);
 
-    await enterText(tester, text: 'سبحان الله', target: '10000');
+    await enterText(tester, text: 'سبحان الله', target: '0');
 
     expect(saveButton(tester).onPressed, isNull);
   });
@@ -139,5 +139,52 @@ void main() {
 
     expect(find.text('تجاهل التعديلات؟'), findsNothing);
     expect(find.text('حفظ'), findsNothing);
+  });
+
+  String fieldText(WidgetTester tester, int index) => tester
+      .widget<EditableText>(find.byType(EditableText).at(index))
+      .controller
+      .text;
+
+  testWidgets('the target field accepts four English digits only', (
+    tester,
+  ) async {
+    await pumpForm(tester);
+
+    await enterText(tester, target: '12a٤5');
+    expect(fieldText(tester, 1), '125');
+
+    await enterText(tester, target: '123456');
+    expect(fieldText(tester, 1), '1234');
+  });
+
+  testWidgets('the text field accepts Arabic only', (tester) async {
+    await pumpForm(tester);
+
+    await enterText(tester, text: 'abc سبحان ١٢');
+
+    expect(fieldText(tester, 0).trim(), 'سبحان');
+    expect(fieldText(tester, 0), isNot(matches(RegExp('[a-zA-Z0-9٠-٩]'))));
+  });
+
+  testWidgets('validation messages show under the fields while typing', (
+    tester,
+  ) async {
+    await pumpForm(tester);
+
+    await enterText(tester, text: 'سب');
+    expect(find.text('اكتب 3 حروف عربية على الأقل'), findsOneWidget);
+
+    await enterText(tester, text: 'سبحان الله', target: '0');
+    expect(find.text('اكتب 3 حروف عربية على الأقل'), findsNothing);
+    expect(find.text('من 1 لـ 9999'), findsOneWidget);
+  });
+
+  testWidgets('a duplicate shows its message', (tester) async {
+    await pumpForm(tester, existingTexts: ['سبحان الله']);
+
+    await enterText(tester, text: 'سبحان  الله');
+
+    expect(find.text('الذكر ده موجود بالفعل'), findsOneWidget);
   });
 }

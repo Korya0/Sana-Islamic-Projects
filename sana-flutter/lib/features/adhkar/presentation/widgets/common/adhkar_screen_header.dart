@@ -8,10 +8,10 @@ import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/controls/app_back_button.dart';
 import 'package:sana/core/widgets/controls/app_icon_button.dart';
 
-/// Reader header: back button, centered category title, and the options
-/// action (the shared settings sheet arrives with its own task).
-class AdhkarReaderHeader extends StatelessWidget {
-  const AdhkarReaderHeader({
+/// Header shared by the adhkar screens (reader, tasbeeh): back button, a
+/// centered title, and the options action at the end side.
+class AdhkarScreenHeader extends StatelessWidget {
+  const AdhkarScreenHeader({
     required this.title,
     required this.onBackPressed,
     required this.onOptionsPressed,

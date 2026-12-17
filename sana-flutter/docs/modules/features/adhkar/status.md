@@ -532,6 +532,34 @@
   `AppBottomSheet`), and a discard confirmation when closing a dirty form.
   Tests across the validators, the items sheet, the form, and the sheet's
   live save action; analyze clean, 240/240.
+- P2 task 8 done (2026-12-16): adhkar DI registers the tasbeeh repository
+  and cubit factory; `adhkar_router.dart` adds the `/tasbeeh` route, the
+  home tasbeeh card (a preset adds and opens the screen, create opens the
+  form, continue opens the screen) and the screen's sheet flows (items
+  list, create/edit form, delete confirmation); `HomeView` now takes
+  generic `sections`. Returning from the screen reloads the home card
+  (latest saved state). Analyze clean, 240/240, debug APK builds.
+- P2 task 9 written (2026-12-16, not run yet):
+  `integration_test/adhkar_tasbeeh_test.dart` (preset -> count ->
+  remaining -> completion check -> new cycle -> persisted on the home
+  card). Needs a connected device to run.
+- P2 UI round from device review (2026-12-17, developer direction - reuse
+  over rebuild): the counter bar is now one shared `AdhkarCounterBar`
+  (reader: copy/audio actions; tasbeeh: edit/delete after the same
+  divider), the screen header is one shared `AdhkarScreenHeader`, both
+  screens render the same `AdhkarReaderCard` and `TasbeehDotRing`/preset
+  chips, and the reader/tasbeeh views drop their duplicates. Home
+  tasbeeh section: header with an icon+text create action (no outer
+  card), presets or the saved card; the saved card is the ring + a column
+  (bigger two-line text, primary continue button). The tasbeeh screen
+  hides its list/create row until an item is shown. Items sheet:
+  `AppCard` bounded at 5.5 items with inner scroll and dividers;
+  selection is a text-color change only. Form: the target accepts four
+  English digits only, the text is Arabic-only capped at 500 through
+  input formatters (no visible counter), and both fields show live
+  validation messages. `AppSectionHeader` gained a nullable
+  `trailingMaxWidth`; `AppTextField` accepts `inputFormatters`.
+  Analyze clean, 245/245. Integration tests not re-run (device gone).
 
 ## In progress
 - Task 13 done and passing on the device (integration test file not

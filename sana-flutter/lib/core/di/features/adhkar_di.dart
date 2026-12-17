@@ -6,15 +6,18 @@ import 'package:sana/core/utils/logging/app_logger.dart';
 import 'package:sana/features/adhkar/data/data_sources/bundled_adhkar_data_source.dart';
 import 'package:sana/features/adhkar/data/repositories/adhkar_repository_impl.dart';
 import 'package:sana/features/adhkar/data/repositories/adhkar_settings_repository_impl.dart';
+import 'package:sana/features/adhkar/data/repositories/tasbeeh_repository_impl.dart';
 import 'package:sana/features/adhkar/data/services/just_audio_adhkar_player.dart';
 import 'package:sana/features/adhkar/data/services/volume_buttons_channel_service.dart';
 import 'package:sana/features/adhkar/domain/repositories/adhkar_repository.dart';
 import 'package:sana/features/adhkar/domain/repositories/adhkar_settings_repository.dart';
+import 'package:sana/features/adhkar/domain/repositories/tasbeeh_repository.dart';
 import 'package:sana/features/adhkar/domain/services/adhkar_audio_player.dart';
 import 'package:sana/features/adhkar/domain/services/volume_buttons_service.dart';
 import 'package:sana/features/adhkar/presentation/cubits/categories/categories_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/settings/reading_settings_cubit.dart';
+import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
 
 /// Adhkar registrations, called from `initDependencies`.
 ///
@@ -53,6 +56,18 @@ void setupAdhkarDependencies(GetIt getIt) {
         settingsRepository: getIt<AdhkarSettingsRepository>(),
         audioPlayer: getIt<AdhkarAudioPlayer>(),
         volumeButtons: getIt<VolumeButtonsService>(),
+      ),
+    )
+    ..registerLazySingleton<TasbeehRepository>(
+      () => TasbeehRepositoryImpl(
+        getIt<LocalStorage>(),
+        logger: getIt<AppLogger>(),
+      ),
+    )
+    ..registerFactory<TasbeehCubit>(
+      () => TasbeehCubit(
+        repository: getIt<TasbeehRepository>(),
+        settingsRepository: getIt<AdhkarSettingsRepository>(),
       ),
     );
 }

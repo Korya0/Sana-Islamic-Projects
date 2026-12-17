@@ -364,6 +364,24 @@ abstract class AppLocalizations {
   /// **'عدد المرات (اختياري)'**
   String get tasbeehTargetLabel;
 
+  /// No description provided for @tasbeehTextTooShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب 3 حروف عربية على الأقل'**
+  String get tasbeehTextTooShort;
+
+  /// No description provided for @tasbeehTextDuplicate.
+  ///
+  /// In ar, this message translates to:
+  /// **'الذكر ده موجود بالفعل'**
+  String get tasbeehTextDuplicate;
+
+  /// No description provided for @tasbeehTargetInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'من 1 لـ 9999'**
+  String get tasbeehTargetInvalid;
+
   /// No description provided for @tasbeehSave.
   ///
   /// In ar, this message translates to:
@@ -393,6 +411,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'استمرار'**
   String get tasbeehDiscardCancel;
+
+  /// No description provided for @tasbeehCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get tasbeehCancel;
+
+  /// No description provided for @tasbeehDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف السبحة؟'**
+  String get tasbeehDeleteTitle;
+
+  /// No description provided for @tasbeehDeleteMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتتحذف نهائيًا. متأكد؟'**
+  String get tasbeehDeleteMessage;
 
   /// No description provided for @adhkarSettingsTitle.
   ///

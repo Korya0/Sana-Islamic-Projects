@@ -6,6 +6,13 @@ import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 abstract final class TasbeehValidators {
   static const int minArabicLetters = 3;
 
+  /// Characters accepted in tasbeeh texts: Arabic letters, diacritics, and
+  /// spaces (no Latin letters, no digits).
+  static final RegExp allowedTextPattern = RegExp(r'[\u0621-\u0652\s]');
+
+  /// Longest accepted target input: the count cap has four digits.
+  static final int targetMaxDigits = '${AdhkarLimits.countCap}'.length;
+
   /// Collapses runs of whitespace into single spaces and trims the ends.
   static String normalizeText(String text) =>
       text.trim().replaceAll(RegExp(r'\s+'), ' ');

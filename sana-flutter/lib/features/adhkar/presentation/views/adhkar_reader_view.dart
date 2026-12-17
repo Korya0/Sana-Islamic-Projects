@@ -19,7 +19,7 @@ import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_state.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_content.dart';
-import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_header.dart';
+import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_screen_header.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_skeleton.dart';
 import 'package:sana/features/adhkar/presentation/widgets/settings/adhkar_settings_sheet.dart';
 
@@ -91,7 +91,7 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
               ),
               child: Column(
                 children: [
-                  AdhkarReaderHeader(
+                  AdhkarScreenHeader(
                     title: state is ReaderLoaded ? state.categoryTitle : '',
                     onBackPressed: () => unawaited(_handleExit(context)),
                     onOptionsPressed: () => unawaited(_openSettings(context)),

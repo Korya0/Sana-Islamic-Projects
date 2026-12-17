@@ -6,22 +6,33 @@ import 'package:go_router/go_router.dart';
 
 import 'package:sana/core/di/service_locator.dart';
 import 'package:sana/core/error/result.dart';
+import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
+import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
 import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
+import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/settings/reading_settings_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/settings/reading_settings_state.dart';
+import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
+import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_state.dart';
 import 'package:sana/features/adhkar/presentation/views/adhkar_reader_view.dart';
+import 'package:sana/features/adhkar/presentation/views/tasbeeh_view.dart';
 import 'package:sana/features/adhkar/presentation/widgets/adhkar_home_section/adhkar_home_section.dart';
 import 'package:sana/features/adhkar/presentation/widgets/settings/adhkar_settings_sheet.dart';
+import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_form_sheet.dart';
+import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_home_section.dart';
+import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_items_sheet.dart';
 
-/// Adhkar route fragments and the home section composition, so the rest of
+/// Adhkar route fragments and the home section compositions, so the rest of
 /// the app touches adhkar through this one file.
 abstract final class AdhkarRoutes {
   static const String readerName = 'adhkarReader';
   static const String readerPath = '/reader/:categoryKey';
+  static const String tasbeehName = 'tasbeeh';
+  static const String tasbeehPath = '/tasbeeh';
 
   static String reader(String categoryKey) => '/reader/$categoryKey';
 }
@@ -38,7 +49,47 @@ List<RouteBase> adhkarRouteList() => [
       );
     },
   ),
+  GoRoute(
+    name: AdhkarRoutes.tasbeehName,
+    path: AdhkarRoutes.tasbeehPath,
+    builder: (context, state) => BlocProvider<TasbeehCubit>(
+      create: (_) => getIt<TasbeehCubit>()..load(),
+      child: Builder(
+        builder: (context) {
+          final cubit = context.read<TasbeehCubit>();
+          return TasbeehView(
+            onListPressed: () => unawaited(_showTasbeehItems(context, cubit)),
+            onCreatePressed: () => unawaited(_showTasbeehForm(context, cubit)),
+            onEditPressed: (item) =>
+                unawaited(_showTasbeehForm(context, cubit, item: item)),
+            onDeletePressed: (item) =>
+                unawaited(_confirmDeleteTasbeeh(context, cubit, item)),
+          );
+        },
+      ),
+    ),
+  ),
 ];
+
+/// The tasbeeh card above the adhkar section on the main home.
+Widget buildTasbeehHomeSection(BuildContext context) {
+  final cubit = context.read<TasbeehCubit>();
+  return TasbeehHomeSection(
+    onPresetSelected: (text) {
+      cubit.addPreset(text);
+      unawaited(_openTasbeeh(context, cubit));
+    },
+    onCreatePressed: () => unawaited(_showTasbeehForm(context, cubit)),
+    onContinuePressed: () => unawaited(_openTasbeeh(context, cubit)),
+  );
+}
+
+/// Opens the tasbeeh screen, then re-reads the saved state on return (spec
+/// Part 5: a screen shows the latest saved state).
+Future<void> _openTasbeeh(BuildContext context, TasbeehCubit cubit) async {
+  await context.push(AdhkarRoutes.tasbeehPath);
+  if (!cubit.isClosed) await cubit.load();
+}
 
 /// The adhkar section for the main home, wired to the reader and the shared
 /// reading settings (the add-category flow arrives with the custom phase).
@@ -84,4 +135,84 @@ Future<bool> _saveReadingSettings(
     return false;
   }
   return true;
+}
+
+Future<void> _showTasbeehItems(BuildContext context, TasbeehCubit cubit) {
+  return AppBottomSheet.show<void>(
+    context,
+    title: context.l10n.tasbeehList,
+    closeTooltip: context.l10n.adhkarBack,
+    body: BlocProvider<TasbeehCubit>.value(
+      value: cubit,
+      child: BlocBuilder<TasbeehCubit, TasbeehState>(
+        builder: (sheetContext, state) {
+          if (state is! TasbeehLoaded) return const SizedBox.shrink();
+          return TasbeehItemsSheet(
+            items: state.items,
+            selectedId: state.selectedId,
+            onSelect: (item) {
+              cubit.select(item.id);
+              sheetContext.pop();
+            },
+            onEdit: (item) {
+              sheetContext.pop();
+              unawaited(_showTasbeehForm(context, cubit, item: item));
+            },
+            onDelete: (item) =>
+                unawaited(_confirmDeleteTasbeeh(sheetContext, cubit, item)),
+          );
+        },
+      ),
+    ),
+  );
+}
+
+Future<void> _showTasbeehForm(
+  BuildContext context,
+  TasbeehCubit cubit, {
+  TasbeehItem? item,
+}) {
+  final state = cubit.state;
+  final existingTexts = state is TasbeehLoaded
+      ? [
+          for (final each in state.items)
+            if (each.id != item?.id) each.text,
+        ]
+      : const <String>[];
+  return TasbeehFormSheet.show(
+    context,
+    title: item == null ? context.l10n.tasbeehCreate : context.l10n.tasbeehEdit,
+    initialText: item?.text ?? '',
+    initialTarget: item?.targetCount,
+    existingTexts: existingTexts,
+    onSubmit: (text, target) async {
+      if (item == null) {
+        cubit.addItem(text, targetCount: target);
+      } else {
+        cubit.editItem(item.id, text: text, targetCount: () => target);
+      }
+      return true;
+    },
+  );
+}
+
+Future<void> _confirmDeleteTasbeeh(
+  BuildContext context,
+  TasbeehCubit cubit,
+  TasbeehItem item,
+) async {
+  final confirmed = await AppDialog.show(
+    context,
+    title: context.l10n.tasbeehDeleteTitle,
+    content: Text(
+      context.l10n.tasbeehDeleteMessage,
+      style: AppTextStyles.font14W500Secondary(context),
+    ),
+    outlineLabel: context.l10n.tasbeehCancel,
+    onOutlinePressed: () => context.pop(false),
+    primaryLabel: context.l10n.tasbeehDelete,
+    onPrimaryPressed: () => context.pop(true),
+    closeTooltip: context.l10n.tasbeehCancel,
+  );
+  if ((confirmed ?? false) && !cubit.isClosed) cubit.deleteItem(item.id);
 }

@@ -5,12 +5,12 @@ import 'package:sana/features/home/presentation/views/home_view.dart';
 
 import '../../../../helpers/pump_app.dart';
 
-// Main home renders the composed adhkar section in light and dark.
+// Main home renders the composed sections in light and dark.
 void main() {
   const section = SizedBox(key: Key('adhkarSection'), height: 10);
 
   testWidgets('shows the composed section in light', (tester) async {
-    await pumpApp(tester, const HomeView(adhkarSection: section));
+    await pumpApp(tester, const HomeView(sections: section));
 
     expect(find.byType(HomeView), findsOneWidget);
     expect(find.byKey(const Key('adhkarSection')), findsOneWidget);
@@ -19,7 +19,7 @@ void main() {
   testWidgets('shows the composed section in dark', (tester) async {
     await pumpApp(
       tester,
-      const HomeView(adhkarSection: section),
+      const HomeView(sections: section),
       brightness: Brightness.dark,
     );
 

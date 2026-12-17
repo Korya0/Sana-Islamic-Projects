@@ -6,7 +6,7 @@ import 'package:sana/core/widgets/app_skeleton.dart';
 import 'package:sana/features/adhkar/domain/entities/saved_tasbeeh.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
-import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_home_card.dart';
+import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_home_section.dart';
 
 import '../../../../../helpers/fake_adhkar_settings_repository.dart';
 import '../../../../../helpers/fake_tasbeeh_repository.dart';
@@ -36,7 +36,7 @@ void main() {
       tester,
       BlocProvider<TasbeehCubit>.value(
         value: cubit,
-        child: TasbeehHomeCard(
+        child: TasbeehHomeSection(
           onPresetSelected: presetSelections.add,
           onCreatePressed: () => createCalls++,
           onContinuePressed: () => continueCalls++,

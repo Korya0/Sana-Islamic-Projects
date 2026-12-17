@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/app_spacing.dart';
@@ -16,6 +17,7 @@ class AppTextField extends StatelessWidget {
     this.keyboardType,
     this.onChanged,
     this.validator,
+    this.inputFormatters,
     this.maxLines,
     this.minLines,
   });
@@ -29,6 +31,7 @@ class AppTextField extends StatelessWidget {
   final TextInputType? keyboardType;
   final ValueChanged<String>? onChanged;
   final FormFieldValidator<String>? validator;
+  final List<TextInputFormatter>? inputFormatters;
   final int? maxLines;
   final int? minLines;
 
@@ -45,6 +48,7 @@ class AppTextField extends StatelessWidget {
       keyboardType: keyboardType,
       onChanged: onChanged,
       validator: validator,
+      inputFormatters: inputFormatters,
       style: AppTextStyles.font14W500Primary(context),
       maxLines: maxLines,
       minLines: minLines,

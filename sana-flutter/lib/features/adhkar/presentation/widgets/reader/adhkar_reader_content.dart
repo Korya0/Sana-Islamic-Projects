@@ -16,7 +16,8 @@ import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_state.dart';
 import 'package:sana/features/adhkar/presentation/utils/adhkar_copy_text.dart';
-import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_actions_bar.dart';
+import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_bar.dart';
+import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_button.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_card.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_progress_bar.dart';
 
@@ -68,16 +69,31 @@ class AdhkarReaderContent extends StatelessWidget {
           ),
         ),
         const AppGap(AppSpacing.s12),
-        AdhkarReaderActionsBar(
+        AdhkarCounterBar(
           count: state.currentCount,
           target: item.targetCount,
           onIncrement: cubit.increment,
           onDecrement: cubit.decrement,
           onReset: cubit.resetCurrent,
-          hasAudio: item.audioAsset != null,
-          isPlaying: state.isPlaying,
-          onCopyPressed: () => unawaited(_copy(context, item)),
-          onPlaybackPressed: () => unawaited(cubit.togglePlayback()),
+          actions: [
+            AdhkarCounterButton(
+              key: const ValueKey('adhkar_copy_chip'),
+              icon: AppIcons.copy,
+              label: context.l10n.adhkarCopy,
+              size: AppSpacing.icon20,
+              onPressed: () => unawaited(_copy(context, item)),
+            ),
+            if (item.audioAsset != null)
+              AdhkarCounterButton(
+                key: const ValueKey('adhkar_playback_chip'),
+                icon: state.isPlaying ? AppIcons.pause : AppIcons.play,
+                label: state.isPlaying
+                    ? context.l10n.adhkarPauseAudio
+                    : context.l10n.adhkarPlayAudio,
+                size: AppSpacing.icon20,
+                onPressed: () => unawaited(cubit.togglePlayback()),
+              ),
+          ],
         ),
       ],
     );

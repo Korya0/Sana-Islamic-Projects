@@ -11,6 +11,7 @@ import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/controls/app_text_field.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
+import 'package:sana/features/adhkar/presentation/utils/tasbeeh_form_formatters.dart';
 import 'package:sana/features/adhkar/domain/validators/tasbeeh_validators.dart';
 
 /// Create/edit tasbeeh form (spec Part 2): a fixed-height text field that
@@ -125,6 +126,29 @@ class _TasbeehFormBodyState extends State<_TasbeehFormBody> {
       ) &&
       TasbeehValidators.isValidTarget(int.tryParse(_targetController.text));
 
+  /// Live message under the text field; null while empty or valid.
+  String? get _textError {
+    final text = _textController.text;
+    if (text.isEmpty) return null;
+    if (!TasbeehValidators.hasEnoughLetters(text)) {
+      return context.l10n.tasbeehTextTooShort;
+    }
+    if (TasbeehValidators.isDuplicate(text, widget.existingTexts)) {
+      return context.l10n.tasbeehTextDuplicate;
+    }
+    return null;
+  }
+
+  /// Live message under the target field; null while empty or valid.
+  String? get _targetError {
+    final text = _targetController.text;
+    if (text.isEmpty) return null;
+    if (!TasbeehValidators.isValidTarget(int.tryParse(text))) {
+      return context.l10n.tasbeehTargetInvalid;
+    }
+    return null;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -163,6 +187,8 @@ class _TasbeehFormBodyState extends State<_TasbeehFormBody> {
           labelText: context.l10n.tasbeehTextLabel,
           maxLines: AppConstants.max5,
           minLines: AppConstants.max5,
+          errorText: _textError,
+          inputFormatters: TasbeehFormFormatters.text,
           onChanged: (_) => _refresh(),
         ),
         const AppGap(AppSpacing.s12),
@@ -171,6 +197,8 @@ class _TasbeehFormBodyState extends State<_TasbeehFormBody> {
           controller: _targetController,
           labelText: context.l10n.tasbeehTargetLabel,
           keyboardType: TextInputType.number,
+          errorText: _targetError,
+          inputFormatters: TasbeehFormFormatters.target,
           onChanged: (_) => _refresh(),
         ),
       ],

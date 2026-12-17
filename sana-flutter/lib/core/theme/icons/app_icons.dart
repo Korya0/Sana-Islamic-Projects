@@ -36,6 +36,7 @@ abstract final class AppIcons {
   static const IconData empty = SolarIconsBold.inbox;
   static const IconData search = Icons.search;
   static const IconData settings = SolarIconsBold.settingsMinimalistic;
+  static const IconData listCheck = SolarIconsBold.listCheck;
 
   // Adhkar categories
   static const IconData morning = SolarIconsBold.sunrise;

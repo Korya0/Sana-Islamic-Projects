@@ -51,6 +51,9 @@ abstract final class AppConstants {
   static const int adhkarGridColumns = 4;
   static const int adhkarSkeletonCells = 6;
 
+  // Saved-tasbeeh sheet: about five and a half items visible
+  static const double rows55 = 5.5;
+
   // Shown only if localization is unavailable (e.g. very first frame)
   static const String errorGenericFallback = 'حدث خطأ ما';
 }
