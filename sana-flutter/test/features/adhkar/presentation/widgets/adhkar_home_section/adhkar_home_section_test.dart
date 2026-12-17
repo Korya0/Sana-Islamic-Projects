@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
@@ -77,15 +78,19 @@ void main() {
     );
   }
 
-  testWidgets('shows the loading skeleton before data arrives', (tester) async {
+  testWidgets('the skeleton waits out the short-load window', (tester) async {
     repository.gate = Completer<void>();
 
     await pumpSection(tester, settle: false);
 
-    expect(find.byType(AppSkeleton), findsOneWidget);
-    // Static chrome renders for real; only data-bound content is held back.
+    // Static chrome renders for real; the bones wait for the delay.
     expect(find.text('الأذكار'), findsOneWidget);
     expect(find.byIcon(AppIcons.more), findsOneWidget);
+    expect(find.byType(AppSkeleton), findsNothing);
+
+    await tester.pump(AppDurations.ms300);
+
+    expect(find.byType(AppSkeleton), findsOneWidget);
     repository.gate!.complete();
   });
 

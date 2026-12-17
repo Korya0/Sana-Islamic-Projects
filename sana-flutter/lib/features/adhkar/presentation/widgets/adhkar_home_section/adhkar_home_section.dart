@@ -7,6 +7,7 @@ import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_card.dart';
+import 'package:sana/core/widgets/app_delayed_skeleton.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_section_header.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
@@ -137,29 +138,32 @@ class _CategoriesContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final card = AppCard(
+      // The grid draws its own separators; the card adds its frame
+      // padding around it, outside the scroll area so the top and
+      // bottom insets never get clipped while the grid scrolls.
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.s6,
+        AppSpacing.s8,
+        AppSpacing.s6,
+        AppSpacing.s8,
+      ),
+      child: AdhkarHomeGrid(
+        categories: categories,
+        onCategoryTap: onCategoryTap,
+        onAddCategoryTap: onAddCategoryTap,
+        isSkeleton: isSkeleton,
+      ),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         _SectionHeader(onOptionsPressed: onOptionsPressed),
         const AppGap(AppSpacing.s8),
-        AppCard(
-          // The grid draws its own separators; the card adds its frame
-          // padding around it, outside the scroll area so the top and
-          // bottom insets never get clipped while the grid scrolls.
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            AppSpacing.s6,
-            AppSpacing.s8,
-            AppSpacing.s6,
-            AppSpacing.s8,
-          ),
-          child: AdhkarHomeGrid(
-            categories: categories,
-            onCategoryTap: onCategoryTap,
-            onAddCategoryTap: onAddCategoryTap,
-            isSkeleton: isSkeleton,
-          ),
-        ),
+        // The header stays put; only the data-bound card waits out the
+        // short-load window so a fast load never flashes bones.
+        AppDelayedSkeleton(loading: isSkeleton, skeleton: card, child: card),
       ],
     );
   }

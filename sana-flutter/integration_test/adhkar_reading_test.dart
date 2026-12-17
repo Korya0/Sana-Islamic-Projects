@@ -124,6 +124,8 @@ void main() {
 
     await tester.tap(find.byIcon(AppIcons.more));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('الإعدادات'));
+    await tester.pumpAndSettle();
     // In RTL the slider's maximum sits at the left end of the track.
     await tester.tapAt(
       tester.getRect(find.byType(Slider)).centerLeft + const Offset(12, 0),
@@ -140,6 +142,8 @@ void main() {
     // A fresh reader cubit reads the persisted settings back from storage.
     await openCategory(tester, AppIcons.sleep);
     await tester.tap(find.byIcon(AppIcons.more));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الإعدادات'));
     await tester.pumpAndSettle();
     expect(tester.widget<Slider>(find.byType(Slider)).value, 4);
 

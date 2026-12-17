@@ -14,6 +14,7 @@ import 'package:sana/core/widgets/overlays/app_toast.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
 import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
+import 'package:sana/features/adhkar/presentation/cubits/categories/categories_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/editor/category_editor_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/editor/category_editor_state.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_cubit.dart';
@@ -224,12 +225,25 @@ Future<void> _addPresetAndOpen(
 }
 
 /// The adhkar section for the main home, wired to the reader and the shared
-/// reading settings (the add-category flow arrives with the custom phase).
+/// reading settings. Reader and editor returns reload the grid so it always
+/// shows the latest saved categories (spec Part 5).
 Widget buildAdhkarHomeSection(BuildContext context) => AdhkarHomeSection(
-  onCategoryTap: (category) => context.push(AdhkarRoutes.reader(category.key)),
-  onAddCategoryTap: () {},
+  onCategoryTap: (category) => unawaited(_openReader(context, category.key)),
+  onAddCategoryTap: () => unawaited(_openCategoryCreator(context)),
   onOptionsPressed: () => unawaited(_showReadingSettings(context)),
 );
+
+Future<void> _openReader(BuildContext context, String categoryKey) async {
+  await context.push(AdhkarRoutes.reader(categoryKey));
+  if (!context.mounted) return;
+  await context.read<CategoriesCubit>().load();
+}
+
+Future<void> _openCategoryCreator(BuildContext context) async {
+  await context.push(AdhkarRoutes.editor(null));
+  if (!context.mounted) return;
+  await context.read<CategoriesCubit>().load();
+}
 
 Future<void> _showReadingSettings(BuildContext context) async {
   final cubit = context.read<ReadingSettingsCubit>();
