@@ -513,6 +513,12 @@
   serialized writes, silent per-item revert on failure, haptics through
   the shared `playAdhkarHaptics` extracted from the reader). 17 data tests
   + 11 cubit tests; analyze clean, 206/206.
+- P2 tasks 4-5 done (2026-12-16): `TasbeehDotRing` (33-dot gauge, the
+  count wrapped at 1000 in free mode, animated fill) and the home tasbeeh
+  card (`TasbeehHomeCard` with the shared `TasbeehInitialCard` - presets
+  with 33 and the create action - and `TasbeehSavedCard` - gauge, two-line
+  zikr, continue action; loading is the boned real card). 4 + 5 widget
+  tests; analyze clean, 215/215.
 
 ## In progress
 - Task 13 done and passing on the device (integration test file not

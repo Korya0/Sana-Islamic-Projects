@@ -286,6 +286,48 @@ abstract class AppLocalizations {
   /// **'رجوع'**
   String get adhkarBack;
 
+  /// No description provided for @tasbeehTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبحة'**
+  String get tasbeehTitle;
+
+  /// No description provided for @tasbeehChooseZikr.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر ذكر'**
+  String get tasbeehChooseZikr;
+
+  /// No description provided for @tasbeehCreate.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء سبحة'**
+  String get tasbeehCreate;
+
+  /// No description provided for @tasbeehContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة التسبيح'**
+  String get tasbeehContinue;
+
+  /// No description provided for @tasbeehPresetSubhanAllah.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبحان الله'**
+  String get tasbeehPresetSubhanAllah;
+
+  /// No description provided for @tasbeehPresetIstighfar.
+  ///
+  /// In ar, this message translates to:
+  /// **'أستغفر الله'**
+  String get tasbeehPresetIstighfar;
+
+  /// No description provided for @tasbeehPresetAlhamdulillah.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحمد لله'**
+  String get tasbeehPresetAlhamdulillah;
+
   /// No description provided for @adhkarSettingsTitle.
   ///
   /// In ar, this message translates to:

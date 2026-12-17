@@ -111,6 +111,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhkarBack => 'رجوع';
 
   @override
+  String get tasbeehTitle => 'السبحة';
+
+  @override
+  String get tasbeehChooseZikr => 'اختر ذكر';
+
+  @override
+  String get tasbeehCreate => 'إنشاء سبحة';
+
+  @override
+  String get tasbeehContinue => 'متابعة التسبيح';
+
+  @override
+  String get tasbeehPresetSubhanAllah => 'سبحان الله';
+
+  @override
+  String get tasbeehPresetIstighfar => 'أستغفر الله';
+
+  @override
+  String get tasbeehPresetAlhamdulillah => 'الحمد لله';
+
+  @override
   String get adhkarSettingsTitle => 'الإعدادات';
 
   @override
