@@ -82,18 +82,18 @@ Let users browse and read azkar with a simple counter, create and manage their o
 
 > Part 3 approved by the developer on 2026-12-16 (Gate 1, partial — remaining Parts pending presentation).
 
-- [ ] The user can create a custom azkar category with a name and one or more azkar items, each with text and a target count; required fields are validated before saving.
-- [ ] Adding or editing a zikr opens a dedicated full-screen form (text, optional virtue, target count) and returns to the category editor without losing its draft.
-- [ ] The user can add, edit, and remove azkar items within a custom or edited category before saving, subject to the category's editing constraints, and can reorder items by dragging from the edit screen.
-- [ ] A saved custom azkar category appears in the azkar categories and is still there after closing and reopening the app.
-- [ ] The user can edit a custom azkar category, including its name, its azkar items, and each item's target count.
-- [ ] The user can edit a built-in category's content: the built-in name stays unchanged, original non-removable items can have their target count edited but cannot be removed, and user-added items can be edited or removed.
-- [ ] Saving edits while reading applies the updated content to the current reading session and preserves per-item counter progress, clamped to the updated targets.
-- [ ] The user can delete a custom azkar category after a confirmation message, and restore a modified built-in category to its original bundled content after a confirmation message.
-- [ ] Closing a create or edit form or sheet with unsaved changes shows a confirmation to discard changes.
-- [ ] The category name field is labeled "اسم قسم الأذكار", the create action is a text+icon button in the body header beside the name field in one row (no floating button), required fields show a red `*` mark, and optional fields show "(اختياري)".
-- [ ] The zikr text field keeps a fixed height and scrolls inside its box; no text field anywhere grows to fit its text.
-- [ ] The custom/modified azkar list avoids a loading skeleton for very fast loads to reduce visual flicker.
+- [x] The user can create a custom azkar category with a name and one or more azkar items, each with text and a target count; required fields are validated before saving.
+- [x] Adding or editing a zikr opens a dedicated full-screen form (text, optional virtue, target count) and returns to the category editor without losing its draft.
+- [x] The user can add, edit, and remove azkar items within a custom or edited category before saving, subject to the category's editing constraints, and can reorder items by dragging from the edit screen.
+- [x] A saved custom azkar category appears in the azkar categories and is still there after closing and reopening the app.
+- [x] The user can edit a custom azkar category, including its name, its azkar items, and each item's target count.
+- [x] The user can edit a built-in category's content: the built-in name stays unchanged, original non-removable items can have their target count edited but cannot be removed, and user-added items can be edited or removed.
+- [x] Saving edits while reading applies the updated content to the current reading session and preserves per-item counter progress, clamped to the updated targets.
+- [x] The user can delete a custom azkar category after a confirmation message, and restore a modified built-in category to its original bundled content after a confirmation message.
+- [x] Closing a create or edit form or sheet with unsaved changes shows a confirmation to discard changes.
+- [x] The category name field is labeled "اسم قسم الأذكار", the create action is a text+icon button in the body header beside the name field in one row (no floating button), required fields show a red `*` mark, and optional fields show "(اختياري)".
+- [x] The zikr text field keeps a fixed height and scrolls inside its box; no text field anywhere grows to fit its text.
+- [x] The custom/modified azkar list avoids a loading skeleton for very fast loads to reduce visual flicker.
 
 ---
 
