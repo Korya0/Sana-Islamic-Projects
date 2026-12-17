@@ -188,6 +188,35 @@ void main() {
     expect((cubit.state as CategoryEditorReady).items.first.item.id, 2);
   });
 
+  testWidgets('dragging the row body scrolls without reordering', (
+    tester,
+  ) async {
+    final cubit = await pumpEditor(tester, categoryKey: 'sleep');
+    for (var i = 0; i < 20; i++) {
+      cubit.addItem(AzkarItem(id: 0, text: 'ذكر رقم $i', targetCount: 2));
+    }
+    await tester.pumpAndSettle();
+
+    ScrollPosition position() {
+      final scrollable = find
+          .descendant(
+            of: find.byType(CustomScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      return tester.state<ScrollableState>(scrollable).position;
+    }
+
+    expect(position().pixels, 0);
+    final firstId = (cubit.state as CategoryEditorReady).items.first.item.id;
+
+    await tester.drag(find.text('ذكر أول'), const Offset(0, -160));
+    await tester.pumpAndSettle();
+
+    expect(position().pixels, greaterThan(0));
+    expect((cubit.state as CategoryEditorReady).items.first.item.id, firstId);
+  });
+
   testWidgets('save is disabled until the draft is valid and changed', (
     tester,
   ) async {

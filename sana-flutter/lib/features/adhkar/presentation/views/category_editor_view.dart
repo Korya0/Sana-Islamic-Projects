@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/theme/app_spacing.dart';
@@ -25,7 +24,7 @@ import 'package:sana/features/adhkar/presentation/widgets/editor/editor_header.d
 import 'package:sana/features/adhkar/presentation/widgets/editor/editor_item_tile.dart';
 
 /// Full-screen category editor (spec Part 3): the name field with its red
-/// required mark, the add-zikr action above it, and the reorderable item
+/// required mark beside the add-zikr action, and the reorderable item
 /// list. Closing with unsaved changes asks first. The zikr form itself is a
 /// separate route the callbacks open.
 class CategoryEditorView extends StatefulWidget {
@@ -78,11 +77,11 @@ class _CategoryEditorViewState extends State<CategoryEditorView> {
           },
           child: Scaffold(
             body: SafeArea(
+              bottom: false,
               child: Padding(
                 padding: EdgeInsetsDirectional.only(
                   start: context.screenPaddingX,
                   end: context.screenPaddingX,
-                  bottom: context.screenBottom,
                 ),
                 child: Column(
                   children: [
@@ -137,40 +136,44 @@ class _CategoryEditorViewState extends State<CategoryEditorView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: AppPressable(
-            key: const ValueKey('category_editor_add_item'),
-            onPressed: widget.onAddItemPressed,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  AppIcons.add,
-                  size: AppSpacing.icon16,
-                  color: context.colors.iconBrand,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: AppTextField(
+                key: const ValueKey('category_editor_name_field'),
+                controller: _nameController,
+                labelText: context.l10n.categoryEditorNameLabel,
+                isRequired: true,
+                enabled: state.nameEditable,
+                errorText: _nameError(context, state),
+                inputFormatters: AppInputFormatters.arabicText(
+                  maxLength: AdhkarLimits.customCategoryNameMax,
                 ),
-                const AppGap.horizontal(AppSpacing.s4),
-                Text(
-                  context.l10n.categoryEditorAddZikr,
-                  style: AppTextStyles.font12W700Brand(context),
-                ),
-              ],
+                onChanged: cubit.updateName,
+              ),
             ),
-          ),
-        ),
-        const AppGap(AppSpacing.s12),
-        AppTextField(
-          key: const ValueKey('category_editor_name_field'),
-          controller: _nameController,
-          labelText: context.l10n.categoryEditorNameLabel,
-          isRequired: true,
-          enabled: state.nameEditable,
-          errorText: _nameError(context, state),
-          inputFormatters: AppInputFormatters.arabicText(
-            maxLength: AdhkarLimits.customCategoryNameMax,
-          ),
-          onChanged: cubit.updateName,
+            const AppGap.horizontal(AppSpacing.s8),
+            AppPressable(
+              key: const ValueKey('category_editor_add_item'),
+              onPressed: widget.onAddItemPressed,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    AppIcons.add,
+                    size: AppSpacing.icon16,
+                    color: context.colors.iconBrand,
+                  ),
+                  const AppGap.horizontal(AppSpacing.s4),
+                  Text(
+                    context.l10n.categoryEditorAddZikr,
+                    style: AppTextStyles.font12W700Brand(context),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
         const AppGap(AppSpacing.s12),
         Expanded(
@@ -184,6 +187,12 @@ class _CategoryEditorViewState extends State<CategoryEditorView> {
                   padding: EdgeInsets.zero,
                   itemCount: state.items.length,
                   onReorderItem: cubit.move,
+                  // The navigation-bar inset rides inside the scroll after the
+                  // last item, so no row is ever clipped under it.
+                  footer: SizedBox(height: context.screenBottom),
+                  // No tint or elevation on the dragged row: it keeps its own
+                  // bordered look while following the finger.
+                  proxyDecorator: (child, index, animation) => child,
                   itemBuilder: (context, index) {
                     final entry = state.items[index];
                     return Padding(

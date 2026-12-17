@@ -91,7 +91,7 @@ Let users browse and read azkar with a simple counter, create and manage their o
 - [ ] Saving edits while reading applies the updated content to the current reading session and preserves per-item counter progress, clamped to the updated targets.
 - [ ] The user can delete a custom azkar category after a confirmation message, and restore a modified built-in category to its original bundled content after a confirmation message.
 - [ ] Closing a create or edit form or sheet with unsaved changes shows a confirmation to discard changes.
-- [ ] The category name field is labeled "اسم قسم الأذكار", the create action is a text+icon button in the body header above the name field (no floating button), required fields show a red `*` mark, and optional fields show "(اختياري)".
+- [ ] The category name field is labeled "اسم قسم الأذكار", the create action is a text+icon button in the body header beside the name field in one row (no floating button), required fields show a red `*` mark, and optional fields show "(اختياري)".
 - [ ] The zikr text field keeps a fixed height and scrolls inside its box; no text field anywhere grows to fit its text.
 - [ ] The custom/modified azkar list avoids a loading skeleton for very fast loads to reduce visual flicker.
 

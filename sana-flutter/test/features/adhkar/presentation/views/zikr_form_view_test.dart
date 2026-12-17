@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:sana/core/theme/icons/app_icons.dart';
+import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
 import 'package:sana/features/adhkar/presentation/views/zikr_form_view.dart';
 
@@ -175,6 +176,22 @@ void main() {
     expect(saved.single.text, 'ذكر أول');
     expect(saved.single.description, 'فضل');
     expect(saved.single.targetCount, 10);
+  });
+
+  testWidgets('an untouched edit keeps save disabled until changed', (
+    tester,
+  ) async {
+    const original = AzkarItem(id: 1, text: 'سبحان الله', targetCount: 33);
+    await pumpForm(tester, initialItem: original);
+    AppPressable save() => tester.widget<AppPressable>(
+      find.byKey(const ValueKey('zikr_form_save')),
+    );
+
+    expect(save().onPressed, isNull);
+
+    await enter(tester, target: '5');
+
+    expect(save().onPressed, isNotNull);
   });
 
   testWidgets('closing a dirty form asks before discarding', (tester) async {

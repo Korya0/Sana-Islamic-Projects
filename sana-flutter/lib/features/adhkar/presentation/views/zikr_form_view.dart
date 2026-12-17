@@ -168,7 +168,7 @@ class _ZikrFormViewState extends State<ZikrFormView> {
                   title: widget.initialItem == null
                       ? context.l10n.zikrFormCreateTitle
                       : context.l10n.zikrFormEditTitle,
-                  canSave: _isValid && !_submitted,
+                  canSave: _isValid && _isDirty && !_submitted,
                   saveButtonKey: const ValueKey('zikr_form_save'),
                   onBackPressed: _handleClose,
                   onSavePressed: _submit,
