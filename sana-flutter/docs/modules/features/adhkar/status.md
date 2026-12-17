@@ -506,6 +506,13 @@
   `SavedTasbeeh` aggregate, `TasbeehRepository` contract, and the shared
   `AdhkarLimits` (`countCap`, now used by the reader too instead of
   `AppSpacing`). 6 entity tests; analyze clean, 183/183. Uncommitted.
+- P2 tasks 2-3 done (2026-12-16): tasbeeh data layer (`TasbeehItemModel`,
+  `SavedTasbeehModel`, `TasbeehRepositoryImpl` over one Hive key with
+  tolerant decoding, fake in `test/helpers/`) and `TasbeehCubit` + sealed
+  state (load/selection/count cycle/decrement/reset/add/edit/delete,
+  serialized writes, silent per-item revert on failure, haptics through
+  the shared `playAdhkarHaptics` extracted from the reader). 17 data tests
+  + 11 cubit tests; analyze clean, 206/206.
 
 ## In progress
 - Task 13 done and passing on the device (integration test file not

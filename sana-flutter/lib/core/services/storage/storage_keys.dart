@@ -3,4 +3,5 @@ abstract final class StorageKeys {
   static const String themeMode = 'theme_mode';
   static const String localeCode = 'locale_code';
   static const String adhkarReadingSettings = 'adhkar_reading_settings';
+  static const String tasbeehSaved = 'tasbeeh_saved';
 }

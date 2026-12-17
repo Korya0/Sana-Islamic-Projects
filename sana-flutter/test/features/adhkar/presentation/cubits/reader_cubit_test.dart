@@ -16,6 +16,7 @@ import 'package:sana/features/adhkar/domain/services/volume_buttons_service.dart
 import 'package:sana/features/adhkar/domain/services/volume_direction.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_state.dart';
+import 'package:sana/features/adhkar/presentation/utils/adhkar_haptics.dart';
 
 import '../../../../helpers/fake_adhkar_audio_player.dart';
 
@@ -48,7 +49,7 @@ const _countingSettings = ReadingSettings(
 );
 
 void main() {
-  final hapticKinds = <ReaderHapticKind>[];
+  final hapticKinds = <AdhkarHapticKind>[];
 
   late FakeAdhkarAudioPlayer audio;
   late _FakeVolumeButtons volume;
@@ -155,7 +156,7 @@ void main() {
     expect(state.counts, [1, 0, 0]);
     expect(state.currentCount, 1);
     expect(state.needsExitConfirmation, isTrue);
-    expect(hapticKinds, [ReaderHapticKind.count]);
+    expect(hapticKinds, [AdhkarHapticKind.count]);
   });
 
   test('completing an item jumps to the first incomplete', () async {
@@ -171,7 +172,7 @@ void main() {
     expect(state.counts, [2, 0, 0]);
     expect(state.currentIndex, 1);
     expect(state.completedItems, 1);
-    expect(hapticKinds, contains(ReaderHapticKind.completion));
+    expect(hapticKinds, contains(AdhkarHapticKind.completion));
     // Jump by completion is not manual navigation: audio keeps playing.
     expect(audio.stopCalls, 1); // only the stop issued by load()
   });
@@ -192,7 +193,7 @@ void main() {
     expect(state.isComplete, isTrue);
     expect(state.completionSignal, 1);
     expect(state.needsExitConfirmation, isFalse);
-    expect(hapticKinds, contains(ReaderHapticKind.completion));
+    expect(hapticKinds, contains(AdhkarHapticKind.completion));
   });
 
   test('decrement floors at zero', () async {

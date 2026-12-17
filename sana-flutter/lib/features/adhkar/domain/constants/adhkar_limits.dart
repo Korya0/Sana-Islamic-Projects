@@ -2,4 +2,7 @@
 /// shared by the reading and the tasbeeh counters.
 abstract final class AdhkarLimits {
   static const int countCap = 9999;
+
+  /// Repetitions behind a tasbeeh preset chip (spec Part 2).
+  static const int tasbeehPresetTarget = 33;
 }

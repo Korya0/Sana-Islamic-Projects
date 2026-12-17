@@ -1,10 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart'
-    show HapticFeedback, MissingPluginException;
+import 'package:flutter/services.dart' show MissingPluginException;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
@@ -15,15 +13,7 @@ import 'package:sana/features/adhkar/domain/services/adhkar_audio_player.dart';
 import 'package:sana/features/adhkar/domain/services/volume_buttons_service.dart';
 import 'package:sana/features/adhkar/domain/services/volume_direction.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_state.dart';
-
-/// Kind of haptic feedback the reader requests while counting: a strong
-/// pulse per count and a double strong pulse when an item completes
-/// (the old app's proven pattern).
-enum ReaderHapticKind { count, completion }
-
-/// Performs haptic feedback. Injectable so cubit tests fake it instead
-/// of going through platform channels; defaults to [HapticFeedback].
-typedef ReaderHapticFeedback = Future<void> Function(ReaderHapticKind kind);
+import 'package:sana/features/adhkar/presentation/utils/adhkar_haptics.dart';
 
 /// Reading session logic (spec Parts 1, 5, 6): session-only counters,
 /// navigation to the first incomplete item, exit-confirmation and
@@ -49,7 +39,7 @@ class ReaderCubit extends Cubit<ReaderState> {
   final AdhkarRepository _repository;
   final AdhkarSettingsRepository _settingsRepository;
   final AdhkarAudioPlayer _audioPlayer;
-  final ReaderHapticFeedback? _hapticFeedback;
+  final AdhkarHapticFeedback? _hapticFeedback;
   final VolumeButtonsService? _volumeButtons;
   StreamSubscription<VolumeDirection>? _volumeSubscription;
   StreamSubscription<bool>? _playingSubscription;
@@ -299,32 +289,21 @@ class ReaderCubit extends Cubit<ReaderState> {
     return -1;
   }
 
-  void _hapticCount(ReadingSettings settings) =>
-      unawaited(_haptic(ReaderHapticKind.count, settings));
+  void _hapticCount(ReadingSettings settings) => unawaited(
+    playAdhkarHaptics(
+      settings,
+      AdhkarHapticKind.count,
+      feedback: _hapticFeedback,
+    ),
+  );
 
-  void _hapticCompletion(ReadingSettings settings) =>
-      unawaited(_haptic(ReaderHapticKind.completion, settings));
-
-  Future<void> _haptic(ReaderHapticKind kind, ReadingSettings settings) async {
-    if (!settings.hapticsEnabled) return;
-    try {
-      await (_hapticFeedback ?? _systemHaptics)(kind);
-    } on MissingPluginException {
-      // Platform without haptics (e.g. desktop/web debug runs).
-      return;
-    }
-  }
-
-  static Future<void> _systemHaptics(ReaderHapticKind kind) async {
-    switch (kind) {
-      case ReaderHapticKind.count:
-        await HapticFeedback.vibrate();
-      case ReaderHapticKind.completion:
-        await HapticFeedback.vibrate();
-        await Future<void>.delayed(AppDurations.ms200);
-        await HapticFeedback.vibrate();
-    }
-  }
+  void _hapticCompletion(ReadingSettings settings) => unawaited(
+    playAdhkarHaptics(
+      settings,
+      AdhkarHapticKind.completion,
+      feedback: _hapticFeedback,
+    ),
+  );
 
   Future<void> _stopAudio() async {
     _hasPlaylist = false;
