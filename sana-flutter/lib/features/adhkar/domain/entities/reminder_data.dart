@@ -121,6 +121,17 @@ class RemindersData {
   RemindersData without(String categoryKey) =>
       replaceFor(categoryKey, const []);
 
+  /// Removes the one record of [categoryKey] with [variant].
+  RemindersData removeRecord(String categoryKey, ReminderVariant? variant) =>
+      RemindersData(
+        records: [
+          for (final record in records)
+            if (record.categoryKey != categoryKey || record.variant != variant)
+              record,
+        ],
+        nextNotificationId: nextNotificationId,
+      );
+
   /// Consumes the next base id and returns the data with it bumped.
   (RemindersData, int) takeNotificationId() => (
     RemindersData(

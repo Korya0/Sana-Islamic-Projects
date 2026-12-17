@@ -11,6 +11,10 @@ final class FakeNotificationService implements NotificationService {
   final List<({int id, int minutesOfDay, Set<int> weekdays, String payload})>
   scheduled = [];
   final List<int> cancelled = [];
+
+  /// When true, [scheduleWeekly] throws (the scheduling-failure path).
+  bool scheduleFails = false;
+
   final StreamController<String?> tapsController =
       StreamController<String?>.broadcast();
 
@@ -53,6 +57,7 @@ final class FakeNotificationService implements NotificationService {
     required String title,
     required String body,
   }) async {
+    if (scheduleFails) throw StateError('schedule failed');
     scheduled.add((
       id: notificationId,
       minutesOfDay: minutesOfDay,
