@@ -5,4 +5,5 @@ abstract final class StorageKeys {
   static const String adhkarReadingSettings = 'adhkar_reading_settings';
   static const String tasbeehSaved = 'tasbeeh_saved';
   static const String adhkarCustomAzkar = 'adhkar_custom_azkar';
+  static const String adhkarReminders = 'adhkar_reminders';
 }
