@@ -137,4 +137,33 @@ void main() {
     expect(repository.data.records, hasLength(1));
     expect(notifications.cancelled, isEmpty);
   });
+
+  test('deleting a category removes its records and cancels them', () async {
+    const evening = ReminderRecord(
+      categoryKey: 'morning_evening',
+      notificationId: 1008,
+      minutesOfDay: 19 * 60,
+      weekdays: {DateTime.saturday},
+      variant: ReminderVariant.evening,
+    );
+    const morning = ReminderRecord(
+      categoryKey: 'morning_evening',
+      notificationId: 1000,
+      minutesOfDay: 7 * 60,
+      weekdays: {DateTime.saturday},
+      variant: ReminderVariant.morning,
+    );
+    const other = ReminderRecord(
+      categoryKey: 'sleep',
+      notificationId: 1016,
+      minutesOfDay: 22 * 60,
+      weekdays: {DateTime.friday},
+    );
+    repository.data = const RemindersData(records: [morning, evening, other]);
+
+    await cubit.categoryDeleted('morning_evening');
+
+    expect(repository.data.records, [other]);
+    expect(notifications.cancelled, [1000, 1008]);
+  });
 }

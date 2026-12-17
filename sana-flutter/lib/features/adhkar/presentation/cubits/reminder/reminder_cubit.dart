@@ -209,6 +209,19 @@ class ReminderCubit extends Cubit<ReminderState> {
     return const Success<void>(null);
   }
 
+  /// Category deleted: its reminders go for good (spec Part 4, line 108).
+  /// Restoring a built-in never brings them back because they are gone.
+  Future<void> categoryDeleted(String categoryKey) async {
+    final previous = await _repository.read();
+    final records = previous.recordsFor(categoryKey);
+    if (records.isEmpty) return;
+    final write = await _repository.write(previous.without(categoryKey));
+    if (write is FailureResult<void>) return;
+    for (final record in records) {
+      await _notifications.cancel(record.notificationId);
+    }
+  }
+
   Future<void> _schedule(
     NotificationChannel channel,
     ReminderRecord record, {
