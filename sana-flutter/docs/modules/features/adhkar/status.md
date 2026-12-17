@@ -525,11 +525,13 @@
   `AdhkarCounterButton`), `TasbeehReadingCard`, and
   `TasbeehCubit.updateSettings` with the settings in the loaded state.
   7 view tests + 1 settings test; analyze clean, 223/223.
-- P2 task 7 in progress (2026-12-16): tasbeeh validators (Arabic-letter
-  minimum, 500-char cap with whitespace collapse, duplicate check, target
-  range) and the saved-items sheet (select switches in place, edit/delete
-  per item, empty state). The create/edit form sheet is next. 10 tests;
-  analyze clean, 233/233.
+- P2 task 7 done (2026-12-16): tasbeeh validators, the saved-items sheet,
+  and the create/edit form (`TasbeehFormSheet.show`): fixed 5-line text
+  field, collapsed whitespace on save, header save enabled only while the
+  fields are valid (new `saveEnabled` listenable and `onClose` on
+  `AppBottomSheet`), and a discard confirmation when closing a dirty form.
+  Tests across the validators, the items sheet, the form, and the sheet's
+  live save action; analyze clean, 240/240.
 
 ## In progress
 - Task 13 done and passing on the device (integration test file not

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:sana/core/utils/extensions/context_extensions.dart';
@@ -15,11 +16,23 @@ abstract final class AppBottomSheet {
     String? saveText,
     VoidCallback? onSave,
     bool isSaveEnabled = false,
+    ValueListenable<bool>? saveEnabled,
     bool isSaving = false,
     String? closeTooltip,
     bool isDismissible = true,
     bool enableDrag = true,
+    VoidCallback? onClose,
   }) {
+    Widget header(bool enabled) => AppSheetHeader(
+      title: title,
+      onDismiss: onClose ?? () => Navigator.pop(context),
+      onSave: onSave,
+      saveText: saveText,
+      isSaveEnabled: enabled,
+      isSaving: isSaving,
+      closeTooltip: closeTooltip,
+    );
+
     return showModalBottomSheet<T>(
       context: context,
       isScrollControlled: true,
@@ -60,15 +73,12 @@ abstract final class AppBottomSheet {
                     AppSpacing.s16,
                     0,
                   ),
-                  child: AppSheetHeader(
-                    title: title,
-                    onDismiss: () => Navigator.pop(context),
-                    onSave: onSave,
-                    saveText: saveText,
-                    isSaveEnabled: isSaveEnabled,
-                    isSaving: isSaving,
-                    closeTooltip: closeTooltip,
-                  ),
+                  child: saveEnabled == null
+                      ? header(isSaveEnabled)
+                      : ValueListenableBuilder<bool>(
+                          valueListenable: saveEnabled,
+                          builder: (context, enabled, _) => header(enabled),
+                        ),
                 ),
                 const AppDivider(),
                 Flexible(

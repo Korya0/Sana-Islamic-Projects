@@ -352,6 +352,48 @@ abstract class AppLocalizations {
   /// **'لا توجد سبح محفوظة'**
   String get tasbeehEmptyList;
 
+  /// No description provided for @tasbeehTextLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص السبحة'**
+  String get tasbeehTextLabel;
+
+  /// No description provided for @tasbeehTargetLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد المرات (اختياري)'**
+  String get tasbeehTargetLabel;
+
+  /// No description provided for @tasbeehSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get tasbeehSave;
+
+  /// No description provided for @tasbeehDiscardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاهل التعديلات؟'**
+  String get tasbeehDiscardTitle;
+
+  /// No description provided for @tasbeehDiscardMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه تعديلات مش محفوظة. متأكد إنك عايز تقفل؟'**
+  String get tasbeehDiscardMessage;
+
+  /// No description provided for @tasbeehDiscardConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاهل'**
+  String get tasbeehDiscardConfirm;
+
+  /// No description provided for @tasbeehDiscardCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'استمرار'**
+  String get tasbeehDiscardCancel;
+
   /// No description provided for @adhkarSettingsTitle.
   ///
   /// In ar, this message translates to:

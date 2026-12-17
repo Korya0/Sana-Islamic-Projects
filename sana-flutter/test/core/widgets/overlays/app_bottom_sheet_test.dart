@@ -66,5 +66,39 @@ void main() {
         lessThanOrEqualTo(480 - 24),
       );
     });
+
+    testWidgets('the save action follows a live enabled state', (tester) async {
+      final enabled = ValueNotifier<bool>(false);
+      addTearDown(enabled.dispose);
+      var saves = 0;
+      await pumpApp(
+        tester,
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => AppBottomSheet.show<void>(
+              context,
+              title: 'Sheet title',
+              saveText: 'Save',
+              onSave: () => saves++,
+              saveEnabled: enabled,
+              body: const Text('Body'),
+            ),
+            child: const Text('Open sheet'),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open sheet'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(saves, 0);
+
+      enabled.value = true;
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(saves, 1);
+    });
   });
 }

@@ -144,6 +144,28 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tasbeehEmptyList => 'لا توجد سبح محفوظة';
 
   @override
+  String get tasbeehTextLabel => 'نص السبحة';
+
+  @override
+  String get tasbeehTargetLabel => 'عدد المرات (اختياري)';
+
+  @override
+  String get tasbeehSave => 'حفظ';
+
+  @override
+  String get tasbeehDiscardTitle => 'تجاهل التعديلات؟';
+
+  @override
+  String get tasbeehDiscardMessage =>
+      'فيه تعديلات مش محفوظة. متأكد إنك عايز تقفل؟';
+
+  @override
+  String get tasbeehDiscardConfirm => 'تجاهل';
+
+  @override
+  String get tasbeehDiscardCancel => 'استمرار';
+
+  @override
   String get adhkarSettingsTitle => 'الإعدادات';
 
   @override

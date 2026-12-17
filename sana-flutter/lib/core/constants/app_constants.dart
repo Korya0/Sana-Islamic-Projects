@@ -22,6 +22,7 @@ abstract final class AppConstants {
   static const int max1 = 1;
   static const int max2 = 2;
   static const int max3 = 3;
+  static const int max5 = 5;
   static const double speed28 = 28;
   static const double blank10 = 0.1;
   static const double p0 = 0;
