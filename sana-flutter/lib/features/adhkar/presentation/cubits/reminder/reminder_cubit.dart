@@ -4,6 +4,7 @@ import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_category_slugs.dart';
+import 'package:sana/features/adhkar/domain/constants/adhkar_notification.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_weekdays.dart';
 import 'package:sana/features/adhkar/domain/entities/reminder_data.dart';
 import 'package:sana/features/adhkar/domain/repositories/reminders_repository.dart';
@@ -17,11 +18,6 @@ class ReminderCubit extends Cubit<ReminderState> {
     : super(const ReminderLoading());
   final RemindersRepository _repository;
   final NotificationService _notifications;
-
-  /// Payload prefix the router uses to open a category from a notification.
-  static const String payloadPrefix = 'adhkar/';
-
-  static String payloadFor(String categoryKey) => '$payloadPrefix$categoryKey';
 
   Future<void> load(String categoryKey) async {
     emit(const ReminderLoading());
@@ -68,6 +64,34 @@ class ReminderCubit extends Cubit<ReminderState> {
         ],
       ),
     );
+  }
+
+  /// Asks for the notification permission and re-emits the fresh state.
+  Future<void> requestPermission() async {
+    final current = state;
+    if (current is! ReminderReady) return;
+    final granted = await _notifications.requestPermission();
+    if (isClosed) return;
+    emit(current.copyWith(permissionGranted: granted));
+  }
+
+  /// Opens the exact-alarm permission and re-emits the fresh state.
+  Future<void> requestExactAlarms() async {
+    final current = state;
+    if (current is! ReminderReady) return;
+    final available = await _notifications.requestExactAlarms();
+    if (isClosed) return;
+    emit(current.copyWith(exactAlarmsAvailable: available));
+  }
+
+  /// Opens the battery-optimization request and re-emits the fresh state.
+  Future<void> requestBatteryExemption() async {
+    final current = state;
+    if (current is! ReminderReady) return;
+    await _notifications.requestBatteryOptimizationExemption();
+    final exempt = await _notifications.isBatteryOptimizationExempt();
+    if (isClosed) return;
+    emit(current.copyWith(batteryExempt: exempt));
   }
 
   /// Stores the drafts, then schedules them (line 109): a scheduling
@@ -195,7 +219,7 @@ class ReminderCubit extends Cubit<ReminderState> {
     notificationId: record.notificationId,
     minutesOfDay: record.minutesOfDay,
     weekdays: record.weekdays,
-    payload: payloadFor(record.categoryKey),
+    payload: AdhkarNotification.payloadFor(record.categoryKey),
     title: title,
     body: body,
   );

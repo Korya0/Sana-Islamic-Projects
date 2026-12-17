@@ -286,4 +286,75 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adhkarReminderChannelDescription => 'إشعارات تذكير قراءة الأذكار';
+
+  @override
+  String get reminderSheetTitle => 'التذكير';
+
+  @override
+  String get reminderTimeLabel => 'الوقت';
+
+  @override
+  String get reminderNoTime => 'لم يُحدد';
+
+  @override
+  String get reminderPickTime => 'اختيار الوقت';
+
+  @override
+  String get reminderMorning => 'الصباح';
+
+  @override
+  String get reminderEvening => 'المساء';
+
+  @override
+  String get reminderWeekdaysLabel => 'أيام التكرار';
+
+  @override
+  String get reminderPermissionNeeded =>
+      'الإشعارات محظورة؛ فعّلها عشان يوصلك التذكير.';
+
+  @override
+  String get reminderAllow => 'السماح';
+
+  @override
+  String get reminderExactAlarmNeeded => 'صلاحية المنبهات الدقيقة مش مفعّلة.';
+
+  @override
+  String get reminderBatteryGuidance =>
+      'استثناء البطارية بيخلّي التذكير يشتغل في الخلفية.';
+
+  @override
+  String get reminderOpenSettings => 'فتح الإعدادات';
+
+  @override
+  String get reminderRemove => 'حذف التذكير';
+
+  @override
+  String get reminderBudgetFull => 'وصلت للحد الأقصى: 5 أقسام بتذكيرات.';
+
+  @override
+  String get reminderNotificationTitle => 'حان وقت الأذكار';
+
+  @override
+  String get reminderNotificationBody => 'افتح القسم واقرأ أذكارك.';
+
+  @override
+  String get weekdaySaturday => 'السبت';
+
+  @override
+  String get weekdaySunday => 'الأحد';
+
+  @override
+  String get weekdayMonday => 'الاثنين';
+
+  @override
+  String get weekdayTuesday => 'الثلاثاء';
+
+  @override
+  String get weekdayWednesday => 'الأربعاء';
+
+  @override
+  String get weekdayThursday => 'الخميس';
+
+  @override
+  String get weekdayFriday => 'الجمعة';
 }

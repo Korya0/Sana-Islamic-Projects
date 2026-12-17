@@ -1,9 +1,10 @@
+import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_weekdays.dart';
 
 /// Form rules for reminders (spec Part 4, line 111): a time and at least
 /// one weekday before Save can be enabled.
 abstract final class RemindersValidators {
-  static const int minutesPerDay = 24 * 60;
+  static const int minutesPerDay = AppConstants.minutesPerDay;
 
   static bool isValidTime(int minutesOfDay) =>
       minutesOfDay >= 0 && minutesOfDay < minutesPerDay;

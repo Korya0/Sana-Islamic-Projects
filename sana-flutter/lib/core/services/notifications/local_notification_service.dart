@@ -8,6 +8,7 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
+import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
 
 /// [NotificationService] backed by `flutter_local_notifications` and the
@@ -45,8 +46,8 @@ final class LocalNotificationService implements NotificationService {
     int weekday,
     int minutesOfDay,
   ) {
-    final hour = minutesOfDay ~/ 60;
-    final minute = minutesOfDay % 60;
+    final hour = minutesOfDay ~/ AppConstants.minutesPerHour;
+    final minute = minutesOfDay % AppConstants.minutesPerHour;
     for (var i = 0; i <= 7; i++) {
       final candidate = tz.TZDateTime(
         now.location,

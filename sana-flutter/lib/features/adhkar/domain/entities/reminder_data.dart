@@ -1,3 +1,4 @@
+import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 
 /// Which schedule of the combined morning/evening category a reminder is:
@@ -30,9 +31,9 @@ class ReminderRecord {
   /// Only for the combined morning/evening category.
   final ReminderVariant? variant;
 
-  int get hour => minutesOfDay ~/ 60;
+  int get hour => minutesOfDay ~/ AppConstants.minutesPerHour;
 
-  int get minute => minutesOfDay % 60;
+  int get minute => minutesOfDay % AppConstants.minutesPerHour;
 
   bool get repeatsEveryDay => weekdays.length == DateTime.daysPerWeek;
 

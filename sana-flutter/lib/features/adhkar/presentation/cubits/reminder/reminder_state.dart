@@ -91,6 +91,9 @@ final class ReminderReady extends ReminderState {
         !draft.weekdays.containsAll(before.weekdays);
   }
 
+  /// At least one draft differs from the loaded snapshot.
+  bool get isDirty => drafts.any(_differs);
+
   /// Enabled only when a time is chosen, every chosen row is valid, and
   /// something changed from the loaded values.
   bool get canSave {
@@ -105,7 +108,7 @@ final class ReminderReady extends ReminderState {
     )) {
       return false;
     }
-    return drafts.any(_differs);
+    return isDirty;
   }
 
   ReminderReady copyWith({

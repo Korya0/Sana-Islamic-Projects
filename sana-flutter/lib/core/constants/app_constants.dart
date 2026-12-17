@@ -4,6 +4,11 @@ abstract final class AppConstants {
   // Locale
   static const String defaultLocaleCode = 'ar';
 
+  // Clock math for minutes-since-midnight values
+  static const int minutesPerHour = 60;
+  static const int hoursPerDay = 24;
+  static const int minutesPerDay = hoursPerDay * minutesPerHour;
+
   // Text scale clamp (applied once at the app root)
   static const double scale80 = 0.8;
   static const double scale200 = 2.0;

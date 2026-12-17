@@ -627,6 +627,144 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إشعارات تذكير قراءة الأذكار'**
   String get adhkarReminderChannelDescription;
+
+  /// No description provided for @reminderSheetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التذكير'**
+  String get reminderSheetTitle;
+
+  /// No description provided for @reminderTimeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت'**
+  String get reminderTimeLabel;
+
+  /// No description provided for @reminderNoTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُحدد'**
+  String get reminderNoTime;
+
+  /// No description provided for @reminderPickTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار الوقت'**
+  String get reminderPickTime;
+
+  /// No description provided for @reminderMorning.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصباح'**
+  String get reminderMorning;
+
+  /// No description provided for @reminderEvening.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساء'**
+  String get reminderEvening;
+
+  /// No description provided for @reminderWeekdaysLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام التكرار'**
+  String get reminderWeekdaysLabel;
+
+  /// No description provided for @reminderPermissionNeeded.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات محظورة؛ فعّلها عشان يوصلك التذكير.'**
+  String get reminderPermissionNeeded;
+
+  /// No description provided for @reminderAllow.
+  ///
+  /// In ar, this message translates to:
+  /// **'السماح'**
+  String get reminderAllow;
+
+  /// No description provided for @reminderExactAlarmNeeded.
+  ///
+  /// In ar, this message translates to:
+  /// **'صلاحية المنبهات الدقيقة مش مفعّلة.'**
+  String get reminderExactAlarmNeeded;
+
+  /// No description provided for @reminderBatteryGuidance.
+  ///
+  /// In ar, this message translates to:
+  /// **'استثناء البطارية بيخلّي التذكير يشتغل في الخلفية.'**
+  String get reminderBatteryGuidance;
+
+  /// No description provided for @reminderOpenSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح الإعدادات'**
+  String get reminderOpenSettings;
+
+  /// No description provided for @reminderRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف التذكير'**
+  String get reminderRemove;
+
+  /// No description provided for @reminderBudgetFull.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت للحد الأقصى: 5 أقسام بتذكيرات.'**
+  String get reminderBudgetFull;
+
+  /// No description provided for @reminderNotificationTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حان وقت الأذكار'**
+  String get reminderNotificationTitle;
+
+  /// No description provided for @reminderNotificationBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح القسم واقرأ أذكارك.'**
+  String get reminderNotificationBody;
+
+  /// No description provided for @weekdaySaturday.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبت'**
+  String get weekdaySaturday;
+
+  /// No description provided for @weekdaySunday.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأحد'**
+  String get weekdaySunday;
+
+  /// No description provided for @weekdayMonday.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاثنين'**
+  String get weekdayMonday;
+
+  /// No description provided for @weekdayTuesday.
+  ///
+  /// In ar, this message translates to:
+  /// **'الثلاثاء'**
+  String get weekdayTuesday;
+
+  /// No description provided for @weekdayWednesday.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأربعاء'**
+  String get weekdayWednesday;
+
+  /// No description provided for @weekdayThursday.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخميس'**
+  String get weekdayThursday;
+
+  /// No description provided for @weekdayFriday.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجمعة'**
+  String get weekdayFriday;
 }
 
 class _AppLocalizationsDelegate
