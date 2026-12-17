@@ -18,6 +18,8 @@ import 'package:sana/features/adhkar/presentation/cubits/categories/categories_c
 import 'package:sana/features/adhkar/presentation/cubits/editor/category_editor_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/editor/category_editor_state.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_cubit.dart';
+import 'package:sana/features/adhkar/presentation/cubits/reminder/reminder_cubit.dart';
+import 'package:sana/features/adhkar/presentation/widgets/reminder/reminder_sheet.dart';
 import 'package:sana/features/adhkar/presentation/cubits/settings/reading_settings_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/settings/reading_settings_state.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
@@ -77,6 +79,8 @@ List<RouteBase> adhkarRouteList() => [
               inner.read<ReaderCubit>(),
               categoryKey,
             ),
+            onReminderPressed: () => _openReminder(inner, categoryKey),
+            onCategoryDeleted: () => _deleteCategoryReminders(categoryKey),
           ),
         ),
       );
@@ -147,6 +151,25 @@ List<RouteBase> adhkarRouteList() => [
     ),
   ),
 ];
+
+/// Opens the reminder sheet for [categoryKey] (spec Part 4).
+Future<void> _openReminder(BuildContext context, String categoryKey) async {
+  final cubit = getIt<ReminderCubit>();
+  unawaited(cubit.load(categoryKey));
+  await ReminderSheet.show(context, cubit);
+  await cubit.close();
+}
+
+/// Deletes a category's reminders after it was removed (spec line 108);
+/// restoring a built-in never brings them back.
+Future<void> _deleteCategoryReminders(String categoryKey) async {
+  final cubit = getIt<ReminderCubit>();
+  try {
+    await cubit.categoryDeleted(categoryKey);
+  } finally {
+    await cubit.close();
+  }
+}
 
 /// Opens the reader's category editor, then refreshes the live session with
 /// the saved content and flags (spec Part 3 line 91).

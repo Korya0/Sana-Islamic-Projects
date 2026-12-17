@@ -1,5 +1,9 @@
 package com.sana.muslim.app
 
+import android.content.Intent
+import android.net.Uri
+import android.os.PowerManager
+import android.provider.Settings
 import android.view.KeyEvent
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -27,6 +31,34 @@ class MainActivity : FlutterActivity() {
                     }
                 }
             }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "sana/battery_optimization",
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "isExempt" -> result.success(isBatteryOptimizationIgnored())
+                "requestExemption" -> {
+                    requestBatteryOptimizationExemption()
+                    result.success(null)
+                }
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    private fun isBatteryOptimizationIgnored(): Boolean {
+        val powerManager = getSystemService(POWER_SERVICE) as PowerManager
+        return powerManager.isIgnoringBatteryOptimizations(packageName)
+    }
+
+    private fun requestBatteryOptimizationExemption() {
+        if (isBatteryOptimizationIgnored()) return
+        val intent =
+            Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                data = Uri.parse("package:$packageName")
+            }
+        startActivity(intent)
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {

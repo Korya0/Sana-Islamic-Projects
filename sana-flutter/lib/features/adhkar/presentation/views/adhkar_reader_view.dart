@@ -32,6 +32,8 @@ class AdhkarReaderView extends StatefulWidget {
   const AdhkarReaderView({
     required this.categoryKey,
     required this.onEditPressed,
+    this.onReminderPressed,
+    this.onCategoryDeleted,
     super.key,
   });
 
@@ -40,6 +42,12 @@ class AdhkarReaderView extends StatefulWidget {
   /// Opens the category editor for this category; the owner refreshes the
   /// session when the editor returns (spec Part 3).
   final Future<void> Function() onEditPressed;
+
+  /// Opens the reminder sheet for this category (spec Part 4).
+  final Future<void> Function()? onReminderPressed;
+
+  /// Cleans the category's reminders after a successful delete.
+  final Future<void> Function()? onCategoryDeleted;
 
   @override
   State<AdhkarReaderView> createState() => _AdhkarReaderViewState();
@@ -159,6 +167,8 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
       switch (action) {
         case _MenuAction.settings:
           await _openSettingsSheet(context);
+        case _MenuAction.reminder:
+          await widget.onReminderPressed?.call();
         case _MenuAction.edit:
           // Awaited so volume interception stays off while the editor
           // covers the reader, and resumes when it closes.
@@ -191,6 +201,12 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
             icon: AppIcons.settings,
             label: context.l10n.adhkarSettingsTitle,
             onPressed: () => context.pop(_MenuAction.settings),
+          ),
+          _MenuTile(
+            key: const ValueKey('reader_menu_reminder'),
+            icon: AppIcons.clock,
+            label: context.l10n.reminderSheetTitle,
+            onPressed: () => context.pop(_MenuAction.reminder),
           ),
           _MenuTile(
             key: const ValueKey('reader_menu_edit'),
@@ -236,6 +252,8 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
       );
       return;
     }
+    await widget.onCategoryDeleted?.call();
+    if (!context.mounted) return;
     context.pop();
   }
 
@@ -332,7 +350,7 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
 }
 
 /// Actions offered by the reader options menu.
-enum _MenuAction { settings, edit, delete, restore }
+enum _MenuAction { settings, reminder, edit, delete, restore }
 
 class _MenuTile extends StatelessWidget {
   const _MenuTile({
