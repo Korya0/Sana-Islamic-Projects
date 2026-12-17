@@ -12,6 +12,7 @@ import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
 import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
+import 'package:sana/features/adhkar/domain/entities/custom_azkar_data.dart';
 import 'package:sana/features/adhkar/domain/services/volume_buttons_service.dart';
 import 'package:sana/features/adhkar/domain/services/volume_direction.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_cubit.dart';
@@ -19,6 +20,7 @@ import 'package:sana/features/adhkar/presentation/cubits/reader/reader_state.dar
 import 'package:sana/features/adhkar/presentation/utils/adhkar_haptics.dart';
 
 import '../../../../helpers/fake_adhkar_audio_player.dart';
+import '../../../../helpers/fake_custom_azkar_repository.dart';
 
 final class _FakeVolumeButtons implements VolumeButtonsService {
   final StreamController<VolumeDirection> controller =
@@ -72,6 +74,7 @@ void main() {
     FakeAdhkarSettingsRepository? settings,
     List<AzkarCategory> categories = const [],
     Failure? categoriesFailure,
+    FakeCustomAzkarRepository? custom,
   }) {
     return ReaderCubit(
       repository: FakeAdhkarRepository(
@@ -89,6 +92,7 @@ void main() {
       audioPlayer: audio,
       hapticFeedback: (kind) async => hapticKinds.add(kind),
       volumeButtons: volume,
+      customRepository: custom,
     );
   }
 
@@ -649,6 +653,170 @@ void main() {
 
       expect(state.categoryTitle, isEmpty);
       expect(state.items, _items);
+    });
+  });
+
+  group('custom category session', () {
+    const customCategory = CustomCategory(
+      category: AzkarCategory(
+        key: 'test',
+        title: 'أذكاري',
+        cardTitle: 'أذكاري',
+      ),
+      items: [AzkarItem(id: 1, text: 'ذكر خاص', targetCount: 5)],
+    );
+
+    test(
+      'applyUpdatedItems keeps counts by id and clamps to targets',
+      () async {
+        final cubit = makeCubit();
+        addTearDown(cubit.close);
+        await load(cubit);
+        cubit.increment();
+        cubit.increment(); // completes item 1 (target 2), moves to item 2
+        await flush();
+        final stopsBefore = audio.stopCalls;
+
+        cubit.applyUpdatedItems(const [
+          AzkarItem(id: 2, text: 'ثانٍ', targetCount: 1),
+          AzkarItem(id: 1, text: 'أول', targetCount: 1),
+        ]);
+
+        final state = cubit.state as ReaderLoaded;
+        expect(state.items.first.id, 2);
+        // Item 1 had 2 counts but its new target is 1: clamped, not lost.
+        expect(state.counts, [0, 1]);
+        expect(state.currentIndex, inInclusiveRange(0, state.items.length - 1));
+        expect(state.isPlaying, isFalse);
+        // The playlist no longer matches the items: playback was stopped.
+        expect(audio.stopCalls, greaterThan(stopsBefore));
+      },
+    );
+
+    test('applyUpdatedItems on an emptied list keeps the state safe', () async {
+      final cubit = makeCubit();
+      addTearDown(cubit.close);
+      await load(cubit);
+
+      cubit.applyUpdatedItems(const []);
+
+      final state = cubit.state as ReaderLoaded;
+      expect(state.items, isEmpty);
+      expect(state.counts, isEmpty);
+      expect(state.currentIndex, 0);
+      expect(state.currentItem, isNull);
+    });
+
+    test('refreshCategory re-reads items keeping progress', () async {
+      final repositoryItems = {
+        'test': [const AzkarItem(id: 1, text: 'أول', targetCount: 3)],
+      };
+      final repository = FakeAdhkarRepository(itemsByKey: repositoryItems);
+      final cubit = ReaderCubit(
+        repository: repository,
+        settingsRepository: FakeAdhkarSettingsRepository(),
+        audioPlayer: audio,
+        hapticFeedback: (kind) async => hapticKinds.add(kind),
+      );
+      addTearDown(cubit.close);
+      await cubit.load('test');
+      cubit.increment();
+      await flush();
+
+      repository.itemsByKey = {
+        'test': [
+          const AzkarItem(id: 1, text: 'أول معدل', targetCount: 1),
+          const AzkarItem(id: 2, text: 'جديد', targetCount: 2),
+        ],
+      };
+      await cubit.refreshCategory();
+
+      final state = cubit.state as ReaderLoaded;
+      expect(state.items, hasLength(2));
+      expect(state.items.first.text, 'أول معدل');
+      expect(state.counts, [1, 0]); // kept by id, clamped to the new target
+    });
+
+    test('load flags a custom category and a modified built-in', () async {
+      final custom = FakeCustomAzkarRepository(
+        saved: const CustomAzkarData(
+          customCategories: [customCategory],
+          builtInEdits: {
+            'test': BuiltInEdit(targetOverrides: {1: 4}),
+          },
+        ),
+      );
+      final cubit = makeCubit(custom: custom);
+      addTearDown(cubit.close);
+
+      final state = await load(cubit);
+
+      expect(state.isCustomCategory, isTrue);
+      expect(state.isBuiltInModified, isTrue);
+    });
+
+    test('deleteCustomCategory removes the open category', () async {
+      final custom = FakeCustomAzkarRepository(
+        saved: const CustomAzkarData(customCategories: [customCategory]),
+      );
+      final cubit = makeCubit(custom: custom);
+      addTearDown(cubit.close);
+      await load(cubit);
+
+      final result = await cubit.deleteCustomCategory();
+
+      expect(result, isA<Success<void>>());
+      expect(custom.saved.customCategories, isEmpty);
+    });
+
+    test('a failed delete returns the failure and keeps the data', () async {
+      final custom = FakeCustomAzkarRepository(
+        saved: const CustomAzkarData(customCategories: [customCategory]),
+        writeFailure: const UnknownFailure(),
+      );
+      final cubit = makeCubit(custom: custom);
+      addTearDown(cubit.close);
+      await load(cubit);
+
+      final result = await cubit.deleteCustomCategory();
+
+      expect(result, isA<FailureResult<void>>());
+      expect(custom.saved.customCategories, hasLength(1));
+    });
+
+    test('restoreBuiltInCategory drops the edit and refreshes', () async {
+      final custom = FakeCustomAzkarRepository(
+        saved: const CustomAzkarData(
+          builtInEdits: {
+            'test': BuiltInEdit(targetOverrides: {1: 4}),
+          },
+        ),
+      );
+      final repository = FakeAdhkarRepository(
+        itemsByKey: {
+          'test': [const AzkarItem(id: 1, text: 'أول', targetCount: 4)],
+        },
+      );
+      final cubit = ReaderCubit(
+        repository: repository,
+        settingsRepository: FakeAdhkarSettingsRepository(),
+        audioPlayer: audio,
+        hapticFeedback: (kind) async => hapticKinds.add(kind),
+        customRepository: custom,
+      );
+      addTearDown(cubit.close);
+      await cubit.load('test');
+
+      repository.itemsByKey = {
+        'test': [const AzkarItem(id: 1, text: 'أول', targetCount: 2)],
+      };
+      final result = await cubit.restoreBuiltInCategory();
+
+      expect(result, isA<Success<void>>());
+      expect(custom.saved.builtInEdits, isEmpty);
+      final state = cubit.state as ReaderLoaded;
+      expect(state.items.single.targetCount, 2);
+      expect(state.isBuiltInModified, isFalse);
     });
   });
 }

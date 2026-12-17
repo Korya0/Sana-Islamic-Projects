@@ -14,7 +14,7 @@ final class FakeAdhkarRepository implements AdhkarRepository {
   });
 
   final List<AzkarCategory> categories;
-  final Map<String, List<AzkarItem>> itemsByKey;
+  Map<String, List<AzkarItem>> itemsByKey;
   final Failure? categoriesFailure;
   final Failure? itemsFailure;
 

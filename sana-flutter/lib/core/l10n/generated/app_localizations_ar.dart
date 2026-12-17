@@ -135,10 +135,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tasbeehList => 'قائمة السبح';
 
   @override
-  String get tasbeehEdit => 'تعديل';
+  String get edit => 'تعديل';
 
   @override
-  String get tasbeehDelete => 'حذف';
+  String get delete => 'حذف';
 
   @override
   String get tasbeehEmptyList => 'لا توجد سبح محفوظة';
@@ -232,6 +232,32 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get zikrFormTargetLabel => 'عدد المرات (اختياري)';
+
+  @override
+  String get categoryMenuEdit => 'تعديل القسم';
+
+  @override
+  String get categoryMenuDelete => 'حذف القسم';
+
+  @override
+  String get categoryMenuRestore => 'استعادة الأصل';
+
+  @override
+  String get categoryDeleteTitle => 'حذف القسم؟';
+
+  @override
+  String get categoryDeleteMessage =>
+      'هيتحذف نهائيًا هو وكل أذكاره اللي ضفتها. متأكد؟';
+
+  @override
+  String get categoryRestoreTitle => 'استعادة الأصل؟';
+
+  @override
+  String get categoryRestoreMessage =>
+      'هتتشال كل تعديلاتك على القسم ده وترجع الأذكار الأصلية زي ما نزلت. متأكد؟';
+
+  @override
+  String get restoreAction => 'استعادة';
 
   @override
   String get adhkarSettingsTitle => 'الإعدادات';

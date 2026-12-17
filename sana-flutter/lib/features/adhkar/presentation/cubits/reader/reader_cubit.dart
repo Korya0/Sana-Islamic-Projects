@@ -6,9 +6,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
+import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
 import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
+import 'package:sana/features/adhkar/domain/entities/custom_azkar_data.dart';
 import 'package:sana/features/adhkar/domain/repositories/adhkar_repository.dart';
 import 'package:sana/features/adhkar/domain/repositories/adhkar_settings_repository.dart';
+import 'package:sana/features/adhkar/domain/repositories/custom_azkar_repository.dart';
 import 'package:sana/features/adhkar/domain/services/adhkar_audio_player.dart';
 import 'package:sana/features/adhkar/domain/services/volume_buttons_service.dart';
 import 'package:sana/features/adhkar/domain/services/volume_direction.dart';
@@ -26,6 +29,7 @@ class ReaderCubit extends Cubit<ReaderState> {
     required this._settingsRepository,
     required this._audioPlayer,
     this._hapticFeedback,
+    this._customRepository,
     VolumeButtonsService? volumeButtons,
   }) : _volumeButtons = volumeButtons,
        super(const ReaderInitial()) {
@@ -40,6 +44,7 @@ class ReaderCubit extends Cubit<ReaderState> {
   final AdhkarSettingsRepository _settingsRepository;
   final AdhkarAudioPlayer _audioPlayer;
   final AdhkarHapticFeedback? _hapticFeedback;
+  final CustomAzkarRepository? _customRepository;
   final VolumeButtonsService? _volumeButtons;
   StreamSubscription<VolumeDirection>? _volumeSubscription;
   StreamSubscription<bool>? _playingSubscription;
@@ -48,17 +53,22 @@ class ReaderCubit extends Cubit<ReaderState> {
   /// Whether the counter is actually visible (no sheet or dialog over it).
   bool _volumeInterceptionActive = true;
 
+  /// The open category key, for custom/edit lookups after an edit.
+  String _categoryKey = '';
+
   /// Whether the audio playlist for this session is loaded, so toggling
   /// resumes it instead of restarting from the current card.
   bool _hasPlaylist = false;
 
   Future<void> load(String categoryKey) async {
     emit(const ReaderLoading());
+    _categoryKey = categoryKey;
     await _stopAudio();
-    final (settings, result, categoriesResult) = await (
+    final (settings, result, categoriesResult, custom) = await (
       _settingsRepository.readSettings(),
       _repository.getItems(categoryKey),
       _repository.getCategories(),
+      _readCustom(),
     ).wait;
     if (isClosed) return;
     switch (result) {
@@ -70,12 +80,121 @@ class ReaderCubit extends Cubit<ReaderState> {
             currentIndex: 0,
             settings: settings,
             categoryTitle: _titleOf(categoriesResult, categoryKey),
+            isCustomCategory: _isCustom(custom, categoryKey),
+            isBuiltInModified: _isModified(custom, categoryKey),
           ),
         );
         await _syncVolumeInterception();
       case FailureResult(:final failure):
         emit(ReaderFailed(failure));
     }
+  }
+
+  /// Custom data for the session flags; the read never fails (defaults).
+  Future<CustomAzkarData> _readCustom() async {
+    final customRepository = _customRepository;
+    if (customRepository == null) return const CustomAzkarData();
+    return customRepository.read();
+  }
+
+  bool _isCustom(CustomAzkarData custom, String categoryKey) =>
+      custom.customCategories.any((entry) => entry.category.key == categoryKey);
+
+  bool _isModified(CustomAzkarData custom, String categoryKey) =>
+      custom.builtInEditFor(categoryKey)?.isModified ?? false;
+
+  /// Replaces the session items after a category edit (spec Part 3): counts
+  /// follow each item by id and clamp to its new target, and the current
+  /// index stays in range. Playing audio is stopped because the playlist
+  /// may no longer match the items.
+  void applyUpdatedItems(List<AzkarItem> items, {String? categoryTitle}) {
+    final current = state;
+    if (isClosed || current is! ReaderLoaded) return;
+    final countsById = <int, int>{
+      for (var i = 0; i < current.items.length; i++)
+        current.items[i].id: current.counts[i],
+    };
+    final counts = [
+      for (final item in items)
+        (countsById[item.id] ?? 0).clamp(0, item.targetCount),
+    ];
+    final currentIndex = items.isEmpty
+        ? 0
+        : current.currentIndex.clamp(0, items.length - 1);
+    unawaited(_stopAudio());
+    emit(
+      current.copyWith(
+        items: items,
+        counts: counts,
+        currentIndex: currentIndex,
+        categoryTitle: categoryTitle,
+        isPlaying: false,
+      ),
+    );
+  }
+
+  /// Re-reads the category after an edit elsewhere (spec Part 3 line 91),
+  /// keeping the session counts, and refreshes the custom/edit flags.
+  Future<void> refreshCategory() async {
+    if (isClosed || state is! ReaderLoaded) return;
+    final categoryKey = _categoryKey;
+    final (itemsResult, categoriesResult, custom) = await (
+      _repository.getItems(categoryKey),
+      _repository.getCategories(),
+      _readCustom(),
+    ).wait;
+    if (isClosed || itemsResult is! Success<List<AzkarItem>>) return;
+    applyUpdatedItems(
+      itemsResult.value,
+      categoryTitle: _titleOf(categoriesResult, categoryKey),
+    );
+    final current = state;
+    if (current is ReaderLoaded) {
+      emit(
+        current.copyWith(
+          isCustomCategory: _isCustom(custom, categoryKey),
+          isBuiltInModified: _isModified(custom, categoryKey),
+        ),
+      );
+    }
+  }
+
+  /// Deletes the open custom category (spec Part 3). The view confirms and
+  /// leaves the reader on success; the draft-free content is gone for good.
+  Future<Result<void>> deleteCustomCategory() async {
+    final customRepository = _customRepository;
+    if (customRepository == null) return const Success<void>(null);
+    final custom = await customRepository.read();
+    final result = await customRepository.write(
+      CustomAzkarData(
+        customCategories: [
+          for (final entry in custom.customCategories)
+            if (entry.category.key != _categoryKey) entry,
+        ],
+        builtInEdits: custom.builtInEdits,
+      ),
+    );
+    return result;
+  }
+
+  /// Drops the saved edits of the open built-in category and refreshes the
+  /// session with the original bundled content.
+  Future<Result<void>> restoreBuiltInCategory() async {
+    final customRepository = _customRepository;
+    if (customRepository == null) return const Success<void>(null);
+    final custom = await customRepository.read();
+    final result = await customRepository.write(
+      CustomAzkarData(
+        customCategories: custom.customCategories,
+        builtInEdits: {
+          for (final entry in custom.builtInEdits.entries)
+            if (entry.key != _categoryKey) entry.key: entry.value,
+        },
+      ),
+    );
+    if (isClosed) return result;
+    if (result is Success<void>) await refreshCategory();
+    return result;
   }
 
   /// Full category name for the header and copied text; empty when the

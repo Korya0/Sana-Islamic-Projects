@@ -165,7 +165,7 @@ class _TasbeehViewState extends State<TasbeehView> {
                                       AdhkarCounterButton(
                                         key: const ValueKey('tasbeeh_edit'),
                                         icon: AppIcons.edit,
-                                        label: context.l10n.tasbeehEdit,
+                                        label: context.l10n.edit,
                                         size: AppSpacing.icon20,
                                         onPressed: () =>
                                             widget.onEditPressed(selected),
@@ -173,7 +173,7 @@ class _TasbeehViewState extends State<TasbeehView> {
                                       AdhkarCounterButton(
                                         key: const ValueKey('tasbeeh_delete'),
                                         icon: AppIcons.delete,
-                                        label: context.l10n.tasbeehDelete,
+                                        label: context.l10n.delete,
                                         size: AppSpacing.icon20,
                                         onPressed: () =>
                                             widget.onDeletePressed(selected),
@@ -330,14 +330,14 @@ class _TasbeehSkeleton extends StatelessWidget {
               AdhkarCounterButton(
                 key: const ValueKey('tasbeeh_edit'),
                 icon: AppIcons.edit,
-                label: context.l10n.tasbeehEdit,
+                label: context.l10n.edit,
                 size: AppSpacing.icon20,
                 onPressed: () {},
               ),
               AdhkarCounterButton(
                 key: const ValueKey('tasbeeh_delete'),
                 icon: AppIcons.delete,
-                label: context.l10n.tasbeehDelete,
+                label: context.l10n.delete,
                 size: AppSpacing.icon20,
                 onPressed: () {},
               ),

@@ -23,6 +23,8 @@ final class ReaderLoaded extends ReaderState {
     this.categoryTitle = '',
     this.isPlaying = false,
     this.completionSignal = 0,
+    this.isCustomCategory = false,
+    this.isBuiltInModified = false,
   });
 
   /// Category items in bundled order.
@@ -44,6 +46,12 @@ final class ReaderLoaded extends ReaderState {
   /// Increments by one each time normal counting completes the whole
   /// session; the view listens for it to show feedback and auto-close.
   final int completionSignal;
+
+  /// Whether this category is user-created (it can then be deleted).
+  final bool isCustomCategory;
+
+  /// Whether the built-in category has saved edits (it can be restored).
+  final bool isBuiltInModified;
 
   AzkarItem? get currentItem => items.isEmpty ? null : items[currentIndex];
 
@@ -74,20 +82,25 @@ final class ReaderLoaded extends ReaderState {
   }
 
   ReaderLoaded copyWith({
+    List<AzkarItem>? items,
     List<int>? counts,
     int? currentIndex,
     ReadingSettings? settings,
     String? categoryTitle,
     bool? isPlaying,
     int? completionSignal,
+    bool? isCustomCategory,
+    bool? isBuiltInModified,
   }) => ReaderLoaded(
-    items: items,
+    items: items ?? this.items,
     counts: counts ?? this.counts,
     currentIndex: currentIndex ?? this.currentIndex,
     settings: settings ?? this.settings,
     categoryTitle: categoryTitle ?? this.categoryTitle,
     isPlaying: isPlaying ?? this.isPlaying,
     completionSignal: completionSignal ?? this.completionSignal,
+    isCustomCategory: isCustomCategory ?? this.isCustomCategory,
+    isBuiltInModified: isBuiltInModified ?? this.isBuiltInModified,
   );
 }
 

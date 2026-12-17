@@ -11,15 +11,20 @@ import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
+import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
 import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
+import 'package:sana/features/adhkar/presentation/cubits/editor/category_editor_cubit.dart';
+import 'package:sana/features/adhkar/presentation/cubits/editor/category_editor_state.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/settings/reading_settings_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/settings/reading_settings_state.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_state.dart';
 import 'package:sana/features/adhkar/presentation/views/adhkar_reader_view.dart';
+import 'package:sana/features/adhkar/presentation/views/category_editor_view.dart';
 import 'package:sana/features/adhkar/presentation/views/tasbeeh_view.dart';
+import 'package:sana/features/adhkar/presentation/views/zikr_form_view.dart';
 import 'package:sana/features/adhkar/presentation/widgets/adhkar_home_section/adhkar_home_section.dart';
 import 'package:sana/features/adhkar/presentation/widgets/settings/adhkar_settings_sheet.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_form_sheet.dart';
@@ -33,9 +38,27 @@ abstract final class AdhkarRoutes {
   static const String readerPath = '/reader/:categoryKey';
   static const String tasbeehName = 'tasbeeh';
   static const String tasbeehPath = '/tasbeeh';
+  static const String editorName = 'adhkarEditor';
+  static const String editorPath = '/editor/:categoryKey';
+  static const String zikrFormName = 'adhkarZikrForm';
+  static const String zikrFormPath = '/zikr-form';
+
+  /// Path segment that opens the editor in create mode.
+  static const String newCategorySegment = 'new';
 
   static String reader(String categoryKey) => '/reader/$categoryKey';
+
+  /// Editor path for [categoryKey], or for a new category when null.
+  static String editor(String? categoryKey) =>
+      '/editor/${categoryKey ?? newCategorySegment}';
 }
+
+/// Arguments the zikr form route receives through `extra`.
+typedef ZikrFormArgs = ({
+  AzkarItem? initialItem,
+  bool isOriginal,
+  List<String> existingTexts,
+});
 
 List<RouteBase> adhkarRouteList() => [
   GoRoute(
@@ -45,7 +68,57 @@ List<RouteBase> adhkarRouteList() => [
       final categoryKey = state.pathParameters['categoryKey']!;
       return BlocProvider<ReaderCubit>(
         create: (_) => getIt<ReaderCubit>()..load(categoryKey),
-        child: AdhkarReaderView(categoryKey: categoryKey),
+        child: Builder(
+          builder: (inner) => AdhkarReaderView(
+            categoryKey: categoryKey,
+            onEditPressed: () => _openReaderEditor(
+              inner,
+              inner.read<ReaderCubit>(),
+              categoryKey,
+            ),
+          ),
+        ),
+      );
+    },
+  ),
+  GoRoute(
+    name: AdhkarRoutes.editorName,
+    path: AdhkarRoutes.editorPath,
+    builder: (context, state) {
+      final segment = state.pathParameters['categoryKey'];
+      final categoryKey = segment == AdhkarRoutes.newCategorySegment
+          ? null
+          : segment;
+      return BlocProvider<CategoryEditorCubit>(
+        create: (_) =>
+            getIt<CategoryEditorCubit>()..load(categoryKey: categoryKey),
+        child: Builder(
+          builder: (inner) {
+            final cubit = inner.read<CategoryEditorCubit>();
+            return CategoryEditorView(
+              onBackPressed: () => inner.pop(),
+              onAddItemPressed: () => unawaited(_openZikrForm(inner, cubit)),
+              onEditItemPressed: (entry) =>
+                  unawaited(_openZikrForm(inner, cubit, entry: entry)),
+              onSaved: () => inner.pop(),
+              onRetry: () => unawaited(cubit.load(categoryKey: categoryKey)),
+            );
+          },
+        ),
+      );
+    },
+  ),
+  GoRoute(
+    name: AdhkarRoutes.zikrFormName,
+    path: AdhkarRoutes.zikrFormPath,
+    builder: (context, state) {
+      final args = state.extra! as ZikrFormArgs;
+      return ZikrFormView(
+        initialItem: args.initialItem,
+        isOriginal: args.isOriginal,
+        existingTexts: args.existingTexts,
+        onSaved: (item) => context.pop(item),
+        onBackPressed: () => context.pop(),
       );
     },
   ),
@@ -70,6 +143,47 @@ List<RouteBase> adhkarRouteList() => [
     ),
   ),
 ];
+
+/// Opens the reader's category editor, then refreshes the live session with
+/// the saved content and flags (spec Part 3 line 91).
+Future<void> _openReaderEditor(
+  BuildContext context,
+  ReaderCubit cubit,
+  String categoryKey,
+) async {
+  await context.push(AdhkarRoutes.editor(categoryKey));
+  if (!context.mounted || cubit.isClosed) return;
+  await cubit.refreshCategory();
+}
+
+/// Opens the full-screen zikr form and applies its result to the draft.
+Future<void> _openZikrForm(
+  BuildContext context,
+  CategoryEditorCubit cubit, {
+  EditorItem? entry,
+}) async {
+  final state = cubit.state;
+  final siblingTexts = state is CategoryEditorReady
+      ? [
+          for (final each in state.items)
+            if (each.item.id != entry?.item.id) each.item.text,
+        ]
+      : const <String>[];
+  final saved = await context.push<AzkarItem>(
+    AdhkarRoutes.zikrFormPath,
+    extra: (
+      initialItem: entry?.item,
+      isOriginal: entry?.isOriginal ?? false,
+      existingTexts: siblingTexts,
+    ),
+  );
+  if (saved == null || !context.mounted) return;
+  if (entry == null) {
+    cubit.addItem(saved);
+  } else {
+    cubit.updateItem(saved);
+  }
+}
 
 /// The tasbeeh card above the adhkar section on the main home.
 Widget buildTasbeehHomeSection(BuildContext context) {
@@ -224,9 +338,7 @@ Future<void> _showTasbeehForm(
     if (!context.mounted) return;
     await TasbeehFormSheet.show(
       context,
-      title: item == null
-          ? context.l10n.tasbeehCreate
-          : context.l10n.tasbeehEdit,
+      title: item == null ? context.l10n.tasbeehCreate : context.l10n.edit,
       initialText: item?.text ?? '',
       initialTarget: item?.targetCount,
       existingTexts: existingTexts,
@@ -273,7 +385,7 @@ Future<void> _confirmDeleteTasbeeh(
       ),
       outlineLabel: context.l10n.cancel,
       onOutlinePressed: () => context.pop(false),
-      primaryLabel: context.l10n.tasbeehDelete,
+      primaryLabel: context.l10n.delete,
       onPrimaryPressed: () => context.pop(true),
       closeTooltip: context.l10n.cancel,
     );

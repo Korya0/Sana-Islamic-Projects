@@ -334,17 +334,17 @@ abstract class AppLocalizations {
   /// **'قائمة السبح'**
   String get tasbeehList;
 
-  /// No description provided for @tasbeehEdit.
+  /// No description provided for @edit.
   ///
   /// In ar, this message translates to:
   /// **'تعديل'**
-  String get tasbeehEdit;
+  String get edit;
 
-  /// No description provided for @tasbeehDelete.
+  /// No description provided for @delete.
   ///
   /// In ar, this message translates to:
   /// **'حذف'**
-  String get tasbeehDelete;
+  String get delete;
 
   /// No description provided for @tasbeehEmptyList.
   ///
@@ -525,6 +525,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عدد المرات (اختياري)'**
   String get zikrFormTargetLabel;
+
+  /// No description provided for @categoryMenuEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل القسم'**
+  String get categoryMenuEdit;
+
+  /// No description provided for @categoryMenuDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف القسم'**
+  String get categoryMenuDelete;
+
+  /// No description provided for @categoryMenuRestore.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعادة الأصل'**
+  String get categoryMenuRestore;
+
+  /// No description provided for @categoryDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف القسم؟'**
+  String get categoryDeleteTitle;
+
+  /// No description provided for @categoryDeleteMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'هيتحذف نهائيًا هو وكل أذكاره اللي ضفتها. متأكد؟'**
+  String get categoryDeleteMessage;
+
+  /// No description provided for @categoryRestoreTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعادة الأصل؟'**
+  String get categoryRestoreTitle;
+
+  /// No description provided for @categoryRestoreMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتتشال كل تعديلاتك على القسم ده وترجع الأذكار الأصلية زي ما نزلت. متأكد؟'**
+  String get categoryRestoreMessage;
+
+  /// No description provided for @restoreAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعادة'**
+  String get restoreAction;
 
   /// No description provided for @adhkarSettingsTitle.
   ///

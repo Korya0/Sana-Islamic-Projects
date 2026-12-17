@@ -116,14 +116,14 @@ class _TasbeehItemTile extends StatelessWidget {
               AdhkarCounterButton(
                 key: const ValueKey('tasbeeh_item_edit'),
                 icon: AppIcons.edit,
-                label: context.l10n.tasbeehEdit,
+                label: context.l10n.edit,
                 size: AppSpacing.icon20,
                 onPressed: onEdit,
               ),
               AdhkarCounterButton(
                 key: const ValueKey('tasbeeh_item_delete'),
                 icon: AppIcons.delete,
-                label: context.l10n.tasbeehDelete,
+                label: context.l10n.delete,
                 size: AppSpacing.icon20,
                 onPressed: onDelete,
               ),

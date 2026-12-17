@@ -12,7 +12,11 @@ import 'package:sana/core/widgets/app_skeleton.dart';
 import 'package:sana/core/widgets/controls/app_back_button.dart';
 
 import '../../../../helpers/fake_adhkar_repository.dart';
+
+import 'package:sana/features/adhkar/domain/entities/custom_azkar_data.dart';
+
 import '../../../../helpers/fake_adhkar_settings_repository.dart';
+import '../../../../helpers/fake_custom_azkar_repository.dart';
 
 import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
@@ -57,7 +61,11 @@ final class _StubRepository implements AdhkarRepository {
   }
 }
 
-GoRouter _router(ReaderCubit cubit, {required bool readerFirst}) => GoRouter(
+GoRouter _router(
+  ReaderCubit cubit, {
+  required bool readerFirst,
+  Future<void> Function()? onEditPressed,
+}) => GoRouter(
   initialLocation: readerFirst ? '/reader' : '/',
   routes: [
     GoRoute(
@@ -69,7 +77,10 @@ GoRouter _router(ReaderCubit cubit, {required bool readerFirst}) => GoRouter(
       path: '/reader',
       builder: (context, state) => BlocProvider<ReaderCubit>.value(
         value: cubit,
-        child: AdhkarReaderView(categoryKey: _categoryKey),
+        child: AdhkarReaderView(
+          categoryKey: _categoryKey,
+          onEditPressed: onEditPressed ?? () async {},
+        ),
       ),
     ),
   ],
@@ -84,6 +95,7 @@ void main() {
   ReaderCubit makeCubit({
     List<AzkarItem> items = _items,
     AdhkarRepository? repository,
+    FakeCustomAzkarRepository? custom,
   }) {
     return ReaderCubit(
       repository:
@@ -95,14 +107,20 @@ void main() {
       settingsRepository: FakeAdhkarSettingsRepository(),
       audioPlayer: audio,
       hapticFeedback: (_) async {},
+      customRepository: custom,
     );
   }
 
   Future<ReaderCubit> loadedCubit({
     List<AzkarItem> items = _items,
     AdhkarRepository? repository,
+    FakeCustomAzkarRepository? custom,
   }) async {
-    final cubit = makeCubit(items: items, repository: repository);
+    final cubit = makeCubit(
+      items: items,
+      repository: repository,
+      custom: custom,
+    );
     addTearDown(cubit.close);
     await cubit.load(_categoryKey);
     return cubit;
@@ -112,8 +130,13 @@ void main() {
     WidgetTester tester,
     ReaderCubit cubit, {
     bool settle = true,
+    Future<void> Function()? onEditPressed,
   }) async {
-    final router = _router(cubit, readerFirst: true);
+    final router = _router(
+      cubit,
+      readerFirst: true,
+      onEditPressed: onEditPressed,
+    );
     await pumpRouterApp(tester, router);
     if (settle) {
       await tester.pumpAndSettle();
@@ -275,16 +298,100 @@ void main() {
     expect(find.byKey(const ValueKey('adhkar_playback_chip')), findsNothing);
   });
 
-  testWidgets('options action opens the shared settings sheet', (tester) async {
-    await pumpView(tester, await loadedCubit());
+  testWidgets('options opens the menu with settings and edit', (tester) async {
+    var edits = 0;
+    await pumpView(
+      tester,
+      await loadedCubit(),
+      onEditPressed: () async => edits++,
+    );
 
     await tester.tap(find.byIcon(AppIcons.more));
     await tester.pumpAndSettle();
 
     expect(find.text('الإعدادات'), findsOneWidget);
+    expect(find.text('تعديل القسم'), findsOneWidget);
+    expect(find.byKey(const ValueKey('reader_menu_delete')), findsNothing);
+    expect(find.byKey(const ValueKey('reader_menu_restore')), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('reader_menu_edit')));
+    await tester.pumpAndSettle();
+    expect(edits, 1);
+  });
+
+  testWidgets('the settings entry opens the shared settings sheet', (
+    tester,
+  ) async {
+    await pumpView(tester, await loadedCubit());
+
+    await tester.tap(find.byIcon(AppIcons.more));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الإعدادات'));
+    await tester.pumpAndSettle();
+
     expect(find.text('الاهتزاز عند العدّ'), findsOneWidget);
     expect(find.text('العدّ بأزرار الصوت'), findsOneWidget);
     expect(find.text('حجم الخط'), findsOneWidget);
+  });
+
+  testWidgets('custom categories offer delete, which confirms first', (
+    tester,
+  ) async {
+    final custom = FakeCustomAzkarRepository(
+      saved: const CustomAzkarData(
+        customCategories: [
+          CustomCategory(
+            category: AzkarCategory(
+              key: _categoryKey,
+              title: 'أذكاري',
+              cardTitle: 'أذكاري',
+            ),
+            items: _items,
+          ),
+        ],
+      ),
+    );
+    final cubit = await loadedCubit(custom: custom);
+    // Pushed over the home, like the real app, so deleting can leave it.
+    await pumpPushedView(tester, cubit);
+
+    await tester.tap(find.byIcon(AppIcons.more));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('reader_menu_delete')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('حذف القسم؟'), findsOneWidget);
+
+    await tester.tap(find.text('حذف'));
+    await tester.pumpAndSettle();
+
+    expect(custom.saved.customCategories, isEmpty);
+  });
+
+  testWidgets('edited built-in categories offer restore', (tester) async {
+    final custom = FakeCustomAzkarRepository(
+      saved: const CustomAzkarData(
+        builtInEdits: {
+          _categoryKey: BuiltInEdit(targetOverrides: {1: 5}),
+        },
+      ),
+    );
+    final cubit = await loadedCubit(custom: custom);
+    await pumpView(tester, cubit);
+
+    await tester.tap(find.byIcon(AppIcons.more));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('reader_menu_restore')), findsOneWidget);
+    expect(find.byKey(const ValueKey('reader_menu_delete')), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('reader_menu_restore')));
+    await tester.pumpAndSettle();
+    expect(find.text('استعادة الأصل؟'), findsOneWidget);
+
+    await tester.tap(find.text('استعادة'));
+    await tester.pumpAndSettle();
+
+    expect(custom.saved.builtInEdits, isEmpty);
   });
 
   testWidgets('long zikr text scrolls inside the card, not the screen', (
@@ -399,7 +506,10 @@ void main() {
           builder: (context) => MediaQuery(
             data: MediaQuery.of(context)
                 .copyWith(textScaler: const TextScaler.linear(2)),
-            child: AdhkarReaderView(categoryKey: _categoryKey),
+            child: AdhkarReaderView(
+              categoryKey: _categoryKey,
+              onEditPressed: () async {},
+            ),
           ),
         ),
       ),
