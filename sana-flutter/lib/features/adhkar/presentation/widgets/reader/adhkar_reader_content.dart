@@ -48,7 +48,10 @@ class AdhkarReaderContent extends StatelessWidget {
           completed: state.completedItems,
           total: state.totalItems,
           canGoPrevious: state.currentIndex > 0,
-          canGoNext: state.currentIndex < state.items.length - 1,
+          canGoNext:
+              state.currentIndex < state.items.length - 1 ||
+              (state.firstIncompleteIndex != -1 &&
+                  state.firstIncompleteIndex != state.currentIndex),
           onPrevious: cubit.previous,
           onNext: cubit.next,
         ),
@@ -88,7 +91,14 @@ class AdhkarReaderContent extends StatelessWidget {
       virtue: item.description,
     );
     final copied = await copyTextToClipboard(text);
-    if (!copied && context.mounted) {
+    if (!context.mounted) return;
+    if (copied) {
+      AppToast.show(
+        context,
+        context.l10n.adhkarCopied,
+        type: AppToastType.success,
+      );
+    } else {
       AppToast.show(
         context,
         context.l10n.adhkarCopyError,

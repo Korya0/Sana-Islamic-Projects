@@ -80,6 +80,7 @@ One name per concept, used in code and docs:
 ## Overrides
 - `Override: Web as a shipped platform` -> local-only run/debug platform, `/web/` gitignored, never committed or shipped -> sometimes faster than the emulator for quick checks and debugging
 - `Override: templates assuming a backend/codegen` -> no backend decision and no build_runner codegen yet; manual models -> owner decision for v1 simplicity
+- `Override: repository reads returning a bare entity` -> `AdhkarSettingsRepository.readSettings` returns `ReadingSettings` (defaults on any failure), not `Result` -> a read never fails from the caller's point of view; writes still return `Result`
 
 ## Known gotchas (add a line each time an agent fails the same way)
 - versionCode must be higher than the last published release (5) and increase on every upload; currently `1.0.0+6`.

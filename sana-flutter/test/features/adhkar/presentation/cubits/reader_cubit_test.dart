@@ -4,8 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
-import 'package:sana/features/adhkar/data/repositories/fake_adhkar_repository.dart';
-import 'package:sana/features/adhkar/data/repositories/fake_adhkar_settings_repository.dart';
+import 'package:sana/core/theme/app_spacing.dart';
+
+import '../../../../helpers/fake_adhkar_repository.dart';
+import '../../../../helpers/fake_adhkar_settings_repository.dart';
+
 import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
 import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
@@ -206,6 +209,44 @@ void main() {
     expect(state.counts, [0, 0, 0]);
   });
 
+  test('increment never passes the 9999 cap', () async {
+    final cubit = makeCubit(
+      items: const [
+        AzkarItem(
+          id: 1,
+          text: 'ذكر',
+          targetCount: AppSpacing.adhkarCountCap + 1,
+        ),
+      ],
+    );
+    addTearDown(cubit.close);
+    await load(cubit);
+
+    for (var i = 0; i < AppSpacing.adhkarCountCap + 3; i++) {
+      cubit.increment();
+    }
+
+    expect(
+      (cubit.state as ReaderLoaded).counts.single,
+      AppSpacing.adhkarCountCap,
+    );
+  });
+
+  test('decrement never changes the completion signal', () async {
+    final cubit = makeCubit(
+      items: const [AzkarItem(id: 1, text: 'ذكر', targetCount: 1)],
+    );
+    addTearDown(cubit.close);
+    await load(cubit);
+
+    cubit.increment(); // completes: signal 1
+    cubit.decrement();
+
+    final state = cubit.state as ReaderLoaded;
+    expect(state.counts.single, 0);
+    expect(state.completionSignal, 1);
+  });
+
   test('reset clears only the current item', () async {
     final cubit = makeCubit(
       items: const [
@@ -238,11 +279,24 @@ void main() {
     expect((cubit.state as ReaderLoaded).currentIndex, 0);
     cubit.next();
     cubit.next();
-    cubit.next();
 
     final state = cubit.state as ReaderLoaded;
     expect(state.currentIndex, 2);
     expect(audio.stopCalls, stopsAfterLoad + 2);
+  });
+
+  test('next at the end returns to the first incomplete item', () async {
+    final cubit = makeCubit();
+    addTearDown(cubit.close);
+    await load(cubit);
+    cubit.next();
+    cubit.next(); // last card, item 1 is still incomplete
+
+    expect((cubit.state as ReaderLoaded).currentIndex, 2);
+
+    cubit.next();
+
+    expect((cubit.state as ReaderLoaded).currentIndex, 0);
   });
 
   test('volume up counts the first incomplete item', () async {
@@ -463,6 +517,20 @@ void main() {
       expect((cubit.state as ReaderLoaded).isPlaying, isFalse);
     });
 
+    test('the end of the playlist frees the control to play again', () async {
+      final cubit = makeCubit(items: audioItems);
+      addTearDown(cubit.close);
+      await load(cubit);
+      await cubit.togglePlayback();
+
+      audio.emitCompleted(true);
+      audio.emitPlaying(false);
+      await flush();
+      await cubit.togglePlayback();
+
+      expect(audio.playCalls, hasLength(2));
+    });
+
     test('togglePlayback is a no-op when no audio remains', () async {
       final cubit = makeCubit(
         items: const [
@@ -493,6 +561,16 @@ void main() {
       await load(cubit);
 
       expect(volume.setEnabledCalls, [true]);
+    });
+
+    test('resync re-sends the current interception state', () async {
+      final cubit = makeCubit(initialSettings: _countingSettings);
+      addTearDown(cubit.close);
+      await load(cubit);
+
+      await cubit.resyncVolumeInterception();
+
+      expect(volume.setEnabledCalls, [true, true]);
     });
 
     test('interception stays off when the setting is off', () async {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-
 import 'package:sana/core/theme/icons/app_icons.dart';
+import 'package:sana/core/widgets/controls/app_icon_button.dart';
 
 class AppBackButton extends StatelessWidget {
   const AppBackButton({super.key, this.tooltip, this.onPressed});
@@ -10,9 +10,12 @@ class AppBackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
+    // The chevron mirrors automatically under RTL (matchTextDirection),
+    // and sits at the start edge so it lines up with the screen content.
+    return AppIconButton(
+      icon: AppIcons.back,
       tooltip: tooltip,
-      icon: const Icon(AppIcons.back),
+      alignment: AlignmentDirectional.centerStart,
       onPressed: onPressed,
     );
   }

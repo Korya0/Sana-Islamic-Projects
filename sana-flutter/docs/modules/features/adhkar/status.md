@@ -431,6 +431,75 @@
   (`after_prayer` 2, `morning_evening` 2, `sleep` 3) after scanning all 13
   occurrences (the rest are text starts or non-Quranic phrases); JSON
   validated and the diff is only `\n` insertions. Analyze clean, 173/173.
+- Independent fresh-context review of P1 (2026-12-16, subagent over
+  `3c0d44f..defb6af`): 0 Critical, 5 Important, 16 Minor. All five
+  Important findings fixed in one pass with tests:
+  (1) the on-device smoke test asserted the removed app title → now asserts
+  the adhkar section;
+  (2) volume interception stayed dead after backgrounding (native `onPause`
+  clears it) → `ReaderCubit.resyncVolumeInterception` re-sent from an
+  `AppLifecycleListener` on resume;
+  (3) "reaching the end returns to the first incomplete zikr" (spec Part 1)
+  was missing → `_navigate` wraps and the next control stays enabled;
+  (4) the audio chip could stick at pause after the playlist ended →
+  `AdhkarAudioPlayer.completedStream` added (just_audio processing state)
+  and the cubit resets its playback session on completion;
+  (5) the home settings sheet showed stale values after reading → the
+  settings cubit reloads from storage before the sheet opens.
+  Analyze clean, 176/176. Integration tests not re-run (the device
+  disconnected during the session restart).
+- Review minors deferred (developer to pick): fakes under lib/ instead of
+  test/helpers; domain importing AppSpacing; dead code (AppShimmer + test,
+  AdhkarCategorySlugs.all, currentIndexStream, AppSkeleton.enabled);
+  AppPressable missing the 48x48 floor/single-finger guard ui.md promises;
+  a failed settings save not reverting the sheet; decisions.md and the
+  module/home READMEs not updated; skeleton placeholder literals and local
+  magic numbers in the home grid; silent PlatformException in the volume
+  channel; settings repository returning a bare entity; the integration
+  test leaving persisted settings changed; no copy-success feedback.
+  Recommendations: tests for the 9999 cap and no-completion-on-decrement,
+  parallel reads in `load`, data-based `buildWhen` on the home section,
+  plan staleness, and impl naming per the standard.
+- Review minors addressed (2026-12-16, developer asked for all of them):
+  test fakes moved to `test/helpers/`; the font-size step range is a
+  domain constant (`ReadingSettingsLimits`) instead of a UI token; dead
+  code removed (`AppShimmer` + test, `AdhkarCategorySlugs.all`, the unused
+  `currentIndexStream`, `AppSkeleton.enabled`); `AppPressable` now
+  enforces the documented 48x48 tap floor and counts pointers so a
+  multi-finger press never sticks; a failed settings save reverts the
+  sheet control (hosts return success); copy shows a success toast;
+  skeleton placeholder literals and home-grid magic numbers replaced by
+  tokens/l10n; the silent `PlatformException` in the volume channel is
+  documented; the bare-entity settings read is recorded as a project
+  override; `decisions.md`, the modules README, and the home README are
+  current; the integration test restores its font step; reader reads run
+  in parallel; the home section rebuilds on category data changes; cubit
+  tests added for the 9999 cap and decrement-without-completion. One
+  recommendation left open: renaming `JustAudioAdhkarPlayer` etc. to
+  `...Impl` (no behavior gain, ripples through DI and tests). Analyze
+  clean, 175/175. Integration tests not re-run (no device connected).
+- Integration suite re-run on the device after the review fixes
+  (2026-12-16, device reconnected): 4/4 passed (app smoke + the three
+  reading flows), and the release APK was rebuilt and installed on the
+  phone for the developer to try.
+- UI tweaks from device review (2026-12-16): the home section card insets
+  its grid top/bottom outside the scroll (s8 card padding + s8 cell
+  vertical padding, so the row dividers get breathing room and the inset
+  never clips while scrolling); the settings sheet's live font preview
+  sits in a fixed-height box (h64, scale-down) so changing the size never
+  resizes the sheet; `AppBottomSheet` reserves the system bottom inset
+  below its scrollable as fixed clearance instead of inside the scroll
+  padding, applying to every sheet while scrolling still works. Analyze
+  clean, 177/177.
+- Final UI round before the commit (2026-12-16, developer direction): the
+  back chevron is `Icons.arrow_back_ios_new_rounded` (the framework mirrors
+  it under RTL), `AppIconButton` replaced the last `IconButton`s on
+  `AppPressable`, header icons align with the screen content edge, the
+  settings preview reserves three max-size lines as a minimum (no
+  scale-down, no clipping), the reader bar holds the free 64 counter plus
+  one pill (decrement, reset, copy, audio with a 24-high inset divider),
+  the card is text + virtue only, and the home grid's column separators
+  are inset so they never meet the row separators.
 
 ## In progress
 - Task 13 done and passing on the device (integration test file not

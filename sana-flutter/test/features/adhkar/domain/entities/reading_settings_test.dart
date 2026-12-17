@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:sana/core/theme/app_spacing.dart';
+import 'package:sana/features/adhkar/domain/constants/reading_settings_limits.dart';
 import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
 
 void main() {
   test('defaults: middle font step, haptics on, volume counting off', () {
     const settings = ReadingSettings.defaults();
 
-    expect(settings.fontSizeStep, AppSpacing.adhkarFontSizeStepDefault);
+    expect(settings.fontSizeStep, ReadingSettingsLimits.fontSizeStepDefault);
     expect(settings.hapticsEnabled, isTrue);
     expect(settings.volumeCountingEnabled, isFalse);
   });
@@ -16,11 +16,11 @@ void main() {
     const settings = ReadingSettings.defaults();
 
     final changed = settings.copyWith(
-      fontSizeStep: AppSpacing.adhkarFontSizeStepMax,
+      fontSizeStep: ReadingSettingsLimits.fontSizeStepMax,
       volumeCountingEnabled: false,
     );
 
-    expect(changed.fontSizeStep, AppSpacing.adhkarFontSizeStepMax);
+    expect(changed.fontSizeStep, ReadingSettingsLimits.fontSizeStepMax);
     expect(changed.hapticsEnabled, isTrue);
     expect(changed.volumeCountingEnabled, isFalse);
   });

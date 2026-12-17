@@ -41,6 +41,9 @@ class ReaderCubit extends Cubit<ReaderState> {
        super(const ReaderInitial()) {
     _volumeSubscription = volumeButtons?.events.listen(_onVolumeDirection);
     _playingSubscription = _audioPlayer.playingStream.listen(_onPlayingChanged);
+    _completedSubscription = _audioPlayer.completedStream.listen(
+      _onPlaybackCompleted,
+    );
   }
 
   final AdhkarRepository _repository;
@@ -50,6 +53,7 @@ class ReaderCubit extends Cubit<ReaderState> {
   final VolumeButtonsService? _volumeButtons;
   StreamSubscription<VolumeDirection>? _volumeSubscription;
   StreamSubscription<bool>? _playingSubscription;
+  StreamSubscription<bool>? _completedSubscription;
 
   /// Whether the counter is actually visible (no sheet or dialog over it).
   bool _volumeInterceptionActive = true;
@@ -61,9 +65,11 @@ class ReaderCubit extends Cubit<ReaderState> {
   Future<void> load(String categoryKey) async {
     emit(const ReaderLoading());
     await _stopAudio();
-    final settings = await _settingsRepository.readSettings();
-    final result = await _repository.getItems(categoryKey);
-    final categoriesResult = await _repository.getCategories();
+    final (settings, result, categoriesResult) = await (
+      _settingsRepository.readSettings(),
+      _repository.getItems(categoryKey),
+      _repository.getCategories(),
+    ).wait;
     if (isClosed) return;
     switch (result) {
       case Success(:final value):
@@ -130,6 +136,13 @@ class ReaderCubit extends Cubit<ReaderState> {
     }
   }
 
+  /// Re-sends the current interception state: the native side drops it when
+  /// the app is backgrounded, so the view calls this on resume.
+  Future<void> resyncVolumeInterception() async {
+    if (isClosed) return;
+    await _syncVolumeInterception();
+  }
+
   void increment() {
     final current = state;
     if (isClosed || current is! ReaderLoaded) return;
@@ -192,15 +205,31 @@ class ReaderCubit extends Cubit<ReaderState> {
     emit(current.copyWith(isPlaying: isPlaying));
   }
 
+  void _onPlaybackCompleted(bool completed) {
+    if (!completed) return;
+    // The playlist ended: a later play must start over from the card
+    // instead of resuming a finished playlist.
+    _hasPlaylist = false;
+    final current = state;
+    if (isClosed || current is! ReaderLoaded || !current.isPlaying) return;
+    emit(current.copyWith(isPlaying: false));
+  }
+
   void _navigate(int delta) {
     final current = state;
     if (isClosed || current is! ReaderLoaded || current.items.isEmpty) {
       return;
     }
-    final target = (current.currentIndex + delta).clamp(
-      0,
-      current.items.length - 1,
-    );
+    var target = current.currentIndex + delta;
+    if (target > current.items.length - 1) {
+      // Reaching the end returns to the first incomplete zikr (Part 1).
+      final firstIncomplete = current.firstIncompleteIndex;
+      if (firstIncomplete == -1 || firstIncomplete == current.currentIndex) {
+        return;
+      }
+      target = firstIncomplete;
+    }
+    target = target.clamp(0, current.items.length - 1);
     if (target == current.currentIndex) return;
     // Manual card navigation stops playback, like leaving (Part 6); the
     // card's control must reflect that instead of a stuck pause icon.
@@ -312,6 +341,7 @@ class ReaderCubit extends Cubit<ReaderState> {
   Future<void> close() async {
     await _volumeSubscription?.cancel();
     await _playingSubscription?.cancel();
+    await _completedSubscription?.cancel();
     try {
       await _volumeButtons?.setEnabled(false);
     } on MissingPluginException {

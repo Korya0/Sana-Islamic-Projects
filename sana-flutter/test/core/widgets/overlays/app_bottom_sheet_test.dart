@@ -34,5 +34,37 @@ void main() {
       expect(find.text('Very long sheet body'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('reserves the system bottom inset outside the scroll', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 480);
+      tester.view.devicePixelRatio = 1;
+      tester.view.padding = const FakeViewPadding(bottom: 24);
+      tester.view.viewPadding = const FakeViewPadding(bottom: 24);
+      addTearDown(tester.view.reset);
+
+      await pumpApp(
+        tester,
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => AppBottomSheet.show<void>(
+              context,
+              title: 'Sheet title',
+              body: const Text('Body'),
+            ),
+            child: const Text('Open sheet'),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open sheet'));
+      await tester.pumpAndSettle();
+
+      // screenBottom = 24 inset + 16 gap, reserved below the scrollable.
+      expect(
+        tester.getRect(find.byType(SingleChildScrollView)).bottom,
+        lessThanOrEqualTo(480 - 24),
+      );
+    });
   });
 }

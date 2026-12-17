@@ -1,22 +1,21 @@
-import 'package:sana/core/theme/app_spacing.dart';
+import 'package:sana/features/adhkar/domain/constants/reading_settings_limits.dart';
 
 /// Shared reading settings (spec Parts 1 and 5), persisted locally.
 ///
-/// The font-size step range and default live in [AppSpacing]
-/// (`adhkarFontSizeStepMin/Max/Default`).
+/// The font-size step range and default live in [ReadingSettingsLimits].
 class ReadingSettings {
   const ReadingSettings({
     required this.fontSizeStep,
     required this.hapticsEnabled,
     required this.volumeCountingEnabled,
   }) : assert(
-         fontSizeStep >= AppSpacing.adhkarFontSizeStepMin &&
-             fontSizeStep <= AppSpacing.adhkarFontSizeStepMax,
+         fontSizeStep >= ReadingSettingsLimits.fontSizeStepMin &&
+             fontSizeStep <= ReadingSettingsLimits.fontSizeStepMax,
          'fontSizeStep out of range',
        );
 
   const ReadingSettings.defaults()
-    : fontSizeStep = AppSpacing.adhkarFontSizeStepDefault,
+    : fontSizeStep = ReadingSettingsLimits.fontSizeStepDefault,
       hapticsEnabled = true,
       volumeCountingEnabled = false;
 

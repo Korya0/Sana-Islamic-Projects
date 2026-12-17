@@ -21,6 +21,7 @@ abstract final class AppConstants {
   static const double sheet90 = 0.9;
   static const int max1 = 1;
   static const int max2 = 2;
+  static const int max3 = 3;
   static const double speed28 = 28;
   static const double blank10 = 0.1;
   static const double p0 = 0;
@@ -44,6 +45,10 @@ abstract final class AppConstants {
 
   // Adhkar reader dotted progress strip
   static const int adhkarProgressDots = 33;
+
+  // Adhkar home grid
+  static const int adhkarGridColumns = 4;
+  static const int adhkarSkeletonCells = 6;
 
   // Shown only if localization is unavailable (e.g. very first frame)
   static const String errorGenericFallback = 'حدث خطأ ما';

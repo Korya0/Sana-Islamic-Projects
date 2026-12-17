@@ -56,9 +56,9 @@ abstract final class AppBottomSheet {
                 Padding(
                   padding: const EdgeInsetsDirectional.fromSTEB(
                     AppSpacing.s16,
-                    AppSpacing.s8,
+                    AppSpacing.s4,
                     AppSpacing.s16,
-                    AppSpacing.s8,
+                    0,
                   ),
                   child: AppSheetHeader(
                     title: title,
@@ -73,15 +73,19 @@ abstract final class AppBottomSheet {
                 const AppDivider(),
                 Flexible(
                   child: SingleChildScrollView(
-                    padding: EdgeInsetsDirectional.fromSTEB(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
                       AppSpacing.s16,
                       AppSpacing.s16,
                       AppSpacing.s16,
-                      context.screenBottom,
+                      AppSpacing.s16,
                     ),
                     child: body,
                   ),
                 ),
+                // Fixed system-bar clearance below the scrollable: the
+                // phone's navigation buttons never sit over the content,
+                // and the scrollable still clips/scrolls above it.
+                SizedBox(height: context.screenBottom),
               ],
             ),
           ),

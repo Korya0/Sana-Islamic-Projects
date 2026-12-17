@@ -10,10 +10,9 @@ import 'package:sana/core/widgets/animations/app_shimmer_theme.dart';
 /// Features render the real widget with fake data inside this instead of
 /// hand-building a parallel skeleton tree.
 class AppSkeleton extends StatelessWidget {
-  const AppSkeleton({super.key, required this.child, this.enabled = true});
+  const AppSkeleton({super.key, required this.child});
 
   final Widget child;
-  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +22,6 @@ class AppSkeleton extends StatelessWidget {
     final colors = context.colors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Skeletonizer(
-      enabled: enabled,
       effect: MediaQuery.disableAnimationsOf(context)
           ? SolidColorEffect(color: colors.textDisabled)
           : ShimmerEffect(

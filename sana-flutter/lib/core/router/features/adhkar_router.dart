@@ -50,6 +50,10 @@ Widget buildAdhkarHomeSection(BuildContext context) => AdhkarHomeSection(
 
 Future<void> _showReadingSettings(BuildContext context) async {
   final cubit = context.read<ReadingSettingsCubit>();
+  // Re-read before showing: the reader may have saved changes since this
+  // route's cubit was created (spec Part 5: latest saved state on return).
+  await cubit.load();
+  if (!context.mounted) return;
   final state = cubit.state;
   if (state is! ReadingSettingsLoaded) return;
   await AppBottomSheet.show<void>(
@@ -58,23 +62,26 @@ Future<void> _showReadingSettings(BuildContext context) async {
     closeTooltip: context.l10n.adhkarBack,
     body: AdhkarSettingsSheet(
       settings: state.settings,
-      onChanged: (settings) =>
-          unawaited(_saveReadingSettings(context, cubit, settings)),
+      onChanged: (settings) => _saveReadingSettings(context, cubit, settings),
     ),
   );
 }
 
-Future<void> _saveReadingSettings(
+Future<bool> _saveReadingSettings(
   BuildContext context,
   ReadingSettingsCubit cubit,
   ReadingSettings settings,
 ) async {
   final result = await cubit.update(settings);
-  if (result is FailureResult<void> && context.mounted) {
-    AppToast.show(
-      context,
-      result.failure.message(context.l10n),
-      type: AppToastType.error,
-    );
+  if (result is FailureResult<void>) {
+    if (context.mounted) {
+      AppToast.show(
+        context,
+        result.failure.message(context.l10n),
+        type: AppToastType.error,
+      );
+    }
+    return false;
   }
+  return true;
 }

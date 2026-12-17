@@ -16,46 +16,75 @@ import 'package:sana/features/adhkar/presentation/utils/adhkar_category_icon.dar
 /// around this real tree (ui.md), so the cell has no skeleton mode; the
 /// label takes the space the grid extent leaves.
 class AdhkarHomeGridCell extends StatelessWidget {
-  const AdhkarHomeGridCell({required this.onTap, this.category, super.key});
+  const AdhkarHomeGridCell({
+    required this.onTap,
+    this.category,
+    this.hasEndDivider = false,
+    super.key,
+  });
 
   final AzkarCategory? category;
   final VoidCallback onTap;
 
+  /// Draws the column separator inset from the row separators, so the
+  /// dividers never meet at a cross.
+  final bool hasEndDivider;
+
   @override
   Widget build(BuildContext context) {
     final category = this.category;
-    return AppPressable(
-      onPressed: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.s4,
-          vertical: AppSpacing.s6,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(
-              height: AppSpacing.icon24,
-              child: Icon(
-                category == null
-                    ? AppIcons.add
-                    : adhkarCategoryIcon(category.key),
-                size: AppSpacing.icon24,
-                color: context.colors.iconPrimary,
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: AppPressable(
+            onPressed: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.s4,
+                vertical: AppSpacing.s16,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    height: AppSpacing.icon24,
+                    child: Icon(
+                      category == null
+                          ? AppIcons.add
+                          : adhkarCategoryIcon(category.key),
+                      size: AppSpacing.icon24,
+                      color: context.colors.iconPrimary,
+                    ),
+                  ),
+                  const AppGap(AppSpacing.s4),
+                  Expanded(
+                    child: Center(
+                      child: AppMarqueeText(
+                        text:
+                            category?.cardTitle ??
+                            context.l10n.adhkarAddCategory,
+                        style: AppTextStyles.font12W700PrimaryLabel(context),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-            const AppGap(AppSpacing.s4),
-            Expanded(
-              child: Center(
-                child: AppMarqueeText(
-                  text: category?.cardTitle ?? context.l10n.adhkarAddCategory,
-                  style: AppTextStyles.font12W700PrimaryLabel(context),
-                ),
+          ),
+        ),
+        if (hasEndDivider)
+          PositionedDirectional(
+            top: AppSpacing.s8,
+            bottom: AppSpacing.s8,
+            end: 0,
+            child: IgnorePointer(
+              child: SizedBox(
+                width: AppSpacing.bw1,
+                child: ColoredBox(color: context.colors.dividerColor),
               ),
             ),
-          ],
-        ),
-      ),
+          ),
+      ],
     );
   }
 }

@@ -178,6 +178,12 @@ abstract class AppLocalizations {
   /// **'نسخ'**
   String get adhkarCopy;
 
+  /// No description provided for @adhkarCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم النسخ'**
+  String get adhkarCopied;
+
   /// No description provided for @adhkarCopyError.
   ///
   /// In ar, this message translates to:

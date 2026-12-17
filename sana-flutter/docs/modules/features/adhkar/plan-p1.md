@@ -35,10 +35,10 @@
 - C3 (after task 13 + full `flutter test`): P1 ready for code review; spec `[ ]` untouched (developer marks).
 
 ## Handed to integration
-- `pubspec.yaml`: `just_audio` line only. `storage_keys.dart`: three adhkar keys. `service_locator.dart`: one setup call. `app_router.dart`: adhkar route list + temporary home entry (removed when the real home is composed). `app_ar.arb`: `adhkar_*` block (+ gen-l10n). `app_text_styles.dart`/icon tokens: reader size-step styles and category icons.
+- `pubspec.yaml`: `just_audio` line only (later also the icon and skeleton packages, developer-approved 2026-12-16). `storage_keys.dart`: three adhkar keys. `service_locator.dart`: one setup call. `app_router.dart`: adhkar route list + temporary home entry (removed when the real home is composed). `app_ar.arb`: `adhkar_*` block (+ gen-l10n). `app_text_styles.dart`/icon tokens: reader size-step styles and category icons.
 
 ## Risks
 - `just_audio` Android asset-playlist behavior unverified on device -> task 1 spike first; stop and re-ask if it fails.
 - Volume interception varies by OEM/focus -> task 2 spike; consume only `ACTION_DOWN` with `repeatCount == 0`, safety-off in `onPause`.
 - Reader completion/auto-close is the subtlest behavior -> cubit tests written with task 8, not after.
-- Bundled texts stay unapproved for production until verifier محمود محمد + the Part 7 diff check (Part 8); P1 changes no text.
+- Bundled texts stay unapproved for production until verifier محمود محمد + the Part 7 diff check (Part 8); P1 changes no text. Superseded 2026-12-16: the developer (the named verifier) approved the presentation edits (basmala line breaks, repetition notes) made during P1.

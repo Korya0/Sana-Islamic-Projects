@@ -27,10 +27,38 @@ import 'package:sana/features/adhkar/presentation/widgets/settings/adhkar_settin
 /// scrolls internally. Loading starts above the screen; this view handles
 /// every state, the shared settings sheet, the exit confirmation, and the
 /// completion auto-close.
-class AdhkarReaderView extends StatelessWidget {
+class AdhkarReaderView extends StatefulWidget {
   const AdhkarReaderView({required this.categoryKey, super.key});
 
   final String categoryKey;
+
+  @override
+  State<AdhkarReaderView> createState() => _AdhkarReaderViewState();
+}
+
+class _AdhkarReaderViewState extends State<AdhkarReaderView> {
+  late final AppLifecycleListener _lifecycleListener;
+
+  @override
+  void initState() {
+    super.initState();
+    // The native bridge drops interception while backgrounded; restore it
+    // when the reader comes back to the foreground.
+    _lifecycleListener = AppLifecycleListener(
+      onResume: _resyncVolumeInterception,
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycleListener.dispose();
+    super.dispose();
+  }
+
+  void _resyncVolumeInterception() {
+    final cubit = context.read<ReaderCubit>();
+    if (!cubit.isClosed) unawaited(cubit.resyncVolumeInterception());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -79,8 +107,9 @@ class AdhkarReaderView extends StatelessWidget {
                         title: context.l10n.stateErrorTitle,
                         message: failure.message(context.l10n),
                         buttonLabel: context.l10n.stateRetry,
-                        onPressed: () =>
-                            context.read<ReaderCubit>().load(categoryKey),
+                        onPressed: () => context.read<ReaderCubit>().load(
+                          widget.categoryKey,
+                        ),
                         variant: AppStateVariant.inline,
                       ),
                       ReaderLoaded() => AdhkarReaderContent(state: state),
@@ -124,26 +153,29 @@ class AdhkarReaderView extends StatelessWidget {
       closeTooltip: context.l10n.adhkarBack,
       body: AdhkarSettingsSheet(
         settings: state.settings,
-        onChanged: (settings) =>
-            unawaited(_saveSettings(context, cubit, settings)),
+        onChanged: (settings) => _saveSettings(context, cubit, settings),
       ),
     );
     if (!cubit.isClosed) await cubit.setVolumeInterceptionActive(true);
   }
 
-  Future<void> _saveSettings(
+  Future<bool> _saveSettings(
     BuildContext context,
     ReaderCubit cubit,
     ReadingSettings settings,
   ) async {
     final result = await cubit.updateSettings(settings);
-    if (result is FailureResult<void> && context.mounted) {
-      AppToast.show(
-        context,
-        result.failure.message(context.l10n),
-        type: AppToastType.error,
-      );
+    if (result is FailureResult<void>) {
+      if (context.mounted) {
+        AppToast.show(
+          context,
+          result.failure.message(context.l10n),
+          type: AppToastType.error,
+        );
+      }
+      return false;
     }
+    return true;
   }
 
   Future<bool> _confirmExit(BuildContext context) async {

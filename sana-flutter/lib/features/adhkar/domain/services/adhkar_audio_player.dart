@@ -15,10 +15,11 @@ abstract interface class AdhkarAudioPlayer {
 
   Future<void> stop();
 
-  /// Index of the item currently loaded for playback, or null when idle.
-  Stream<int?> get currentIndexStream;
-
   Stream<bool> get playingStream;
+
+  /// Emits true when the playlist reaches its end, so the caller can reset
+  /// its playback session instead of resuming a finished playlist.
+  Stream<bool> get completedStream;
 
   Future<void> dispose();
 }

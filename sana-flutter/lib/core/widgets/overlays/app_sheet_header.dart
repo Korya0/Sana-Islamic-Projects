@@ -5,6 +5,7 @@ import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/controls/app_button.dart';
+import 'package:sana/core/widgets/controls/app_icon_button.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 
 class AppSheetHeader extends StatelessWidget {
@@ -31,9 +32,9 @@ class AppSheetHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        IconButton(
+        AppIconButton(
           tooltip: closeTooltip,
-          icon: const Icon(AppIcons.close),
+          icon: AppIcons.close,
           onPressed: onDismiss,
         ),
         const AppGap.horizontal(AppSpacing.s4),

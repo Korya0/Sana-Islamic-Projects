@@ -37,10 +37,12 @@ final class JustAudioAdhkarPlayer implements AdhkarAudioPlayer {
   Future<void> stop() => _player.stop();
 
   @override
-  Stream<int?> get currentIndexStream => _player.currentIndexStream;
+  Stream<bool> get playingStream => _player.playingStream;
 
   @override
-  Stream<bool> get playingStream => _player.playingStream;
+  Stream<bool> get completedStream => _player.processingStateStream
+      .map((state) => state == ProcessingState.completed)
+      .distinct();
 
   @override
   Future<void> dispose() => _player.dispose();

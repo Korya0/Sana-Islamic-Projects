@@ -8,8 +8,7 @@ import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 
 /// One focused zikr card in the reader (spec Part 1): the centered text that
-/// scrolls inside the card, with the virtue section under a divider. The
-/// copy and audio actions live in the reading bar below.
+/// scrolls inside the card, with the virtue section under a divider.
 class AdhkarReaderCard extends StatelessWidget {
   const AdhkarReaderCard({
     required this.text,

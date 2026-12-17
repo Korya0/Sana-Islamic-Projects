@@ -10,8 +10,10 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/app_skeleton.dart';
 import 'package:sana/core/widgets/controls/app_back_button.dart';
-import 'package:sana/features/adhkar/data/repositories/fake_adhkar_repository.dart';
-import 'package:sana/features/adhkar/data/repositories/fake_adhkar_settings_repository.dart';
+
+import '../../../../helpers/fake_adhkar_repository.dart';
+import '../../../../helpers/fake_adhkar_settings_repository.dart';
+
 import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
 import 'package:sana/features/adhkar/domain/repositories/adhkar_repository.dart';
@@ -247,6 +249,10 @@ void main() {
       '«أصبحنا وأصبح الملك لله»\n\n'
       '«الفضل: من قالها حين يصبح كُفي»',
     );
+    expect(find.text('تم النسخ'), findsOneWidget);
+    // Let the toast auto-close so no timer outlives the test.
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('playback chip shows for audio items and toggles playback', (

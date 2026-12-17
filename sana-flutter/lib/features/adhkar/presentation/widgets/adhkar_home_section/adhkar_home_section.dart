@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/constants/app_constants.dart';
@@ -35,7 +36,10 @@ class AdhkarHomeSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<CategoriesCubit, CategoriesState>(
       buildWhen: (previous, current) =>
-          previous.runtimeType != current.runtimeType,
+          previous.runtimeType != current.runtimeType ||
+          (previous is CategoriesLoaded &&
+              current is CategoriesLoaded &&
+              !listEquals(previous.categories, current.categories)),
       builder: (context, state) => switch (state) {
         CategoriesInitial() || CategoriesLoading() => _CategoriesContent(
           categories: const [],
@@ -140,11 +144,14 @@ class _CategoriesContent extends StatelessWidget {
         _SectionHeader(onOptionsPressed: onOptionsPressed),
         const AppGap(AppSpacing.s8),
         AppCard(
-          // The grid draws its own separators; the card only adds its
-          // frame padding around it.
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.s6,
-            vertical: AppSpacing.s2,
+          // The grid draws its own separators; the card adds its frame
+          // padding around it, outside the scroll area so the top and
+          // bottom insets never get clipped while the grid scrolls.
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            AppSpacing.s6,
+            AppSpacing.s8,
+            AppSpacing.s6,
+            AppSpacing.s8,
           ),
           child: AdhkarHomeGrid(
             categories: categories,

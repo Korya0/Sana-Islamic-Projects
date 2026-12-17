@@ -7,20 +7,6 @@ import 'package:sana/core/widgets/app_skeleton.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
 import 'package:sana/features/adhkar/presentation/widgets/adhkar_home_section/adhkar_home_grid_cell.dart';
 
-const int _columnCount = 4;
-const int _skeletonCount = 6;
-// Fake data for the loading bones: short enough that the marquee never
-// runs inside a skeleton at any text scale.
-const AzkarCategory _skeletonCategory = AzkarCategory(
-  key: '',
-  title: '',
-  cardTitle: 'أذكار',
-);
-final List<AzkarCategory> _skeletonCategories = List<AzkarCategory>.filled(
-  _skeletonCount,
-  _skeletonCategory,
-);
-
 /// Category grid with the trailing add cell, bounded to about two and a
 /// half visible rows so it scrolls internally (a peek of the next row
 /// signals scrollability). The loading state renders this same grid with
@@ -41,25 +27,41 @@ class AdhkarHomeGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shownCategories = isSkeleton ? _skeletonCategories : categories;
-    // A grid needs a concrete extent: padding + icon + gap + one label
-    // line, the line scaled so the cell holds up at any text scale.
+    final shownCategories = isSkeleton
+        ? List<AzkarCategory>.filled(
+            AppConstants.adhkarSkeletonCells,
+            // No label text: bones only, so nothing reads as real content.
+            const AzkarCategory(key: '', title: '', cardTitle: ''),
+          )
+        : categories;
+    // A grid needs a concrete extent: vertical cell padding + icon + gap +
+    // one label line, the line scaled so the cell holds up at any text scale.
     final cellHeight =
-        AppSpacing.s6 * 2 +
+        AppSpacing.s16 * 2 +
         AppSpacing.icon24 +
         AppSpacing.s4 +
         MediaQuery.textScalerOf(context).scale(AppSpacing.f12) *
             AppConstants.lh13;
     final cells = <Widget>[
-      for (final category in shownCategories)
+      for (var index = 0; index < shownCategories.length; index++)
         AdhkarHomeGridCell(
-          category: category,
-          onTap: () => onCategoryTap(category),
+          category: shownCategories[index],
+          hasEndDivider:
+              index % AppConstants.adhkarGridColumns !=
+              AppConstants.adhkarGridColumns - 1,
+          onTap: () => onCategoryTap(shownCategories[index]),
         ),
-      AdhkarHomeGridCell(onTap: onAddCategoryTap),
+      AdhkarHomeGridCell(
+        hasEndDivider:
+            shownCategories.length % AppConstants.adhkarGridColumns !=
+            AppConstants.adhkarGridColumns - 1,
+        onTap: onAddCategoryTap,
+      ),
     ];
     final slotCount =
-        ((cells.length + _columnCount - 1) ~/ _columnCount) * _columnCount;
+        ((cells.length + AppConstants.adhkarGridColumns - 1) ~/
+            AppConstants.adhkarGridColumns) *
+        AppConstants.adhkarGridColumns;
 
     final grid = ColoredBox(
       // The 1px grid gaps show this color as the row/cell separators.
@@ -69,10 +71,12 @@ class AdhkarHomeGrid extends StatelessWidget {
         padding: EdgeInsets.zero,
         physics: isSkeleton ? const NeverScrollableScrollPhysics() : null,
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: _columnCount,
+          crossAxisCount: AppConstants.adhkarGridColumns,
           mainAxisExtent: cellHeight,
           mainAxisSpacing: AppSpacing.bw1,
-          crossAxisSpacing: AppSpacing.bw1,
+          // Column separators are drawn inside the cells (inset), so the
+          // vertical lines never meet the horizontal row separators.
+          crossAxisSpacing: 0,
         ),
         itemCount: slotCount,
         itemBuilder: (context, index) => ColoredBox(

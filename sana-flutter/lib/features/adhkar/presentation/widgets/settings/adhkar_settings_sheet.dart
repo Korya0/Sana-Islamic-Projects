@@ -1,12 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/app_gap.dart';
+import 'package:sana/features/adhkar/domain/constants/reading_settings_limits.dart';
 import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
 
 /// Shared reading settings (spec Parts 1 and 5), reused by the home and the
@@ -14,7 +18,8 @@ import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
 /// a live preview. Purely presentational: the host owns persistence.
 ///
 /// Changes are applied live inside the sheet; [onChanged] fires when a value
-/// settles (slider released, switch toggled) so the host can save it.
+/// settles (slider released, switch toggled) and returns whether the host
+/// saved it. A failed save reverts the control to the last saved value.
 class AdhkarSettingsSheet extends StatefulWidget {
   const AdhkarSettingsSheet({
     required this.settings,
@@ -23,7 +28,7 @@ class AdhkarSettingsSheet extends StatefulWidget {
   });
 
   final ReadingSettings settings;
-  final ValueChanged<ReadingSettings> onChanged;
+  final Future<bool> Function(ReadingSettings settings) onChanged;
 
   @override
   State<AdhkarSettingsSheet> createState() => _AdhkarSettingsSheetState();
@@ -35,9 +40,12 @@ class _AdhkarSettingsSheetState extends State<AdhkarSettingsSheet> {
   bool get _canCountWithVolume =>
       defaultTargetPlatform == TargetPlatform.android;
 
-  void _apply(ReadingSettings settings, {bool persist = true}) {
+  Future<void> _apply(ReadingSettings settings, {bool persist = true}) async {
+    final previous = _settings;
     setState(() => _settings = settings);
-    if (persist) widget.onChanged(settings);
+    if (!persist) return;
+    final saved = await widget.onChanged(settings);
+    if (!saved && mounted) setState(() => _settings = previous);
   }
 
   @override
@@ -51,7 +59,7 @@ class _AdhkarSettingsSheetState extends State<AdhkarSettingsSheet> {
           label: context.l10n.adhkarHapticsLabel,
           value: _settings.hapticsEnabled,
           onChanged: (value) =>
-              _apply(_settings.copyWith(hapticsEnabled: value)),
+              unawaited(_apply(_settings.copyWith(hapticsEnabled: value))),
         ),
         const AppGap(AppSpacing.s8),
         _ToggleRow(
@@ -59,8 +67,9 @@ class _AdhkarSettingsSheetState extends State<AdhkarSettingsSheet> {
           label: context.l10n.adhkarVolumeCountingLabel,
           value: _settings.volumeCountingEnabled,
           onChanged: _canCountWithVolume
-              ? (value) =>
-                    _apply(_settings.copyWith(volumeCountingEnabled: value))
+              ? (value) => unawaited(
+                  _apply(_settings.copyWith(volumeCountingEnabled: value)),
+                )
               : null,
         ),
         if (!_canCountWithVolume) ...[
@@ -86,17 +95,20 @@ class _AdhkarSettingsSheetState extends State<AdhkarSettingsSheet> {
             Expanded(
               child: Slider(
                 value: _settings.fontSizeStep.toDouble(),
-                min: AppSpacing.adhkarFontSizeStepMin.toDouble(),
-                max: AppSpacing.adhkarFontSizeStepMax.toDouble(),
+                min: ReadingSettingsLimits.fontSizeStepMin.toDouble(),
+                max: ReadingSettingsLimits.fontSizeStepMax.toDouble(),
                 divisions:
-                    AppSpacing.adhkarFontSizeStepMax -
-                    AppSpacing.adhkarFontSizeStepMin,
-                onChanged: (value) => _apply(
-                  _settings.copyWith(fontSizeStep: value.round()),
-                  persist: false,
+                    ReadingSettingsLimits.fontSizeStepMax -
+                    ReadingSettingsLimits.fontSizeStepMin,
+                onChanged: (value) => unawaited(
+                  _apply(
+                    _settings.copyWith(fontSizeStep: value.round()),
+                    persist: false,
+                  ),
                 ),
-                onChangeEnd: (value) =>
-                    _apply(_settings.copyWith(fontSizeStep: value.round())),
+                onChangeEnd: (value) => unawaited(
+                  _apply(_settings.copyWith(fontSizeStep: value.round())),
+                ),
               ),
             ),
             Text(
@@ -107,8 +119,18 @@ class _AdhkarSettingsSheetState extends State<AdhkarSettingsSheet> {
         ),
         const AppGap(AppSpacing.s8),
         Container(
+          key: const ValueKey('adhkar_font_preview'),
+          // Reserved for the largest step over three lines: the text renders
+          // at its real size with room to spare (no scale-down, no clipping)
+          // and the sheet never grows or shrinks across steps. It may only
+          // grow under an extreme system text scale, never be cut.
+          constraints: BoxConstraints(
+            minHeight:
+                MediaQuery.textScalerOf(context).scale(AppSpacing.f32) *
+                AppConstants.lh18 *
+                AppConstants.max3,
+          ),
           alignment: Alignment.center,
-          constraints: const BoxConstraints(minHeight: AppSpacing.h52),
           padding: const EdgeInsets.all(AppSpacing.s8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadius.r12),

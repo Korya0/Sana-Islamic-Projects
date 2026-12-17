@@ -15,8 +15,6 @@ import 'package:sana/features/adhkar/presentation/views/adhkar_reader_view.dart'
 /// The flow only asserts that the controls drive the player, so the real
 /// player is replaced by a recording fake on the device run.
 final class _FakeAudioPlayer implements AdhkarAudioPlayer {
-  final StreamController<int?> _indexController =
-      StreamController<int?>.broadcast();
   final StreamController<bool> _playingController =
       StreamController<bool>.broadcast();
 
@@ -46,14 +44,13 @@ final class _FakeAudioPlayer implements AdhkarAudioPlayer {
   }
 
   @override
-  Stream<int?> get currentIndexStream => _indexController.stream;
-
-  @override
   Stream<bool> get playingStream => _playingController.stream;
 
   @override
+  Stream<bool> get completedStream => Stream<bool>.empty();
+
+  @override
   Future<void> dispose() async {
-    await _indexController.close();
     await _playingController.close();
   }
 }
@@ -145,6 +142,10 @@ void main() {
     await tester.tap(find.byIcon(AppIcons.more));
     await tester.pumpAndSettle();
     expect(tester.widget<Slider>(find.byType(Slider)).value, 4);
+
+    // Restore the default step so a re-run starts clean.
+    await tester.tapAt(tester.getRect(find.byType(Slider)).center);
+    await tester.pumpAndSettle();
 
     await returnHome(tester);
   });

@@ -29,6 +29,7 @@ abstract final class AppSpacing {
   static const double icon24 = 24;
   static const double icon32 = 32;
   static const double icon56 = 56;
+  static const double icon64 = 64;
 
   static const double h10 = 10;
   static const double h18 = 18;
@@ -39,11 +40,6 @@ abstract final class AppSpacing {
   static const double bw1 = 1;
   static const double bw2 = 2;
   static const double bw4 = 4;
-
-  // Adhkar reading font-size steps (settings range, not sizes)
-  static const int adhkarFontSizeStepMin = 0;
-  static const int adhkarFontSizeStepMax = 4;
-  static const int adhkarFontSizeStepDefault = 2;
 
   // Adhkar reading font size per settings step (index = step)
   static const List<double> adhkarReadingFontSizes = [f16, f20, f24, f28, f32];

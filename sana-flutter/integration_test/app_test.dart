@@ -8,11 +8,13 @@ import 'package:sana/core/app_initializer.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('app launches to placeholder home', (tester) async {
+  testWidgets('app launches to the home with the adhkar section', (
+    tester,
+  ) async {
     await AppInitializer.initialize();
     await tester.pumpWidget(const App());
     await tester.pumpAndSettle();
 
-    expect(find.text('سَـنَـا'), findsOneWidget);
+    expect(find.text('الأذكار'), findsOneWidget);
   });
 }

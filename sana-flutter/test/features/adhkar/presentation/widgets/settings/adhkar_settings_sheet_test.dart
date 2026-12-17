@@ -12,8 +12,12 @@ const _previewText = 'سبحان الله وبحمده، سبحان الله ا�
 
 void main() {
   late List<ReadingSettings> changes;
+  late bool saveSucceeds;
 
-  setUp(() => changes = []);
+  setUp(() {
+    changes = [];
+    saveSucceeds = true;
+  });
   tearDown(() => debugDefaultTargetPlatformOverride = null);
 
   Future<void> pumpSheet(WidgetTester tester, {ReadingSettings? settings}) {
@@ -22,7 +26,10 @@ void main() {
       Scaffold(
         body: AdhkarSettingsSheet(
           settings: settings ?? const ReadingSettings.defaults(),
-          onChanged: changes.add,
+          onChanged: (settings) async {
+            changes.add(settings);
+            return saveSucceeds;
+          },
         ),
       ),
     );
@@ -108,4 +115,29 @@ void main() {
       expect(changes.single.fontSizeStep, 4);
     },
   );
+
+  testWidgets('a failed save reverts the control', (tester) async {
+    await pumpSheet(tester);
+    saveSucceeds = false;
+
+    await tester.tap(find.byKey(const ValueKey('adhkar_haptics_toggle')));
+    await tester.pumpAndSettle();
+
+    expect(changes.single.hapticsEnabled, isFalse);
+    expect(hapticsSwitch(tester).value, isTrue);
+  });
+
+  testWidgets('the preview area keeps its size when the font changes', (
+    tester,
+  ) async {
+    await pumpSheet(tester);
+    final preview = find.byKey(const ValueKey('adhkar_font_preview'));
+    final before = tester.getSize(preview);
+
+    tester.widget<Slider>(find.byType(Slider)).onChanged!(4);
+    await tester.pumpAndSettle();
+
+    expect(tester.getSize(preview), before);
+    expect(previewFontSize(tester), AppSpacing.adhkarReadingFontSizes[4]);
+  });
 }

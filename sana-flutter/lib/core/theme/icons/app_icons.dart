@@ -16,7 +16,8 @@ abstract final class AppIcons {
   static const IconData minus = SolarIconsBold.minus;
   static const IconData info = SolarIconsBold.infoCircle;
   static const IconData more = SolarIconsBold.menuDots;
-  static const IconData back = SolarIconsBold.altArrowRight;
+  // Mirrored automatically under RTL (matchTextDirection).
+  static const IconData back = Icons.arrow_back_ios_new_rounded;
   static const IconData arrowForward = SolarIconsBold.altArrowLeft;
   static const IconData check = Icons.check_rounded;
   static const IconData checkCircle = SolarIconsBold.checkCircle;

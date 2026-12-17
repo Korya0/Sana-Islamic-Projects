@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/controls/app_back_button.dart';
+import 'package:sana/core/widgets/controls/app_pressable.dart';
 
 import '../../../helpers/pump_app.dart';
 
@@ -20,10 +20,10 @@ void main() {
     testWidgets('is disabled when onPressed is null', (tester) async {
       await pumpApp(tester, const AppBackButton());
 
-      final button = tester.widget<IconButton>(
+      final button = tester.widget<AppPressable>(
         find.ancestor(
           of: find.byIcon(AppIcons.back),
-          matching: find.byType(IconButton),
+          matching: find.byType(AppPressable),
         ),
       );
       expect(button.onPressed, isNull);

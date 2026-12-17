@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:sana/core/theme/app_spacing.dart';
+import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_skeleton.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_actions_bar.dart';
@@ -13,11 +14,10 @@ import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_p
 class AdhkarReaderSkeleton extends StatelessWidget {
   const AdhkarReaderSkeleton({super.key});
 
-  // Fake data for the skeleton only; never shown as content.
-  static const String _fakeText = 'ذكر تجريبي لعرض الهيكل العظمي أثناء التحميل';
-
   @override
   Widget build(BuildContext context) {
+    // Real l10n sample as fake data: bones keep its realistic length.
+    final sample = context.l10n.adhkarFontPreview;
     return AppSkeleton(
       child: Column(
         children: [
@@ -30,10 +30,10 @@ class AdhkarReaderSkeleton extends StatelessWidget {
             onNext: () {},
           ),
           const AppGap(AppSpacing.s12),
-          const Expanded(
+          Expanded(
             child: AdhkarReaderCard(
-              text: _fakeText,
-              virtue: _fakeText,
+              text: sample,
+              virtue: sample,
               fontSize: AppSpacing.f24,
             ),
           ),

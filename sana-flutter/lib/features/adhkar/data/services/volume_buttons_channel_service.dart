@@ -34,6 +34,8 @@ final class VolumeButtonsChannelService implements VolumeButtonsService {
       // No native bridge on this platform (e.g. web/desktop debug runs).
       return;
     } on PlatformException {
+      // The bridge rejected the call (e.g. the activity is not ready yet);
+      // counting stays off until the next successful sync.
       return;
     }
   }

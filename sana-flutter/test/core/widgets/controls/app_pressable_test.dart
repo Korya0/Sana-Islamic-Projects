@@ -51,4 +51,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(opacityOf(tester), 1);
   });
+
+  testWidgets('small children still get a 48x48 tap area', (tester) async {
+    await pumpApp(
+      tester,
+      Center(
+        child: AppPressable(
+          onPressed: () {},
+          child: const SizedBox(width: 10, height: 10),
+        ),
+      ),
+    );
+
+    expect(tester.getSize(find.byType(AppPressable)), const Size(48, 48));
+  });
 }

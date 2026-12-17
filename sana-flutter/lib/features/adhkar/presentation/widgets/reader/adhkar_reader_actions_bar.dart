@@ -8,9 +8,9 @@ import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_counter_ring.dart';
 
-/// Bottom bar of the reader (spec Part 1): the outlined counter pill
-/// (circular counter, decrement, reset) on one side and the copy and audio
-/// actions on the other.
+/// Bottom bar of the reader (spec Part 1): the free circular counter at the
+/// start side and one outlined pill holding decrement, reset, copy, and the
+/// per-item audio control.
 class AdhkarReaderActionsBar extends StatelessWidget {
   const AdhkarReaderActionsBar({
     required this.count,
@@ -41,6 +41,28 @@ class AdhkarReaderActionsBar extends StatelessWidget {
     final canIncrement = count < target;
     return Row(
       children: [
+        Semantics(
+          label: context.l10n.adhkarCounterHint,
+          value: context.l10n.adhkarRemainingCount(
+            (target - count).clamp(0, AppSpacing.adhkarCountCap),
+            target,
+          ),
+          child: AppPressable(
+            key: const ValueKey('adhkar_counter_tap'),
+            onPressed: canIncrement ? onIncrement : null,
+            child: SizedBox.square(
+              dimension: AppSpacing.icon64,
+              child: Center(
+                child: AdhkarCounterRing(
+                  count: count,
+                  target: target,
+                  dimension: AppSpacing.icon64,
+                ),
+              ),
+            ),
+          ),
+        ),
+        const Spacer(),
         Container(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.s8,
@@ -56,23 +78,6 @@ class AdhkarReaderActionsBar extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Semantics(
-                label: context.l10n.adhkarCounterHint,
-                value: context.l10n.adhkarRemainingCount(
-                  (target - count).clamp(0, AppSpacing.adhkarCountCap),
-                  target,
-                ),
-                child: AppPressable(
-                  key: const ValueKey('adhkar_counter_tap'),
-                  onPressed: canIncrement ? onIncrement : null,
-                  child: SizedBox.square(
-                    dimension: AppSpacing.icon56,
-                    child: Center(
-                      child: AdhkarCounterRing(count: count, target: target),
-                    ),
-                  ),
-                ),
-              ),
               _AdjustButton(
                 key: const ValueKey('adhkar_decrement'),
                 icon: AppIcons.minus,
@@ -85,25 +90,36 @@ class AdhkarReaderActionsBar extends StatelessWidget {
                 label: context.l10n.adhkarResetCounter,
                 onPressed: canAdjust ? onReset : null,
               ),
+              // Separates counting from the copy/audio actions without
+              // touching the pill's border.
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s4),
+                child: SizedBox(
+                  width: AppSpacing.bw1,
+                  height: AppSpacing.icon24,
+                  child: ColoredBox(color: context.colors.dividerColor),
+                ),
+              ),
+              _AdjustButton(
+                key: const ValueKey('adhkar_copy_chip'),
+                icon: AppIcons.copy,
+                label: context.l10n.adhkarCopy,
+                size: AppSpacing.icon20,
+                onPressed: onCopyPressed,
+              ),
+              if (hasAudio)
+                _AdjustButton(
+                  key: const ValueKey('adhkar_playback_chip'),
+                  icon: isPlaying ? AppIcons.pause : AppIcons.play,
+                  label: isPlaying
+                      ? context.l10n.adhkarPauseAudio
+                      : context.l10n.adhkarPlayAudio,
+                  size: AppSpacing.icon20,
+                  onPressed: onPlaybackPressed,
+                ),
             ],
           ),
         ),
-        const Spacer(),
-        _ActionButton(
-          key: const ValueKey('adhkar_copy_chip'),
-          icon: AppIcons.copy,
-          semanticLabel: context.l10n.adhkarCopy,
-          onPressed: onCopyPressed,
-        ),
-        if (hasAudio)
-          _ActionButton(
-            key: const ValueKey('adhkar_playback_chip'),
-            icon: isPlaying ? AppIcons.pause : AppIcons.play,
-            semanticLabel: isPlaying
-                ? context.l10n.adhkarPauseAudio
-                : context.l10n.adhkarPlayAudio,
-            onPressed: onPlaybackPressed,
-          ),
       ],
     );
   }
@@ -114,12 +130,14 @@ class _AdjustButton extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onPressed,
+    this.size = AppSpacing.icon24,
     super.key,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback? onPressed;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
@@ -131,42 +149,10 @@ class _AdjustButton extends StatelessWidget {
           dimension: AppConstants.tap48,
           child: Icon(
             icon,
-            size: AppSpacing.icon24,
+            size: size,
             color: onPressed == null
                 ? context.colors.iconDisabled
                 : context.colors.iconNeutral,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ActionButton extends StatelessWidget {
-  const _ActionButton({
-    required this.icon,
-    required this.semanticLabel,
-    this.onPressed,
-    super.key,
-  });
-
-  final IconData icon;
-  final String semanticLabel;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      label: semanticLabel,
-      button: true,
-      child: AppPressable(
-        onPressed: onPressed,
-        child: SizedBox.square(
-          dimension: AppConstants.tap48,
-          child: Icon(
-            icon,
-            size: AppSpacing.icon20,
-            color: context.colors.iconNeutral,
           ),
         ),
       ),

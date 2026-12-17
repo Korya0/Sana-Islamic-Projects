@@ -52,6 +52,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhkarCopy => 'نسخ';
 
   @override
+  String get adhkarCopied => 'تم النسخ';
+
+  @override
   String get adhkarCopyError => 'تعذّر نسخ الذكر';
 
   @override
