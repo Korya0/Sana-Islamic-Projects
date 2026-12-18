@@ -1,7 +1,7 @@
 # Status: Qibla
 
 > **Updated:** 2026-12-18
-> **Branch:** initialize-repo
+> **Branch:** qibla
 
 ## Phases
 | Phase | Status | Branch | Notes |
@@ -9,6 +9,7 @@
 | Requirements (A/B/C) | done | initialize-repo | Spec approved on 2026-12-18 |
 | P0 (Foundation & Shared Location) | done | develop | Packages, permissions, LocationService (7/7 tests), l10n, StorageKeys |
 | P1 (Qibla Domain, Data & Cubit) | done | develop | Domain, Data, Cubit (17/17 tests) |
+| P2 (Qibla UI, Help Dialog & Home Integration) | done | develop | Views, widgets, Home card, DI, Router, integration test (full suite 490/490 passing) |
 
 ## Done
 - `discovery.md`, `spec.md`, `backlog.md`, `README.md`, and `docs/modules/README.md` created/updated.
@@ -17,7 +18,8 @@
 -
 
 ## Next
-- Approve `plan-p2.md` and implement P2 (Qibla UI, Help Dialog, Home card, DI/Router wiring, widget & integration tests).
+- Manual device verification on real Android device (compass rotation, GPS, permissions, haptics, screenshots under `screenshots/qibla/`).
+- Independent code review and closing feature docs (`README.md`, `spec.md` developer checkmarks).
 
 ## Open questions
 - None

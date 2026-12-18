@@ -15,3 +15,4 @@ Format: date | decision | alternatives rejected | reason
 2026-12-16 | just_audio for bundled adhkar playback (asset playlist, auto-continue) | Native MediaPlayer bridge | Flutter Favorite, verified publisher; +1.59 MB on the release AAB measured and accepted by the owner
 2026-12-16 | solar_icons_flutter + flutter_islamic_icons for the adhkar icon set | Hand-picking Material icons | Mirrors the old app's icon set; +0.97 MB on the release AAB measured and accepted by the owner
 2026-12-16 | skeletonizer behind AppSkeleton for loading shimmer | Hand-built shimmer bones | The old app's proven approach: the real widget renders as bones with no parallel tree
+2026-12-18 | geolocator (^14.2.0), sensors_plus (^7.1.1), permission_handler (^13.1.1) for LocationService and Qibla compass | Native platform channels | Standard Flutter plugins verified on pub.dev; shared LocationService reusable for PrayerTimes/Adhan

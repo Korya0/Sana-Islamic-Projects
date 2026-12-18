@@ -2,7 +2,7 @@
 
 > **Master plan:** `plan.md`
 > **Spec lines covered:** Part 1 (Home entry & state views), Part 2 (dial, guidance card, haptics, help dialog), Part 3 (a11y, RTL, theme, reduce-motion), Part 4 (widget/integration tests)
-> **Approved by developer:** pending
+> **Approved by developer:** yes (2026-12-18)
 
 ## Needs first
 - [x] P1 completed (`QiblaEntity`, `QiblaCalculator`, `QiblaRepositoryImpl`, `QiblaCubit`, `QiblaState`).
