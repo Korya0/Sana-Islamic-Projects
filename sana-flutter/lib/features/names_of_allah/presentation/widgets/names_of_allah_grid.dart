@@ -1,0 +1,78 @@
+import 'package:flutter/material.dart';
+
+import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/theme/app_spacing.dart';
+import 'package:sana/core/widgets/app_card.dart';
+import 'package:sana/core/widgets/app_skeleton.dart';
+import 'package:sana/features/names_of_allah/data/models/name_of_allah_model.dart';
+import 'package:sana/features/names_of_allah/presentation/widgets/name_of_allah_grid_card.dart';
+
+/// Outer card containing an internally-scrolling 2-column grid of the Names of
+/// Allah, matching the Home Adhkar card behavior where items scroll inside the
+/// card rather than moving the card itself.
+class NamesOfAllahGrid extends StatelessWidget {
+  const NamesOfAllahGrid({
+    required this.names,
+    required this.onNameTap,
+    this.isSkeleton = false,
+    super.key,
+  });
+
+  static const int _columns = 2;
+  static const int _skeletonCount = 8;
+
+  final List<NameOfAllahModel> names;
+  final ValueChanged<NameOfAllahModel> onNameTap;
+  final bool isSkeleton;
+
+  @override
+  Widget build(BuildContext context) {
+    final items = isSkeleton
+        ? List<NameOfAllahModel>.generate(
+            _skeletonCount,
+            (index) => NameOfAllahModel(
+              id: index + 1,
+              name: '',
+              nameArabic: 'الرحمن',
+              meaning: 'ذو الرحمة الواسعة',
+              explanation: '',
+              quranEvidence: const [],
+              hadithEvidence: const [],
+              scholarlyStatements: const [],
+              relatedNames: const [],
+            ),
+          )
+        : names;
+
+    final scaler = MediaQuery.textScalerOf(context);
+    final cellHeight =
+        AppSpacing.s12 * 2 +
+        scaler.scale(AppSpacing.f16) * AppConstants.lh13 +
+        AppSpacing.s4 +
+        scaler.scale(AppSpacing.f12) * AppConstants.lh15 * 2;
+
+    final grid = GridView.builder(
+      padding: EdgeInsets.zero,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: _columns,
+        mainAxisExtent: cellHeight,
+      ),
+      itemCount: items.length,
+      itemBuilder: (context, index) {
+        final item = items[index];
+        final isLastRow = index >= ((items.length - 1) ~/ _columns) * _columns;
+        return NameOfAllahGridCard(
+          item: item,
+          hasEndDivider: index % _columns != _columns - 1,
+          hasBottomDivider: !isLastRow,
+          onTap: isSkeleton ? () {} : () => onNameTap(item),
+        );
+      },
+    );
+
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: isSkeleton ? AppSkeleton(child: grid) : grid,
+    );
+  }
+}

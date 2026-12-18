@@ -495,6 +495,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get namesOfAllahLoadError => 'تعذّر تحميل أسماء الله الحسنى';
 
   @override
+  String get namesOfAllahRetry => 'إعادة المحاولة';
+
+  @override
   String get namesOfAllahMeaningLabel => 'المعنى المختصر';
 
   @override

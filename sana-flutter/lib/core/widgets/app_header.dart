@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/widgets/controls/app_back_button.dart';
 
@@ -30,7 +30,7 @@ class AppTopBar extends StatelessWidget {
           onPressed:
               onBackPressed ??
               () {
-                if (context.canPop()) context.pop();
+                if (context.canPop) context.pop();
               },
         ),
         Expanded(
@@ -74,7 +74,7 @@ class AppSliverAppBar extends StatelessWidget {
         onPressed:
             onBackPressed ??
             () {
-              if (context.canPop()) context.pop();
+              if (context.canPop) context.pop();
             },
       ),
       title: Text(

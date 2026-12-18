@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:sana/core/constants/app_durations.dart';
+import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/animations/app_cross_fade.dart';
@@ -92,7 +92,7 @@ class QiblaView extends StatelessWidget {
                             steps: [l10n.qiblaUnsupportedMessage],
                             buttonLabel: l10n.back,
                             onPressed: () {
-                              if (context.canPop()) context.pop();
+                              if (context.canPop) context.pop();
                             },
                             fillHeight: fillHeight,
                           ),

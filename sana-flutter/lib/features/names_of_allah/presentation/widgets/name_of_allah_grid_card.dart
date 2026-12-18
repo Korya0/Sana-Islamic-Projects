@@ -1,0 +1,99 @@
+import 'package:flutter/material.dart';
+
+import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/theme/app_spacing.dart';
+import 'package:sana/core/theme/app_theme.dart';
+import 'package:sana/core/theme/fonts/app_text_styles.dart';
+import 'package:sana/core/widgets/app_gap.dart';
+import 'package:sana/core/widgets/app_marquee_text.dart';
+import 'package:sana/core/widgets/controls/app_pressable.dart';
+import 'package:sana/features/names_of_allah/data/models/name_of_allah_model.dart';
+
+/// One cell in the 99 Names grid, styled to match the Home Adhkar grid cells
+/// with optional end/bottom dividers and bounded internal text.
+class NameOfAllahGridCard extends StatelessWidget {
+  const NameOfAllahGridCard({
+    required this.item,
+    required this.onTap,
+    this.hasEndDivider = false,
+    this.hasBottomDivider = false,
+    super.key,
+  });
+
+  final NameOfAllahModel item;
+  final VoidCallback onTap;
+  final bool hasEndDivider;
+  final bool hasBottomDivider;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: AppPressable(
+            onPressed: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.s12,
+                vertical: AppSpacing.s12,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        '${item.id}',
+                        style: AppTextStyles.font12W700Brand(context),
+                      ),
+                      const AppGap.horizontal(AppSpacing.s8),
+                      Expanded(
+                        child: AppMarqueeText(
+                          text: item.nameArabic,
+                          style: AppTextStyles.font16W700Primary(context),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const AppGap(AppSpacing.s4),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Text(
+                        item.meaning,
+                        style: AppTextStyles.font12W500Secondary(context),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (hasEndDivider)
+          PositionedDirectional(
+            top: AppSpacing.s8,
+            bottom: AppSpacing.s8,
+            end: AppConstants.p0,
+            child: VerticalDivider(
+              width: AppSpacing.bw1,
+              thickness: AppSpacing.bw1,
+              color: colors.dividerColor,
+            ),
+          ),
+        if (hasBottomDivider)
+          PositionedDirectional(
+            start: AppSpacing.s8,
+            end: AppSpacing.s8,
+            bottom: AppConstants.p0,
+            child: Divider(
+              height: AppSpacing.bw1,
+              thickness: AppSpacing.bw1,
+              color: colors.dividerColor,
+            ),
+          ),
+      ],
+    );
+  }
+}

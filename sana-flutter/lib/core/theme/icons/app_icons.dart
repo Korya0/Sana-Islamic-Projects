@@ -46,6 +46,7 @@ abstract final class AppIcons {
   static const IconData locationOff = SolarIconsBold.mapPointRemove;
   static const IconData gpsNotFixed = SolarIconsBold.gps;
   static const IconData kaaba = FlutterIslamicIcons.solidKaaba;
+  static const IconData namesOfAllah = FlutterIslamicIcons.solidAllah;
 
   // Adhkar categories
   static const IconData morning = SolarIconsBold.sunrise;

@@ -181,6 +181,7 @@
   "namesOfAllahSearchEmpty": "لا توجد أسماء مطابقة لبحثك",
   "namesOfAllahClearSearch": "مسح البحث",
   "namesOfAllahLoadError": "تعذّر تحميل أسماء الله الحسنى",
+  "namesOfAllahRetry": "إعادة المحاولة",
   "namesOfAllahMeaningLabel": "المعنى المختصر",
   "namesOfAllahExplanationLabel": "الشرح",
   "namesOfAllahQuranEvidenceLabel": "الأدلة من القرآن الكريم",
