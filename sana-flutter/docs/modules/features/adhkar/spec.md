@@ -23,8 +23,8 @@ Let users browse and read azkar with a simple counter, create and manage their o
 - [ ] Custom azkar categories appear before built-in categories in the grid.
 - [ ] Creating a custom azkar category is done from the custom azkar management screen, including its empty state and its in-list create action when items exist.
 - [ ] A dedicated screen lists saved custom or modified azkar categories, shows an empty state when there are none, and provides add/edit entry points.
-- [ ] Long-pressing a category opens its actions (edit, restore original built-in content when applicable, delete when applicable), with icons beside the restore and delete actions.
-- [ ] The user can pin a built-in or custom category to a favorites section at the start of the home grid and unpin it later; unpinned categories keep their stable order.
+- [x] Long-pressing a category opens its actions (edit, restore original built-in content when applicable, delete when applicable), with icons beside the restore and delete actions.
+- [x] The user can pin a built-in or custom category to a favorites section at the start of the home grid and unpin it later; unpinned categories keep their stable order.
 
 ### Reading screen
 
@@ -193,7 +193,7 @@ Decided by the developer (Gate 1, 2026-12-16); not part of this spec for now. La
 - Android home-screen widget (Later — see `docs/backlog.md`).
 
 ## Open Questions
-- **Implementation phase order (decided 2026-12-16):** reading + shared settings (with audio), then tasbeeh, then custom azkar, then reminders, then favorites pinning and the time badge, with the help dialog postponed entirely to the final stage. This order guides the plan; it is not a requirement change.
+- **Implementation phase order (decided 2026-12-16):** reading + shared settings (with audio), then tasbeeh, then custom azkar, then reminders, then favorites pinning. This order guides the plan; it is not a requirement change.
 - **Named verifier (decided 2026-12-16):** محمود محمد verifies the bundled religious texts (and the text-transformation diff) before production.
 - **Morning/evening reminder budget (decided 2026-12-16):** the combined morning/evening category carries two separate reminder schedules (one morning time, one evening time) and counts once toward the five-category budget, as specified in Part 4.
 - **Shared notification service:** this app has no shared notification service or package yet. Reminders are specified behaviorally above; the service's own spec, package choice, and native configuration are an ask-first decision at the coding gate. Assumption: requirements Part 4 stays as written regardless of the package chosen.

@@ -611,18 +611,19 @@
   `JustAudioAdhkarPlayerImpl` (developer approved). Re-review verdict:
   Ready to merge: Yes. Analyze clean, 380/380.
 
+- P5 closed 2026-12-18 (`12da8ab`): favorites pinning + full home long-press actions;
+  custom-category icon is now an Islamic tasbih glyph. P6 cancelled. Device integration
+  tests green on the SM A226B.
+
 ## In progress
-- P5 (favorites pinning) is code-complete on 2026-12-18: local favorites store,
-  pinned-first home grid with a bookmark marker, long-press pin/unpin sheet, and
-  orphan pruning. Format/analyze clean, 456/456 tests. Committed as `12da8ab`.
-  Awaiting the developer's device checkpoint (C10) and the spec boxes for
-  Part 1 lines 26-27. The morning/evening time badge (line 28) was cancelled
-  by the developer on 2026-12-18 and removed from the spec.
+- Integration phase (2026-12-18): P5 is closed (developer device check passed; Part 1
+  lines 26-27 marked) and P6 (help dialog) was cancelled by the developer. Verified:
+  format check clean, analyze clean, 456/456 unit/widget tests, and 10/10 device
+  integration tests on the SM A226B (with notification, exact-alarm, and battery
+  grants) plus the new favorites journey (1/1).
 
 ## Next
-- Developer: run the P5 checkpoint (all five long-press actions + pin persistence),
-  then mark the Part 1 lines 26-27 spec boxes.
-- Then the independent review of the P5 commit; P6 (help dialog) is the last phase.
+- Developer: review the captures in `screenshots/adhkar/` (main screens plus home and reminder-permission states), run the bundled-text diff check + محمود محمد's approval, then mark the Part 8 boxes and decide on the final merge.
 
 ## Open questions
 - G-01…G-06 in `discovery.md` (slug, Out list, verifier name, phase order, Goal wording).

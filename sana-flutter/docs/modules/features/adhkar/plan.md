@@ -22,8 +22,7 @@ Feature folder: `lib/features/adhkar/` (feature-first clean architecture, copyin
 | P2 | Tasbeeh: home card, counter screen, presets/items, persisted counts | Part 2 | P1 (reading card, counter pill, settings) | — | `plan-p2.md` | not planned |
 | P3 | Custom azkar: custom categories, built-in overrides/restore, full-screen zikr form, reorder | Part 3 | P1 (categories resolution, reader) | — | `plan-p3.md` | not planned |
 | P4 | Reminders: any category eligible (max 5, morning/evening two schedules), form, permissions states, schedule consistency | Part 4 | P1, P3 (custom categories; delete/restore interactions) | — | `plan-p4.md` | not planned |
-| P5 | Favorites pinning (small home addition) | Part 1 line 27 (line 28 time badge cancelled by the developer 2026-12-18) | P1 (home grid) | P2/P3 only if file ownership stays disjoint (it does not — home view is shared, so sequential) | `plan-p5.md` | in progress — code complete, awaiting device check |
-| P6 | Help dialog (postponed entirely to the last phase by developer decision) | Part 1 settings entry (help entry point) | P1, P2, P3 (all surfaces it explains exist) | — | `plan-p6.md` | not planned |
+| P5 | Favorites pinning (small home addition) | Part 1 line 27 (line 28 time badge cancelled by the developer 2026-12-18) | P1 (home grid) | P2/P3 only if file ownership stays disjoint (it does not — home view is shared, so sequential) | `plan-p5.md` | done 2026-12-18 (committed `12da8ab`; P6 help dialog cancelled by the developer) |
 
 ## File ownership
 
@@ -34,7 +33,6 @@ Feature folder: `lib/features/adhkar/` (feature-first clean architecture, copyin
 | P3 | custom-category slices (storage, overrides/restore resolution, management + form views), its tests |
 | P4 | reminder slices (storage, scheduling gateway inside the feature pending the shared-service decision, form sheet), its tests |
 | P5 | favorites storage + home grid additions, its tests |
-| P6 | help dialog widgets/content inside the feature, its tests |
 
 ## Shared files (edited only by Foundation or Integration)
 

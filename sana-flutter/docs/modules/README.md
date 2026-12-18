@@ -5,4 +5,4 @@ Feature docs live under `features/<feature>/`. Features beyond the placeholder a
 | Feature | Status | Docs |
 |---|---|---|
 | Home | Composes the feature sections (adhkar now; tasbeeh card in P2) | [`features/home/README.md`](features/home/README.md) |
-| Adhkar | P1 done (reading, shared settings, audio); P2-P6 remaining | [`features/adhkar/status.md`](features/adhkar/status.md) |
+| Adhkar | In development (integration close-out) | [`features/adhkar/README.md`](features/adhkar/README.md) |
