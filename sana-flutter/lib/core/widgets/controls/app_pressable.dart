@@ -7,10 +7,16 @@ import 'package:sana/core/constants/app_durations.dart';
 // dims while pressed, like the app buttons' pressed state) — no ink
 // splash spreading around the element.
 class AppPressable extends StatefulWidget {
-  const AppPressable({super.key, required this.child, this.onPressed});
+  const AppPressable({
+    super.key,
+    required this.child,
+    this.onPressed,
+    this.onLongPress,
+  });
 
   final Widget child;
   final VoidCallback? onPressed;
+  final VoidCallback? onLongPress;
 
   @override
   State<AppPressable> createState() => _AppPressableState();
@@ -20,7 +26,7 @@ class _AppPressableState extends State<AppPressable> {
   bool _pressed = false;
   int _activePointers = 0;
 
-  bool get _enabled => widget.onPressed != null;
+  bool get _enabled => widget.onPressed != null || widget.onLongPress != null;
 
   void _setPressed(bool pressed) {
     if (!_enabled || _pressed == pressed) return;
@@ -47,6 +53,7 @@ class _AppPressableState extends State<AppPressable> {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: widget.onPressed,
+        onLongPress: widget.onLongPress,
         // Every pressable offers at least a 48x48 tap area (ui.md); the
         // visual child stays centered at its own size.
         child: ConstrainedBox(

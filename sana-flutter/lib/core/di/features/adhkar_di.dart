@@ -11,6 +11,7 @@ import 'package:sana/features/adhkar/data/data_sources/bundled_adhkar_data_sourc
 import 'package:sana/features/adhkar/data/repositories/adhkar_repository_impl.dart';
 import 'package:sana/features/adhkar/data/repositories/adhkar_settings_repository_impl.dart';
 import 'package:sana/features/adhkar/data/repositories/custom_azkar_repository_impl.dart';
+import 'package:sana/features/adhkar/data/repositories/favorites_repository_impl.dart';
 import 'package:sana/features/adhkar/data/repositories/reminders_repository_impl.dart';
 import 'package:sana/features/adhkar/data/repositories/tasbeeh_repository_impl.dart';
 import 'package:sana/features/adhkar/data/services/just_audio_adhkar_player_impl.dart';
@@ -18,6 +19,7 @@ import 'package:sana/features/adhkar/data/services/volume_buttons_channel_servic
 import 'package:sana/features/adhkar/domain/repositories/adhkar_repository.dart';
 import 'package:sana/features/adhkar/domain/repositories/adhkar_settings_repository.dart';
 import 'package:sana/features/adhkar/domain/repositories/custom_azkar_repository.dart';
+import 'package:sana/features/adhkar/domain/repositories/favorites_repository.dart';
 import 'package:sana/features/adhkar/domain/repositories/reminders_repository.dart';
 import 'package:sana/features/adhkar/domain/repositories/tasbeeh_repository.dart';
 import 'package:sana/features/adhkar/domain/services/adhkar_audio_player.dart';
@@ -61,8 +63,18 @@ void setupAdhkarDependencies(GetIt getIt) {
         logger: getIt<AppLogger>(),
       ),
     )
+    ..registerLazySingleton<FavoritesRepository>(
+      () => FavoritesRepositoryImpl(
+        getIt<LocalStorage>(),
+        logger: getIt<AppLogger>(),
+      ),
+    )
     ..registerFactory<CategoriesCubit>(
-      () => CategoriesCubit(getIt<AdhkarRepository>()),
+      () => CategoriesCubit(
+        getIt<AdhkarRepository>(),
+        getIt<FavoritesRepository>(),
+        getIt<CustomAzkarRepository>(),
+      ),
     )
     ..registerFactory<ReadingSettingsCubit>(
       () => ReadingSettingsCubit(getIt<AdhkarSettingsRepository>()),

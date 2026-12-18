@@ -166,6 +166,24 @@ abstract class AppLocalizations {
   /// **'إضافة ذكر'**
   String get adhkarAddCategory;
 
+  /// No description provided for @adhkarFavoritePin.
+  ///
+  /// In ar, this message translates to:
+  /// **'تثبيت في الرئيسية'**
+  String get adhkarFavoritePin;
+
+  /// No description provided for @adhkarFavoriteUnpin.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء التثبيت'**
+  String get adhkarFavoriteUnpin;
+
+  /// No description provided for @adhkarFavoritePinned.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثبّت في المفضلة'**
+  String get adhkarFavoritePinned;
+
   /// No description provided for @adhkarCounterHint.
   ///
   /// In ar, this message translates to:

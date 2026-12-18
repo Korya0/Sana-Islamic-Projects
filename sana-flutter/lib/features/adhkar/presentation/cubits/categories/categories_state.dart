@@ -14,11 +14,16 @@ final class CategoriesLoading extends CategoriesState {
 }
 
 final class CategoriesLoaded extends CategoriesState {
-  const CategoriesLoaded(this.categories);
+  const CategoriesLoaded(this.categories, {this.favoriteKeys = const []});
 
   /// Bundled categories in display order (built-ins first in P1;
   /// custom ordering lands with the custom-azkar phase).
   final List<AzkarCategory> categories;
+
+  /// Keys pinned to the favorites section, in pin order.
+  final List<String> favoriteKeys;
+
+  bool isFavorite(String key) => favoriteKeys.contains(key);
 }
 
 final class CategoriesFailed extends CategoriesState {

@@ -18,13 +18,21 @@ import 'package:sana/features/adhkar/presentation/utils/adhkar_category_icon.dar
 class AdhkarHomeGridCell extends StatelessWidget {
   const AdhkarHomeGridCell({
     required this.onTap,
+    this.onLongPress,
     this.category,
+    this.isFavorite = false,
     this.hasEndDivider = false,
     super.key,
   });
 
   final AzkarCategory? category;
   final VoidCallback onTap;
+
+  /// Opens the category actions (spec Part 1 line 26); null on the add cell.
+  final VoidCallback? onLongPress;
+
+  /// Pinned to the favorites section: draws the small bookmark marker.
+  final bool isFavorite;
 
   /// Draws the column separator inset from the row separators, so the
   /// dividers never meet at a cross.
@@ -38,6 +46,7 @@ class AdhkarHomeGridCell extends StatelessWidget {
         Positioned.fill(
           child: AppPressable(
             onPressed: onTap,
+            onLongPress: onLongPress,
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.s4,
@@ -72,6 +81,19 @@ class AdhkarHomeGridCell extends StatelessWidget {
             ),
           ),
         ),
+        if (isFavorite && category != null)
+          PositionedDirectional(
+            top: AppSpacing.s4,
+            end: AppSpacing.s4,
+            child: Semantics(
+              label: context.l10n.adhkarFavoritePinned,
+              child: Icon(
+                AppIcons.bookmark,
+                size: AppSpacing.icon16,
+                color: context.colors.iconBrand,
+              ),
+            ),
+          ),
         if (hasEndDivider)
           PositionedDirectional(
             top: AppSpacing.s8,

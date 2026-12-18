@@ -15,21 +15,24 @@ import 'package:sana/core/widgets/states/app_state_content.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
 import 'package:sana/features/adhkar/presentation/cubits/categories/categories_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/categories/categories_state.dart';
+import 'package:sana/features/adhkar/presentation/utils/adhkar_favorites_order.dart';
 import 'package:sana/features/adhkar/presentation/widgets/adhkar_home_section/adhkar_home_grid.dart';
 
 /// Adhkar section for the main home (spec Part 1): section header with
 /// the options action above the categories card. Loading starts above
-/// this widget (`CategoriesCubit..load()` in the route builder); taps
-/// are reported through callbacks for the router to wire.
+/// this widget (`CategoriesCubit..load()` in the route builder); taps and
+/// long-presses are reported through callbacks for the router to wire.
 class AdhkarHomeSection extends StatelessWidget {
   const AdhkarHomeSection({
     required this.onCategoryTap,
+    required this.onCategoryLongPress,
     required this.onAddCategoryTap,
     required this.onOptionsPressed,
     super.key,
   });
 
   final ValueChanged<AzkarCategory> onCategoryTap;
+  final ValueChanged<AzkarCategory> onCategoryLongPress;
   final VoidCallback onAddCategoryTap;
   final VoidCallback onOptionsPressed;
 
@@ -40,7 +43,8 @@ class AdhkarHomeSection extends StatelessWidget {
           previous.runtimeType != current.runtimeType ||
           (previous is CategoriesLoaded &&
               current is CategoriesLoaded &&
-              !listEquals(previous.categories, current.categories)),
+              (!listEquals(previous.categories, current.categories) ||
+                  !listEquals(previous.favoriteKeys, current.favoriteKeys))),
       builder: (context, state) => switch (state) {
         CategoriesInitial() || CategoriesLoading() => _CategoriesContent(
           categories: const [],
@@ -65,7 +69,7 @@ class AdhkarHomeSection extends StatelessWidget {
             ),
           ],
         ),
-        CategoriesLoaded(:final categories) =>
+        CategoriesLoaded(:final categories, :final favoriteKeys) =>
           categories.isEmpty
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -83,7 +87,9 @@ class AdhkarHomeSection extends StatelessWidget {
                 )
               : _CategoriesContent(
                   categories: categories,
+                  favoriteKeys: favoriteKeys,
                   onCategoryTap: onCategoryTap,
+                  onCategoryLongPress: onCategoryLongPress,
                   onAddCategoryTap: onAddCategoryTap,
                   onOptionsPressed: onOptionsPressed,
                 ),
@@ -127,17 +133,22 @@ class _CategoriesContent extends StatelessWidget {
     required this.onCategoryTap,
     required this.onAddCategoryTap,
     required this.onOptionsPressed,
+    this.onCategoryLongPress,
+    this.favoriteKeys = const [],
     this.isSkeleton = false,
   });
 
   final List<AzkarCategory> categories;
   final ValueChanged<AzkarCategory> onCategoryTap;
+  final ValueChanged<AzkarCategory>? onCategoryLongPress;
   final VoidCallback onAddCategoryTap;
   final VoidCallback onOptionsPressed;
+  final List<String> favoriteKeys;
   final bool isSkeleton;
 
   @override
   Widget build(BuildContext context) {
+    final pinned = favoriteKeys.toSet();
     final card = AppCard(
       // The grid draws its own separators; the card adds its frame
       // padding around it, outside the scroll area so the top and
@@ -149,8 +160,10 @@ class _CategoriesContent extends StatelessWidget {
         AppSpacing.s8,
       ),
       child: AdhkarHomeGrid(
-        categories: categories,
+        categories: orderCategoriesByFavorites(categories, pinned),
+        favoriteKeys: pinned,
         onCategoryTap: onCategoryTap,
+        onCategoryLongPress: onCategoryLongPress,
         onAddCategoryTap: onAddCategoryTap,
         isSkeleton: isSkeleton,
       ),

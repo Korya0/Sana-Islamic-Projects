@@ -16,6 +16,8 @@ class AdhkarHomeGrid extends StatelessWidget {
     required this.categories,
     required this.onCategoryTap,
     required this.onAddCategoryTap,
+    this.onCategoryLongPress,
+    this.favoriteKeys = const {},
     this.isSkeleton = false,
     super.key,
   });
@@ -23,6 +25,13 @@ class AdhkarHomeGrid extends StatelessWidget {
   final List<AzkarCategory> categories;
   final ValueChanged<AzkarCategory> onCategoryTap;
   final VoidCallback onAddCategoryTap;
+
+  /// Opens the category actions; null while loading.
+  final ValueChanged<AzkarCategory>? onCategoryLongPress;
+
+  /// Keys pinned to the favorites section, drawn with the bookmark marker.
+  final Set<String> favoriteKeys;
+
   final bool isSkeleton;
 
   @override
@@ -42,14 +51,20 @@ class AdhkarHomeGrid extends StatelessWidget {
         AppSpacing.s4 +
         MediaQuery.textScalerOf(context).scale(AppSpacing.f12) *
             AppConstants.lh13;
+    final longPress = onCategoryLongPress;
     final cells = <Widget>[
       for (var index = 0; index < shownCategories.length; index++)
         AdhkarHomeGridCell(
           category: shownCategories[index],
+          isFavorite:
+              !isSkeleton && favoriteKeys.contains(shownCategories[index].key),
           hasEndDivider:
               index % AppConstants.adhkarGridColumns !=
               AppConstants.adhkarGridColumns - 1,
           onTap: () => onCategoryTap(shownCategories[index]),
+          onLongPress: longPress == null
+              ? null
+              : () => longPress(shownCategories[index]),
         ),
       AdhkarHomeGridCell(
         hasEndDivider:

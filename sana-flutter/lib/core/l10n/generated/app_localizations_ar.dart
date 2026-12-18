@@ -46,6 +46,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhkarAddCategory => 'إضافة ذكر';
 
   @override
+  String get adhkarFavoritePin => 'تثبيت في الرئيسية';
+
+  @override
+  String get adhkarFavoriteUnpin => 'إلغاء التثبيت';
+
+  @override
+  String get adhkarFavoritePinned => 'مثبّت في المفضلة';
+
+  @override
   String get adhkarCounterHint => 'اضغط للعدّ';
 
   @override

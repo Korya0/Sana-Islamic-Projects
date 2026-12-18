@@ -25,7 +25,6 @@ Let users browse and read azkar with a simple counter, create and manage their o
 - [ ] A dedicated screen lists saved custom or modified azkar categories, shows an empty state when there are none, and provides add/edit entry points.
 - [ ] Long-pressing a category opens its actions (edit, restore original built-in content when applicable, delete when applicable), with icons beside the restore and delete actions.
 - [ ] The user can pin a built-in or custom category to a favorites section at the start of the home grid and unpin it later; unpinned categories keep their stable order.
-- [ ] The combined morning/evening category shows a morning badge during the morning window and an evening badge during the evening window; the badge never reorders categories.
 
 ### Reading screen
 
@@ -101,17 +100,17 @@ Let users browse and read azkar with a simple counter, create and manage their o
 
 > Part 4 approved by the developer on 2026-12-16 with amendments (Gate 1, partial): any category is reminder-eligible (max five categories), and battery-optimization guidance appears in the same notification-permission state, not as a later step.
 
-- [ ] The user can add a reminder to any azkar category, custom or built-in (the combined morning/evening type carries two separate schedules — one morning time and one evening time); no category is excluded from reminders.
-- [ ] The user can set the reminder time and choose which days it repeats (Saturday to Friday; all seven selected repeats every day), and can edit or remove an existing reminder.
-- [ ] At most five categories in total can have reminders, chosen freely by the user, whether custom or built-in; each category has at most one reminder schedule, except the combined morning/evening category, which holds two separate schedules (one morning, one evening) while counting once toward the five.
-- [ ] An existing reminder can be removed from the permission or denied sheet even while notification permission is denied.
-- [ ] Deleting an azkar category cancels all reminders attached to it; restoring a built-in category keeps its reminder because the category still exists after the restore.
-- [ ] Saving a reminder stores it before scheduling its notification; a scheduling failure leaves no reminder without a schedule and no orphan notification (the previous reminder is restored, or the new one is dropped and cancelled).
-- [ ] Deleting a reminder removes its record before cancelling its notification, and a failed delete leaves the notification schedule untouched.
-- [ ] The reminder form sheet has one row with three sections (centered unboxed clock icon; start-aligned column with the time label and selected time; the time picker action), weekday chips in four-plus-three rows ordered Saturday-first, all weekdays selected by default for a new reminder (editing preserves the saved selection), and Save in the sheet header enabled only when the schedule is valid and changed from the loaded values.
-- [ ] Permission, denied, and error content appears directly on the reminder sheet beneath its header, without an extra card, and the sheet keeps its title and close/back header visible in those states.
-- [ ] The app asks for notification and exact-alarm permissions through one shared permission flow; battery-optimization guidance (when the app is not exempt) and exact-alarm guidance (when exact alarms are unavailable on Android) appear within the same notification-permission state/surface (for example, in the reminder sheet alongside the permission state), not as a separate later step, each action requests the permission and rechecks, and a failure while checking or requesting those permissions is shown to the user instead of being ignored.
-- [ ] Reminder scheduling and presentation follow the app-wide shared notification rules (to be specified for this app — see Open Questions); azkar does not define its own permission, scheduling, or presentation rules, and the five-category azkar budget stays in this spec.
+- [x] The user can add a reminder to any azkar category, custom or built-in (the combined morning/evening type carries two separate schedules — one morning time and one evening time); no category is excluded from reminders.
+- [x] The user can set the reminder time and choose which days it repeats (Saturday to Friday; all seven selected repeats every day), and can edit or remove an existing reminder.
+- [x] At most five categories in total can have reminders, chosen freely by the user, whether custom or built-in; each category has at most one reminder schedule, except the combined morning/evening category, which holds two separate schedules (one morning, one evening) while counting once toward the five.
+- [x] An existing reminder can be removed from the permission or denied sheet even while notification permission is denied.
+- [x] Deleting an azkar category cancels all reminders attached to it; restoring a built-in category keeps its reminder because the category still exists after the restore.
+- [x] Saving a reminder stores it before scheduling its notification; a scheduling failure leaves no reminder without a schedule and no orphan notification (the previous reminder is restored, or the new one is dropped and cancelled).
+- [x] Deleting a reminder removes its record before cancelling its notification, and a failed delete leaves the notification schedule untouched.
+- [x] The reminder form sheet has one row with three sections (centered unboxed clock icon; start-aligned column with the time label and selected time; the time picker action), weekday chips in four-plus-three rows ordered Saturday-first, all weekdays selected by default for a new reminder (editing preserves the saved selection), and Save in the sheet header enabled only when the schedule is valid and changed from the loaded values.
+- [x] Permission, denied, and error content appears directly on the reminder sheet beneath its header, without an extra card, and the sheet keeps its title and close/back header visible in those states.
+- [x] The app asks for notification and exact-alarm permissions through one shared permission flow; battery-optimization guidance (when the app is not exempt) and exact-alarm guidance (when exact alarms are unavailable on Android) appear within the same notification-permission state/surface (for example, in the reminder sheet alongside the permission state), not as a separate later step, each action requests the permission and rechecks, and a failure while checking or requesting those permissions is shown to the user instead of being ignored.
+- [x] Reminder scheduling and presentation follow the app-wide shared notification rules (to be specified for this app — see Open Questions); azkar does not define its own permission, scheduling, or presentation rules, and the five-category azkar budget stays in this spec.
 
 ---
 

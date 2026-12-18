@@ -13,10 +13,13 @@ import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_notification.dart';
+import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
 import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
+import 'package:sana/features/adhkar/domain/repositories/custom_azkar_repository.dart';
 import 'package:sana/features/adhkar/presentation/cubits/categories/categories_cubit.dart';
+import 'package:sana/features/adhkar/presentation/cubits/categories/categories_state.dart';
 import 'package:sana/features/adhkar/presentation/cubits/editor/category_editor_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/editor/category_editor_state.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_cubit.dart';
@@ -32,6 +35,7 @@ import 'package:sana/features/adhkar/presentation/views/adhkar_reader_view.dart'
 import 'package:sana/features/adhkar/presentation/views/category_editor_view.dart';
 import 'package:sana/features/adhkar/presentation/views/tasbeeh_view.dart';
 import 'package:sana/features/adhkar/presentation/views/zikr_form_view.dart';
+import 'package:sana/features/adhkar/presentation/widgets/adhkar_home_section/adhkar_category_actions_sheet.dart';
 import 'package:sana/features/adhkar/presentation/widgets/adhkar_home_section/adhkar_home_section.dart';
 import 'package:sana/features/adhkar/presentation/widgets/settings/adhkar_settings_sheet.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_form_sheet.dart';
@@ -83,7 +87,11 @@ List<RouteBase> adhkarRouteList() => [
               inner.read<ReaderCubit>(),
               categoryKey,
             ),
-            onReminderPressed: () => _openReminder(inner, categoryKey),
+            onReminderPressed: () => _openReminder(
+              inner,
+              categoryKey,
+              _readerCategoryTitle(inner, categoryKey),
+            ),
             onCategoryDeleted: () => _deleteCategoryReminders(categoryKey),
           ),
         ),
@@ -173,11 +181,11 @@ Future<void> listenToAdhkarNotificationTaps(GoRouter router) async {
 
 /// Opens the reminder sheet for [categoryKey] (spec Part 4). While a
 /// platform permission is missing, a guidance-only sheet comes first.
-Future<void> _openReminder(BuildContext context, String categoryKey) async {
-  final readerState = context.read<ReaderCubit>().state;
-  final categoryTitle = readerState is ReaderLoaded
-      ? readerState.categoryTitle
-      : categoryKey;
+Future<void> _openReminder(
+  BuildContext context,
+  String categoryKey,
+  String categoryTitle,
+) async {
   final cubit = getIt<ReminderCubit>();
   try {
     await cubit.load(categoryKey);
@@ -196,6 +204,13 @@ Future<void> _openReminder(BuildContext context, String categoryKey) async {
   } finally {
     await cubit.close();
   }
+}
+
+/// The reader's category title for the reminder sheet; the key stands in
+/// while the reader has not loaded.
+String _readerCategoryTitle(BuildContext context, String categoryKey) {
+  final state = context.read<ReaderCubit>().state;
+  return state is ReaderLoaded ? state.categoryTitle : categoryKey;
 }
 
 /// Deletes a category's reminders after it was removed (spec line 108);
@@ -293,9 +308,121 @@ Future<void> _addPresetAndOpen(
 /// shows the latest saved categories (spec Part 5).
 Widget buildAdhkarHomeSection(BuildContext context) => AdhkarHomeSection(
   onCategoryTap: (category) => unawaited(_openReader(context, category.key)),
+  onCategoryLongPress: (category) =>
+      unawaited(_showCategoryActions(context, category)),
   onAddCategoryTap: () => unawaited(_openCategoryCreator(context)),
   onOptionsPressed: () => unawaited(_showReadingSettings(context)),
 );
+
+/// Category actions for a home card (spec Part 1 lines 26-27): the same
+/// set as the reader menu, performed from the home grid.
+Future<void> _showCategoryActions(
+  BuildContext context,
+  AzkarCategory category,
+) async {
+  final cubit = context.read<CategoriesCubit>();
+  final state = cubit.state;
+  if (state is! CategoriesLoaded) return;
+  final custom = await getIt<CustomAzkarRepository>().read();
+  if (!context.mounted) return;
+  final action = await AdhkarCategoryActionsSheet.show(
+    context,
+    categoryTitle: category.title,
+    isFavorite: state.isFavorite(category.key),
+    isCustom: custom.customCategories.any(
+      (entry) => entry.category.key == category.key,
+    ),
+    isBuiltInModified: custom.builtInEditFor(category.key) != null,
+  );
+  if (action == null || !context.mounted) return;
+  switch (action) {
+    case AdhkarCategoryAction.pin:
+    case AdhkarCategoryAction.unpin:
+      await _toggleFavorite(context, cubit, category.key);
+    case AdhkarCategoryAction.reminder:
+      await _openReminder(context, category.key, category.title);
+    case AdhkarCategoryAction.edit:
+      await context.push(AdhkarRoutes.editor(category.key));
+      if (context.mounted) await cubit.load();
+    case AdhkarCategoryAction.delete:
+      await _deleteCategory(context, cubit, category);
+    case AdhkarCategoryAction.restore:
+      await _restoreCategory(context, cubit, category);
+  }
+}
+
+Future<void> _toggleFavorite(
+  BuildContext context,
+  CategoriesCubit cubit,
+  String categoryKey,
+) async {
+  final result = await cubit.toggleFavorite(categoryKey);
+  if (result is FailureResult<void> && context.mounted) {
+    _showActionError(context, result.failure.message(context.l10n));
+  }
+}
+
+Future<void> _deleteCategory(
+  BuildContext context,
+  CategoriesCubit cubit,
+  AzkarCategory category,
+) async {
+  final confirmed = await _confirmCategoryAction(
+    context,
+    title: context.l10n.categoryDeleteTitle,
+    message: context.l10n.categoryDeleteMessage,
+    confirmLabel: context.l10n.delete,
+  );
+  if (!confirmed || !context.mounted) return;
+  final result = await cubit.deleteCustomCategory(category.key);
+  if (!context.mounted) return;
+  if (result is FailureResult<void>) {
+    _showActionError(context, result.failure.message(context.l10n));
+    return;
+  }
+  await _deleteCategoryReminders(category.key);
+}
+
+Future<void> _restoreCategory(
+  BuildContext context,
+  CategoriesCubit cubit,
+  AzkarCategory category,
+) async {
+  final confirmed = await _confirmCategoryAction(
+    context,
+    title: context.l10n.categoryRestoreTitle,
+    message: context.l10n.categoryRestoreMessage,
+    confirmLabel: context.l10n.restoreAction,
+  );
+  if (!confirmed || !context.mounted) return;
+  final result = await cubit.restoreBuiltInCategory(category.key);
+  if (result is FailureResult<void> && context.mounted) {
+    _showActionError(context, result.failure.message(context.l10n));
+  }
+}
+
+Future<bool> _confirmCategoryAction(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required String confirmLabel,
+}) async {
+  final result = await AppDialog.show(
+    context,
+    title: title,
+    content: Text(message, style: AppTextStyles.font14W500Secondary(context)),
+    outlineLabel: context.l10n.cancel,
+    onOutlinePressed: () => Navigator.pop(context, false),
+    primaryLabel: confirmLabel,
+    onPrimaryPressed: () => Navigator.pop(context, true),
+    closeTooltip: context.l10n.cancel,
+  );
+  return result ?? false;
+}
+
+void _showActionError(BuildContext context, String message) {
+  AppToast.show(context, message, type: AppToastType.error);
+}
 
 Future<void> _openReader(BuildContext context, String categoryKey) async {
   await context.push(AdhkarRoutes.reader(categoryKey));

@@ -1,6 +1,6 @@
 # Status: Adhkar
 
-> **Updated:** 2026-12-16
+> **Updated:** 2026-12-18
 > **Branch:** feature/azkar
 
 ## Phases
@@ -612,13 +612,17 @@
   Ready to merge: Yes. Analyze clean, 380/380.
 
 ## In progress
-- P3 is code-complete and independently reviewed (Ready to merge).
-  Awaiting the developer: mark the covered Part 3 spec boxes, and decide
-  on committing the C7 fix set (uncommitted on top of `d9a0251`).
+- P5 (favorites pinning) is code-complete on 2026-12-18: local favorites store,
+  pinned-first home grid with a bookmark marker, long-press pin/unpin sheet, and
+  orphan pruning. Format/analyze clean, 449/449 tests. Awaiting the developer's
+  device checkpoint (C10), the spec box for Part 1 line 27, and a commit decision.
+  The diff is uncommitted. The morning/evening time badge (line 28) was cancelled
+  by the developer on 2026-12-18.
 
 ## Next
-- P3 close-out (developer marks the spec boxes), then P4 (reminders) is
-  the next phase once it is planned. P1/P2 remain closed and committed.
+- Developer: run the P5 checkpoint, mark the Part 1 line 27 spec box, and decide
+  whether to delete the cancelled line 28 from `spec.md` or move it to the backlog.
+- Then commit P5 and run the independent review; P6 (help dialog) is the last phase.
 
 ## Open questions
 - G-01…G-06 in `discovery.md` (slug, Out list, verifier name, phase order, Goal wording).

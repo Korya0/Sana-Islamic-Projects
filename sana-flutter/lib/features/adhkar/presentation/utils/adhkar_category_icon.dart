@@ -12,5 +12,5 @@ IconData adhkarCategoryIcon(String key) => switch (key) {
   AdhkarCategorySlugs.mosque => AppIcons.mosque,
   AdhkarCategorySlugs.clothes => AppIcons.clothes,
   AdhkarCategorySlugs.prayerSupplications => AppIcons.openingSupplication,
-  _ => AppIcons.bookmark,
+  _ => AppIcons.customCategory,
 };

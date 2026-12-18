@@ -7,10 +7,14 @@ import 'package:sana/core/services/storage/local_storage.dart';
 
 import 'helpers/fake_adhkar_repository.dart';
 import 'helpers/fake_adhkar_settings_repository.dart';
+import 'helpers/fake_custom_azkar_repository.dart';
+import 'helpers/fake_favorites_repository.dart';
 import 'helpers/fake_tasbeeh_repository.dart';
 
 import 'package:sana/features/adhkar/domain/repositories/adhkar_repository.dart';
 import 'package:sana/features/adhkar/domain/repositories/adhkar_settings_repository.dart';
+import 'package:sana/features/adhkar/domain/repositories/custom_azkar_repository.dart';
+import 'package:sana/features/adhkar/domain/repositories/favorites_repository.dart';
 import 'package:sana/features/adhkar/domain/repositories/tasbeeh_repository.dart';
 import 'package:sana/features/adhkar/presentation/cubits/categories/categories_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/settings/reading_settings_cubit.dart';
@@ -29,8 +33,18 @@ void main() {
           FakeAdhkarSettingsRepository.new,
         )
         ..registerLazySingleton<TasbeehRepository>(FakeTasbeehRepository.new)
+        ..registerLazySingleton<FavoritesRepository>(
+          FakeFavoritesRepository.new,
+        )
+        ..registerLazySingleton<CustomAzkarRepository>(
+          FakeCustomAzkarRepository.new,
+        )
         ..registerFactory<CategoriesCubit>(
-          () => CategoriesCubit(getIt<AdhkarRepository>()),
+          () => CategoriesCubit(
+            getIt<AdhkarRepository>(),
+            getIt<FavoritesRepository>(),
+            getIt<CustomAzkarRepository>(),
+          ),
         )
         ..registerFactory<ReadingSettingsCubit>(
           () => ReadingSettingsCubit(getIt<AdhkarSettingsRepository>()),

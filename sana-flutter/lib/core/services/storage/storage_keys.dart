@@ -6,4 +6,5 @@ abstract final class StorageKeys {
   static const String tasbeehSaved = 'tasbeeh_saved';
   static const String adhkarCustomAzkar = 'adhkar_custom_azkar';
   static const String adhkarReminders = 'adhkar_reminders';
+  static const String adhkarFavoriteCategories = 'adhkar_favorite_categories';
 }

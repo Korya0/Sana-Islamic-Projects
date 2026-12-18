@@ -11,11 +11,15 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/app_skeleton.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
+import 'package:sana/features/adhkar/domain/entities/favorite_categories_data.dart';
 import 'package:sana/features/adhkar/domain/repositories/adhkar_repository.dart';
 import 'package:sana/features/adhkar/presentation/cubits/categories/categories_cubit.dart';
+import 'package:sana/features/adhkar/presentation/widgets/adhkar_home_section/adhkar_home_grid_cell.dart';
 import 'package:sana/features/adhkar/presentation/widgets/adhkar_home_section/adhkar_home_section.dart';
 
 import '../../../../../helpers/pump_app.dart';
+import '../../../../../helpers/fake_custom_azkar_repository.dart';
+import '../../../../../helpers/fake_favorites_repository.dart';
 
 const _sleep = AzkarCategory(
   key: 'sleep',
@@ -52,13 +56,17 @@ final class _StubRepository implements AdhkarRepository {
 
 void main() {
   late _StubRepository repository;
+  late FakeFavoritesRepository favorites;
   late List<AzkarCategory> tapped;
+  late List<AzkarCategory> longPressed;
   late int optionsCalls;
   late int addCalls;
 
   setUp(() {
     repository = _StubRepository();
+    favorites = FakeFavoritesRepository();
     tapped = [];
+    longPressed = [];
     optionsCalls = 0;
     addCalls = 0;
   });
@@ -67,9 +75,12 @@ void main() {
     return pumpApp(
       tester,
       BlocProvider<CategoriesCubit>(
-        create: (_) => CategoriesCubit(repository)..load(),
+        create: (_) =>
+            CategoriesCubit(repository, favorites, FakeCustomAzkarRepository())
+              ..load(),
         child: AdhkarHomeSection(
           onCategoryTap: tapped.add,
+          onCategoryLongPress: longPressed.add,
           onAddCategoryTap: () => addCalls++,
           onOptionsPressed: () => optionsCalls++,
         ),
@@ -171,5 +182,52 @@ void main() {
     expect(find.text('لا توجد فئات أذكار متاحة حاليًا'), findsOneWidget);
     // The empty state offers creating the first category.
     expect(find.text('إضافة ذكر'), findsOneWidget);
+  });
+
+  testWidgets('pinned categories render first and keep their stable order', (
+    tester,
+  ) async {
+    favorites.stored = const FavoriteCategoriesData(keys: ['mosque']);
+
+    await pumpSection(tester);
+
+    final keys = tester
+        .widgetList<AdhkarHomeGridCell>(find.byType(AdhkarHomeGridCell))
+        .map((cell) => cell.category?.key ?? 'add')
+        .toList();
+    expect(keys, ['mosque', 'sleep', 'add']);
+  });
+
+  testWidgets('the bookmark marker appears only on pinned cells', (
+    tester,
+  ) async {
+    favorites.stored = const FavoriteCategoriesData(keys: ['sleep']);
+
+    await pumpSection(tester);
+
+    expect(find.byIcon(AppIcons.bookmark), findsOneWidget);
+    final pinnedCell = tester.widget<AdhkarHomeGridCell>(
+      find.ancestor(
+        of: find.text('النوم'),
+        matching: find.byType(AdhkarHomeGridCell),
+      ),
+    );
+    expect(pinnedCell.isFavorite, isTrue);
+  });
+
+  testWidgets('long-press reports the category and the add cell has none', (
+    tester,
+  ) async {
+    await pumpSection(tester);
+
+    await tester.longPress(find.text('المسجد'));
+    await tester.pump();
+
+    expect(longPressed.map((category) => category.key), ['mosque']);
+
+    await tester.longPress(find.text('إضافة ذكر'));
+    await tester.pump();
+
+    expect(longPressed.map((category) => category.key), ['mosque']);
   });
 }
