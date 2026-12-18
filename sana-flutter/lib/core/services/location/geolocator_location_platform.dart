@@ -23,7 +23,7 @@ class GeolocatorLocationPlatform implements LocationPlatform {
     this.requestPermissionFn,
     this.getCurrentPositionFn,
     this.getPositionStream,
-    this.isLocationServiceEnabled,
+    this.isLocationServiceEnabledCheck,
     this.openAppSettingsFn,
     this.openLocationSettingsFn,
   });
@@ -32,7 +32,7 @@ class GeolocatorLocationPlatform implements LocationPlatform {
   final LocationPermissionCheck? requestPermissionFn;
   final CurrentPositionFetch? getCurrentPositionFn;
   final PositionStreamFetch? getPositionStream;
-  final LocationServiceEnabledCheck? isLocationServiceEnabled;
+  final LocationServiceEnabledCheck? isLocationServiceEnabledCheck;
   final OpenSettingsAction? openAppSettingsFn;
   final OpenSettingsAction? openLocationSettingsFn;
 
@@ -45,10 +45,12 @@ class GeolocatorLocationPlatform implements LocationPlatform {
       _mapStatus(await (requestPermissionFn ?? Geolocator.requestPermission)());
 
   @override
+  Future<bool> isLocationServiceEnabled() =>
+      (isLocationServiceEnabledCheck ?? Geolocator.isLocationServiceEnabled)();
+
+  @override
   Future<LocationFix> getCurrentPosition() async {
-    final isEnabled =
-        await (isLocationServiceEnabled ??
-            Geolocator.isLocationServiceEnabled)();
+    final isEnabled = await isLocationServiceEnabled();
     if (!isEnabled) {
       throw const LocationFailure();
     }

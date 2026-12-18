@@ -1,5 +1,74 @@
 # Qibla
 
-> **Status:** In development
+> **Last reviewed:** 2026-12-18
+> **Status:** Stable
 
-Qibla compass feature for Sana (`sana-flutter`). See [spec.md](spec.md) for the approved requirements and [discovery.md](discovery.md) for the requirements discovery log.
+## Purpose & Scope
+- **Goal:** find the Qibla direction accurately from the user's coordinates with the device compass, live Arabic guidance, and an offline-first flow (bearing is computed locally, no network call).
+- **Out of scope:** distance to Kaaba, the interactive help dialog (removed by the developer), and a manual city picker or cached last-known location fallback (deferred in `docs/backlog.md`).
+
+## Sources of Truth
+- `lib/features/qibla/presentation/cubits/qibla/qibla_cubit.dart` (state machine, lifecycle resume, permission/location re-checks)
+- `lib/features/qibla/data/data_sources/compass_local_data_source_impl.dart` (tilt-compensated heading, smoothing, accuracy)
+- `lib/features/qibla/domain/utils/qibla_calculator.dart` (spherical bearing)
+- `lib/core/services/location/location_service.dart` (shared permission + location contract)
+- `lib/core/router/features/qibla_router.dart` (route and home-section wiring)
+
+## Glossary
+| Term | Meaning |
+|---|---|
+| Qibla | The direction from the user's coordinates to the Kaaba, in degrees clockwise from true north. |
+| Heading | The phone's top direction from the magnetometer (and accelerometer for tilt compensation). |
+| Tilt | The angle between the phone and the flat plane; above `25°` the user is asked to lay it flat. |
+| Low accuracy | The magnetic field strength is outside the usable range (interference), so guidance warns instead of trusting the heading. |
+| Facing | Flat, accurate, and within the `±3°` tolerance of the Qibla direction. |
+
+## Architecture & Flow
+```mermaid
+flowchart TD
+  Home[Home route] --> View[QiblaView]
+  View --> Cubit[QiblaCubit]
+  Cubit --> Repo[QiblaRepository]
+  Repo --> Compass[CompassLocalDataSource / sensors_plus]
+  Repo --> Location[LocationLocalDataSource]
+  Location --> Service[LocationService]
+  Service --> Geo[geolocator + permission_handler]
+  Cubit -. observes .-> Lifecycle[WidgetsBinding lifecycle]
+```
+`QiblaView` renders one screen per state; the cubit owns permission, tracking, and resume behavior. The home never imports the feature: the app router composes the home section and wires the tap.
+
+## State & UI
+- States: `QiblaInitial`/`QiblaLoading` (skeleton), `QiblaPermission` (rationale + "Allow location"), `QiblaDenied` (steps + "Open settings"), `QiblaFailed` (location unavailable + "Open location settings"), `QiblaUnsupported`, and `QiblaCompass` (guidance card + dial).
+- The guidance card prioritizes: facing, low accuracy, not flat, waiting for a heading, then turn right/left with the remaining degrees.
+- Backgrounding cancels the sensor/location streams. On resume the cubit re-checks permission and the location service: a lost permission re-shows the custom permission screen, a turned-off location shows the location-unavailable screen, and otherwise the streams are reattached silently (no loading reset, no new location request).
+
+## Data & Storage
+None: the feature keeps everything in memory (no Hive keys, no cached location by design).
+
+## Edge Cases & Limitations
+- **Denied twice:** Android stops showing its dialog; the app lands on the denied guidance with the open-settings button and never bounces back to the rationale screen.
+- **Location turned off while backgrounded:** resume shows the location-unavailable state instead of a stale, working-looking compass.
+- **No magnetometer:** the unsupported state offers a back action (web debug included).
+- **System location dialog:** the one-shot position request on first tracking can surface Android's location-accuracy dialog; resume never re-requests position, so it does not reappear from backgrounding.
+
+## Decisions
+### D-001: Custom permission and denied screens instead of relying on system prompts
+- **Decision:** the app shows its own rationale/denied/location-unavailable states and only triggers the system prompt from the "Allow" action.
+- **Reason:** Android stops prompting after two denials, which would leave the user stuck.
+- **Rejected alternatives:** re-requesting blindly and showing the system dialog.
+- **Date:** 2026-12-18
+- **Status:** Active
+
+### D-002: Resume reattaches streams without recomputing the Qibla
+- **Decision:** on resume, keep the known Qibla entity and reattach the compass and location streams; only re-run full tracking when the screen was not showing the compass.
+- **Reason:** a fresh one-shot location request resets the UI to loading and can surface the system dialog.
+- **Rejected alternatives:** calling the full `startTracking` on every resume.
+- **Date:** 2026-12-18
+- **Status:** Active
+
+## Tech Debt / Incomplete
+- Screenshots (spec Part 4) are deferred: the developer closed the feature on 2026-12-18 and will capture the full state set later under `screenshots/qibla/` (same as Adhkar).
+- The size/text-scale sweep beyond the `2.0x` widget tests is covered by the deferred screenshot pass.
+
+## Screenshots
+Deferred (see Tech Debt).

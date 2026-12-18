@@ -437,9 +437,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get back => 'رجوع';
 
   @override
-  String get helpGuide => 'دليل المساعدة';
-
-  @override
   String get qiblaFacing => 'أنت تواجه القبلة';
 
   @override
@@ -478,18 +475,4 @@ class AppLocalizationsAr extends AppLocalizations {
   String qiblaDegreesLabel(int degrees) {
     return '$degrees°';
   }
-
-  @override
-  String get qiblaHelpTitle => 'إرشادات القبلة';
-
-  @override
-  String get qiblaHelpStepFlat => 'ضع الهاتف بشكل مستوٍ وموازٍ للأرض.';
-
-  @override
-  String get qiblaHelpStepRotate =>
-      'استدر ببطء مع الهاتف حتى تشير العلامة نحو الكعبة.';
-
-  @override
-  String get qiblaHelpStepFacing =>
-      'عندما تضيء العلامات تظهر رسالة «أنت تواجه القبلة».';
 }

@@ -40,6 +40,13 @@ abstract final class AppIcons {
   static const IconData listCheck = SolarIconsBold.listCheck;
   static const IconData drag = SolarIconsBold.reorder2;
 
+  // Qibla & Location
+  static const IconData compass = SolarIconsBold.compass;
+  static const IconData location = SolarIconsBold.mapPoint;
+  static const IconData locationOff = SolarIconsBold.mapPointRemove;
+  static const IconData gpsNotFixed = SolarIconsBold.gps;
+  static const IconData kaaba = FlutterIslamicIcons.solidKaaba;
+
   // Adhkar categories
   static const IconData morning = SolarIconsBold.sunrise;
   static const IconData evening = SolarIconsBold.sunset;

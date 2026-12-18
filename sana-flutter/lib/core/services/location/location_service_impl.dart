@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
+import 'package:sana/core/services/location/location_constants.dart';
 import 'package:sana/core/services/location/location_fix.dart';
 import 'package:sana/core/services/location/location_platform.dart';
 import 'package:sana/core/services/location/location_service.dart';
@@ -14,7 +15,6 @@ class LocationServiceImpl implements LocationService {
   final AppLogger logger;
   final LocationPlatform platform;
 
-  static const int _maxWatchReconnectAttempts = 3;
   static const List<Duration> _watchReconnectDelays = <Duration>[
     AppDurations.ms500,
     AppDurations.ms800,
@@ -50,6 +50,22 @@ class LocationServiceImpl implements LocationService {
         stackTrace: stackTrace,
       );
       return const FailureResult(LocationPermissionFailure());
+    }
+  }
+
+  @override
+  Future<Result<bool>> isLocationServiceEnabled() async {
+    try {
+      return Success(await platform.isLocationServiceEnabled());
+    } on Failure catch (failure) {
+      return FailureResult(failure);
+    } on Object catch (error, stackTrace) {
+      logger.error(
+        'LocationService: isLocationServiceEnabled failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const FailureResult(LocationFailure());
     }
   }
 
@@ -96,7 +112,8 @@ class LocationServiceImpl implements LocationService {
         }
         return;
       } on Failure {
-        if (!converted || reconnects >= _maxWatchReconnectAttempts) {
+        if (!converted ||
+            reconnects >= LocationConstants.maxWatchReconnectAttempts) {
           rethrow;
         }
         await Future<void>.delayed(_watchReconnectDelays[reconnects]);
@@ -107,7 +124,7 @@ class LocationServiceImpl implements LocationService {
           error: error,
           stackTrace: stackTrace,
         );
-        if (reconnects >= _maxWatchReconnectAttempts) {
+        if (reconnects >= LocationConstants.maxWatchReconnectAttempts) {
           throw const LocationFailure();
         }
         await Future<void>.delayed(_watchReconnectDelays[reconnects]);

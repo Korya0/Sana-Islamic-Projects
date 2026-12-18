@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:sana/core/di/service_locator.dart';
 import 'package:sana/core/router/features/adhkar_router.dart';
+import 'package:sana/core/router/features/qibla_router.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
@@ -49,6 +50,8 @@ GoRouter createAppRouter() {
                   buildTasbeehHomeSection(context),
                   const AppGap(AppSpacing.s16),
                   Expanded(child: buildAdhkarHomeSection(context)),
+                  const AppGap(AppSpacing.s12),
+                  buildQiblaHomeSection(context),
                 ],
               ),
             ),
@@ -56,6 +59,7 @@ GoRouter createAppRouter() {
         ),
       ),
       ...adhkarRouteList(),
+      ...qiblaRouteList(),
     ],
     errorBuilder: (context, state) => Scaffold(
       body: AppStateContent(

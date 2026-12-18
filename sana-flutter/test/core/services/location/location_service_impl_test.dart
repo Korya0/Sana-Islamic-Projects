@@ -16,6 +16,8 @@ class _FakeLocationPlatform implements LocationPlatform {
   Object? positionError;
   bool openAppSettingsResult = true;
   bool openLocationSettingsResult = true;
+  bool locationServiceEnabled = true;
+  Object? locationServiceEnabledError;
   Stream<LocationFix> Function()? watchFactory;
 
   @override
@@ -23,6 +25,12 @@ class _FakeLocationPlatform implements LocationPlatform {
 
   @override
   Future<LocationPermissionStatus> requestPermission() async => requestResult;
+
+  @override
+  Future<bool> isLocationServiceEnabled() async {
+    if (locationServiceEnabledError != null) throw locationServiceEnabledError!;
+    return locationServiceEnabled;
+  }
 
   @override
   Future<LocationFix> getCurrentPosition() async {
@@ -141,6 +149,29 @@ void main() {
     expect(fixes.first.longitude, 46.6753);
   });
 
+  test('watchLocation reconnects after a transient stream error', () async {
+    final first = StreamController<LocationFix>();
+    final second = StreamController<LocationFix>();
+    var calls = 0;
+    platform.watchFactory = () => calls++ == 0 ? first.stream : second.stream;
+
+    final fix = LocationFix(
+      latitude: 24.7136,
+      longitude: 46.6753,
+      takenAt: DateTime(2026, 12, 18),
+    );
+    final firstFix = service.watchLocation().first;
+
+    first.addError(Exception('temporary'));
+    // Buffered until the service reconnects after its retry delay.
+    second.add(fix);
+
+    expect(await firstFix.timeout(const Duration(seconds: 2)), fix);
+
+    await first.close();
+    await second.close();
+  });
+
   test(
     'openAppSettings and openLocationSettings return FailureResult when false',
     () async {
@@ -154,4 +185,22 @@ void main() {
       expect(locRes, isA<FailureResult<void>>());
     },
   );
+
+  test('isLocationServiceEnabled returns the platform value', () async {
+    platform.locationServiceEnabled = false;
+
+    final result = await service.isLocationServiceEnabled();
+
+    expect(result, isA<Success<bool>>());
+    expect((result as Success<bool>).value, isFalse);
+  });
+
+  test('isLocationServiceEnabled returns LocationFailure on error', () async {
+    platform.locationServiceEnabledError = Exception('boom');
+
+    final result = await service.isLocationServiceEnabled();
+
+    expect(result, isA<FailureResult<bool>>());
+    expect((result as FailureResult<bool>).failure, isA<LocationFailure>());
+  });
 }

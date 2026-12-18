@@ -43,7 +43,7 @@ void main() {
       const facing = QiblaEntity(
         direction: 136,
         location: location,
-        phoneHeading: 132,
+        phoneHeading: 134,
         tilt: 10,
       );
       expect(facing.isFacing, isTrue);

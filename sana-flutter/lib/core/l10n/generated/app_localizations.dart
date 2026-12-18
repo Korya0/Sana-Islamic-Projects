@@ -910,12 +910,6 @@ abstract class AppLocalizations {
   /// **'رجوع'**
   String get back;
 
-  /// No description provided for @helpGuide.
-  ///
-  /// In ar, this message translates to:
-  /// **'دليل المساعدة'**
-  String get helpGuide;
-
   /// No description provided for @qiblaFacing.
   ///
   /// In ar, this message translates to:
@@ -987,30 +981,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{degrees}°'**
   String qiblaDegreesLabel(int degrees);
-
-  /// No description provided for @qiblaHelpTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'إرشادات القبلة'**
-  String get qiblaHelpTitle;
-
-  /// No description provided for @qiblaHelpStepFlat.
-  ///
-  /// In ar, this message translates to:
-  /// **'ضع الهاتف بشكل مستوٍ وموازٍ للأرض.'**
-  String get qiblaHelpStepFlat;
-
-  /// No description provided for @qiblaHelpStepRotate.
-  ///
-  /// In ar, this message translates to:
-  /// **'استدر ببطء مع الهاتف حتى تشير العلامة نحو الكعبة.'**
-  String get qiblaHelpStepRotate;
-
-  /// No description provided for @qiblaHelpStepFacing.
-  ///
-  /// In ar, this message translates to:
-  /// **'عندما تضيء العلامات تظهر رسالة «أنت تواجه القبلة».'**
-  String get qiblaHelpStepFacing;
 }
 
 class _AppLocalizationsDelegate

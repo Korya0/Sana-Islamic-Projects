@@ -1,0 +1,117 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
+import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
+import 'package:sana/features/qibla/presentation/widgets/compass/qibla_compass.dart';
+import 'package:sana/features/qibla/presentation/widgets/qibla_compass_content.dart';
+import 'package:sana/features/qibla/presentation/widgets/qibla_loading_skeleton.dart';
+import 'package:sana/features/qibla/presentation/widgets/qibla_message_card.dart';
+
+import '../../../../helpers/pump_app.dart';
+
+QiblaCompass _compassState({
+  double? phoneHeading,
+  double tilt = 0,
+  bool isLowAccuracy = false,
+}) => QiblaCompass(
+  entity: QiblaEntity(
+    direction: 136,
+    location: const QiblaLocation(latitude: 30.0444, longitude: 31.2357),
+    phoneHeading: phoneHeading,
+    tilt: tilt,
+    isLowAccuracy: isLowAccuracy,
+  ),
+);
+
+void main() {
+  testWidgets(
+    'QiblaMessageCard displays title, subtitle, and degrees when normal',
+    (tester) async {
+      await pumpApp(
+        tester,
+        const Scaffold(
+          body: QiblaMessageCard(
+            title: 'استدر نحو اليمين',
+            subtitle: 'واصل الدوران ببطء حتى تواجه القبلة.',
+            tone: QiblaGuidanceTone.normal,
+            remainingDegrees: 24,
+          ),
+        ),
+      );
+
+      expect(find.text('استدر نحو اليمين'), findsOneWidget);
+      expect(find.text('24°'), findsOneWidget);
+    },
+  );
+
+  testWidgets('QiblaMessageCard hides degrees when remainingDegrees is null', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      const Scaffold(
+        body: QiblaMessageCard(
+          title: 'بانتظار قراءة البوصلة',
+          subtitle: 'حرّك الهاتف برفق حتى تبدأ البوصلة بالقراءة.',
+          tone: QiblaGuidanceTone.normal,
+          remainingDegrees: null,
+        ),
+      ),
+    );
+
+    expect(find.text('بانتظار قراءة البوصلة'), findsOneWidget);
+    expect(find.textContaining('°'), findsNothing);
+  });
+
+  testWidgets('QiblaCompassDial renders dial and semantic label', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      const Scaffold(
+        body: QiblaCompassDial(
+          direction: 136,
+          phoneHeading: 120,
+          isFacing: false,
+        ),
+      ),
+    );
+
+    expect(find.bySemanticsLabel('بوصلة اتجاه القبلة'), findsOneWidget);
+  });
+
+  testWidgets('QiblaLoadingSkeleton renders without errors', (tester) async {
+    await pumpApp(
+      tester,
+      const Scaffold(body: QiblaLoadingSkeleton()),
+      settle: false,
+    );
+
+    expect(find.byType(QiblaLoadingSkeleton), findsOneWidget);
+  });
+
+  final guidanceCases = <(String, QiblaCompass, String)>[
+    ('waiting for a heading', _compassState(), 'بانتظار قراءة البوصلة'),
+    ('facing', _compassState(phoneHeading: 135), 'أنت تواجه القبلة'),
+    ('turning right', _compassState(phoneHeading: 100), 'استدر نحو اليمين'),
+    ('turning left', _compassState(phoneHeading: 170), 'استدر نحو اليسار'),
+    (
+      'not flat',
+      _compassState(phoneHeading: 136, tilt: 40),
+      'ضع الهاتف على سطح مستوٍ',
+    ),
+    (
+      'low accuracy',
+      _compassState(phoneHeading: 136, isLowAccuracy: true),
+      'دقة البوصلة منخفضة',
+    ),
+  ];
+
+  for (final (guidance, state, message) in guidanceCases) {
+    testWidgets('QiblaCompassContent shows $guidance guidance', (tester) async {
+      await pumpApp(tester, Scaffold(body: QiblaCompassContent(state: state)));
+
+      expect(find.text(message), findsOneWidget);
+    });
+  }
+}

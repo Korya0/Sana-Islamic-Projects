@@ -45,6 +45,10 @@ class QiblaRepositoryImpl implements QiblaRepository {
       locationService.requestPermission();
 
   @override
+  Future<Result<bool>> isLocationServiceEnabled() =>
+      locationService.isLocationServiceEnabled();
+
+  @override
   Future<Result<QiblaEntity>> calculateQiblaDirection() async {
     try {
       final location = await locationDataSource.getCurrentLocation();
