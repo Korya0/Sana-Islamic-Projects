@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/app_spacing.dart';
@@ -13,9 +14,12 @@ class AppTextField extends StatelessWidget {
     this.errorText,
     this.prefixIcon,
     this.obscureText = false,
+    this.enabled = true,
+    this.isRequired = false,
     this.keyboardType,
     this.onChanged,
     this.validator,
+    this.inputFormatters,
     this.maxLines,
     this.minLines,
   });
@@ -26,9 +30,16 @@ class AppTextField extends StatelessWidget {
   final String? errorText;
   final IconData? prefixIcon;
   final bool obscureText;
+
+  /// False shows the field locked (e.g. a built-in name that never changes).
+  final bool enabled;
+
+  /// True appends a red `*` after the label (spec Part 3: required fields).
+  final bool isRequired;
   final TextInputType? keyboardType;
   final ValueChanged<String>? onChanged;
   final FormFieldValidator<String>? validator;
+  final List<TextInputFormatter>? inputFormatters;
   final int? maxLines;
   final int? minLines;
 
@@ -42,14 +53,31 @@ class AppTextField extends StatelessWidget {
     return TextFormField(
       controller: controller,
       obscureText: obscureText,
+      enabled: enabled,
       keyboardType: keyboardType,
       onChanged: onChanged,
       validator: validator,
+      inputFormatters: inputFormatters,
       style: AppTextStyles.font14W500Primary(context),
       maxLines: maxLines,
       minLines: minLines,
       decoration: InputDecoration(
-        labelText: labelText,
+        // A widget label (unlike labelText) can mix styles, which the red
+        // required mark needs; the decorator floats it the same way.
+        label: isRequired && labelText != null
+            ? Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(text: labelText),
+                    TextSpan(
+                      text: ' *',
+                      style: AppTextStyles.font14W500Error(context),
+                    ),
+                  ],
+                ),
+              )
+            : null,
+        labelText: isRequired ? null : labelText,
         hintText: hintText,
         errorText: errorText,
         labelStyle: AppTextStyles.font14W500Secondary(context),

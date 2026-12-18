@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
-
-import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
+import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/animations/app_entrance_sequence.dart';
-import 'package:sana/core/widgets/animations/app_scale_in.dart';
-import 'package:sana/core/widgets/controls/app_button.dart';
-import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/animations/app_fade_slide.dart';
+import 'package:sana/core/widgets/animations/app_scale_in.dart';
+import 'package:sana/core/widgets/app_gap.dart';
+import 'package:sana/core/widgets/controls/app_button.dart';
 import 'package:sana/core/widgets/states/app_state_steps.dart';
 
 enum AppStateVariant { screen, sheet, dialog, inline }
@@ -334,30 +333,39 @@ class _StateHeader extends StatelessWidget {
         color: iconColor ?? context.colors.iconBrand,
       ),
     );
-    final texts = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(title, style: titleStyle),
-        if (message != null) ...[
-          const AppGap(AppSpacing.s8),
-          Text(message, style: AppTextStyles.font14W500Secondary(context)),
-        ],
-      ],
-    );
+    final titleWidget = Text(title, style: titleStyle);
+    final messageWidgets = message == null
+        ? const <Widget>[]
+        : <Widget>[
+            const AppGap(AppSpacing.s8),
+            Text(message, style: AppTextStyles.font14W500Secondary(context)),
+          ];
     if (iconBeside) {
-      return Row(
+      // Icon beside the title only; message and actions stack below.
+      return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          iconWidget,
-          const AppGap.horizontal(AppSpacing.s12),
-          Expanded(child: texts),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              iconWidget,
+              const AppGap.horizontal(AppSpacing.s12),
+              Expanded(child: titleWidget),
+            ],
+          ),
+          ...messageWidgets,
         ],
       );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [iconWidget, const AppGap(AppSpacing.s16), texts],
+      children: [
+        iconWidget,
+        const AppGap(AppSpacing.s16),
+        titleWidget,
+        ...messageWidgets,
+      ],
     );
   }
 }

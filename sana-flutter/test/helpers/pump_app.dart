@@ -13,6 +13,7 @@ Future<void> pumpApp(
   Brightness brightness = Brightness.light,
   Locale locale = const Locale('ar'),
   bool settle = true,
+  TextScaler? textScaler,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -21,8 +22,10 @@ Future<void> pumpApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       scrollBehavior: const AppScrollBehavior(),
-      builder: (context, child) =>
-          context.withClampedTextScale(child ?? const SizedBox.shrink()),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+        child: context.withClampedTextScale(child ?? const SizedBox.shrink()),
+      ),
       home: child,
     ),
   );
@@ -32,4 +35,28 @@ Future<void> pumpApp(
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
   }
+}
+
+// Pumps a router-driven app under the same theme, locale, and text clamp.
+Future<void> pumpRouterApp(
+  WidgetTester tester,
+  RouterConfig<Object> routerConfig, {
+  Brightness brightness = Brightness.light,
+  Locale locale = const Locale('ar'),
+  TextScaler? textScaler,
+}) async {
+  await tester.pumpWidget(
+    MaterialApp.router(
+      routerConfig: routerConfig,
+      theme: brightness == Brightness.dark ? AppTheme.dark() : AppTheme.light(),
+      locale: locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      scrollBehavior: const AppScrollBehavior(),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+        child: context.withClampedTextScale(child ?? const SizedBox.shrink()),
+      ),
+    ),
+  );
 }

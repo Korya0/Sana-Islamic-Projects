@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
+import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
-import 'package:sana/core/widgets/controls/app_button.dart';
+import 'package:sana/core/widgets/animations/app_circle_progress.dart';
+import 'package:sana/core/widgets/controls/app_pressable.dart';
+import 'package:sana/core/widgets/controls/app_icon_button.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 
 class AppSheetHeader extends StatelessWidget {
@@ -31,9 +34,9 @@ class AppSheetHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        IconButton(
+        AppIconButton(
           tooltip: closeTooltip,
-          icon: const Icon(AppIcons.close),
+          icon: AppIcons.close,
           onPressed: onDismiss,
         ),
         const AppGap.horizontal(AppSpacing.s4),
@@ -47,11 +50,22 @@ class AppSheetHeader extends StatelessWidget {
           ),
         ),
         if (onSave != null && saveText != null)
-          AppButton(
-            label: saveText!,
-            variant: AppButtonVariant.text,
-            isLoading: isSaving,
+          AppPressable(
             onPressed: !isSaveEnabled || isSaving ? null : onSave,
+            child: isSaving
+                ? AppCircleProgress(
+                    size: AppSpacing.s16,
+                    color: context.colors.textBrand,
+                  )
+                : Text(
+                    saveText!,
+                    style: AppTextStyles.withOverrides(
+                      AppTextStyles.font14W700Brand(context),
+                      color: !isSaveEnabled
+                          ? context.colors.textDisabled
+                          : context.colors.textBrand,
+                    ),
+                  ),
           ),
       ],
     );

@@ -12,3 +12,6 @@ Format: date | decision | alternatives rejected | reason
 2026-12-14 | Launcher icon and splash are light/dark pairs with the Android 12 splash block | Single icon and splash | Preserved brand sources provide light and dark sets; the dark scaffold is black
 2026-12-14 | Guarded release signing from local android/key.properties; keystore outside the repo; version 1.0.0+6 | Debug signing for release | Store continuity; versionCode must exceed published release 5
 2026-12-14 | pubspec.lock and gen-l10n output are committed; other generated output is ignored | Ignore all generated output | Reproducible builds without diff noise
+2026-12-16 | just_audio for bundled adhkar playback (asset playlist, auto-continue) | Native MediaPlayer bridge | Flutter Favorite, verified publisher; +1.59 MB on the release AAB measured and accepted by the owner
+2026-12-16 | solar_icons_flutter + flutter_islamic_icons for the adhkar icon set | Hand-picking Material icons | Mirrors the old app's icon set; +0.97 MB on the release AAB measured and accepted by the owner
+2026-12-16 | skeletonizer behind AppSkeleton for loading shimmer | Hand-built shimmer bones | The old app's proven approach: the real widget renders as bones with no parallel tree

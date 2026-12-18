@@ -32,4 +32,344 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get stateRetry => 'حاول مرة أخرى';
+
+  @override
+  String get adhkarSectionTitle => 'الأذكار';
+
+  @override
+  String get adhkarOptions => 'خيارات';
+
+  @override
+  String get adhkarEmptyCategories => 'لا توجد فئات أذكار متاحة حاليًا';
+
+  @override
+  String get adhkarAddCategory => 'إضافة ذكر';
+
+  @override
+  String get adhkarFavoritePin => 'تثبيت في الرئيسية';
+
+  @override
+  String get adhkarFavoriteUnpin => 'إلغاء التثبيت';
+
+  @override
+  String get adhkarFavoritePinned => 'مثبّت في المفضلة';
+
+  @override
+  String get adhkarCounterHint => 'اضغط للعدّ';
+
+  @override
+  String get adhkarCopy => 'نسخ';
+
+  @override
+  String get adhkarCopied => 'تم النسخ';
+
+  @override
+  String get adhkarCopyError => 'تعذّر نسخ الذكر';
+
+  @override
+  String get adhkarVirtue => 'الفضل';
+
+  @override
+  String adhkarReadProgress(int completed, int total) {
+    return 'تم قراءة $completed من $total';
+  }
+
+  @override
+  String get adhkarPrevious => 'السابق';
+
+  @override
+  String get adhkarNext => 'التالي';
+
+  @override
+  String get adhkarExitTitle => 'إنهاء القراءة؟';
+
+  @override
+  String get adhkarExitMessage =>
+      'لسه فيه أذكار بدأتها ومكملتهاش. الخروج دلوقتي هيضيّع العدّ الحالي.';
+
+  @override
+  String get adhkarExitConfirm => 'خروج';
+
+  @override
+  String get adhkarExitCancel => 'استمرار';
+
+  @override
+  String get adhkarCompleted => 'تم إتمام الأذكار';
+
+  @override
+  String get adhkarPlayAudio => 'تشغيل الصوت';
+
+  @override
+  String get adhkarPauseAudio => 'إيقاف الصوت';
+
+  @override
+  String get adhkarDecrementOne => 'إنقاص واحد';
+
+  @override
+  String get adhkarResetCounter => 'تصفير العداد';
+
+  @override
+  String adhkarRemainingCount(int remaining, int total) {
+    return 'باقي $remaining من $total';
+  }
+
+  @override
+  String get adhkarEmptyItems => 'لا توجد أذكار في هذا القسم';
+
+  @override
+  String get adhkarBack => 'رجوع';
+
+  @override
+  String get tasbeehTitle => 'السبحة';
+
+  @override
+  String get tasbeehChooseZikr => 'اختر ذكر';
+
+  @override
+  String get tasbeehCreate => 'إنشاء سبحة';
+
+  @override
+  String get tasbeehContinue => 'متابعة التسبيح';
+
+  @override
+  String get tasbeehPresetSubhanAllah => 'سبحان الله';
+
+  @override
+  String get tasbeehPresetIstighfar => 'أستغفر الله';
+
+  @override
+  String get tasbeehPresetAlhamdulillah => 'الحمد لله';
+
+  @override
+  String get tasbeehList => 'قائمة السبح';
+
+  @override
+  String get edit => 'تعديل';
+
+  @override
+  String get delete => 'حذف';
+
+  @override
+  String get tasbeehEmptyList => 'لا توجد سبح محفوظة';
+
+  @override
+  String get tasbeehTextLabel => 'نص السبحة';
+
+  @override
+  String get tasbeehTargetLabel => 'عدد المرات (اختياري)';
+
+  @override
+  String get textTooShort => 'اكتب 3 حروف عربية على الأقل';
+
+  @override
+  String get textDuplicate => 'الذكر ده موجود بالفعل';
+
+  @override
+  String get targetInvalid => 'من 1 لـ 9999';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get discardChangesTitle => 'تجاهل التعديلات؟';
+
+  @override
+  String get discardChangesMessage =>
+      'فيه تعديلات مش محفوظة. متأكد إنك عايز تقفل؟';
+
+  @override
+  String get discardChangesConfirm => 'تجاهل';
+
+  @override
+  String get discardChangesCancel => 'استمرار';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get tasbeehDeleteTitle => 'حذف السبحة؟';
+
+  @override
+  String get tasbeehDeleteMessage => 'هتتحذف نهائيًا. متأكد؟';
+
+  @override
+  String get categoryEditorCreateTitle => 'قسم جديد';
+
+  @override
+  String get categoryEditorEditTitle => 'تعديل القسم';
+
+  @override
+  String get categoryEditorNameLabel => 'اسم قسم الأذكار';
+
+  @override
+  String get categoryEditorAddZikr => 'إضافة ذكر';
+
+  @override
+  String get categoryEditorEmptyItems => 'أضف ذكرًا واحدًا على الأقل';
+
+  @override
+  String get categoryEditorNameTooShort => 'اكتب 3 حروف عربية على الأقل';
+
+  @override
+  String get categoryEditorNameDuplicate => 'الاسم ده موجود بالفعل';
+
+  @override
+  String categoryEditorNameTooLong(int max) {
+    return 'الاسم أطول من $max حرف';
+  }
+
+  @override
+  String get categoryEditorEditItem => 'تعديل الذكر';
+
+  @override
+  String get categoryEditorRemoveItem => 'حذف الذكر';
+
+  @override
+  String get categoryEditorReorder => 'اسحب للترتيب';
+
+  @override
+  String get zikrFormCreateTitle => 'إضافة ذكر';
+
+  @override
+  String get zikrFormEditTitle => 'تعديل الذكر';
+
+  @override
+  String get zikrFormTextLabel => 'نص الذكر';
+
+  @override
+  String get zikrFormVirtueLabel => 'فضل الذكر (اختياري)';
+
+  @override
+  String get zikrFormTargetLabel => 'عدد المرات (اختياري)';
+
+  @override
+  String get categoryMenuEdit => 'تعديل القسم';
+
+  @override
+  String get categoryMenuDelete => 'حذف القسم';
+
+  @override
+  String get categoryMenuRestore => 'استعادة الأصل';
+
+  @override
+  String get categoryDeleteTitle => 'حذف القسم؟';
+
+  @override
+  String get categoryDeleteMessage =>
+      'هيتحذف نهائيًا هو وكل أذكاره اللي ضفتها. متأكد؟';
+
+  @override
+  String get categoryRestoreTitle => 'استعادة الأصل؟';
+
+  @override
+  String get categoryRestoreMessage =>
+      'هتتشال كل تعديلاتك على القسم ده وترجع الأذكار الأصلية زي ما نزلت. متأكد؟';
+
+  @override
+  String get restoreAction => 'استعادة';
+
+  @override
+  String get adhkarSettingsTitle => 'الإعدادات';
+
+  @override
+  String get adhkarHapticsLabel => 'الاهتزاز عند العدّ';
+
+  @override
+  String get adhkarVolumeCountingLabel => 'العدّ بأزرار الصوت';
+
+  @override
+  String get adhkarVolumeCountingUnsupported =>
+      'العدّ بأزرار الصوت متاح على أندرويد فقط';
+
+  @override
+  String get adhkarFontSizeLabel => 'حجم الخط';
+
+  @override
+  String get adhkarFontSample => 'أ';
+
+  @override
+  String get adhkarFontPreview => 'سبحان الله وبحمده، سبحان الله العظيم';
+
+  @override
+  String get adhkarReminderChannelName => 'تذكيرات الأذكار';
+
+  @override
+  String get adhkarReminderChannelDescription => 'إشعارات تذكير قراءة الأذكار';
+
+  @override
+  String get reminderSheetTitle => 'التذكير';
+
+  @override
+  String get reminderTimeLabel => 'الوقت';
+
+  @override
+  String get reminderNoTime => 'لم يُحدد';
+
+  @override
+  String get reminderPickTime => 'اختيار الوقت';
+
+  @override
+  String get reminderMorning => 'الصباح';
+
+  @override
+  String get reminderEvening => 'المساء';
+
+  @override
+  String get reminderWeekdaysLabel => 'أيام التكرار';
+
+  @override
+  String get reminderPermissionNeeded =>
+      'الإشعارات محظورة؛ فعّلها عشان يوصلك التذكير.';
+
+  @override
+  String get reminderPermissionFromSettings =>
+      'لو مش ظاهر طلب السماح تاني: فعّل الإشعارات من إعدادات التطبيق.';
+
+  @override
+  String get reminderAllow => 'السماح';
+
+  @override
+  String get reminderExactAlarmNeeded => 'صلاحية المنبهات الدقيقة مش مفعّلة.';
+
+  @override
+  String get reminderBatteryGuidance =>
+      'استثناء البطارية بيخلّي التذكير يشتغل في الخلفية.';
+
+  @override
+  String get reminderOpenSettings => 'فتح الإعدادات';
+
+  @override
+  String get reminderRemove => 'حذف التذكير';
+
+  @override
+  String get reminderBudgetFull => 'وصلت للحد الأقصى: 5 أقسام بتذكيرات.';
+
+  @override
+  String get reminderNotificationTitle => 'أذكارك مستنياك';
+
+  @override
+  String reminderNotificationBody(String category) {
+    return 'لسه مكملتش أذكار النهارده؟ $category مستنياك.';
+  }
+
+  @override
+  String get weekdaySaturday => 'السبت';
+
+  @override
+  String get weekdaySunday => 'الأحد';
+
+  @override
+  String get weekdayMonday => 'الاثنين';
+
+  @override
+  String get weekdayTuesday => 'الثلاثاء';
+
+  @override
+  String get weekdayWednesday => 'الأربعاء';
+
+  @override
+  String get weekdayThursday => 'الخميس';
+
+  @override
+  String get weekdayFriday => 'الجمعة';
 }

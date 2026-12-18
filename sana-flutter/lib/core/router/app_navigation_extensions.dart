@@ -21,6 +21,10 @@ extension AppNavigationContextX on BuildContext {
     }
   }
 
+  /// Pops when possible, otherwise lands on the home route (a screen opened
+  /// directly from a notification has nothing beneath it).
+  void popOrHome() => popOrGo('/');
+
   void goNamed(
     String name, {
     Object? extra,

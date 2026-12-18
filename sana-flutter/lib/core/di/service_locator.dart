@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 import 'package:sana/core/cubit/theme/theme_cubit.dart';
+import 'package:sana/core/di/features/adhkar_di.dart';
 import 'package:sana/core/error/error_reporter.dart';
 import 'package:sana/core/utils/logging/app_logger.dart';
 import 'package:sana/core/services/storage/hive_local_storage.dart';
@@ -32,5 +33,6 @@ Future<void> initDependencies() async {
     getIt.registerSingleton<LocalStorage>(InMemoryLocalStorage());
   }
   getIt.registerFactory<ThemeCubit>(() => ThemeCubit(getIt<LocalStorage>()));
+  setupAdhkarDependencies(getIt);
   // LocaleCubit and per-feature registrars are added only when confirmed.
 }

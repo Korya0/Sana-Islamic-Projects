@@ -40,6 +40,18 @@ abstract final class AppTheme {
             ? AppAssetTheme.dark
             : AppAssetTheme.light,
       ],
+      // The time picker's selected pieces follow the brand color (gold in
+      // dark), matching the app's selected chips.
+      timePickerTheme: TimePickerThemeData(
+        dialHandColor: colors.borderBrand,
+        hourMinuteColor: colors.surfaceSelected,
+        hourMinuteTextColor: colors.textBrand,
+        dayPeriodColor: colors.primary,
+        dayPeriodTextColor: brightness == Brightness.dark
+            ? Colors.white
+            : Colors.black,
+        entryModeIconColor: colors.textBrand,
+      ),
     );
   }
 }

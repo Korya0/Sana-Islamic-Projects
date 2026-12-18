@@ -1,14 +1,83 @@
 import 'package:flutter/material.dart';
 
-// Only tap target in features.
-class AppPressable extends StatelessWidget {
-  const AppPressable({super.key, required this.child, this.onPressed});
+import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_durations.dart';
+
+// Only tap target in features. Press feedback is a fade (the element
+// dims while pressed, like the app buttons' pressed state) — no ink
+// splash spreading around the element.
+class AppPressable extends StatefulWidget {
+  const AppPressable({
+    super.key,
+    required this.child,
+    this.onPressed,
+    this.onLongPress,
+  });
 
   final Widget child;
   final VoidCallback? onPressed;
+  final VoidCallback? onLongPress;
+
+  @override
+  State<AppPressable> createState() => _AppPressableState();
+}
+
+class _AppPressableState extends State<AppPressable> {
+  bool _pressed = false;
+  int _activePointers = 0;
+
+  bool get _enabled => widget.onPressed != null || widget.onLongPress != null;
+
+  void _setPressed(bool pressed) {
+    if (!_enabled || _pressed == pressed) return;
+    setState(() => _pressed = pressed);
+  }
+
+  void _handlePointerDown(PointerDownEvent event) {
+    _activePointers++;
+    if (_activePointers == 1) _setPressed(true);
+  }
+
+  void _handlePointerRelease(PointerEvent event) {
+    if (_activePointers == 0) return;
+    _activePointers--;
+    if (_activePointers == 0) _setPressed(false);
+  }
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(onTap: onPressed, child: child);
+    return Listener(
+      onPointerDown: _enabled ? _handlePointerDown : null,
+      onPointerUp: _handlePointerRelease,
+      onPointerCancel: _handlePointerRelease,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onPressed,
+        onLongPress: widget.onLongPress,
+        // Every pressable offers at least a 48x48 tap area (ui.md); the
+        // visual child stays centered at its own size.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minWidth: AppConstants.tap48,
+            minHeight: AppConstants.tap48,
+          ),
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Semantics(
+              button: true,
+              enabled: _enabled,
+              child: AnimatedOpacity(
+                opacity: _pressed ? AppConstants.pressOpacity06 : 1,
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : AppDurations.ms100,
+                child: widget.child,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

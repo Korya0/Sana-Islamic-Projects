@@ -141,6 +141,654 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حاول مرة أخرى'**
   String get stateRetry;
+
+  /// No description provided for @adhkarSectionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذكار'**
+  String get adhkarSectionTitle;
+
+  /// No description provided for @adhkarOptions.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات'**
+  String get adhkarOptions;
+
+  /// No description provided for @adhkarEmptyCategories.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد فئات أذكار متاحة حاليًا'**
+  String get adhkarEmptyCategories;
+
+  /// No description provided for @adhkarAddCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة ذكر'**
+  String get adhkarAddCategory;
+
+  /// No description provided for @adhkarFavoritePin.
+  ///
+  /// In ar, this message translates to:
+  /// **'تثبيت في الرئيسية'**
+  String get adhkarFavoritePin;
+
+  /// No description provided for @adhkarFavoriteUnpin.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء التثبيت'**
+  String get adhkarFavoriteUnpin;
+
+  /// No description provided for @adhkarFavoritePinned.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثبّت في المفضلة'**
+  String get adhkarFavoritePinned;
+
+  /// No description provided for @adhkarCounterHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط للعدّ'**
+  String get adhkarCounterHint;
+
+  /// No description provided for @adhkarCopy.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ'**
+  String get adhkarCopy;
+
+  /// No description provided for @adhkarCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم النسخ'**
+  String get adhkarCopied;
+
+  /// No description provided for @adhkarCopyError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر نسخ الذكر'**
+  String get adhkarCopyError;
+
+  /// No description provided for @adhkarVirtue.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفضل'**
+  String get adhkarVirtue;
+
+  /// No description provided for @adhkarReadProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم قراءة {completed} من {total}'**
+  String adhkarReadProgress(int completed, int total);
+
+  /// No description provided for @adhkarPrevious.
+  ///
+  /// In ar, this message translates to:
+  /// **'السابق'**
+  String get adhkarPrevious;
+
+  /// No description provided for @adhkarNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'التالي'**
+  String get adhkarNext;
+
+  /// No description provided for @adhkarExitTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنهاء القراءة؟'**
+  String get adhkarExitTitle;
+
+  /// No description provided for @adhkarExitMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه فيه أذكار بدأتها ومكملتهاش. الخروج دلوقتي هيضيّع العدّ الحالي.'**
+  String get adhkarExitMessage;
+
+  /// No description provided for @adhkarExitConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'خروج'**
+  String get adhkarExitConfirm;
+
+  /// No description provided for @adhkarExitCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'استمرار'**
+  String get adhkarExitCancel;
+
+  /// No description provided for @adhkarCompleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إتمام الأذكار'**
+  String get adhkarCompleted;
+
+  /// No description provided for @adhkarPlayAudio.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشغيل الصوت'**
+  String get adhkarPlayAudio;
+
+  /// No description provided for @adhkarPauseAudio.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف الصوت'**
+  String get adhkarPauseAudio;
+
+  /// No description provided for @adhkarDecrementOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنقاص واحد'**
+  String get adhkarDecrementOne;
+
+  /// No description provided for @adhkarResetCounter.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفير العداد'**
+  String get adhkarResetCounter;
+
+  /// No description provided for @adhkarRemainingCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي {remaining} من {total}'**
+  String adhkarRemainingCount(int remaining, int total);
+
+  /// No description provided for @adhkarEmptyItems.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أذكار في هذا القسم'**
+  String get adhkarEmptyItems;
+
+  /// No description provided for @adhkarBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع'**
+  String get adhkarBack;
+
+  /// No description provided for @tasbeehTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبحة'**
+  String get tasbeehTitle;
+
+  /// No description provided for @tasbeehChooseZikr.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر ذكر'**
+  String get tasbeehChooseZikr;
+
+  /// No description provided for @tasbeehCreate.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء سبحة'**
+  String get tasbeehCreate;
+
+  /// No description provided for @tasbeehContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة التسبيح'**
+  String get tasbeehContinue;
+
+  /// No description provided for @tasbeehPresetSubhanAllah.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبحان الله'**
+  String get tasbeehPresetSubhanAllah;
+
+  /// No description provided for @tasbeehPresetIstighfar.
+  ///
+  /// In ar, this message translates to:
+  /// **'أستغفر الله'**
+  String get tasbeehPresetIstighfar;
+
+  /// No description provided for @tasbeehPresetAlhamdulillah.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحمد لله'**
+  String get tasbeehPresetAlhamdulillah;
+
+  /// No description provided for @tasbeehList.
+  ///
+  /// In ar, this message translates to:
+  /// **'قائمة السبح'**
+  String get tasbeehList;
+
+  /// No description provided for @edit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get edit;
+
+  /// No description provided for @delete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get delete;
+
+  /// No description provided for @tasbeehEmptyList.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد سبح محفوظة'**
+  String get tasbeehEmptyList;
+
+  /// No description provided for @tasbeehTextLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص السبحة'**
+  String get tasbeehTextLabel;
+
+  /// No description provided for @tasbeehTargetLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد المرات (اختياري)'**
+  String get tasbeehTargetLabel;
+
+  /// No description provided for @textTooShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب 3 حروف عربية على الأقل'**
+  String get textTooShort;
+
+  /// No description provided for @textDuplicate.
+  ///
+  /// In ar, this message translates to:
+  /// **'الذكر ده موجود بالفعل'**
+  String get textDuplicate;
+
+  /// No description provided for @targetInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'من 1 لـ 9999'**
+  String get targetInvalid;
+
+  /// No description provided for @save.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get save;
+
+  /// No description provided for @discardChangesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاهل التعديلات؟'**
+  String get discardChangesTitle;
+
+  /// No description provided for @discardChangesMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه تعديلات مش محفوظة. متأكد إنك عايز تقفل؟'**
+  String get discardChangesMessage;
+
+  /// No description provided for @discardChangesConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاهل'**
+  String get discardChangesConfirm;
+
+  /// No description provided for @discardChangesCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'استمرار'**
+  String get discardChangesCancel;
+
+  /// No description provided for @cancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get cancel;
+
+  /// No description provided for @tasbeehDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف السبحة؟'**
+  String get tasbeehDeleteTitle;
+
+  /// No description provided for @tasbeehDeleteMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتتحذف نهائيًا. متأكد؟'**
+  String get tasbeehDeleteMessage;
+
+  /// No description provided for @categoryEditorCreateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قسم جديد'**
+  String get categoryEditorCreateTitle;
+
+  /// No description provided for @categoryEditorEditTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل القسم'**
+  String get categoryEditorEditTitle;
+
+  /// No description provided for @categoryEditorNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم قسم الأذكار'**
+  String get categoryEditorNameLabel;
+
+  /// No description provided for @categoryEditorAddZikr.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة ذكر'**
+  String get categoryEditorAddZikr;
+
+  /// No description provided for @categoryEditorEmptyItems.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف ذكرًا واحدًا على الأقل'**
+  String get categoryEditorEmptyItems;
+
+  /// No description provided for @categoryEditorNameTooShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب 3 حروف عربية على الأقل'**
+  String get categoryEditorNameTooShort;
+
+  /// No description provided for @categoryEditorNameDuplicate.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم ده موجود بالفعل'**
+  String get categoryEditorNameDuplicate;
+
+  /// No description provided for @categoryEditorNameTooLong.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم أطول من {max} حرف'**
+  String categoryEditorNameTooLong(int max);
+
+  /// No description provided for @categoryEditorEditItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الذكر'**
+  String get categoryEditorEditItem;
+
+  /// No description provided for @categoryEditorRemoveItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الذكر'**
+  String get categoryEditorRemoveItem;
+
+  /// No description provided for @categoryEditorReorder.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسحب للترتيب'**
+  String get categoryEditorReorder;
+
+  /// No description provided for @zikrFormCreateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة ذكر'**
+  String get zikrFormCreateTitle;
+
+  /// No description provided for @zikrFormEditTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الذكر'**
+  String get zikrFormEditTitle;
+
+  /// No description provided for @zikrFormTextLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص الذكر'**
+  String get zikrFormTextLabel;
+
+  /// No description provided for @zikrFormVirtueLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'فضل الذكر (اختياري)'**
+  String get zikrFormVirtueLabel;
+
+  /// No description provided for @zikrFormTargetLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد المرات (اختياري)'**
+  String get zikrFormTargetLabel;
+
+  /// No description provided for @categoryMenuEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل القسم'**
+  String get categoryMenuEdit;
+
+  /// No description provided for @categoryMenuDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف القسم'**
+  String get categoryMenuDelete;
+
+  /// No description provided for @categoryMenuRestore.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعادة الأصل'**
+  String get categoryMenuRestore;
+
+  /// No description provided for @categoryDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف القسم؟'**
+  String get categoryDeleteTitle;
+
+  /// No description provided for @categoryDeleteMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'هيتحذف نهائيًا هو وكل أذكاره اللي ضفتها. متأكد؟'**
+  String get categoryDeleteMessage;
+
+  /// No description provided for @categoryRestoreTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعادة الأصل؟'**
+  String get categoryRestoreTitle;
+
+  /// No description provided for @categoryRestoreMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتتشال كل تعديلاتك على القسم ده وترجع الأذكار الأصلية زي ما نزلت. متأكد؟'**
+  String get categoryRestoreMessage;
+
+  /// No description provided for @restoreAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعادة'**
+  String get restoreAction;
+
+  /// No description provided for @adhkarSettingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get adhkarSettingsTitle;
+
+  /// No description provided for @adhkarHapticsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاهتزاز عند العدّ'**
+  String get adhkarHapticsLabel;
+
+  /// No description provided for @adhkarVolumeCountingLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'العدّ بأزرار الصوت'**
+  String get adhkarVolumeCountingLabel;
+
+  /// No description provided for @adhkarVolumeCountingUnsupported.
+  ///
+  /// In ar, this message translates to:
+  /// **'العدّ بأزرار الصوت متاح على أندرويد فقط'**
+  String get adhkarVolumeCountingUnsupported;
+
+  /// No description provided for @adhkarFontSizeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم الخط'**
+  String get adhkarFontSizeLabel;
+
+  /// No description provided for @adhkarFontSample.
+  ///
+  /// In ar, this message translates to:
+  /// **'أ'**
+  String get adhkarFontSample;
+
+  /// No description provided for @adhkarFontPreview.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبحان الله وبحمده، سبحان الله العظيم'**
+  String get adhkarFontPreview;
+
+  /// No description provided for @adhkarReminderChannelName.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكيرات الأذكار'**
+  String get adhkarReminderChannelName;
+
+  /// No description provided for @adhkarReminderChannelDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعارات تذكير قراءة الأذكار'**
+  String get adhkarReminderChannelDescription;
+
+  /// No description provided for @reminderSheetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التذكير'**
+  String get reminderSheetTitle;
+
+  /// No description provided for @reminderTimeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت'**
+  String get reminderTimeLabel;
+
+  /// No description provided for @reminderNoTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُحدد'**
+  String get reminderNoTime;
+
+  /// No description provided for @reminderPickTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار الوقت'**
+  String get reminderPickTime;
+
+  /// No description provided for @reminderMorning.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصباح'**
+  String get reminderMorning;
+
+  /// No description provided for @reminderEvening.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساء'**
+  String get reminderEvening;
+
+  /// No description provided for @reminderWeekdaysLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام التكرار'**
+  String get reminderWeekdaysLabel;
+
+  /// No description provided for @reminderPermissionNeeded.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات محظورة؛ فعّلها عشان يوصلك التذكير.'**
+  String get reminderPermissionNeeded;
+
+  /// No description provided for @reminderPermissionFromSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو مش ظاهر طلب السماح تاني: فعّل الإشعارات من إعدادات التطبيق.'**
+  String get reminderPermissionFromSettings;
+
+  /// No description provided for @reminderAllow.
+  ///
+  /// In ar, this message translates to:
+  /// **'السماح'**
+  String get reminderAllow;
+
+  /// No description provided for @reminderExactAlarmNeeded.
+  ///
+  /// In ar, this message translates to:
+  /// **'صلاحية المنبهات الدقيقة مش مفعّلة.'**
+  String get reminderExactAlarmNeeded;
+
+  /// No description provided for @reminderBatteryGuidance.
+  ///
+  /// In ar, this message translates to:
+  /// **'استثناء البطارية بيخلّي التذكير يشتغل في الخلفية.'**
+  String get reminderBatteryGuidance;
+
+  /// No description provided for @reminderOpenSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح الإعدادات'**
+  String get reminderOpenSettings;
+
+  /// No description provided for @reminderRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف التذكير'**
+  String get reminderRemove;
+
+  /// No description provided for @reminderBudgetFull.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت للحد الأقصى: 5 أقسام بتذكيرات.'**
+  String get reminderBudgetFull;
+
+  /// No description provided for @reminderNotificationTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكارك مستنياك'**
+  String get reminderNotificationTitle;
+
+  /// No description provided for @reminderNotificationBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مكملتش أذكار النهارده؟ {category} مستنياك.'**
+  String reminderNotificationBody(String category);
+
+  /// No description provided for @weekdaySaturday.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبت'**
+  String get weekdaySaturday;
+
+  /// No description provided for @weekdaySunday.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأحد'**
+  String get weekdaySunday;
+
+  /// No description provided for @weekdayMonday.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاثنين'**
+  String get weekdayMonday;
+
+  /// No description provided for @weekdayTuesday.
+  ///
+  /// In ar, this message translates to:
+  /// **'الثلاثاء'**
+  String get weekdayTuesday;
+
+  /// No description provided for @weekdayWednesday.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأربعاء'**
+  String get weekdayWednesday;
+
+  /// No description provided for @weekdayThursday.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخميس'**
+  String get weekdayThursday;
+
+  /// No description provided for @weekdayFriday.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجمعة'**
+  String get weekdayFriday;
 }
 
 class _AppLocalizationsDelegate

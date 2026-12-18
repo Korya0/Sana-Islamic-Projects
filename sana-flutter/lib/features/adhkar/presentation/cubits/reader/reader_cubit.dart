@@ -1,0 +1,460 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/services.dart' show MissingPluginException;
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:sana/core/error/result.dart';
+import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
+import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
+import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
+import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
+import 'package:sana/features/adhkar/domain/entities/custom_azkar_data.dart';
+import 'package:sana/features/adhkar/domain/repositories/adhkar_repository.dart';
+import 'package:sana/features/adhkar/domain/repositories/adhkar_settings_repository.dart';
+import 'package:sana/features/adhkar/domain/repositories/custom_azkar_repository.dart';
+import 'package:sana/features/adhkar/domain/services/adhkar_audio_player.dart';
+import 'package:sana/features/adhkar/domain/services/volume_buttons_service.dart';
+import 'package:sana/features/adhkar/domain/services/volume_direction.dart';
+import 'package:sana/features/adhkar/presentation/cubits/reader/reader_state.dart';
+import 'package:sana/features/adhkar/presentation/utils/adhkar_haptics.dart';
+
+/// Reading session logic (spec Parts 1, 5, 6): session-only counters,
+/// navigation to the first incomplete item, exit-confirmation and
+/// completion signals, haptics, and volume-button counting hooks.
+/// Audio itself is owned by [AdhkarAudioPlayer] (task 6); this cubit only
+/// stops it on manual navigation, load, and close.
+class ReaderCubit extends Cubit<ReaderState> {
+  ReaderCubit({
+    required this._repository,
+    required this._settingsRepository,
+    required this._audioPlayer,
+    this._hapticFeedback,
+    this._customRepository,
+    VolumeButtonsService? volumeButtons,
+  }) : _volumeButtons = volumeButtons,
+       super(const ReaderInitial()) {
+    _volumeSubscription = volumeButtons?.events.listen(_onVolumeDirection);
+    _playingSubscription = _audioPlayer.playingStream.listen(_onPlayingChanged);
+    _completedSubscription = _audioPlayer.completedStream.listen(
+      _onPlaybackCompleted,
+    );
+  }
+
+  final AdhkarRepository _repository;
+  final AdhkarSettingsRepository _settingsRepository;
+  final AdhkarAudioPlayer _audioPlayer;
+  final AdhkarHapticFeedback? _hapticFeedback;
+  final CustomAzkarRepository? _customRepository;
+  final VolumeButtonsService? _volumeButtons;
+  StreamSubscription<VolumeDirection>? _volumeSubscription;
+  StreamSubscription<bool>? _playingSubscription;
+  StreamSubscription<bool>? _completedSubscription;
+
+  /// Whether the counter is actually visible (no sheet or dialog over it).
+  bool _volumeInterceptionActive = true;
+
+  /// The open category key, for custom/edit lookups after an edit.
+  String _categoryKey = '';
+
+  /// Whether the audio playlist for this session is loaded, so toggling
+  /// resumes it instead of restarting from the current card.
+  bool _hasPlaylist = false;
+
+  Future<void> load(String categoryKey) async {
+    emit(const ReaderLoading());
+    _categoryKey = categoryKey;
+    await _stopAudio();
+    final (settings, result, categoriesResult, custom) = await (
+      _settingsRepository.readSettings(),
+      _repository.getItems(categoryKey),
+      _repository.getCategories(),
+      _readCustom(),
+    ).wait;
+    if (isClosed) return;
+    switch (result) {
+      case Success(:final value):
+        emit(
+          ReaderLoaded(
+            items: value,
+            counts: List<int>.filled(value.length, 0),
+            currentIndex: 0,
+            settings: settings,
+            categoryTitle: _titleOf(categoriesResult, categoryKey),
+            isCustomCategory: _isCustom(custom, categoryKey),
+            isBuiltInModified: _isModified(custom, categoryKey),
+          ),
+        );
+        await _syncVolumeInterception();
+      case FailureResult(:final failure):
+        emit(ReaderFailed(failure));
+    }
+  }
+
+  /// Custom data for the session flags; the read never fails (defaults).
+  Future<CustomAzkarData> _readCustom() async {
+    final customRepository = _customRepository;
+    if (customRepository == null) return const CustomAzkarData();
+    return customRepository.read();
+  }
+
+  bool _isCustom(CustomAzkarData custom, String categoryKey) =>
+      custom.customCategories.any((entry) => entry.category.key == categoryKey);
+
+  bool _isModified(CustomAzkarData custom, String categoryKey) =>
+      custom.builtInEditFor(categoryKey)?.isModified ?? false;
+
+  /// Replaces the session items after a category edit (spec Part 3): counts
+  /// follow each item by id and clamp to its new target, and the current
+  /// index stays in range. Playing audio is stopped because the playlist
+  /// may no longer match the items.
+  void applyUpdatedItems(List<AzkarItem> items, {String? categoryTitle}) {
+    final current = state;
+    if (isClosed || current is! ReaderLoaded) return;
+    // A visit to the editor that changed nothing must not disturb the
+    // session (or kill playback).
+    if (listEquals(items, current.items) &&
+        (categoryTitle == null || categoryTitle == current.categoryTitle)) {
+      return;
+    }
+    final countsById = <int, int>{
+      for (var i = 0; i < current.items.length; i++)
+        current.items[i].id: current.counts[i],
+    };
+    final counts = [
+      for (final item in items)
+        (countsById[item.id] ?? 0).clamp(0, item.targetCount),
+    ];
+    final currentIndex = items.isEmpty
+        ? 0
+        : current.currentIndex.clamp(0, items.length - 1);
+    // Deliberately unawaited: the playlist may no longer match the items,
+    // so the player is stopped in the background before the new state.
+    unawaited(_stopAudio());
+    emit(
+      current.copyWith(
+        items: items,
+        counts: counts,
+        currentIndex: currentIndex,
+        categoryTitle: categoryTitle,
+        isPlaying: false,
+      ),
+    );
+  }
+
+  /// Re-reads the category after an edit elsewhere (spec Part 3 line 91),
+  /// keeping the session counts, and refreshes the custom/edit flags.
+  Future<void> refreshCategory() async {
+    if (isClosed || state is! ReaderLoaded) return;
+    final categoryKey = _categoryKey;
+    final (itemsResult, categoriesResult, custom) = await (
+      _repository.getItems(categoryKey),
+      _repository.getCategories(),
+      _readCustom(),
+    ).wait;
+    if (isClosed || itemsResult is! Success<List<AzkarItem>>) return;
+    applyUpdatedItems(
+      itemsResult.value,
+      categoryTitle: _titleOf(categoriesResult, categoryKey),
+    );
+    final current = state;
+    if (current is ReaderLoaded) {
+      emit(
+        current.copyWith(
+          isCustomCategory: _isCustom(custom, categoryKey),
+          isBuiltInModified: _isModified(custom, categoryKey),
+        ),
+      );
+    }
+  }
+
+  /// Deletes the open custom category (spec Part 3). The view confirms and
+  /// leaves the reader on success; the draft-free content is gone for good.
+  Future<Result<void>> deleteCustomCategory() async {
+    final customRepository = _customRepository;
+    if (customRepository == null) return const Success<void>(null);
+    final custom = await customRepository.read();
+    final result = await customRepository.write(
+      CustomAzkarData(
+        customCategories: [
+          for (final entry in custom.customCategories)
+            if (entry.category.key != _categoryKey) entry,
+        ],
+        builtInEdits: custom.builtInEdits,
+      ),
+    );
+    return result;
+  }
+
+  /// Drops the saved edits of the open built-in category and refreshes the
+  /// session with the original bundled content.
+  Future<Result<void>> restoreBuiltInCategory() async {
+    final customRepository = _customRepository;
+    if (customRepository == null) return const Success<void>(null);
+    final custom = await customRepository.read();
+    final result = await customRepository.write(
+      CustomAzkarData(
+        customCategories: custom.customCategories,
+        builtInEdits: {
+          for (final entry in custom.builtInEdits.entries)
+            if (entry.key != _categoryKey) entry.key: entry.value,
+        },
+      ),
+    );
+    if (isClosed) return result;
+    if (result is Success<void>) await refreshCategory();
+    return result;
+  }
+
+  /// Full category name for the header and copied text; empty when the
+  /// categories lookup fails, since the reader itself still works.
+  String _titleOf(Result<List<AzkarCategory>> result, String categoryKey) {
+    switch (result) {
+      case Success(:final value):
+        for (final category in value) {
+          if (category.key == categoryKey) return category.title;
+        }
+      case FailureResult():
+        break;
+    }
+    return '';
+  }
+
+  /// Persists [settings] and applies them to the live session. On failure
+  /// the current state is kept and the [Result] is returned for the view.
+  Future<Result<void>> updateSettings(ReadingSettings settings) async {
+    final result = await _settingsRepository.writeSettings(settings);
+    if (isClosed) return result;
+    final current = state;
+    if (result is Success<void> && current is ReaderLoaded) {
+      emit(current.copyWith(settings: settings));
+      await _syncVolumeInterception();
+    }
+    return result;
+  }
+
+  /// Disables hardware volume interception while a sheet or dialog covers
+  /// the counter, and restores it afterwards (spec Part 5).
+  Future<void> setVolumeInterceptionActive(bool active) async {
+    if (isClosed) return;
+    _volumeInterceptionActive = active;
+    await _syncVolumeInterception();
+  }
+
+  Future<void> _syncVolumeInterception() async {
+    final current = state;
+    final enabled =
+        current is ReaderLoaded &&
+        _volumeInterceptionActive &&
+        current.settings.volumeCountingEnabled;
+    try {
+      await _volumeButtons?.setEnabled(enabled);
+    } on MissingPluginException {
+      // Platform without the native bridge (non-Android).
+    }
+  }
+
+  /// Re-sends the current interception state: the native side drops it when
+  /// the app is backgrounded, so the view calls this on resume.
+  Future<void> resyncVolumeInterception() async {
+    if (isClosed) return;
+    await _syncVolumeInterception();
+  }
+
+  void increment() {
+    final current = state;
+    if (isClosed || current is! ReaderLoaded) return;
+    _incrementAt(current, current.currentIndex);
+  }
+
+  void decrement() {
+    final current = state;
+    if (isClosed || current is! ReaderLoaded) return;
+    _decrementAt(current, current.currentIndex);
+  }
+
+  void resetCurrent() {
+    final current = state;
+    if (isClosed || current is! ReaderLoaded || current.items.isEmpty) {
+      return;
+    }
+    if (current.counts[current.currentIndex] == 0) return;
+    final counts = [...current.counts]..[current.currentIndex] = 0;
+    _hapticCount(current.settings);
+    emit(current.copyWith(counts: counts));
+  }
+
+  void next() => _navigate(1);
+
+  void previous() => _navigate(-1);
+
+  /// Play/pause for the bundled audio (spec Part 6): starts the playlist at
+  /// the current card, resumes a paused one, or pauses while playing.
+  Future<void> togglePlayback() async {
+    final current = state;
+    if (isClosed || current is! ReaderLoaded || current.items.isEmpty) return;
+    if (current.isPlaying) {
+      await _audioPlayer.pause();
+      return;
+    }
+    if (_hasPlaylist) {
+      await _audioPlayer.resume();
+      return;
+    }
+    final paths = <String>[];
+    var startIndex = -1;
+    for (var i = 0; i < current.items.length; i++) {
+      final asset = current.items[i].audioAsset;
+      if (asset == null) continue;
+      if (i >= current.currentIndex && startIndex < 0) {
+        startIndex = paths.length;
+      }
+      paths.add(asset);
+    }
+    if (paths.isEmpty || startIndex < 0) return;
+    _hasPlaylist = true;
+    await _audioPlayer.playItems(paths, startIndex: startIndex);
+  }
+
+  void _onPlayingChanged(bool isPlaying) {
+    final current = state;
+    if (isClosed || current is! ReaderLoaded) return;
+    if (current.isPlaying == isPlaying) return;
+    emit(current.copyWith(isPlaying: isPlaying));
+  }
+
+  void _onPlaybackCompleted(bool completed) {
+    if (!completed) return;
+    // The playlist ended: a later play must start over from the card
+    // instead of resuming a finished playlist.
+    _hasPlaylist = false;
+    final current = state;
+    if (isClosed || current is! ReaderLoaded || !current.isPlaying) return;
+    emit(current.copyWith(isPlaying: false));
+  }
+
+  void _navigate(int delta) {
+    final current = state;
+    if (isClosed || current is! ReaderLoaded || current.items.isEmpty) {
+      return;
+    }
+    var target = current.currentIndex + delta;
+    if (target > current.items.length - 1) {
+      // Reaching the end returns to the first incomplete zikr (Part 1).
+      final firstIncomplete = current.firstIncompleteIndex;
+      if (firstIncomplete == -1 || firstIncomplete == current.currentIndex) {
+        return;
+      }
+      target = firstIncomplete;
+    }
+    target = target.clamp(0, current.items.length - 1);
+    if (target == current.currentIndex) return;
+    // Manual card navigation stops playback, like leaving (Part 6); the
+    // card's control must reflect that instead of a stuck pause icon.
+    unawaited(_stopAudio());
+    emit(current.copyWith(currentIndex: target, isPlaying: false));
+  }
+
+  void _onVolumeDirection(VolumeDirection direction) {
+    final current = state;
+    if (isClosed || current is! ReaderLoaded) return;
+    if (!current.settings.volumeCountingEnabled) return;
+    switch (direction) {
+      case VolumeDirection.up:
+        final firstIncomplete = current.firstIncompleteIndex;
+        _incrementAt(
+          current,
+          firstIncomplete == -1 ? current.currentIndex : firstIncomplete,
+        );
+      case VolumeDirection.down:
+        _decrementAt(current, current.currentIndex);
+    }
+  }
+
+  void _incrementAt(ReaderLoaded current, int index) {
+    if (index < 0 || index >= current.items.length) return;
+    final item = current.items[index];
+    if (current.counts[index] >= item.targetCount) return;
+    if (current.counts[index] >= AdhkarLimits.countCap) return;
+
+    final counts = [...current.counts];
+    counts[index]++;
+    _hapticCount(current.settings);
+
+    var currentIndex = current.currentIndex;
+    var completionSignal = current.completionSignal;
+    if (counts[index] >= item.targetCount) {
+      _hapticCompletion(current.settings);
+      final firstIncomplete = _firstIncompleteIndex(current, counts);
+      if (firstIncomplete == -1) {
+        completionSignal++;
+      } else {
+        currentIndex = firstIncomplete;
+      }
+    }
+    emit(
+      current.copyWith(
+        counts: counts,
+        currentIndex: currentIndex,
+        completionSignal: completionSignal,
+      ),
+    );
+  }
+
+  void _decrementAt(ReaderLoaded current, int index) {
+    if (index < 0 || index >= current.items.length) return;
+    if (current.counts[index] == 0) return;
+    final counts = [...current.counts];
+    counts[index]--;
+    _hapticCount(current.settings);
+    emit(current.copyWith(counts: counts));
+  }
+
+  int _firstIncompleteIndex(ReaderLoaded current, List<int> counts) {
+    for (var i = 0; i < current.items.length; i++) {
+      if (counts[i] < current.items[i].targetCount) return i;
+    }
+    return -1;
+  }
+
+  void _hapticCount(ReadingSettings settings) => unawaited(
+    playAdhkarHaptics(
+      settings,
+      AdhkarHapticKind.count,
+      feedback: _hapticFeedback,
+    ),
+  );
+
+  void _hapticCompletion(ReadingSettings settings) => unawaited(
+    playAdhkarHaptics(
+      settings,
+      AdhkarHapticKind.completion,
+      feedback: _hapticFeedback,
+    ),
+  );
+
+  Future<void> _stopAudio() async {
+    _hasPlaylist = false;
+    try {
+      await _audioPlayer.stop();
+    } on Object {
+      // Best effort: stopping already-finished playback must not break
+      // navigation, loading, or closing.
+      return;
+    }
+  }
+
+  @override
+  Future<void> close() async {
+    await _volumeSubscription?.cancel();
+    await _playingSubscription?.cancel();
+    await _completedSubscription?.cancel();
+    try {
+      await _volumeButtons?.setEnabled(false);
+    } on MissingPluginException {
+      // Platform without the native bridge (non-Android).
+    }
+    await _stopAudio();
+    return super.close();
+  }
+}

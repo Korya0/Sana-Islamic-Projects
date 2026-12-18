@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:sana/core/utils/extensions/context_extensions.dart';
@@ -15,11 +16,23 @@ abstract final class AppBottomSheet {
     String? saveText,
     VoidCallback? onSave,
     bool isSaveEnabled = false,
+    ValueListenable<bool>? saveEnabled,
     bool isSaving = false,
     String? closeTooltip,
     bool isDismissible = true,
     bool enableDrag = true,
+    VoidCallback? onClose,
   }) {
+    Widget header(bool enabled) => AppSheetHeader(
+      title: title,
+      onDismiss: onClose ?? () => Navigator.pop(context),
+      onSave: onSave,
+      saveText: saveText,
+      isSaveEnabled: enabled,
+      isSaving: isSaving,
+      closeTooltip: closeTooltip,
+    );
+
     return showModalBottomSheet<T>(
       context: context,
       isScrollControlled: true,
@@ -56,32 +69,33 @@ abstract final class AppBottomSheet {
                 Padding(
                   padding: const EdgeInsetsDirectional.fromSTEB(
                     AppSpacing.s16,
-                    AppSpacing.s8,
+                    AppSpacing.s4,
                     AppSpacing.s16,
-                    AppSpacing.s8,
+                    0,
                   ),
-                  child: AppSheetHeader(
-                    title: title,
-                    onDismiss: () => Navigator.pop(context),
-                    onSave: onSave,
-                    saveText: saveText,
-                    isSaveEnabled: isSaveEnabled,
-                    isSaving: isSaving,
-                    closeTooltip: closeTooltip,
-                  ),
+                  child: saveEnabled == null
+                      ? header(isSaveEnabled)
+                      : ValueListenableBuilder<bool>(
+                          valueListenable: saveEnabled,
+                          builder: (context, enabled, _) => header(enabled),
+                        ),
                 ),
                 const AppDivider(),
                 Flexible(
                   child: SingleChildScrollView(
-                    padding: EdgeInsetsDirectional.fromSTEB(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
                       AppSpacing.s16,
                       AppSpacing.s16,
                       AppSpacing.s16,
-                      context.screenBottom,
+                      AppSpacing.s16,
                     ),
                     child: body,
                   ),
                 ),
+                // Fixed system-bar clearance below the scrollable: the
+                // phone's navigation buttons never sit over the content,
+                // and the scrollable still clips/scrolls above it.
+                SizedBox(height: context.screenBottom),
               ],
             ),
           ),
