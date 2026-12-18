@@ -149,6 +149,29 @@ void main() {
     expect(fixes.first.longitude, 46.6753);
   });
 
+  test('watchLocation reconnects after a transient stream error', () async {
+    final first = StreamController<LocationFix>();
+    final second = StreamController<LocationFix>();
+    var calls = 0;
+    platform.watchFactory = () => calls++ == 0 ? first.stream : second.stream;
+
+    final fix = LocationFix(
+      latitude: 24.7136,
+      longitude: 46.6753,
+      takenAt: DateTime(2026, 12, 18),
+    );
+    final firstFix = service.watchLocation().first;
+
+    first.addError(Exception('temporary'));
+    // Buffered until the service reconnects after its retry delay.
+    second.add(fix);
+
+    expect(await firstFix.timeout(const Duration(seconds: 2)), fix);
+
+    await first.close();
+    await second.close();
+  });
+
   test(
     'openAppSettings and openLocationSettings return FailureResult when false',
     () async {

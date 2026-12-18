@@ -186,6 +186,7 @@ void main() {
       expect(repository.calculateCalls, 1);
       expect(states.whereType<QiblaLoading>(), isEmpty);
       expect(repository.compassController.hasListener, isTrue);
+      expect(repository.locationController.hasListener, isTrue);
     },
   );
 

@@ -120,6 +120,27 @@ void main() {
 
     expect(find.text('نحتاج إلى إذن الموقع'), findsOneWidget);
     expect(find.text('السماح بالموقع'), findsOneWidget);
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+  });
+
+  testWidgets('QiblaView permission state fits a compact screen at 2.0x', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    repository.permissionStatus = LocationPermissionStatus.denied;
+    await cubit.initialize();
+
+    await pumpApp(
+      tester,
+      BlocProvider<QiblaCubit>.value(value: cubit, child: const QiblaView()),
+      textScaler: const TextScaler.linear(2.0),
+    );
+
+    expect(find.text('نحتاج إلى إذن الموقع'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('QiblaView shows denied state when permanentlyDenied', (

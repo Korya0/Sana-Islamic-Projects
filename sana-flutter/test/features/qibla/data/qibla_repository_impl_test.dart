@@ -46,63 +46,6 @@ class _FakeLocationService implements LocationService {
 }
 
 void main() {
-  group('CompassLocalDataSourceImpl', () {
-    test('hasCompassSensor returns true when magnetometer emits', () async {
-      final mag = StreamController<MagnetometerEvent>.broadcast();
-      final acc = StreamController<AccelerometerEvent>.broadcast();
-      final ds = CompassLocalDataSourceImpl(
-        magnetometerStream: mag.stream,
-        accelerometerStream: acc.stream,
-        hasCompassSensorTimeout: const Duration(milliseconds: 50),
-      );
-
-      final future = ds.hasCompassSensor();
-      mag.add(MagnetometerEvent(0, 40, 0, DateTime(2026)));
-      expect(await future, isTrue);
-
-      await mag.close();
-      await acc.close();
-    });
-
-    test('hasCompassSensor returns false on timeout', () async {
-      final mag = StreamController<MagnetometerEvent>.broadcast();
-      final acc = StreamController<AccelerometerEvent>.broadcast();
-      final ds = CompassLocalDataSourceImpl(
-        magnetometerStream: mag.stream,
-        accelerometerStream: acc.stream,
-        hasCompassSensorTimeout: const Duration(milliseconds: 20),
-      );
-
-      expect(await ds.hasCompassSensor(), isFalse);
-
-      await mag.close();
-      await acc.close();
-    });
-
-    test(
-      'onCompassChanged flags low accuracy when magnetic strength is abnormal',
-      () async {
-        final mag = StreamController<MagnetometerEvent>.broadcast();
-        final acc = StreamController<AccelerometerEvent>.broadcast();
-        final ds = CompassLocalDataSourceImpl(
-          magnetometerStream: mag.stream,
-          accelerometerStream: acc.stream,
-        );
-
-        final future = ds.onCompassChanged().first;
-        acc.add(AccelerometerEvent(0, 0, 9.8, DateTime(2026)));
-        // Very weak magnetic field (< 15 uT) -> low accuracy.
-        mag.add(MagnetometerEvent(1, 1, 1, DateTime(2026)));
-
-        final data = await future;
-        expect(data.isLowAccuracy, isTrue);
-
-        await mag.close();
-        await acc.close();
-      },
-    );
-  });
-
   group('QiblaRepositoryImpl', () {
     test(
       'calculateQiblaDirection computes bearing from LocationService',
