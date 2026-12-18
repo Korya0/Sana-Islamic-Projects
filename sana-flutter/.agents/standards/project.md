@@ -71,7 +71,7 @@ Code comments, docs, and git commit messages (English, conventional `feat/fix/..
 Stay on the current branch (`initialize-repo`) for now. No commits until the owner explicitly asks; never push (see `AGENTS.md` boundaries).
 
 ## V1 scope (feature names only; details per feature in requirements sessions)
-Quran, Tasmee (تسميع), Khatmah (ختمات), Adhkar, Tasbih, Qibla, SalatAlaNabi (الصلاة على النبي), IslamicLibrary, PrayerTimes, Adhan, Zakat
+Quran, Tasmee (تسميع), Khatmah (ختمات), Adhkar, Tasbih, Qibla, NamesOfAllah (أسماء الله الحسنى), SalatAlaNabi (الصلاة على النبي), IslamicLibrary, PrayerTimes, Adhan, Zakat
 
 ## Domain terminology (if any)
 One name per concept, used in code and docs:
