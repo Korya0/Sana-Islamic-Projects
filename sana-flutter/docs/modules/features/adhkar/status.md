@@ -614,15 +614,15 @@
 ## In progress
 - P5 (favorites pinning) is code-complete on 2026-12-18: local favorites store,
   pinned-first home grid with a bookmark marker, long-press pin/unpin sheet, and
-  orphan pruning. Format/analyze clean, 449/449 tests. Awaiting the developer's
-  device checkpoint (C10), the spec box for Part 1 line 27, and a commit decision.
-  The diff is uncommitted. The morning/evening time badge (line 28) was cancelled
-  by the developer on 2026-12-18.
+  orphan pruning. Format/analyze clean, 456/456 tests. Committed as `12da8ab`.
+  Awaiting the developer's device checkpoint (C10) and the spec boxes for
+  Part 1 lines 26-27. The morning/evening time badge (line 28) was cancelled
+  by the developer on 2026-12-18 and removed from the spec.
 
 ## Next
-- Developer: run the P5 checkpoint, mark the Part 1 line 27 spec box, and decide
-  whether to delete the cancelled line 28 from `spec.md` or move it to the backlog.
-- Then commit P5 and run the independent review; P6 (help dialog) is the last phase.
+- Developer: run the P5 checkpoint (all five long-press actions + pin persistence),
+  then mark the Part 1 lines 26-27 spec boxes.
+- Then the independent review of the P5 commit; P6 (help dialog) is the last phase.
 
 ## Open questions
 - G-01…G-06 in `discovery.md` (slug, Out list, verifier name, phase order, Goal wording).
