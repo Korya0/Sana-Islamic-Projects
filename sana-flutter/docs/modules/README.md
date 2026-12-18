@@ -6,3 +6,4 @@ Feature docs live under `features/<feature>/`. Features beyond the placeholder a
 |---|---|---|
 | Home | Composes the feature sections (adhkar now; tasbeeh card in P2) | [`features/home/README.md`](features/home/README.md) |
 | Adhkar | Stable (screenshots deferred) | [`features/adhkar/README.md`](features/adhkar/README.md) |
+| Qibla | In development | [`features/qibla/README.md`](features/qibla/README.md) |

@@ -15,3 +15,8 @@ Format: item — verdict — reason — date — source feature/spec.
 - Volume-button counting in the background or while the screen is locked, and on non-Android platforms — Out — Android foreground only by design — 2026-12-16 — adhkar spec
 - Search across category titles (C-09) — Later — catalog is still small; revisit if it grows — 2026-12-16 — adhkar discovery/spec
 - Android home-screen widget (C-10) — Later — native widget work is ask-first; after the core feature ships — 2026-12-16 — adhkar discovery/spec
+
+## From qibla spec (Stage B, 2026-12-18)
+
+- Display distance to Kaaba (`km`) in the Qibla UI (`C-10`) — Out — keep Qibla UI minimal without distance text — 2026-12-18 — `modules/features/qibla/spec.md`
+- Manual city picker or cached last-known location fallback when GPS/permission is unavailable (`C-11`) — Later — deferred past v1; v1 guides user to settings — 2026-12-18 — `modules/features/qibla/spec.md`
