@@ -20,3 +20,4 @@ Format: item — verdict — reason — date — source feature/spec.
 
 - Display distance to Kaaba (`km`) in the Qibla UI (`C-10`) — Out — keep Qibla UI minimal without distance text — 2026-12-18 — `modules/features/qibla/spec.md`
 - Manual city picker or cached last-known location fallback when GPS/permission is unavailable (`C-11`) — Later — deferred past v1; v1 guides user to settings — 2026-12-18 — `modules/features/qibla/spec.md`
+- Interactive 3-step Qibla help dialog & header info button (`C-08`) — Out — removed per developer feedback during device verification — 2026-12-18 — `modules/features/qibla/spec.md`

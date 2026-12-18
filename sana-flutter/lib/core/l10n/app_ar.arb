@@ -158,7 +158,6 @@
   "qiblaUnsupportedTitle": "جهازك لا يدعم البوصلة",
   "qiblaUnsupportedMessage": "لا يحتوي هذا الجهاز على حساس البوصلة المغناطيسية المطلوب لتحديد اتجاه القبلة.",
   "back": "رجوع",
-  "helpGuide": "دليل المساعدة",
   "qiblaFacing": "أنت تواجه القبلة",
   "qiblaHoldInDirection": "ثبّت هاتفك في هذا الاتجاه بهدوء.",
   "qiblaTurnRight": "استدر نحو اليمين",
@@ -175,9 +174,5 @@
     "placeholders": {
       "degrees": {"type": "int"}
     }
-  },
-  "qiblaHelpTitle": "إرشادات القبلة",
-  "qiblaHelpStepFlat": "ضع الهاتف بشكل مستوٍ وموازٍ للأرض.",
-  "qiblaHelpStepRotate": "استدر ببطء مع الهاتف حتى تشير العلامة نحو الكعبة.",
-  "qiblaHelpStepFacing": "عندما تضيء العلامات تظهر رسالة «أنت تواجه القبلة»."
+  }
 }

@@ -121,6 +121,12 @@ abstract final class AppTextStyles {
     color: context.colors.textBrand,
   );
 
+  static TextStyle font48W800Primary(BuildContext context) => _app.copyWith(
+    fontSize: AppSpacing.f48,
+    fontWeight: UiFontWeight.w800.weight,
+    color: context.colors.textPrimary,
+  );
+
   static TextStyle withOverrides(
     TextStyle style, {
     Color? color,

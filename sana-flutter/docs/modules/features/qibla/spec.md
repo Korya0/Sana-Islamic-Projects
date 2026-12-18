@@ -39,15 +39,15 @@ Enable users to accurately find the Qibla direction from anywhere using their de
 - [ ] A live guidance card above the compass shows whether to turn right or left along with the remaining degrees to face the Qibla.
 - [ ] When the device is tilted beyond the flat threshold (`25°`), the guidance card prompts the user to place the phone on a flat surface.
 - [ ] When magnetic interference causes low sensor accuracy, the guidance card warns of low compass accuracy and advises moving away from metal/magnetic sources or calibrating.
-- [ ] When the device is flat, accuracy is normal, and heading is within the facing tolerance (`±6°`), the guidance card and compass highlight the aligned state ("You are facing the Qibla").
+- [ ] When the device is flat, accuracy is normal, and heading is within the facing tolerance (`±3°`), the guidance card and compass highlight the aligned state ("You are facing the Qibla").
 - [ ] Entering the aligned state or an error/warning state (tilt/low accuracy) triggers a distinct light haptic feedback.
 
 ### Lifecycle & battery
 - [ ] Leaving the Qibla screen or sending the app to the background pauses compass and location streams; returning to the foreground resumes them.
 
-### Help dialog
-- [ ] On the very first time the user reaches the active compass view, an interactive 3-step Qibla help dialog opens automatically once (persisted locally so it does not auto-open on subsequent visits).
-- [ ] An info button in the Qibla screen header lets the user reopen the 3-step Qibla help dialog at any time.
+### Help dialog (removed by developer on 2026-12-18)
+- ~~On the very first time the user reaches the active compass view, an interactive 3-step Qibla help dialog opens automatically once.~~ *(Removed per developer feedback during device verification).*
+- ~~An info button in the Qibla screen header lets the user reopen the 3-step Qibla help dialog at any time.~~ *(Removed per developer feedback).*
 
 ---
 
@@ -73,6 +73,7 @@ Enable users to accurately find the Qibla direction from anywhere using their de
 ## Out of Scope
 Decided by the developer; not part of this spec for now.
 - Displaying distance to Kaaba (`km`) in the UI (`C-10` — keep UI minimal).
+- Interactive 3-step Qibla help dialog (`C-08` — removed per developer decision on 2026-12-18).
 - Manual city picker or cached last-known location fallback (`C-11` — deferred to `docs/backlog.md` for post-v1).
 
 ## Open Questions

@@ -18,6 +18,5 @@ abstract final class QiblaUiConstants {
   static const double directionDeadbandDegrees = 0.8;
   static const double kaabaBadgeSize = 34;
   static const double kaabaBadgeRadius = 17;
-  static const double helpPageHeight = 200;
-  static const int helpStepCount = 3;
+  static const double messageCardBarWidth = 8;
 }
