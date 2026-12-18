@@ -250,6 +250,20 @@ void main() {
     },
   );
 
+  test('recheckOnResume keeps the denied guidance after a denial', () async {
+    repository.permissionStatus = LocationPermissionStatus.denied;
+    await cubit.initialize();
+    expect(cubit.state, isA<QiblaPermission>());
+
+    repository.requestPermissionResult = LocationPermissionStatus.denied;
+    await cubit.requestPermission();
+    expect(cubit.state, isA<QiblaDenied>());
+
+    await cubit.recheckOnResume();
+
+    expect(cubit.state, isA<QiblaDenied>());
+  });
+
   test('recheckOnResume shows the permission request when denied', () async {
     await cubit.initialize();
     expect(cubit.state, isA<QiblaCompass>());

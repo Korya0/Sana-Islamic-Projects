@@ -92,7 +92,14 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
 
     switch (status) {
       case LocationPermissionStatus.denied:
-        if (current is! QiblaPermission) emit(const QiblaPermission());
+        // Never pull the user back from the denied guidance (or the rationale
+        // they are already reading) into the same permission screen; the
+        // system stops showing its dialog after two denials.
+        if (current is! QiblaPermission &&
+            current is! QiblaDenied &&
+            current is! QiblaLoading) {
+          emit(const QiblaPermission());
+        }
       case LocationPermissionStatus.permanentlyDenied:
         if (current is! QiblaDenied) emit(const QiblaDenied());
       case LocationPermissionStatus.granted:

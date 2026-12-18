@@ -14,6 +14,7 @@
 ## Done
 - `discovery.md`, `spec.md`, `backlog.md`, `README.md`, and `docs/modules/README.md` created/updated.
 - Fix (2026-12-18): resuming from the background keeps the compass running (no loading reset, no location re-request that surfaces the system dialog), shows the location-unavailable screen when location was turned off, and re-shows the custom permission screen when permission is lost; bloc change logs print state transitions only, so sensor updates no longer flood the console.
+- Fix (2026-12-18): a denied permission request lands on the denied guidance with the open-settings button and is no longer bounced back to the permission rationale by the resume re-check.
 
 ## In progress
 -
