@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/router/features/names_of_allah_router.dart';
@@ -49,6 +50,7 @@ class _NamesOfAllahViewState extends State<NamesOfAllahView> {
     final cubit = context.read<NamesOfAllahCubit>();
 
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       body: Padding(
         padding: EdgeInsetsDirectional.fromSTEB(
           AppSpacing.s16,
@@ -65,7 +67,9 @@ class _NamesOfAllahViewState extends State<NamesOfAllahView> {
               controller: _searchController,
               hintText: l10n.namesOfAllahSearchHint,
               prefixIcon: AppIcons.search,
-              inputFormatters: AppInputFormatters.arabicText(),
+              inputFormatters: AppInputFormatters.arabicText(
+                maxLength: AppConstants.namesSearchMaxLength,
+              ),
               onChanged: cubit.search,
             ),
             const AppGap(AppSpacing.s12),

@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart' hide GoRouterHelper;
 import 'package:sana/core/di/service_locator.dart';
 import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/features/names_of_allah/presentation/cubit/names_of_allah_cubit.dart';
+import 'package:sana/features/names_of_allah/presentation/views/names_of_allah_detail_view.dart';
 import 'package:sana/features/names_of_allah/presentation/views/names_of_allah_view.dart';
 import 'package:sana/features/names_of_allah/presentation/widgets/names_of_allah_home_section.dart';
 
@@ -36,5 +37,21 @@ List<RouteBase> namesOfAllahRouteList() => [
       },
       child: const NamesOfAllahView(),
     ),
+  ),
+  GoRoute(
+    name: NamesOfAllahRoutes.namesOfAllahDetailName,
+    path: NamesOfAllahRoutes.namesOfAllahDetail,
+    builder: (context, state) {
+      final rawId = state.pathParameters[NamesOfAllahRoutes.idParam];
+      final initialId = int.tryParse(rawId ?? '') ?? 1;
+      return BlocProvider<NamesOfAllahCubit>(
+        create: (_) {
+          final cubit = getIt<NamesOfAllahCubit>();
+          unawaited(cubit.load());
+          return cubit;
+        },
+        child: NamesOfAllahDetailView(initialId: initialId),
+      );
+    },
   ),
 ];

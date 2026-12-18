@@ -59,6 +59,9 @@ abstract final class AppConstants {
   // Saved-tasbeeh sheet: about five and a half items visible
   static const double rows55 = 5.5;
 
+  // Names of Allah search field max length
+  static const int namesSearchMaxLength = 40;
+
   // Shown only if localization is unavailable (e.g. very first frame)
   static const String errorGenericFallback = 'حدث خطأ ما';
 }

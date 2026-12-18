@@ -126,6 +126,12 @@ void main() {
       expect(find.text('الأوَّلُ'), findsNothing);
       expect(find.text('الرَّحْمَٰنُ'), findsOneWidget);
 
+      // Input exceeding 40 Arabic characters is truncated by maxLength.
+      await tester.enterText(find.byType(TextField), 'ا' * 50);
+      await tester.pumpAndSettle();
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.controller!.text.length, 40);
+
       await tester.enterText(find.byType(TextField), 'غيرموجود');
       await tester.pumpAndSettle();
       expect(find.text('لا توجد أسماء مطابقة لبحثك'), findsOneWidget);
@@ -147,5 +153,31 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('الأوَّلُ'), findsOneWidget);
+  });
+
+  testWidgets('keyboard inset does not shrink grid card or cause overflow', (
+    tester,
+  ) async {
+    final cubit = NamesOfAllahCubit(_FakeNamesRepository());
+    addTearDown(cubit.close);
+    await cubit.load();
+
+    await pumpNamesView(tester, cubit);
+    await tester.pumpAndSettle();
+    final initialHeight = tester.getSize(find.byType(GridView)).height;
+
+    await pumpApp(
+      tester,
+      MediaQuery(
+        data: const MediaQueryData(viewInsets: EdgeInsets.only(bottom: 300)),
+        child: BlocProvider<NamesOfAllahCubit>.value(
+          value: cubit,
+          child: const NamesOfAllahView(),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byType(GridView)).height, initialHeight);
   });
 }

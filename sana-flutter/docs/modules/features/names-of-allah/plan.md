@@ -14,7 +14,7 @@
 |---|---|---|---|---|---|---|
 | P0 | Foundation, Data & Shared Core | Part 3 (2) + JSON asset & feature data/DI/routes/l10n | none | none | `plan-p0.md` | done |
 | P1 | Home Entry & 99 Names Grid | Part 1 (10) + Part 1 unit/widget tests | P0 | P2 (after P0) | `plan-p1.md` | done |
-| P2 | Name Detail View & Integration | Part 2 (9) + Part 4 QA/integration tests | P0, P1 (nav wiring) | none | `plan-p2.md` | not planned |
+| P2 | Name Detail View & Integration | Part 2 (9) + Part 4 QA/integration tests | P0, P1 (nav wiring) | none | `plan-p2.md` | done |
 
 ## File ownership
 | Phase | Owns (creates and edits) |
