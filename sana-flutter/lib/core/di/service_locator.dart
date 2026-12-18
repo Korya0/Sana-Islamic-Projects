@@ -5,10 +5,14 @@ import 'package:sana/core/cubit/theme/theme_cubit.dart';
 import 'package:sana/core/di/features/adhkar_di.dart';
 import 'package:sana/core/di/features/qibla_di.dart';
 import 'package:sana/core/error/error_reporter.dart';
-import 'package:sana/core/utils/logging/app_logger.dart';
+import 'package:sana/core/services/location/geolocator_location_platform.dart';
+import 'package:sana/core/services/location/location_platform.dart';
+import 'package:sana/core/services/location/location_service.dart';
+import 'package:sana/core/services/location/location_service_impl.dart';
 import 'package:sana/core/services/storage/hive_local_storage.dart';
 import 'package:sana/core/services/storage/local_storage.dart';
 import 'package:sana/core/services/storage/storage_keys.dart';
+import 'package:sana/core/utils/logging/app_logger.dart';
 
 final GetIt getIt = GetIt.instance;
 
@@ -33,6 +37,14 @@ Future<void> initDependencies() async {
     );
     getIt.registerSingleton<LocalStorage>(InMemoryLocalStorage());
   }
+  getIt
+    ..registerLazySingleton<LocationPlatform>(GeolocatorLocationPlatform.new)
+    ..registerLazySingleton<LocationService>(
+      () => LocationServiceImpl(
+        logger: getIt<AppLogger>(),
+        platform: getIt<LocationPlatform>(),
+      ),
+    );
   getIt.registerFactory<ThemeCubit>(() => ThemeCubit(getIt<LocalStorage>()));
   setupAdhkarDependencies(getIt);
   setupQiblaDependencies(getIt);
