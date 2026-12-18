@@ -25,7 +25,7 @@ final class LocalNotificationService implements NotificationService {
   );
   static const String _batteryIsExemptMethod = 'isExempt';
   static const String _batteryRequestMethod = 'requestExemption';
-  static const String _launcherIcon = '@mipmap/ic_launcher';
+  static const String _notificationIcon = 'ic_notification';
 
   /// One notification slot per weekday (1..7).
   static const int _slotsPerReminder = 7;
@@ -100,7 +100,7 @@ final class LocalNotificationService implements NotificationService {
     }
     await _plugin.initialize(
       settings: const InitializationSettings(
-        android: AndroidInitializationSettings(_launcherIcon),
+        android: AndroidInitializationSettings(_notificationIcon),
       ),
       onDidReceiveNotificationResponse: (response) =>
           _taps.add(response.payload),
@@ -119,6 +119,11 @@ final class LocalNotificationService implements NotificationService {
   @override
   Future<bool> requestPermission() async =>
       await _android?.requestNotificationsPermission() ?? true;
+
+  @override
+  Future<void> openNotificationSettings() async {
+    await _android?.openAppNotificationSettings();
+  }
 
   @override
   Future<bool> canScheduleExactAlarms() async =>

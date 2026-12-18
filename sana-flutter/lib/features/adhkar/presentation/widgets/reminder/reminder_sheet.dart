@@ -12,6 +12,7 @@ import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
+import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
@@ -27,8 +28,13 @@ import 'package:sana/features/adhkar/presentation/cubits/reminder/reminder_state
 /// schedule is valid and changed, and the permission/guidance content
 /// inline under the header.
 abstract final class ReminderSheet {
-  static Future<void> show(BuildContext context, ReminderCubit cubit) {
+  static Future<void> show(
+    BuildContext context,
+    ReminderCubit cubit, {
+    String categoryTitle = '',
+  }) {
     final saveEnabled = ValueNotifier<bool>(false);
+    final bodyKey = GlobalKey<_ReminderBodyState>();
     return AppBottomSheet.show<void>(
       context,
       title: context.l10n.reminderSheetTitle,
@@ -36,27 +42,61 @@ abstract final class ReminderSheet {
       saveText: context.l10n.save,
       saveEnabled: saveEnabled,
       onSave: () {
-        final body = _ReminderBody.instance;
+        final body = bodyKey.currentState;
         if (body != null) unawaited(body.submit());
       },
       onClose: () {
-        final body = _ReminderBody.instance;
+        final body = bodyKey.currentState;
         if (body != null) unawaited(body.requestClose());
       },
       isDismissible: false,
       enableDrag: false,
-      body: _ReminderBody(cubit: cubit, saveEnabled: saveEnabled),
+      body: _ReminderBody(
+        cubit: cubit,
+        saveEnabled: saveEnabled,
+        categoryTitle: categoryTitle,
+        key: bodyKey,
+      ),
     );
   }
+
+  /// The first sheet, shown while a platform permission is missing: guidance
+  /// only, with no Save action in the header. It closes itself as soon as
+  /// every permission is in place.
+  static Future<void> showGuidance(BuildContext context, ReminderCubit cubit) =>
+      AppBottomSheet.show<void>(
+        context,
+        title: context.l10n.reminderSheetTitle,
+        closeTooltip: context.l10n.adhkarBack,
+        body: BlocListener<ReminderCubit, ReminderState>(
+          bloc: cubit,
+          listenWhen: (previous, current) =>
+              previous is ReminderReady &&
+              previous.blocked &&
+              current is ReminderReady &&
+              !current.blocked,
+          listener: (context, _) => Navigator.of(context).pop(),
+          child: BlocBuilder<ReminderCubit, ReminderState>(
+            bloc: cubit,
+            builder: (context, state) => state is ReminderReady
+                ? _GuidanceContent(cubit: cubit, state: state)
+                : const AppGap(AppSpacing.s24),
+          ),
+        ),
+      );
 }
 
 class _ReminderBody extends StatefulWidget {
-  const _ReminderBody({required this.cubit, required this.saveEnabled});
-
-  static _ReminderBodyState? instance;
+  const _ReminderBody({
+    required this.cubit,
+    required this.saveEnabled,
+    required this.categoryTitle,
+    super.key,
+  });
 
   final ReminderCubit cubit;
   final ValueNotifier<bool> saveEnabled;
+  final String categoryTitle;
 
   @override
   State<_ReminderBody> createState() => _ReminderBodyState();
@@ -64,19 +104,23 @@ class _ReminderBody extends StatefulWidget {
 
 class _ReminderBodyState extends State<_ReminderBody> {
   late final StreamSubscription<ReminderState> _subscription;
+  late final AppLifecycleListener _lifecycle;
   bool _submitting = false;
 
   @override
   void initState() {
     super.initState();
-    _ReminderBody.instance = this;
     _sync(widget.cubit.state);
     _subscription = widget.cubit.stream.listen(_sync);
+    // Coming back from the battery/exact-alarm settings re-checks them.
+    _lifecycle = AppLifecycleListener(
+      onResume: () => unawaited(widget.cubit.refreshPermissionFlags()),
+    );
   }
 
   @override
   void dispose() {
-    if (_ReminderBody.instance == this) _ReminderBody.instance = null;
+    _lifecycle.dispose();
     unawaited(_subscription.cancel());
     super.dispose();
   }
@@ -99,7 +143,7 @@ class _ReminderBodyState extends State<_ReminderBody> {
         description: l10n.adhkarReminderChannelDescription,
       ),
       title: l10n.reminderNotificationTitle,
-      body: l10n.reminderNotificationBody,
+      body: l10n.reminderNotificationBody(widget.categoryTitle),
     );
     _submitting = false;
     if (result is Success<void> && mounted) navigator.pop();
@@ -130,52 +174,54 @@ class _ReminderBodyState extends State<_ReminderBody> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ReminderCubit, ReminderState>(
-      bloc: widget.cubit,
-      builder: (context, state) => switch (state) {
-        ReminderLoading() => const AppGap(AppSpacing.s24),
-        ReminderFailed(:final failure) => Padding(
-          padding: const EdgeInsets.all(AppSpacing.s16),
-          child: Text(
-            failure.message(context.l10n),
-            style: AppTextStyles.font14W500Secondary(context),
-          ),
-        ),
-        ReminderReady() => _ready(context, state),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        unawaited(requestClose());
       },
+      child: BlocBuilder<ReminderCubit, ReminderState>(
+        bloc: widget.cubit,
+        builder: (context, state) => switch (state) {
+          ReminderLoading() => const AppGap(AppSpacing.s24),
+          ReminderFailed(:final failure) => Padding(
+            padding: const EdgeInsets.all(AppSpacing.s16),
+            child: Text(
+              failure.message(context.l10n),
+              style: AppTextStyles.font14W500Secondary(context),
+            ),
+          ),
+          ReminderReady() => _ReadyContent(cubit: widget.cubit, state: state),
+        },
+      ),
     );
   }
+}
 
-  Widget _ready(BuildContext context, ReminderReady state) {
-    final cubit = widget.cubit;
+/// The editable content of a loaded reminder state.
+class _ReadyContent extends StatelessWidget {
+  const _ReadyContent({required this.cubit, required this.state});
+
+  final ReminderCubit cubit;
+  final ReminderReady state;
+
+  @override
+  Widget build(BuildContext context) {
+    // The first sheet is guidance only; editing unlocks once allowed.
+    if (state.blocked) return _GuidanceContent(cubit: cubit, state: state);
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!state.permissionGranted)
-            _Notice(
-              message: context.l10n.reminderPermissionNeeded,
-              action: context.l10n.reminderAllow,
-              onPressed: () => unawaited(cubit.requestPermission()),
-            ),
-          if (!state.exactAlarmsAvailable)
-            _Notice(
-              message: context.l10n.reminderExactAlarmNeeded,
-              action: context.l10n.reminderAllow,
-              onPressed: () => unawaited(cubit.requestExactAlarms()),
-            ),
-          if (!state.batteryExempt)
-            _Notice(
-              message: context.l10n.reminderBatteryGuidance,
-              action: context.l10n.reminderOpenSettings,
-              onPressed: () => unawaited(cubit.requestBatteryExemption()),
-            ),
+          if (state.budgetFull)
+            _Notice(message: context.l10n.reminderBudgetFull),
           if (state.failure != null)
             _Notice(
               message: state.failure!.message(context.l10n),
               isError: true,
             ),
-          for (final draft in state.drafts) ...[
+          for (final (index, draft) in state.drafts.indexed) ...[
+            if (index > 0) const AppDivider(),
             if (draft.variant != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.s4),
@@ -186,14 +232,9 @@ class _ReminderBodyState extends State<_ReminderBody> {
                   style: AppTextStyles.font14W700Primary(context),
                 ),
               ),
-            _timeRow(context, draft),
+            _TimeRow(cubit: cubit, draft: draft),
             const AppGap(AppSpacing.s8),
-            Text(
-              context.l10n.reminderWeekdaysLabel,
-              style: AppTextStyles.font12W500Secondary(context),
-            ),
-            const AppGap(AppSpacing.s4),
-            ..._chips(context, draft),
+            _WeekdayChips(cubit: cubit, draft: draft),
             if (draft.saved) ...[
               const AppGap(AppSpacing.s8),
               AppPressable(
@@ -223,8 +264,128 @@ class _ReminderBodyState extends State<_ReminderBody> {
       ),
     );
   }
+}
 
-  Widget _timeRow(BuildContext context, ReminderDraft draft) {
+/// The guidance-only content of the first sheet (no Save): permission steps,
+/// exact alarms, and battery, plus removal of an existing reminder
+/// (spec Part 4, lines 107, 112-113).
+class _GuidanceContent extends StatefulWidget {
+  const _GuidanceContent({required this.cubit, required this.state});
+
+  final ReminderCubit cubit;
+  final ReminderReady state;
+
+  @override
+  State<_GuidanceContent> createState() => _GuidanceContentState();
+}
+
+class _GuidanceContentState extends State<_GuidanceContent> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // Returning from a permission or settings dialog re-checks the flags
+    // (the battery dialog never pauses the app, so no other signal exists).
+    _lifecycle = AppLifecycleListener(
+      onResume: () => unawaited(widget.cubit.refreshPermissionFlags()),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = widget.state;
+    final cubit = widget.cubit;
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (!state.permissionGranted && !state.permissionFinalDenial)
+            _Notice(
+              message: context.l10n.reminderPermissionNeeded,
+              action: context.l10n.reminderAllow,
+              onPressed: () => unawaited(cubit.requestPermission()),
+            ),
+          if (!state.permissionGranted && state.permissionRequested)
+            _Notice(
+              message: context.l10n.reminderPermissionFromSettings,
+              action: context.l10n.reminderOpenSettings,
+              onPressed: () => unawaited(cubit.openNotificationSettings()),
+            ),
+          if (!state.exactAlarmsAvailable)
+            _Notice(
+              message: context.l10n.reminderExactAlarmNeeded,
+              action: context.l10n.reminderAllow,
+              onPressed: () => unawaited(cubit.requestExactAlarms()),
+            ),
+          // Battery comes after notifications: one step at a time.
+          if (!state.batteryExempt && state.permissionGranted)
+            _Notice(
+              message: context.l10n.reminderBatteryGuidance,
+              action: context.l10n.reminderOpenSettings,
+              onPressed: () => unawaited(cubit.requestBatteryExemption()),
+            ),
+          for (final draft in state.drafts)
+            if (draft.saved)
+              AppPressable(
+                key: ValueKey(
+                  'reminder_remove_${draft.variant?.name ?? 'single'}',
+                ),
+                onPressed: () => unawaited(cubit.remove(draft.variant)),
+                child: Row(
+                  children: [
+                    Icon(
+                      AppIcons.delete,
+                      size: AppSpacing.icon16,
+                      color: context.colors.errorText,
+                    ),
+                    const AppGap.horizontal(AppSpacing.s4),
+                    Text(
+                      context.l10n.reminderRemove,
+                      style: AppTextStyles.font12W700Error(context),
+                    ),
+                  ],
+                ),
+              ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One schedule's time row: clock, label + chosen time, picker action.
+class _TimeRow extends StatelessWidget {
+  const _TimeRow({required this.cubit, required this.draft});
+
+  final ReminderCubit cubit;
+  final ReminderDraft draft;
+
+  Future<void> _pickTime(BuildContext context) async {
+    final time = draft.minutesOfDay;
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: time == null
+          ? TimeOfDay.now()
+          : TimeOfDay(
+              hour: time ~/ AppConstants.minutesPerHour,
+              minute: time % AppConstants.minutesPerHour,
+            ),
+    );
+    if (picked == null) return;
+    cubit.setTime(
+      draft.variant,
+      picked.hour * AppConstants.minutesPerHour + picked.minute,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final time = draft.minutesOfDay;
     return Row(
       children: [
@@ -258,7 +419,7 @@ class _ReminderBodyState extends State<_ReminderBody> {
           key: ValueKey(
             'reminder_pick_time_${draft.variant?.name ?? 'single'}',
           ),
-          onPressed: () => unawaited(_pickTime(context, draft)),
+          onPressed: () => unawaited(_pickTime(context)),
           child: Text(
             context.l10n.reminderPickTime,
             style: AppTextStyles.font12W700Brand(context),
@@ -267,52 +428,47 @@ class _ReminderBodyState extends State<_ReminderBody> {
       ],
     );
   }
+}
 
-  Future<void> _pickTime(BuildContext context, ReminderDraft draft) async {
-    final time = draft.minutesOfDay;
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: time == null
-          ? TimeOfDay.now()
-          : TimeOfDay(
-              hour: time ~/ AppConstants.minutesPerHour,
-              minute: time % AppConstants.minutesPerHour,
-            ),
-    );
-    if (picked == null) return;
-    widget.cubit.setTime(
-      draft.variant,
-      picked.hour * AppConstants.minutesPerHour + picked.minute,
-    );
-  }
+/// Weekday chips, Saturday-first in 4+3 rows.
+class _WeekdayChips extends StatelessWidget {
+  const _WeekdayChips({required this.cubit, required this.draft});
 
-  List<Widget> _chips(BuildContext context, ReminderDraft draft) => [
-    _chipRow(context, draft, AdhkarWeekdays.saturdayFirst.take(4)),
-    const AppGap(AppSpacing.s4),
-    _chipRow(context, draft, AdhkarWeekdays.saturdayFirst.skip(4)),
-  ];
+  final ReminderCubit cubit;
+  final ReminderDraft draft;
 
-  Widget _chipRow(
-    BuildContext context,
-    ReminderDraft draft,
-    Iterable<int> days,
-  ) => Row(
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(
+        context.l10n.reminderWeekdaysLabel,
+        style: AppTextStyles.font12W500Secondary(context),
+      ),
+      const AppGap(AppSpacing.s4),
+      _row(context, AdhkarWeekdays.saturdayFirst.take(4)),
+      const AppGap(AppSpacing.s4),
+      _row(context, AdhkarWeekdays.saturdayFirst.skip(4)),
+    ],
+  );
+
+  Widget _row(BuildContext context, Iterable<int> days) => Row(
     children: [
       for (final day in days)
         Expanded(
           child: Padding(
             padding: const EdgeInsetsDirectional.only(end: AppSpacing.s4),
-            child: _chip(context, draft, day),
+            child: _chip(context, day),
           ),
         ),
     ],
   );
 
-  Widget _chip(BuildContext context, ReminderDraft draft, int day) {
+  Widget _chip(BuildContext context, int day) {
     final selected = draft.weekdays.contains(day);
     return AppPressable(
       key: ValueKey('reminder_weekday_${draft.variant?.name ?? 'single'}_$day'),
-      onPressed: () => widget.cubit.toggleWeekday(draft.variant, day),
+      onPressed: () => cubit.toggleWeekday(draft.variant, day),
       child: Container(
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.s8),
@@ -327,7 +483,7 @@ class _ReminderBodyState extends State<_ReminderBody> {
           borderRadius: BorderRadius.circular(AppRadius.r8),
         ),
         child: Text(
-          _weekdayLabel(context, day),
+          _label(context, day),
           style: selected
               ? AppTextStyles.font12W700Brand(context)
               : AppTextStyles.font12W500Secondary(context),
@@ -336,7 +492,7 @@ class _ReminderBodyState extends State<_ReminderBody> {
     );
   }
 
-  String _weekdayLabel(BuildContext context, int weekday) => switch (weekday) {
+  String _label(BuildContext context, int weekday) => switch (weekday) {
     DateTime.saturday => context.l10n.weekdaySaturday,
     DateTime.sunday => context.l10n.weekdaySunday,
     DateTime.monday => context.l10n.weekdayMonday,

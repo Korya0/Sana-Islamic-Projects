@@ -10,6 +10,7 @@ import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
+import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
@@ -90,7 +91,8 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
           context.l10n.adhkarCompleted,
           type: AppToastType.success,
         );
-        context.pop();
+        // A reader opened from a notification has nothing to pop to.
+        context.popOrHome();
       },
       builder: (context, state) => PopScope(
         canPop: false,
@@ -148,14 +150,14 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
       _ => false,
     };
     if (!needsConfirmation) {
-      context.pop();
+      context.popOrHome();
       return;
     }
     await cubit.setVolumeInterceptionActive(false);
     if (!context.mounted) return;
     final confirmed = await _confirmExit(context);
     if (!cubit.isClosed) await cubit.setVolumeInterceptionActive(true);
-    if (confirmed && context.mounted) context.pop();
+    if (confirmed && context.mounted) context.popOrHome();
   }
 
   Future<void> _openMenu(BuildContext context) async {
@@ -202,19 +204,22 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
             label: context.l10n.adhkarSettingsTitle,
             onPressed: () => context.pop(_MenuAction.settings),
           ),
+          const AppDivider(),
           _MenuTile(
             key: const ValueKey('reader_menu_reminder'),
             icon: AppIcons.clock,
             label: context.l10n.reminderSheetTitle,
             onPressed: () => context.pop(_MenuAction.reminder),
           ),
+          const AppDivider(),
           _MenuTile(
             key: const ValueKey('reader_menu_edit'),
             icon: AppIcons.edit,
             label: context.l10n.categoryMenuEdit,
             onPressed: () => context.pop(_MenuAction.edit),
           ),
-          if (isCustom)
+          if (isCustom) ...[
+            const AppDivider(),
             _MenuTile(
               key: const ValueKey('reader_menu_delete'),
               icon: AppIcons.delete,
@@ -222,13 +227,16 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
               isDanger: true,
               onPressed: () => context.pop(_MenuAction.delete),
             ),
-          if (isModified)
+          ],
+          if (isModified) ...[
+            const AppDivider(),
             _MenuTile(
               key: const ValueKey('reader_menu_restore'),
               icon: AppIcons.refresh,
               label: context.l10n.categoryMenuRestore,
               onPressed: () => context.pop(_MenuAction.restore),
             ),
+          ],
         ],
       ),
     );

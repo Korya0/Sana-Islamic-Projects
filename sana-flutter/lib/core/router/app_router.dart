@@ -22,46 +22,49 @@ abstract final class AppRoutes {
 
 final GoRouter appRouter = createAppRouter();
 
-GoRouter createAppRouter() => GoRouter(
-  initialLocation: AppRoutes.home,
-  routes: [
-    GoRoute(
-      name: AppRoutes.homeName,
-      path: AppRoutes.home,
-      builder: (context, state) => MultiBlocProvider(
-        providers: [
-          BlocProvider<CategoriesCubit>(
-            create: (_) => getIt<CategoriesCubit>()..load(),
-          ),
-          BlocProvider<ReadingSettingsCubit>(
-            create: (_) => getIt<ReadingSettingsCubit>()..load(),
-          ),
-          BlocProvider<TasbeehCubit>(
-            create: (_) => getIt<TasbeehCubit>()..load(),
-          ),
-        ],
-        child: Builder(
-          builder: (context) => HomeView(
-            sections: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                buildTasbeehHomeSection(context),
-                const AppGap(AppSpacing.s16),
-                Expanded(child: buildAdhkarHomeSection(context)),
-              ],
+GoRouter createAppRouter() {
+  final router = GoRouter(
+    initialLocation: AppRoutes.home,
+    routes: [
+      GoRoute(
+        name: AppRoutes.homeName,
+        path: AppRoutes.home,
+        builder: (context, state) => MultiBlocProvider(
+          providers: [
+            BlocProvider<CategoriesCubit>(
+              create: (_) => getIt<CategoriesCubit>()..load(),
+            ),
+            BlocProvider<ReadingSettingsCubit>(
+              create: (_) => getIt<ReadingSettingsCubit>()..load(),
+            ),
+            BlocProvider<TasbeehCubit>(
+              create: (_) => getIt<TasbeehCubit>()..load(),
+            ),
+          ],
+          child: Builder(
+            builder: (context) => HomeView(
+              sections: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  buildTasbeehHomeSection(context),
+                  const AppGap(AppSpacing.s16),
+                  Expanded(child: buildAdhkarHomeSection(context)),
+                ],
+              ),
             ),
           ),
         ),
       ),
+      ...adhkarRouteList(),
+    ],
+    errorBuilder: (context, state) => Scaffold(
+      body: AppStateContent(
+        icon: AppIcons.error,
+        iconColor: context.colors.errorText,
+        title: context.l10n.errorPageNotFound,
+        message: context.l10n.errorGeneric,
+      ),
     ),
-    ...adhkarRouteList(),
-  ],
-  errorBuilder: (context, state) => Scaffold(
-    body: AppStateContent(
-      icon: AppIcons.error,
-      iconColor: context.colors.errorText,
-      title: context.l10n.errorPageNotFound,
-      message: context.l10n.errorGeneric,
-    ),
-  ),
-);
+  );
+  return router;
+}

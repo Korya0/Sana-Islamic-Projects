@@ -60,6 +60,9 @@ final class ReminderReady extends ReminderState {
     this.exactAlarmsAvailable = true,
     this.batteryExempt = true,
     this.isSaving = false,
+    this.permissionRequested = false,
+    this.permissionFinalDenial = false,
+    this.budgetFull = false,
     this.failure,
   });
 
@@ -73,6 +76,16 @@ final class ReminderReady extends ReminderState {
   final bool exactAlarmsAvailable;
   final bool batteryExempt;
   final bool isSaving;
+
+  /// The notification prompt was already shown at least once.
+  final bool permissionRequested;
+
+  /// The system refuses to ask again; the user must allow it in settings.
+  final bool permissionFinalDenial;
+
+  /// Five categories already hold reminders and this one holds none
+  /// (spec Part 4, line 106).
+  final bool budgetFull;
 
   /// Last failed action, shown inside the sheet.
   final Failure? failure;
@@ -91,13 +104,17 @@ final class ReminderReady extends ReminderState {
         !draft.weekdays.containsAll(before.weekdays);
   }
 
+  /// A platform precondition is missing: the sheet shows guidance only.
+  bool get blocked =>
+      !permissionGranted || !exactAlarmsAvailable || !batteryExempt;
+
   /// At least one draft differs from the loaded snapshot.
   bool get isDirty => drafts.any(_differs);
 
   /// Enabled only when a time is chosen, every chosen row is valid, and
   /// something changed from the loaded values.
   bool get canSave {
-    if (isSaving) return false;
+    if (isSaving || budgetFull || blocked) return false;
     final timed = [
       for (final draft in drafts)
         if (draft.hasTime) draft,
@@ -118,6 +135,9 @@ final class ReminderReady extends ReminderState {
     bool? exactAlarmsAvailable,
     bool? batteryExempt,
     bool? isSaving,
+    bool? permissionRequested,
+    bool? permissionFinalDenial,
+    bool? budgetFull,
     Failure? failure,
   }) => ReminderReady(
     categoryKey: categoryKey,
@@ -127,6 +147,9 @@ final class ReminderReady extends ReminderState {
     exactAlarmsAvailable: exactAlarmsAvailable ?? this.exactAlarmsAvailable,
     batteryExempt: batteryExempt ?? this.batteryExempt,
     isSaving: isSaving ?? this.isSaving,
+    permissionRequested: permissionRequested ?? this.permissionRequested,
+    permissionFinalDenial: permissionFinalDenial ?? this.permissionFinalDenial,
+    budgetFull: budgetFull ?? this.budgetFull,
     failure: failure,
   );
 }

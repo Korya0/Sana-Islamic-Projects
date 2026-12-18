@@ -103,16 +103,55 @@ void main() {
     expect(ready().failure, isA<UnknownFailure>());
   });
 
-  test('a denied permission writes nothing', () async {
+  test('a denied permission blocks saving', () async {
     notifications.enabled = false;
     await cubit.load('sleep');
     cubit.setTime(null, 90);
 
+    expect(ready().canSave, isFalse);
+    final result = await save();
+
+    expect(result, isA<Success<void>>());
+    expect(repository.data.records, isEmpty);
+    expect(notifications.scheduled, isEmpty);
+    expect(ready().permissionGranted, isFalse);
+  });
+
+  test('a failed edit puts the previous schedule back', () async {
+    repository.data = const RemindersData(records: [savedRecord]);
+    await cubit.load('sleep');
+    cubit.setTime(null, 120);
+    notifications.failNextSchedules = 1;
+
     final result = await save();
 
     expect(result, isA<FailureResult<void>>());
-    expect(repository.data.records, isEmpty);
-    expect(ready().permissionGranted, isFalse);
+    expect(repository.data.records.single.minutesOfDay, 60);
+    // After the failed new schedule, the old one was restored.
+    expect(notifications.scheduled.last.minutesOfDay, 60);
+  });
+
+  test('a sixth category cannot save past the budget', () async {
+    repository.data = RemindersData(
+      records: [
+        for (var i = 0; i < 5; i++)
+          ReminderRecord(
+            categoryKey: 'category_$i',
+            notificationId: 1000 + i * RemindersData.idStep,
+            minutesOfDay: 60,
+            weekdays: const {DateTime.monday},
+          ),
+      ],
+    );
+    await cubit.load('new_category');
+    cubit.setTime(null, 90);
+
+    expect(ready().budgetFull, isTrue);
+    expect(ready().canSave, isFalse);
+    await save();
+
+    expect(repository.data.records, hasLength(5));
+    expect(notifications.scheduled, isEmpty);
   });
 
   test('remove deletes the record then cancels the notification', () async {

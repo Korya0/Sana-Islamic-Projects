@@ -6,11 +6,13 @@ import 'package:go_router/go_router.dart';
 
 import 'package:sana/core/di/service_locator.dart';
 import 'package:sana/core/error/result.dart';
+import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
+import 'package:sana/features/adhkar/domain/constants/adhkar_notification.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
 import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
@@ -18,7 +20,9 @@ import 'package:sana/features/adhkar/presentation/cubits/categories/categories_c
 import 'package:sana/features/adhkar/presentation/cubits/editor/category_editor_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/editor/category_editor_state.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_cubit.dart';
+import 'package:sana/features/adhkar/presentation/cubits/reader/reader_state.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reminder/reminder_cubit.dart';
+import 'package:sana/features/adhkar/presentation/cubits/reminder/reminder_state.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reminder/reminder_sheet.dart';
 import 'package:sana/features/adhkar/presentation/cubits/settings/reading_settings_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/settings/reading_settings_state.dart';
@@ -152,12 +156,46 @@ List<RouteBase> adhkarRouteList() => [
   ),
 ];
 
-/// Opens the reminder sheet for [categoryKey] (spec Part 4).
+/// Routes notification taps (and a cold-start launch) to the reader of the
+/// category in the payload (spec Part 4). Lives as long as the app.
+Future<void> listenToAdhkarNotificationTaps(GoRouter router) async {
+  final service = getIt<NotificationService>();
+  await service.ensureInitialized();
+  void open(String? payload) {
+    final categoryKey = AdhkarNotification.categoryKeyFrom(payload);
+    if (categoryKey != null) router.go(AdhkarRoutes.reader(categoryKey));
+  }
+
+  final launchPayload = service.launchPayload;
+  if (launchPayload != null) open(launchPayload);
+  service.taps.listen(open);
+}
+
+/// Opens the reminder sheet for [categoryKey] (spec Part 4). While a
+/// platform permission is missing, a guidance-only sheet comes first.
 Future<void> _openReminder(BuildContext context, String categoryKey) async {
+  final readerState = context.read<ReaderCubit>().state;
+  final categoryTitle = readerState is ReaderLoaded
+      ? readerState.categoryTitle
+      : categoryKey;
   final cubit = getIt<ReminderCubit>();
-  unawaited(cubit.load(categoryKey));
-  await ReminderSheet.show(context, cubit);
-  await cubit.close();
+  try {
+    await cubit.load(categoryKey);
+    if (!context.mounted) return;
+    final state = cubit.state;
+    if (state is ReminderReady && state.blocked) {
+      await ReminderSheet.showGuidance(context, cubit);
+      await cubit.refreshPermissionFlags();
+      final after = cubit.state;
+      if (!context.mounted || after is! ReminderReady || after.blocked) {
+        return;
+      }
+    }
+    if (!context.mounted) return;
+    await ReminderSheet.show(context, cubit, categoryTitle: categoryTitle);
+  } finally {
+    await cubit.close();
+  }
 }
 
 /// Deletes a category's reminders after it was removed (spec line 108);

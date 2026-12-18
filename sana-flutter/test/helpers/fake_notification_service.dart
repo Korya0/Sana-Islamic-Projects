@@ -15,6 +15,9 @@ final class FakeNotificationService implements NotificationService {
   /// When true, [scheduleWeekly] throws (the scheduling-failure path).
   bool scheduleFails = false;
 
+  /// Throws for the next N schedule calls only (rollback tests).
+  int failNextSchedules = 0;
+
   final StreamController<String?> tapsController =
       StreamController<String?>.broadcast();
 
@@ -32,6 +35,13 @@ final class FakeNotificationService implements NotificationService {
 
   @override
   Future<bool> requestPermission() async => enabled;
+
+  int openSettingsCalls = 0;
+
+  @override
+  Future<void> openNotificationSettings() async {
+    openSettingsCalls++;
+  }
 
   @override
   Future<bool> canScheduleExactAlarms() async => exactAlarms;
@@ -57,6 +67,10 @@ final class FakeNotificationService implements NotificationService {
     required String title,
     required String body,
   }) async {
+    if (failNextSchedules > 0) {
+      failNextSchedules--;
+      throw StateError('schedule failed');
+    }
     if (scheduleFails) throw StateError('schedule failed');
     scheduled.add((
       id: notificationId,

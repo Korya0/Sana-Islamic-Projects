@@ -34,6 +34,9 @@ abstract interface class NotificationService {
   /// Shows the system notification prompt; returns the fresh state.
   Future<bool> requestPermission();
 
+  /// Opens this app's notification settings (after a final denial).
+  Future<void> openNotificationSettings();
+
   /// Whether exact alarms may fire (Android 12+); true elsewhere.
   Future<bool> canScheduleExactAlarms();
 

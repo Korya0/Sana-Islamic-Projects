@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:sana/core/theme/icons/app_icons.dart';
-import 'package:sana/core/widgets/controls/app_button.dart';
+import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_form_sheet.dart';
 
 import '../../../../../helpers/pump_app.dart';
@@ -56,8 +56,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  AppButton saveButton(WidgetTester tester) =>
-      tester.widget<AppButton>(find.widgetWithText(AppButton, 'حفظ'));
+  AppPressable saveButton(WidgetTester tester) =>
+      tester.widget<AppPressable>(find.widgetWithText(AppPressable, 'حفظ'));
 
   Future<void> enterText(
     WidgetTester tester, {
@@ -193,8 +193,14 @@ void main() {
     expect(find.text('الذكر ده موجود بالفعل'), findsOneWidget);
   });
 
-  testWidgets('an untouched valid edit can save immediately', (tester) async {
+  testWidgets('an untouched edit keeps save disabled until changed', (
+    tester,
+  ) async {
     await pumpForm(tester, initialText: 'سبحان الله', initialTarget: 33);
+
+    expect(saveButton(tester).onPressed, isNull);
+
+    await enterText(tester, target: '5');
 
     expect(saveButton(tester).onPressed, isNotNull);
   });

@@ -4,7 +4,20 @@ import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 /// Which schedule of the combined morning/evening category a reminder is:
 /// it carries two separate schedules that count once for the budget
 /// (spec Part 4, line 106).
-enum ReminderVariant { morning, evening }
+enum ReminderVariant {
+  morning,
+  evening;
+
+  /// Stable persistence key.
+  String get key => name;
+
+  static ReminderVariant? fromKey(Object? key) {
+    for (final value in values) {
+      if (value.key == key) return value;
+    }
+    return null;
+  }
+}
 
 /// One saved reminder schedule (spec Part 4): a category, a local time,
 /// the repeating weekdays, and the notification id it owns.

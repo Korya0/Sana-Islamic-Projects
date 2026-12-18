@@ -21,20 +21,26 @@ class ReminderCubit extends Cubit<ReminderState> {
 
   Future<void> load(String categoryKey) async {
     emit(const ReminderLoading());
-    final data = await _repository.read();
-    final enabled = await _notifications.areEnabled();
-    final exact = await _notifications.canScheduleExactAlarms();
-    final exempt = await _notifications.isBatteryOptimizationExempt();
-    if (isClosed) return;
-    emit(
-      _readyFor(
-        categoryKey,
-        data,
-        permissionGranted: enabled,
-        exactAlarmsAvailable: exact,
-        batteryExempt: exempt,
-      ),
-    );
+    try {
+      await _notifications.ensureInitialized();
+      final data = await _repository.read();
+      final enabled = await _notifications.areEnabled();
+      final exact = await _notifications.canScheduleExactAlarms();
+      final exempt = await _notifications.isBatteryOptimizationExempt();
+      if (isClosed) return;
+      emit(
+        _readyFor(
+          categoryKey,
+          data,
+          permissionGranted: enabled,
+          exactAlarmsAvailable: exact,
+          batteryExempt: exempt,
+        ),
+      );
+    } on Object {
+      // A platform-channel failure is shown, never ignored (line 113).
+      if (!isClosed) emit(const ReminderFailed(UnknownFailure()));
+    }
   }
 
   void setTime(ReminderVariant? variant, int minutesOfDay) {
@@ -66,32 +72,83 @@ class ReminderCubit extends Cubit<ReminderState> {
     );
   }
 
+  /// Re-checks the platform flags after returning from system settings
+  /// (the battery or exact-alarm page).
+  Future<void> refreshPermissionFlags() async {
+    final current = state;
+    if (current is! ReminderReady) return;
+    try {
+      final enabled = await _notifications.areEnabled();
+      final exact = await _notifications.canScheduleExactAlarms();
+      final exempt = await _notifications.isBatteryOptimizationExempt();
+      if (isClosed) return;
+      final unchanged =
+          enabled == current.permissionGranted &&
+          exact == current.exactAlarmsAvailable &&
+          exempt == current.batteryExempt;
+      if (unchanged) return;
+      emit(
+        current.copyWith(
+          permissionGranted: enabled,
+          exactAlarmsAvailable: exact,
+          batteryExempt: exempt,
+        ),
+      );
+    } on Object {
+      if (!isClosed) emit(current.copyWith(failure: const UnknownFailure()));
+    }
+  }
+
   /// Asks for the notification permission and re-emits the fresh state.
   Future<void> requestPermission() async {
     final current = state;
     if (current is! ReminderReady) return;
-    final granted = await _notifications.requestPermission();
-    if (isClosed) return;
-    emit(current.copyWith(permissionGranted: granted));
+    try {
+      final wasRequested = current.permissionRequested;
+      final granted = await _notifications.requestPermission();
+      if (isClosed) return;
+      emit(
+        current.copyWith(
+          permissionGranted: granted,
+          permissionRequested: true,
+          // A second refusal means the system will not ask again.
+          permissionFinalDenial: !granted && wasRequested,
+        ),
+      );
+    } on Object {
+      if (!isClosed) emit(current.copyWith(failure: const UnknownFailure()));
+    }
   }
+
+  /// Opens this app's notification settings after a final denial.
+  Future<void> openNotificationSettings() =>
+      _notifications.openNotificationSettings();
 
   /// Opens the exact-alarm permission and re-emits the fresh state.
   Future<void> requestExactAlarms() async {
     final current = state;
     if (current is! ReminderReady) return;
-    final available = await _notifications.requestExactAlarms();
-    if (isClosed) return;
-    emit(current.copyWith(exactAlarmsAvailable: available));
+    try {
+      final available = await _notifications.requestExactAlarms();
+      if (isClosed) return;
+      emit(current.copyWith(exactAlarmsAvailable: available));
+    } on Object {
+      if (!isClosed) emit(current.copyWith(failure: const UnknownFailure()));
+    }
   }
 
   /// Opens the battery-optimization request and re-emits the fresh state.
   Future<void> requestBatteryExemption() async {
     final current = state;
     if (current is! ReminderReady) return;
-    await _notifications.requestBatteryOptimizationExemption();
-    final exempt = await _notifications.isBatteryOptimizationExempt();
-    if (isClosed) return;
-    emit(current.copyWith(batteryExempt: exempt));
+    try {
+      await _notifications.requestBatteryOptimizationExemption();
+      final exempt = await _notifications.isBatteryOptimizationExempt();
+      if (isClosed) return;
+      emit(current.copyWith(batteryExempt: exempt));
+    } on Object {
+      if (!isClosed) emit(current.copyWith(failure: const UnknownFailure()));
+    }
   }
 
   /// Stores the drafts, then schedules them (line 109): a scheduling
@@ -163,11 +220,22 @@ class ReminderCubit extends Cubit<ReminderState> {
       for (final record in touched) {
         await _notifications.cancel(record.notificationId);
       }
+      // Put the previous reminders' schedules back (line 109).
+      for (final record in previous.recordsFor(ready.categoryKey)) {
+        try {
+          await _schedule(channel, record, title: title, body: body);
+        } on Object {
+          // Best effort: the record is restored and reschedules later.
+        }
+      }
       if (!isClosed) {
         emit(
           _readyFor(
             ready.categoryKey,
             previous,
+            permissionGranted: ready.permissionGranted,
+            exactAlarmsAvailable: ready.exactAlarmsAvailable,
+            batteryExempt: ready.batteryExempt,
           ).copyWith(failure: const UnknownFailure()),
         );
       }
@@ -194,7 +262,11 @@ class ReminderCubit extends Cubit<ReminderState> {
       if (!isClosed) emit(current.copyWith(isSaving: false));
       return write;
     }
-    await _notifications.cancel(id);
+    try {
+      await _notifications.cancel(id);
+    } on Object {
+      // Cancelling is best-effort; the record is already gone.
+    }
     if (!isClosed) {
       emit(
         _readyFor(
@@ -281,6 +353,7 @@ class ReminderCubit extends Cubit<ReminderState> {
       permissionGranted: permissionGranted,
       exactAlarmsAvailable: exactAlarmsAvailable,
       batteryExempt: batteryExempt,
+      budgetFull: !data.canAdd(categoryKey),
       failure: failure,
     );
   }

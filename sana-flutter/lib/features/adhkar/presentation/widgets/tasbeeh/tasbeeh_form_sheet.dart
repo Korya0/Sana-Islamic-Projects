@@ -31,10 +31,8 @@ abstract final class TasbeehFormSheet {
     // The header listens to this until the sheet's exit animation ends, so
     // it is left to the GC instead of being disposed mid-animation. Seeded
     // from the initial values so a valid edit can save without a keystroke.
-    final saveEnabled = ValueNotifier<bool>(
-      TasbeehValidators.isValidText(initialText, existing: existingTexts) &&
-          TasbeehValidators.isValidTarget(initialTarget),
-    );
+    // Disabled until the data is valid AND changed (header rule).
+    final saveEnabled = ValueNotifier<bool>(false);
 
     Future<bool> submit(String text, int? target) async {
       final saved = await onSubmit(text, target);
@@ -186,7 +184,9 @@ class _TasbeehFormBodyState extends State<_TasbeehFormBody> {
   }
 
   void _refresh() {
-    setState(() => widget.saveEnabled.value = !_submitting && _isValid);
+    setState(
+      () => widget.saveEnabled.value = !_submitting && _isValid && isDirty,
+    );
   }
 
   Future<void> submit() async {
@@ -201,7 +201,7 @@ class _TasbeehFormBodyState extends State<_TasbeehFormBody> {
     // the exit animation so a stray tap cannot submit (and pop) twice.
     if (!saved && mounted) {
       setState(() => _submitting = false);
-      widget.saveEnabled.value = _isValid;
+      widget.saveEnabled.value = _isValid && isDirty;
     }
   }
 

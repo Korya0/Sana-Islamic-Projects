@@ -114,14 +114,20 @@
   "reminderEvening": "المساء",
   "reminderWeekdaysLabel": "أيام التكرار",
   "reminderPermissionNeeded": "الإشعارات محظورة؛ فعّلها عشان يوصلك التذكير.",
+  "reminderPermissionFromSettings": "لو مش ظاهر طلب السماح تاني: فعّل الإشعارات من إعدادات التطبيق.",
   "reminderAllow": "السماح",
   "reminderExactAlarmNeeded": "صلاحية المنبهات الدقيقة مش مفعّلة.",
   "reminderBatteryGuidance": "استثناء البطارية بيخلّي التذكير يشتغل في الخلفية.",
   "reminderOpenSettings": "فتح الإعدادات",
   "reminderRemove": "حذف التذكير",
   "reminderBudgetFull": "وصلت للحد الأقصى: 5 أقسام بتذكيرات.",
-  "reminderNotificationTitle": "حان وقت الأذكار",
-  "reminderNotificationBody": "افتح القسم واقرأ أذكارك.",
+  "reminderNotificationTitle": "أذكارك مستنياك",
+  "reminderNotificationBody": "لسه مكملتش أذكار النهارده؟ {category} مستنياك.",
+  "@reminderNotificationBody": {
+    "placeholders": {
+      "category": {"type": "String"}
+    }
+  },
   "weekdaySaturday": "السبت",
   "weekdaySunday": "الأحد",
   "weekdayMonday": "الاثنين",

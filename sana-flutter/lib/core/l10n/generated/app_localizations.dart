@@ -676,6 +676,12 @@ abstract class AppLocalizations {
   /// **'الإشعارات محظورة؛ فعّلها عشان يوصلك التذكير.'**
   String get reminderPermissionNeeded;
 
+  /// No description provided for @reminderPermissionFromSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو مش ظاهر طلب السماح تاني: فعّل الإشعارات من إعدادات التطبيق.'**
+  String get reminderPermissionFromSettings;
+
   /// No description provided for @reminderAllow.
   ///
   /// In ar, this message translates to:
@@ -715,14 +721,14 @@ abstract class AppLocalizations {
   /// No description provided for @reminderNotificationTitle.
   ///
   /// In ar, this message translates to:
-  /// **'حان وقت الأذكار'**
+  /// **'أذكارك مستنياك'**
   String get reminderNotificationTitle;
 
   /// No description provided for @reminderNotificationBody.
   ///
   /// In ar, this message translates to:
-  /// **'افتح القسم واقرأ أذكارك.'**
-  String get reminderNotificationBody;
+  /// **'لسه مكملتش أذكار النهارده؟ {category} مستنياك.'**
+  String reminderNotificationBody(String category);
 
   /// No description provided for @weekdaySaturday.
   ///

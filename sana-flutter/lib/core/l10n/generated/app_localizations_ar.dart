@@ -313,6 +313,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'الإشعارات محظورة؛ فعّلها عشان يوصلك التذكير.';
 
   @override
+  String get reminderPermissionFromSettings =>
+      'لو مش ظاهر طلب السماح تاني: فعّل الإشعارات من إعدادات التطبيق.';
+
+  @override
   String get reminderAllow => 'السماح';
 
   @override
@@ -332,10 +336,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reminderBudgetFull => 'وصلت للحد الأقصى: 5 أقسام بتذكيرات.';
 
   @override
-  String get reminderNotificationTitle => 'حان وقت الأذكار';
+  String get reminderNotificationTitle => 'أذكارك مستنياك';
 
   @override
-  String get reminderNotificationBody => 'افتح القسم واقرأ أذكارك.';
+  String reminderNotificationBody(String category) {
+    return 'لسه مكملتش أذكار النهارده؟ $category مستنياك.';
+  }
 
   @override
   String get weekdaySaturday => 'السبت';
