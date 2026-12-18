@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_durations.dart';
-import 'package:sana/core/theme/app_theme.dart';
-import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/animations/app_cross_fade.dart';
-import 'package:sana/core/widgets/controls/app_back_button.dart';
+import 'package:sana/core/widgets/app_header.dart';
 import 'package:sana/core/widgets/states/app_state_content.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_cubit.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
@@ -21,31 +18,11 @@ class QiblaView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final scaffoldColor = context.colors.scaffoldBackgroundColor;
 
     return Scaffold(
       body: CustomScrollView(
         slivers: [
-          SliverAppBar(
-            pinned: true,
-            backgroundColor: scaffoldColor,
-            surfaceTintColor: Colors.transparent,
-            elevation: 0,
-            scrolledUnderElevation: 0,
-            automaticallyImplyLeading: false,
-            leading: AppBackButton(
-              onPressed: () {
-                if (context.canPop()) context.pop();
-              },
-            ),
-            title: Text(
-              l10n.qiblaHeader,
-              style: AppTextStyles.font16W700Primary(context),
-              maxLines: AppConstants.max1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            centerTitle: true,
-          ),
+          AppSliverAppBar(title: l10n.qiblaHeader),
           SliverLayoutBuilder(
             builder: (context, sliverConstraints) {
               final fillHeight =

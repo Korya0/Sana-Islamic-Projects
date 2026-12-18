@@ -981,6 +981,90 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{degrees}°'**
   String qiblaDegreesLabel(int degrees);
+
+  /// No description provided for @namesOfAllahTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسماء الله الحسنى'**
+  String get namesOfAllahTitle;
+
+  /// No description provided for @namesOfAllahSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'٩٩ اسماً بمعانيها وأدلتها'**
+  String get namesOfAllahSubtitle;
+
+  /// No description provided for @namesOfAllahSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن اسم أو معنى...'**
+  String get namesOfAllahSearchHint;
+
+  /// No description provided for @namesOfAllahSearchEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أسماء مطابقة لبحثك'**
+  String get namesOfAllahSearchEmpty;
+
+  /// No description provided for @namesOfAllahClearSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح البحث'**
+  String get namesOfAllahClearSearch;
+
+  /// No description provided for @namesOfAllahLoadError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل أسماء الله الحسنى'**
+  String get namesOfAllahLoadError;
+
+  /// No description provided for @namesOfAllahMeaningLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعنى المختصر'**
+  String get namesOfAllahMeaningLabel;
+
+  /// No description provided for @namesOfAllahExplanationLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشرح'**
+  String get namesOfAllahExplanationLabel;
+
+  /// No description provided for @namesOfAllahQuranEvidenceLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأدلة من القرآن الكريم'**
+  String get namesOfAllahQuranEvidenceLabel;
+
+  /// No description provided for @namesOfAllahHadithEvidenceLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأدلة من السنة النبوية'**
+  String get namesOfAllahHadithEvidenceLabel;
+
+  /// No description provided for @namesOfAllahScholarlyStatementsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقوال العلماء'**
+  String get namesOfAllahScholarlyStatementsLabel;
+
+  /// No description provided for @namesOfAllahRelatedNamesLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسماء مرتبطة'**
+  String get namesOfAllahRelatedNamesLabel;
+
+  /// No description provided for @namesOfAllahPrevious.
+  ///
+  /// In ar, this message translates to:
+  /// **'السابق'**
+  String get namesOfAllahPrevious;
+
+  /// No description provided for @namesOfAllahNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'التالي'**
+  String get namesOfAllahNext;
 }
 
 class _AppLocalizationsDelegate

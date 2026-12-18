@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/widgets/animations/app_shimmer_theme.dart';
 
 import 'app_assets_theme.dart';
 import 'app_colors.dart';
+import 'colors/app_colors_common.dart';
 import 'fonts/app_fonts_family.dart';
 
 abstract final class AppTheme {
@@ -33,6 +35,13 @@ abstract final class AppTheme {
       colorScheme: scheme,
       scaffoldBackgroundColor: colors.scaffoldBackgroundColor,
       fontFamily: AppFontsFamily.ui,
+      appBarTheme: AppBarTheme(
+        backgroundColor: colors.scaffoldBackgroundColor,
+        surfaceTintColor: AppColorsCommon.transparent,
+        elevation: AppConstants.p0,
+        scrolledUnderElevation: AppConstants.p0,
+        centerTitle: true,
+      ),
       extensions: [
         colors,
         shimmer,
@@ -48,8 +57,8 @@ abstract final class AppTheme {
         hourMinuteTextColor: colors.textBrand,
         dayPeriodColor: colors.primary,
         dayPeriodTextColor: brightness == Brightness.dark
-            ? Colors.white
-            : Colors.black,
+            ? AppColorsCommon.white
+            : AppColorsCommon.black,
         entryModeIconColor: colors.textBrand,
       ),
     );

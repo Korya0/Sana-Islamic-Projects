@@ -3,6 +3,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 
 import 'package:sana/core/cubit/theme/theme_cubit.dart';
 import 'package:sana/core/di/features/adhkar_di.dart';
+import 'package:sana/core/di/features/names_of_allah_di.dart';
 import 'package:sana/core/di/features/qibla_di.dart';
 import 'package:sana/core/error/error_reporter.dart';
 import 'package:sana/core/services/location/geolocator_location_platform.dart';
@@ -48,5 +49,6 @@ Future<void> initDependencies() async {
   getIt.registerFactory<ThemeCubit>(() => ThemeCubit(getIt<LocalStorage>()));
   setupAdhkarDependencies(getIt);
   setupQiblaDependencies(getIt);
+  setupNamesOfAllahDependencies(getIt);
   // LocaleCubit and per-feature registrars are added only when confirmed.
 }

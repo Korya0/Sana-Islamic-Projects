@@ -272,10 +272,7 @@ void main() {
       '«أصبحنا وأصبح الملك لله»\n\n'
       '«الفضل: من قالها حين يصبح كُفي»',
     );
-    expect(find.text('تم النسخ'), findsOneWidget);
-    // Let the toast auto-close so no timer outlives the test.
-    await tester.pump(const Duration(seconds: 3));
-    await tester.pumpAndSettle();
+    expect(find.text('تم النسخ'), findsNothing);
   });
 
   testWidgets('playback chip shows for audio items and toggles playback', (

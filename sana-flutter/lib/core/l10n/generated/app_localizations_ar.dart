@@ -475,4 +475,46 @@ class AppLocalizationsAr extends AppLocalizations {
   String qiblaDegreesLabel(int degrees) {
     return '$degrees°';
   }
+
+  @override
+  String get namesOfAllahTitle => 'أسماء الله الحسنى';
+
+  @override
+  String get namesOfAllahSubtitle => '٩٩ اسماً بمعانيها وأدلتها';
+
+  @override
+  String get namesOfAllahSearchHint => 'ابحث عن اسم أو معنى...';
+
+  @override
+  String get namesOfAllahSearchEmpty => 'لا توجد أسماء مطابقة لبحثك';
+
+  @override
+  String get namesOfAllahClearSearch => 'مسح البحث';
+
+  @override
+  String get namesOfAllahLoadError => 'تعذّر تحميل أسماء الله الحسنى';
+
+  @override
+  String get namesOfAllahMeaningLabel => 'المعنى المختصر';
+
+  @override
+  String get namesOfAllahExplanationLabel => 'الشرح';
+
+  @override
+  String get namesOfAllahQuranEvidenceLabel => 'الأدلة من القرآن الكريم';
+
+  @override
+  String get namesOfAllahHadithEvidenceLabel => 'الأدلة من السنة النبوية';
+
+  @override
+  String get namesOfAllahScholarlyStatementsLabel => 'أقوال العلماء';
+
+  @override
+  String get namesOfAllahRelatedNamesLabel => 'أسماء مرتبطة';
+
+  @override
+  String get namesOfAllahPrevious => 'السابق';
+
+  @override
+  String get namesOfAllahNext => 'التالي';
 }

@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 
-import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_theme.dart';
-import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
-import 'package:sana/core/widgets/controls/app_back_button.dart';
+import 'package:sana/core/widgets/app_header.dart';
 import 'package:sana/core/widgets/controls/app_icon_button.dart';
 
 /// Header shared by the adhkar screens (reader, tasbeeh): back button, a
@@ -24,29 +22,17 @@ class AdhkarScreenHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        AppBackButton(
-          tooltip: context.l10n.adhkarBack,
-          onPressed: onBackPressed,
-        ),
-        Expanded(
-          child: Text(
-            title,
-            textAlign: TextAlign.center,
-            maxLines: AppConstants.max1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.font16W700Primary(context),
-          ),
-        ),
-        AppIconButton(
-          icon: AppIcons.more,
-          tooltip: context.l10n.adhkarOptions,
-          color: context.colors.iconBrand,
-          alignment: AlignmentDirectional.centerEnd,
-          onPressed: onOptionsPressed,
-        ),
-      ],
+    return AppTopBar(
+      title: title,
+      backTooltip: context.l10n.adhkarBack,
+      onBackPressed: onBackPressed,
+      trailing: AppIconButton(
+        icon: AppIcons.more,
+        tooltip: context.l10n.adhkarOptions,
+        color: context.colors.iconBrand,
+        alignment: AlignmentDirectional.centerEnd,
+        onPressed: onOptionsPressed,
+      ),
     );
   }
 }

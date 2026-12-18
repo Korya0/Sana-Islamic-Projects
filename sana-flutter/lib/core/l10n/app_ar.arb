@@ -174,5 +174,19 @@
     "placeholders": {
       "degrees": {"type": "int"}
     }
-  }
+  },
+  "namesOfAllahTitle": "أسماء الله الحسنى",
+  "namesOfAllahSubtitle": "٩٩ اسماً بمعانيها وأدلتها",
+  "namesOfAllahSearchHint": "ابحث عن اسم أو معنى...",
+  "namesOfAllahSearchEmpty": "لا توجد أسماء مطابقة لبحثك",
+  "namesOfAllahClearSearch": "مسح البحث",
+  "namesOfAllahLoadError": "تعذّر تحميل أسماء الله الحسنى",
+  "namesOfAllahMeaningLabel": "المعنى المختصر",
+  "namesOfAllahExplanationLabel": "الشرح",
+  "namesOfAllahQuranEvidenceLabel": "الأدلة من القرآن الكريم",
+  "namesOfAllahHadithEvidenceLabel": "الأدلة من السنة النبوية",
+  "namesOfAllahScholarlyStatementsLabel": "أقوال العلماء",
+  "namesOfAllahRelatedNamesLabel": "أسماء مرتبطة",
+  "namesOfAllahPrevious": "السابق",
+  "namesOfAllahNext": "التالي"
 }

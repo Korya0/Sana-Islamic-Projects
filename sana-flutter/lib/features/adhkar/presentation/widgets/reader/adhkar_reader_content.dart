@@ -108,13 +108,7 @@ class AdhkarReaderContent extends StatelessWidget {
     );
     final copied = await copyTextToClipboard(text);
     if (!context.mounted) return;
-    if (copied) {
-      AppToast.show(
-        context,
-        context.l10n.adhkarCopied,
-        type: AppToastType.success,
-      );
-    } else {
+    if (!copied) {
       AppToast.show(
         context,
         context.l10n.adhkarCopyError,

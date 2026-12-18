@@ -1,15 +1,12 @@
 # Status: Names of Allah
 
-- **Stage:** Stage 2 — Plan & Implement (`coding` -> Phase slicing `plan.md`)
+- **Stage:** Stage 2 — Plan & Implement (`coding` -> P0 done, P1 planned)
 - **Done:**
-  - Branch `feature/names-of-allah` created from `develop`
-  - `discovery.md` completed (Stage A + Stage B)
-  - `spec.md` approved (Gate 1)
-  - `docs/backlog.md`, `docs/modules/README.md`, and `.agents/standards/project.md` updated
+  - Branch `feature/names-of-allah` created; `discovery.md`, `spec.md`, `plan.md`, `plan-p0.md`
+  - P0 complete: cleaned JSON (`assets/json/names_of_allah/asma_allah_alhusna.json`), unified `AppTopBar` & `AppSliverAppBar` (`lib/core/widgets/app_header.dart`), migrated Qibla & Adhkar headers, removed Adhkar copy toast, data layer + unit tests, DI + routes + l10n
+  - Verified: `dart format .`, `flutter analyze` (0 issues), 21/21 targeted tests pass
 - **In progress:**
-  - Creating master `plan.md` (Gate 2: phase split)
+  - `plan-p1.md` awaiting Gate 2 approval
 - **Next:**
-  - Developer approves `plan.md` -> create `plan-p0.md` -> implement Phase 0
-- **Blockers / Open:**
-  - Content verification of bundled JSON by developer before release
-- **Resume command:** Read `docs/modules/features/names-of-allah/plan.md` and `status.md`
+  - Approve `plan-p1.md` -> implement P1 (Home entry card + `NamesOfAllahCubit` + `NamesOfAllahView` grid & Arabic-only search + tests)
+- **Resume command:** Read `docs/modules/features/names-of-allah/plan-p1.md` and `status.md`

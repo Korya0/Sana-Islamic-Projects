@@ -74,6 +74,7 @@ flutter:
     - assets/audio/salawat_nabi/
     - assets/json/
     - assets/json/azkar/
+    - assets/json/names_of_allah/
 
   fonts:
     - family: Cairo

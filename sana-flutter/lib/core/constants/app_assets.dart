@@ -20,4 +20,8 @@ abstract final class AppAssets {
   // Azkar JSON (category files load dynamically as azkarDir + slug)
   static const String azkarDir = 'assets/json/azkar/';
   static const String azkarCategories = 'assets/json/azkar/categories.json';
+
+  // Names of Allah JSON
+  static const String namesOfAllah =
+      'assets/json/names_of_allah/asma_allah_alhusna.json';
 }
