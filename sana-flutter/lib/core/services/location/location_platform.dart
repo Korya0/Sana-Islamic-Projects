@@ -8,6 +8,8 @@ abstract interface class LocationPlatform {
 
   Future<LocationPermissionStatus> requestPermission();
 
+  Future<bool> isLocationServiceEnabled();
+
   Future<LocationFix> getCurrentPosition();
 
   Stream<LocationFix> watchPosition();

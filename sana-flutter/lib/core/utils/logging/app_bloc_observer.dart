@@ -2,7 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'app_logger.dart';
 
-// Logs cubit/bloc errors.
+// Logs cubit/bloc errors and state transitions.
 class AppBlocObserver extends BlocObserver {
   const AppBlocObserver(this._logger);
 
@@ -20,9 +20,13 @@ class AppBlocObserver extends BlocObserver {
 
   @override
   void onChange(BlocBase<dynamic> bloc, Change<dynamic> change) {
-    _logger.debug(
-      '${bloc.runtimeType} ${change.currentState} -> ${change.nextState}',
-    );
+    // High-frequency updates of the same state type (sensor readings) are
+    // skipped so the console only shows real transitions.
+    if (change.currentState.runtimeType != change.nextState.runtimeType) {
+      _logger.debug(
+        '${bloc.runtimeType} ${change.currentState} -> ${change.nextState}',
+      );
+    }
     super.onChange(bloc, change);
   }
 }

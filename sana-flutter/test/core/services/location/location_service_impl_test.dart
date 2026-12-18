@@ -16,6 +16,8 @@ class _FakeLocationPlatform implements LocationPlatform {
   Object? positionError;
   bool openAppSettingsResult = true;
   bool openLocationSettingsResult = true;
+  bool locationServiceEnabled = true;
+  Object? locationServiceEnabledError;
   Stream<LocationFix> Function()? watchFactory;
 
   @override
@@ -23,6 +25,12 @@ class _FakeLocationPlatform implements LocationPlatform {
 
   @override
   Future<LocationPermissionStatus> requestPermission() async => requestResult;
+
+  @override
+  Future<bool> isLocationServiceEnabled() async {
+    if (locationServiceEnabledError != null) throw locationServiceEnabledError!;
+    return locationServiceEnabled;
+  }
 
   @override
   Future<LocationFix> getCurrentPosition() async {
@@ -154,4 +162,22 @@ void main() {
       expect(locRes, isA<FailureResult<void>>());
     },
   );
+
+  test('isLocationServiceEnabled returns the platform value', () async {
+    platform.locationServiceEnabled = false;
+
+    final result = await service.isLocationServiceEnabled();
+
+    expect(result, isA<Success<bool>>());
+    expect((result as Success<bool>).value, isFalse);
+  });
+
+  test('isLocationServiceEnabled returns LocationFailure on error', () async {
+    platform.locationServiceEnabledError = Exception('boom');
+
+    final result = await service.isLocationServiceEnabled();
+
+    expect(result, isA<FailureResult<bool>>());
+    expect((result as FailureResult<bool>).failure, isA<LocationFailure>());
+  });
 }

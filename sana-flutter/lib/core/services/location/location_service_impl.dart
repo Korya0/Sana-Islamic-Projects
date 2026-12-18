@@ -54,6 +54,22 @@ class LocationServiceImpl implements LocationService {
   }
 
   @override
+  Future<Result<bool>> isLocationServiceEnabled() async {
+    try {
+      return Success(await platform.isLocationServiceEnabled());
+    } on Failure catch (failure) {
+      return FailureResult(failure);
+    } on Object catch (error, stackTrace) {
+      logger.error(
+        'LocationService: isLocationServiceEnabled failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const FailureResult(LocationFailure());
+    }
+  }
+
+  @override
   Future<Result<LocationFix>> getCurrentLocation() async {
     try {
       final permission = await platform.hasPermission();

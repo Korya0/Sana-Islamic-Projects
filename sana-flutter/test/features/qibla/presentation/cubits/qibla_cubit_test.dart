@@ -22,6 +22,8 @@ class _FakeQiblaRepository implements QiblaRepository {
       location: QiblaLocation(latitude: 30.0444, longitude: 31.2357),
     ),
   );
+  int calculateCalls = 0;
+  bool isLocationEnabled = true;
   final compassController =
       StreamController<Result<CompassSensorData>>.broadcast();
   final locationController =
@@ -39,8 +41,14 @@ class _FakeQiblaRepository implements QiblaRepository {
       Success(requestPermissionResult);
 
   @override
-  Future<Result<QiblaEntity>> calculateQiblaDirection() async =>
-      calculateResult;
+  Future<Result<bool>> isLocationServiceEnabled() async =>
+      Success(isLocationEnabled);
+
+  @override
+  Future<Result<QiblaEntity>> calculateQiblaDirection() async {
+    calculateCalls++;
+    return calculateResult;
+  }
 
   @override
   Stream<Result<CompassSensorData>> getCompassStream() =>
@@ -156,4 +164,112 @@ void main() {
 
     expect(cubit.state, isA<QiblaCompass>());
   });
+
+  test(
+    'recheckOnResume keeps the compass without recalculating or reloading',
+    () async {
+      await cubit.initialize();
+      expect(cubit.state, isA<QiblaCompass>());
+      expect(repository.calculateCalls, 1);
+
+      final states = <QiblaState>[];
+      final subscription = cubit.stream.listen(states.add);
+
+      cubit.didChangeAppLifecycleState(AppLifecycleState.paused);
+      await Future<void>.delayed(Duration.zero);
+      expect(repository.compassController.hasListener, isFalse);
+
+      await cubit.recheckOnResume();
+      await subscription.cancel();
+
+      expect(cubit.state, isA<QiblaCompass>());
+      expect(repository.calculateCalls, 1);
+      expect(states.whereType<QiblaLoading>(), isEmpty);
+      expect(repository.compassController.hasListener, isTrue);
+    },
+  );
+
+  test('recheckOnResume keeps compass readings flowing', () async {
+    await cubit.initialize();
+
+    cubit.didChangeAppLifecycleState(AppLifecycleState.paused);
+    await Future<void>.delayed(Duration.zero);
+    await cubit.recheckOnResume();
+
+    repository.compassController.add(
+      const Success(CompassSensorData(heading: 90, tilt: 2)),
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    expect((cubit.state as QiblaCompass).entity.phoneHeading, 90);
+  });
+
+  test(
+    'recheckOnResume shows the location unavailable state when location is off',
+    () async {
+      await cubit.initialize();
+
+      cubit.didChangeAppLifecycleState(AppLifecycleState.paused);
+      await Future<void>.delayed(Duration.zero);
+
+      repository.isLocationEnabled = false;
+      await cubit.recheckOnResume();
+
+      expect(cubit.state, isA<QiblaFailed>());
+      expect(repository.compassController.hasListener, isFalse);
+      expect(repository.calculateCalls, 1);
+    },
+  );
+
+  test('recheckOnResume retries once location is enabled again', () async {
+    await cubit.initialize();
+
+    cubit.didChangeAppLifecycleState(AppLifecycleState.paused);
+    await Future<void>.delayed(Duration.zero);
+    repository.isLocationEnabled = false;
+    await cubit.recheckOnResume();
+    expect(cubit.state, isA<QiblaFailed>());
+
+    repository.isLocationEnabled = true;
+    await cubit.recheckOnResume();
+
+    expect(cubit.state, isA<QiblaCompass>());
+  });
+
+  test(
+    'recheckOnResume starts tracking from the permission screen when granted',
+    () async {
+      repository.permissionStatus = LocationPermissionStatus.denied;
+      await cubit.initialize();
+      expect(cubit.state, isA<QiblaPermission>());
+
+      repository.permissionStatus = LocationPermissionStatus.granted;
+      await cubit.recheckOnResume();
+
+      expect(cubit.state, isA<QiblaCompass>());
+    },
+  );
+
+  test('recheckOnResume shows the permission request when denied', () async {
+    await cubit.initialize();
+    expect(cubit.state, isA<QiblaCompass>());
+
+    repository.permissionStatus = LocationPermissionStatus.denied;
+    await cubit.recheckOnResume();
+
+    expect(cubit.state, isA<QiblaPermission>());
+  });
+
+  test(
+    'recheckOnResume shows the denied state when permanently denied',
+    () async {
+      await cubit.initialize();
+      expect(cubit.state, isA<QiblaCompass>());
+
+      repository.permissionStatus = LocationPermissionStatus.permanentlyDenied;
+      await cubit.recheckOnResume();
+
+      expect(cubit.state, isA<QiblaDenied>());
+    },
+  );
 }

@@ -73,30 +73,67 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
 
   Future<void> recheckOnResume() async {
     if (isClosed) return;
-    if (state is QiblaInitial ||
-        state is QiblaPermission ||
-        state is QiblaLoading ||
-        state is QiblaUnsupported) {
-      return;
-    }
+    if (state is QiblaInitial || state is QiblaUnsupported) return;
 
     final result = await repository.checkLocationPermission();
     if (isClosed) return;
 
-    final isGranted = switch (result) {
-      Success(value: final status) =>
-        status == LocationPermissionStatus.granted,
-      FailureResult() => false,
+    final status = switch (result) {
+      Success(value: final status) => status,
+      FailureResult() => null,
     };
+    final current = state;
 
-    if (isGranted) {
-      await startTracking();
+    if (status == null) {
+      // The check failed; keep the screen but revive the compass if shown.
+      if (current is QiblaCompass) await _resumeCompass();
       return;
     }
 
-    if (state is! QiblaDenied) {
-      emit(const QiblaDenied());
+    switch (status) {
+      case LocationPermissionStatus.denied:
+        if (current is! QiblaPermission) emit(const QiblaPermission());
+      case LocationPermissionStatus.permanentlyDenied:
+        if (current is! QiblaDenied) emit(const QiblaDenied());
+      case LocationPermissionStatus.granted:
+        if (current is QiblaCompass) {
+          final isLocationDisabled = await _isLocationServiceDisabled();
+          if (isClosed) return;
+          if (isLocationDisabled) {
+            await _showLocationUnavailable();
+            return;
+          }
+          await _resumeCompass();
+        } else if (current is! QiblaLoading) {
+          await startTracking();
+        }
     }
+  }
+
+  Future<bool> _isLocationServiceDisabled() async {
+    final result = await repository.isLocationServiceEnabled();
+    return switch (result) {
+      Success(value: final enabled) => !enabled,
+      FailureResult() => false,
+    };
+  }
+
+  Future<void> _showLocationUnavailable() async {
+    await _cancelSubscriptions();
+    if (isClosed) return;
+    emit(const QiblaFailed());
+  }
+
+  // Reattaches the compass after the app returns from the background without
+  // recomputing the qibla or re-requesting location, which would surface the
+  // system location dialog and reset the screen to loading. The location watch
+  // stays off until the next full tracking run for the same reason.
+  Future<void> _resumeCompass() async {
+    final previous = _compassSubscription;
+    _compassSubscription = null;
+    await previous?.cancel();
+    if (isClosed || state is! QiblaCompass) return;
+    _listenToSensors();
   }
 
   Future<void> requestPermission() async {
@@ -235,10 +272,12 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
   }
 
   Future<void> _cancelSubscriptions() async {
-    await _compassSubscription?.cancel();
+    final compass = _compassSubscription;
+    final location = _locationSubscription;
     _compassSubscription = null;
-    await _locationSubscription?.cancel();
     _locationSubscription = null;
+    await compass?.cancel();
+    await location?.cancel();
   }
 
   @override

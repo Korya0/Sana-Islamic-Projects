@@ -10,6 +10,8 @@ abstract interface class QiblaRepository {
 
   Future<Result<LocationPermissionStatus>> requestLocationPermission();
 
+  Future<Result<bool>> isLocationServiceEnabled();
+
   Future<Result<QiblaEntity>> calculateQiblaDirection();
 
   Stream<Result<CompassSensorData>> getCompassStream();

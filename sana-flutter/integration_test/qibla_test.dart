@@ -22,6 +22,9 @@ class _FakeIntegrationQiblaRepository implements QiblaRepository {
       const Success(LocationPermissionStatus.granted);
 
   @override
+  Future<Result<bool>> isLocationServiceEnabled() async => const Success(true);
+
+  @override
   Future<Result<QiblaEntity>> calculateQiblaDirection() async => const Success(
     QiblaEntity(
       direction: 136,
@@ -64,6 +67,6 @@ void main() {
     await tester.tap(find.text('القبلة'));
     await tester.pumpAndSettle();
 
-    expect(find.text('إرشادات القبلة'), findsOneWidget);
+    expect(find.text('أنت تواجه القبلة'), findsOneWidget);
   });
 }

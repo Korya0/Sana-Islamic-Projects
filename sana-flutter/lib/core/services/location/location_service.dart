@@ -9,6 +9,8 @@ abstract interface class LocationService {
 
   Future<Result<LocationPermissionStatus>> requestPermission();
 
+  Future<Result<bool>> isLocationServiceEnabled();
+
   Future<Result<LocationFix>> getCurrentLocation();
 
   Stream<LocationFix> watchLocation();
