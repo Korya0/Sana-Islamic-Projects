@@ -2,7 +2,7 @@
 
 > **Master plan:** `plan.md`
 > **Spec lines covered:** Part 1 (hardware & permission flow logic), Part 2 (bearing calculation, compass stream, lifecycle), Part 4 (unit tests)
-> **Approved by developer:** pending
+> **Approved by developer:** yes (2026-12-18)
 
 ## Needs first
 - [x] P0 completed (`geolocator`, `sensors_plus`, `permission_handler`, `LocationService`, `app_ar.arb`).

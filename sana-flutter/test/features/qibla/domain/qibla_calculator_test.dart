@@ -1,0 +1,63 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sana/core/utils/angle_utils.dart';
+import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
+import 'package:sana/features/qibla/domain/utils/qibla_calculator.dart';
+
+void main() {
+  group('AngleUtils', () {
+    test('normalize wraps negative and >=360 angles into [0, 360)', () {
+      expect(AngleUtils.normalize(-90), 270.0);
+      expect(AngleUtils.normalize(450), 90.0);
+      expect(AngleUtils.normalize(360), 0.0);
+    });
+
+    test('shortestTurn returns signed turn in [-180, 180)', () {
+      expect(AngleUtils.shortestTurn(350), -10.0);
+      expect(AngleUtils.shortestTurn(-350), 10.0);
+      expect(AngleUtils.shortestTurn(10), 10.0);
+    });
+  });
+
+  group('QiblaCalculator', () {
+    test('Cairo bearing is roughly southeast (~136 deg)', () {
+      final bearing = QiblaCalculator.calculateBearing(
+        latitude: 30.0444,
+        longitude: 31.2357,
+      );
+      expect(bearing, inInclusiveRange(134.0, 138.0));
+    });
+
+    test('New York bearing is roughly northeast (~58 deg)', () {
+      final bearing = QiblaCalculator.calculateBearing(
+        latitude: 40.7128,
+        longitude: -74.0060,
+      );
+      expect(bearing, inInclusiveRange(57.0, 60.0));
+    });
+  });
+
+  group('QiblaEntity', () {
+    const location = QiblaLocation(latitude: 30.0444, longitude: 31.2357);
+
+    test('isFacing is true only when flat, accurate, and within tolerance', () {
+      const facing = QiblaEntity(
+        direction: 136,
+        location: location,
+        phoneHeading: 132,
+        tilt: 10,
+      );
+      expect(facing.isFacing, isTrue);
+
+      final tilted = facing.copyWith(tilt: 30);
+      expect(tilted.isNotFlat, isTrue);
+      expect(tilted.isFacing, isFalse);
+
+      final lowAcc = facing.copyWith(isLowAccuracy: true);
+      expect(lowAcc.isFacing, isFalse);
+
+      final offAngle = facing.copyWith(phoneHeading: 150);
+      expect(offAngle.isFacing, isFalse);
+      expect(offAngle.remainingDegrees, 14);
+    });
+  });
+}

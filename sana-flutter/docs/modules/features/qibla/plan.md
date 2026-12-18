@@ -13,8 +13,8 @@
 | ID | Phase | Spec lines covered | Depends on | Parallel-safe with | Plan file | Status |
 |---|---|---|---|---|---|---|
 | P0 | Foundation & Shared Location | Foundation for Part 1, Part 2, Part 3 (packages, permissions, `LocationService`, shared utils & l10n keys) | none | none | `plan-p0.md` | done |
-| P1 | Qibla Domain, Data & Cubit | Part 1 (hardware & permission flow logic), Part 2 (bearing calculation, compass stream, lifecycle), Part 4 (unit tests) | P0 | none | `plan-p1.md` | planned |
-| P2 | Qibla UI, Help Dialog & Home Integration | Part 1 (Home entry & state views), Part 2 (dial, guidance card, haptics, help dialog), Part 3 (a11y, RTL, theme, reduce-motion), Part 4 (widget/integration tests) | P1 | none | `plan-p2.md` | not planned |
+| P1 | Qibla Domain, Data & Cubit | Part 1 (hardware & permission flow logic), Part 2 (bearing calculation, compass stream, lifecycle), Part 4 (unit tests) | P0 | none | `plan-p1.md` | done |
+| P2 | Qibla UI, Help Dialog & Home Integration | Part 1 (Home entry & state views), Part 2 (dial, guidance card, haptics, help dialog), Part 3 (a11y, RTL, theme, reduce-motion), Part 4 (widget/integration tests) | P1 | none | `plan-p2.md` | planned |
 
 ## File ownership
 | Phase | Owns (creates and edits) |
