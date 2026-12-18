@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/location/location_service.dart';
+import 'package:sana/core/services/storage/local_storage.dart';
+import 'package:sana/core/services/storage/storage_keys.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
 import 'package:sana/features/qibla/domain/repositories/qibla_repository.dart';
@@ -171,4 +173,22 @@ void main() {
       expect(find.text('إرشادات القبلة'), findsOneWidget);
     },
   );
+
+  testWidgets('QiblaView auto-shows help dialog once on first compass visit', (
+    tester,
+  ) async {
+    final storage = InMemoryLocalStorage();
+    await cubit.initialize();
+
+    await pumpApp(
+      tester,
+      BlocProvider<QiblaCubit>.value(
+        value: cubit,
+        child: QiblaView(storage: storage),
+      ),
+    );
+
+    expect(find.byType(QiblaHelpDialog), findsOneWidget);
+    expect(await storage.read(StorageKeys.qiblaHelpSeen), StorageKeys.boolTrue);
+  });
 }

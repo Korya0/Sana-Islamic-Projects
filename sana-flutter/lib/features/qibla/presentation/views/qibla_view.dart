@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_durations.dart';
-import 'package:sana/core/di/service_locator.dart';
 import 'package:sana/core/services/storage/local_storage.dart';
 import 'package:sana/core/services/storage/storage_keys.dart';
 import 'package:sana/core/theme/app_spacing.dart';
@@ -24,7 +23,9 @@ import 'package:sana/features/qibla/presentation/widgets/qibla_help_dialog.dart'
 import 'package:sana/features/qibla/presentation/widgets/qibla_loading_skeleton.dart';
 
 class QiblaView extends StatefulWidget {
-  const QiblaView({super.key});
+  const QiblaView({this.storage, super.key});
+
+  final LocalStorage? storage;
 
   @override
   State<QiblaView> createState() => _QiblaViewState();
@@ -47,9 +48,9 @@ class _QiblaViewState extends State<QiblaView> {
   Future<void> _maybeShowFirstTimeHelp() async {
     if (_helpAutoShown) return;
     _helpAutoShown = true;
-    if (!getIt.isRegistered<LocalStorage>()) return;
+    final storage = widget.storage;
+    if (storage == null) return;
 
-    final storage = getIt<LocalStorage>();
     final seen = await storage.read(StorageKeys.qiblaHelpSeen);
     if (!mounted || seen == StorageKeys.boolTrue) return;
 
