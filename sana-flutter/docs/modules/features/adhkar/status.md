@@ -12,7 +12,7 @@
 | Verify & test (Gate 3) | not planned | feature/azkar | |
 | Review (Gate 4) | not planned | feature/azkar | Fresh-context agent |
 | Performance (Gate 5, if needed) | not planned | feature/azkar | |
-| Close docs (Gate 6) | not planned | feature/azkar | Developer screenshots under `screenshots/adhkar/` |
+| Close docs (Gate 6) | done | feature/azkar | Closed 2026-12-18; Part 8 box 172 (screenshots) deferred by the developer |
 
 ## Done
 - Branch `feature/azkar` created from `develop` (2026-12-16).
@@ -614,6 +614,8 @@
 - P5 closed 2026-12-18 (`12da8ab`): favorites pinning + full home long-press actions;
   custom-category icon is now an Islamic tasbih glyph. P6 cancelled. Device integration
   tests green on the SM A226B.
+- Bundled religious texts approved by the named verifier محمود محمد (2026-12-18,
+  developer-reported); the Part 8 bundled-text box is marked.
 
 ## In progress
 - Integration phase (2026-12-18): P5 is closed (developer device check passed; Part 1
@@ -623,13 +625,15 @@
   grants) plus the new favorites journey (1/1).
 
 ## Next
-- Developer: review the captures in `screenshots/adhkar/` (main screens plus home and reminder-permission states), run the bundled-text diff check + محمود محمد's approval, then mark the Part 8 boxes and decide on the final merge.
+- Screenshots (Part 8 box 172) deferred by the developer; capture later from the checklist.
+- Merge `feature/azkar` into `develop` (local only; no push by agents).
 
 ## Open questions
 - G-01…G-06 in `discovery.md` (slug, Out list, verifier name, phase order, Goal wording).
 - Notification package capability in sana is `unverified` until pub.dev check at coding gate.
 
 ## Decisions made this session
+- Screenshots (Part 8 box 172) deferred by the developer (2026-12-18): the feature closes now and the full state set is captured later.
 - Route: new feature → full pipeline (orchestrator). Mode: requirements Light (old spec given).
 - One spec for all adhkar components, implemented in phases (developer, 2026-12-16).
 - Old code is reference only; only data/assets may carry over after review.

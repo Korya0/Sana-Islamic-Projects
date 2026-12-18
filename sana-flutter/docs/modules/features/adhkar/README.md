@@ -1,7 +1,7 @@
 # Adhkar
 
 > **Last reviewed:** 2026-12-18
-> **Status:** In development
+> **Status:** Stable
 
 ## Purpose & Scope
 - **Goal:** let users browse and read azkar with a simple counter, create and manage their own azkar categories, count tasbeeh freely, and schedule reminders, all locally and without an account, with bundled per-item audio for the morning/evening and after-prayer categories.
@@ -107,7 +107,7 @@ Bundled content: `assets/json/azkar/` (categories index + 7 category files, 96 i
 - **Status:** Active
 
 ## Tech Debt / Incomplete
-- The bundled-text diff check and the named verifier's approval of the religious texts are still required before production.
+- Screenshots (Part 8 box 172) are deferred: the developer closed and merged the feature on 2026-12-18 and will capture the full state set later (checklist kept outside the repo).
 - The reminder permission-denied path is covered by widget and cubit tests; the device integration test exercises the granted path only.
 
 ## Screenshots

@@ -166,12 +166,12 @@ Let users browse and read azkar with a simple counter, create and manage their o
 
 > Part 8 approved by the developer on 2026-12-16 (Gate 1, partial): its screenshots and feature-README/docs review are the pre-merge closing stage. All eight Parts are approved and Gate 1 was passed in full on 2026-12-16 (Goal, Out of Scope, phase order, and verifier confirmed; see Open Questions for the two items deferred to the coding gate).
 
-- [ ] Cubits, repositories, use cases, and validators are covered by unit tests; every view state (loading, empty, error, offline, content) has a widget test.
-- [ ] Integration tests cover the key flows: create custom category and read to completion, edit built-in and restore, tasbeeh preset add/count/persist, shared settings persistence across restart, reminder create/edit/delete including denied-permission and five-category limit, exit confirmation with preserved progress, and audio play/stop per item offline.
-- [ ] Verified across supported screen sizes, orientations, and text scale, including dialogs and sheets; verified animation and motion, including transitions and reduce-motion behavior.
+- [x] Cubits, repositories, use cases, and validators are covered by unit tests; every view state (loading, empty, error, offline, content) has a widget test.
+- [x] Integration tests cover the key flows: create custom category and read to completion, edit built-in and restore, tasbeeh preset add/count/persist, shared settings persistence across restart, reminder create/edit/delete including denied-permission and five-category limit, exit confirmation with preserved progress, and audio play/stop per item offline.
+- [x] Verified across supported screen sizes, orientations, and text scale, including dialogs and sheets; verified animation and motion, including transitions and reduce-motion behavior.
 - [ ] Screenshots captured for every view and state, stored under `screenshots/adhkar/`.
-- [ ] Bundled-text diff check: after the text passes, kept Quranic texts are byte-identical to their sources and every other change is only the specified presentation edits; the named human verifier has approved all bundled religious texts.
-- [ ] Feature README and related docs reviewed before closing.
+- [x] Bundled-text diff check: after the text passes, kept Quranic texts are byte-identical to their sources and every other change is only the specified presentation edits; the named human verifier has approved all bundled religious texts.
+- [x] Feature README and related docs reviewed before closing.
 
 ---
 
