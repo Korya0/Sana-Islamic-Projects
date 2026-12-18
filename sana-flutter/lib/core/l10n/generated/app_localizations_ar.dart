@@ -372,4 +372,124 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get weekdayFriday => 'الجمعة';
+
+  @override
+  String get locationPermissionDeniedTitle => 'تم رفض إذن الموقع';
+
+  @override
+  String get locationUnavailableTitle => 'تعذّر تحديد موقعك';
+
+  @override
+  String get locationSettingsError => 'تعذّر فتح إعدادات الموقع';
+
+  @override
+  String get qiblaHeader => 'القبلة';
+
+  @override
+  String get qiblaHomeCardSubtitle => 'تحديد اتجاه القبلة بالبوصلة';
+
+  @override
+  String get qiblaPermissionTitle => 'نحتاج إلى إذن الموقع';
+
+  @override
+  String get qiblaPermissionStep1 => 'اضغط «السماح بالموقع».';
+
+  @override
+  String get qiblaPermissionStep2 =>
+      'اختر «أثناء استخدام التطبيق» لحساب اتجاه القبلة.';
+
+  @override
+  String get qiblaAllow => 'السماح بالموقع';
+
+  @override
+  String get permissionDeniedOpenSettings => 'افتح إعدادات التطبيق.';
+
+  @override
+  String get permissionDeniedPermissions => 'ادخل إلى «الأذونات».';
+
+  @override
+  String get qiblaDeniedStep3 => 'ابحث عن «الموقع» واضغط عليه.';
+
+  @override
+  String get permissionDeniedAllow => 'اختر «السماح» ثم ارجع للتطبيق.';
+
+  @override
+  String get openSettings => 'فتح الإعدادات';
+
+  @override
+  String get qiblaFailedStep1 => 'تأكد من تفعيل خدمة الموقع (GPS) على جهازك.';
+
+  @override
+  String get qiblaFailedStep2 =>
+      'حاول الاقتراب من نافذة أو مكان مفتوح لتحسين الإشارة.';
+
+  @override
+  String get qiblaOpenLocationSettings => 'فتح إعدادات الموقع';
+
+  @override
+  String get qiblaUnsupportedTitle => 'جهازك لا يدعم البوصلة';
+
+  @override
+  String get qiblaUnsupportedMessage =>
+      'لا يحتوي هذا الجهاز على حساس البوصلة المغناطيسية المطلوب لتحديد اتجاه القبلة.';
+
+  @override
+  String get back => 'رجوع';
+
+  @override
+  String get helpGuide => 'دليل المساعدة';
+
+  @override
+  String get qiblaFacing => 'أنت تواجه القبلة';
+
+  @override
+  String get qiblaHoldInDirection => 'ثبّت هاتفك في هذا الاتجاه بهدوء.';
+
+  @override
+  String get qiblaTurnRight => 'استدر نحو اليمين';
+
+  @override
+  String get qiblaTurnLeft => 'استدر نحو اليسار';
+
+  @override
+  String get qiblaTurnGuidance => 'واصل الدوران ببطء حتى تواجه القبلة.';
+
+  @override
+  String get qiblaWaitingForHeading => 'بانتظار قراءة البوصلة';
+
+  @override
+  String get qiblaWaitingForHeadingGuidance =>
+      'حرّك الهاتف برفق حتى تبدأ البوصلة بالقراءة.';
+
+  @override
+  String get qiblaCompassSemantics => 'بوصلة اتجاه القبلة';
+
+  @override
+  String get qiblaLowAccuracy => 'دقة البوصلة منخفضة';
+
+  @override
+  String get qiblaPlaceFlat => 'ضع الهاتف على سطح مستوٍ';
+
+  @override
+  String get qiblaFlatSurfaceGuidance =>
+      'أبعد الهاتف عن المعادن والمغناطيس وضعْه بشكل مستوٍ.';
+
+  @override
+  String qiblaDegreesLabel(int degrees) {
+    return '$degrees°';
+  }
+
+  @override
+  String get qiblaHelpTitle => 'إرشادات القبلة';
+
+  @override
+  String get qiblaHelpStepFlat => 'ضع الهاتف بشكل مستوٍ وموازٍ للأرض.';
+
+  @override
+  String get qiblaHelpStepRotate =>
+      'استدر ببطء مع الهاتف حتى تشير العلامة نحو الكعبة.';
+
+  @override
+  String get qiblaHelpStepFacing =>
+      'عندما تضيء العلامات تظهر رسالة «أنت تواجه القبلة».';
 }

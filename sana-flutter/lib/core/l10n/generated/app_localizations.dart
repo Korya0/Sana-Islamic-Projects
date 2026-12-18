@@ -789,6 +789,228 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الجمعة'**
   String get weekdayFriday;
+
+  /// No description provided for @locationPermissionDeniedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم رفض إذن الموقع'**
+  String get locationPermissionDeniedTitle;
+
+  /// No description provided for @locationUnavailableTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحديد موقعك'**
+  String get locationUnavailableTitle;
+
+  /// No description provided for @locationSettingsError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح إعدادات الموقع'**
+  String get locationSettingsError;
+
+  /// No description provided for @qiblaHeader.
+  ///
+  /// In ar, this message translates to:
+  /// **'القبلة'**
+  String get qiblaHeader;
+
+  /// No description provided for @qiblaHomeCardSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد اتجاه القبلة بالبوصلة'**
+  String get qiblaHomeCardSubtitle;
+
+  /// No description provided for @qiblaPermissionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نحتاج إلى إذن الموقع'**
+  String get qiblaPermissionTitle;
+
+  /// No description provided for @qiblaPermissionStep1.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط «السماح بالموقع».'**
+  String get qiblaPermissionStep1;
+
+  /// No description provided for @qiblaPermissionStep2.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر «أثناء استخدام التطبيق» لحساب اتجاه القبلة.'**
+  String get qiblaPermissionStep2;
+
+  /// No description provided for @qiblaAllow.
+  ///
+  /// In ar, this message translates to:
+  /// **'السماح بالموقع'**
+  String get qiblaAllow;
+
+  /// No description provided for @permissionDeniedOpenSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح إعدادات التطبيق.'**
+  String get permissionDeniedOpenSettings;
+
+  /// No description provided for @permissionDeniedPermissions.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادخل إلى «الأذونات».'**
+  String get permissionDeniedPermissions;
+
+  /// No description provided for @qiblaDeniedStep3.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن «الموقع» واضغط عليه.'**
+  String get qiblaDeniedStep3;
+
+  /// No description provided for @permissionDeniedAllow.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر «السماح» ثم ارجع للتطبيق.'**
+  String get permissionDeniedAllow;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح الإعدادات'**
+  String get openSettings;
+
+  /// No description provided for @qiblaFailedStep1.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكد من تفعيل خدمة الموقع (GPS) على جهازك.'**
+  String get qiblaFailedStep1;
+
+  /// No description provided for @qiblaFailedStep2.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاول الاقتراب من نافذة أو مكان مفتوح لتحسين الإشارة.'**
+  String get qiblaFailedStep2;
+
+  /// No description provided for @qiblaOpenLocationSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح إعدادات الموقع'**
+  String get qiblaOpenLocationSettings;
+
+  /// No description provided for @qiblaUnsupportedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهازك لا يدعم البوصلة'**
+  String get qiblaUnsupportedTitle;
+
+  /// No description provided for @qiblaUnsupportedMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يحتوي هذا الجهاز على حساس البوصلة المغناطيسية المطلوب لتحديد اتجاه القبلة.'**
+  String get qiblaUnsupportedMessage;
+
+  /// No description provided for @back.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع'**
+  String get back;
+
+  /// No description provided for @helpGuide.
+  ///
+  /// In ar, this message translates to:
+  /// **'دليل المساعدة'**
+  String get helpGuide;
+
+  /// No description provided for @qiblaFacing.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنت تواجه القبلة'**
+  String get qiblaFacing;
+
+  /// No description provided for @qiblaHoldInDirection.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثبّت هاتفك في هذا الاتجاه بهدوء.'**
+  String get qiblaHoldInDirection;
+
+  /// No description provided for @qiblaTurnRight.
+  ///
+  /// In ar, this message translates to:
+  /// **'استدر نحو اليمين'**
+  String get qiblaTurnRight;
+
+  /// No description provided for @qiblaTurnLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'استدر نحو اليسار'**
+  String get qiblaTurnLeft;
+
+  /// No description provided for @qiblaTurnGuidance.
+  ///
+  /// In ar, this message translates to:
+  /// **'واصل الدوران ببطء حتى تواجه القبلة.'**
+  String get qiblaTurnGuidance;
+
+  /// No description provided for @qiblaWaitingForHeading.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار قراءة البوصلة'**
+  String get qiblaWaitingForHeading;
+
+  /// No description provided for @qiblaWaitingForHeadingGuidance.
+  ///
+  /// In ar, this message translates to:
+  /// **'حرّك الهاتف برفق حتى تبدأ البوصلة بالقراءة.'**
+  String get qiblaWaitingForHeadingGuidance;
+
+  /// No description provided for @qiblaCompassSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'بوصلة اتجاه القبلة'**
+  String get qiblaCompassSemantics;
+
+  /// No description provided for @qiblaLowAccuracy.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقة البوصلة منخفضة'**
+  String get qiblaLowAccuracy;
+
+  /// No description provided for @qiblaPlaceFlat.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضع الهاتف على سطح مستوٍ'**
+  String get qiblaPlaceFlat;
+
+  /// No description provided for @qiblaFlatSurfaceGuidance.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبعد الهاتف عن المعادن والمغناطيس وضعْه بشكل مستوٍ.'**
+  String get qiblaFlatSurfaceGuidance;
+
+  /// No description provided for @qiblaDegreesLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'{degrees}°'**
+  String qiblaDegreesLabel(int degrees);
+
+  /// No description provided for @qiblaHelpTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرشادات القبلة'**
+  String get qiblaHelpTitle;
+
+  /// No description provided for @qiblaHelpStepFlat.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضع الهاتف بشكل مستوٍ وموازٍ للأرض.'**
+  String get qiblaHelpStepFlat;
+
+  /// No description provided for @qiblaHelpStepRotate.
+  ///
+  /// In ar, this message translates to:
+  /// **'استدر ببطء مع الهاتف حتى تشير العلامة نحو الكعبة.'**
+  String get qiblaHelpStepRotate;
+
+  /// No description provided for @qiblaHelpStepFacing.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندما تضيء العلامات تظهر رسالة «أنت تواجه القبلة».'**
+  String get qiblaHelpStepFacing;
 }
 
 class _AppLocalizationsDelegate

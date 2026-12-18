@@ -33,6 +33,11 @@ dependencies:
   # Audio
   just_audio: ^0.10.6
 
+  # Location & Sensors
+  geolocator: ^14.2.0
+  sensors_plus: ^7.1.1
+  permission_handler: ^13.1.1
+
   # UI
   toastification: ^3.2.2
   solar_icons_flutter: ^1.0.0

@@ -7,6 +7,7 @@
 | Phase | Status | Branch | Notes |
 |---|---|---|---|
 | Requirements (A/B/C) | done | initialize-repo | Spec approved on 2026-12-18 |
+| P0 (Foundation & Shared Location) | done | develop | Packages, permissions, LocationService (7/7 tests), l10n, StorageKeys |
 
 ## Done
 - `discovery.md`, `spec.md`, `backlog.md`, `README.md`, and `docs/modules/README.md` created/updated.
@@ -15,7 +16,7 @@
 -
 
 ## Next
-- Start `coding` skill: Stage 1 (Slice into phases / `plan.md`) and Stage 2 (Phase 1 plan), including verifying `geolocator`, `sensors_plus`, and `permission_handler` on pub.dev.
+- Approve `plan-p1.md` and implement P1 (Qibla Domain, Data & Cubit + unit tests).
 
 ## Open questions
 - None

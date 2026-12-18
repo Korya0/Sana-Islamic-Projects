@@ -4,6 +4,8 @@ abstract final class FailureCodes {
   static const unknown = 'unknown';
   static const network = 'network';
   static const validation = 'validation';
+  static const locationPermission = 'location_permission';
+  static const locationUnavailable = 'location_unavailable';
 }
 
 sealed class Failure {
@@ -42,4 +44,24 @@ final class ValidationFailure extends Failure {
 
   @override
   String message(AppLocalizations l10n) => l10n.errorValidation;
+}
+
+final class LocationPermissionFailure extends Failure {
+  const LocationPermissionFailure();
+
+  @override
+  String get code => FailureCodes.locationPermission;
+
+  @override
+  String message(AppLocalizations l10n) => l10n.locationPermissionDeniedTitle;
+}
+
+final class LocationFailure extends Failure {
+  const LocationFailure();
+
+  @override
+  String get code => FailureCodes.locationUnavailable;
+
+  @override
+  String message(AppLocalizations l10n) => l10n.locationUnavailableTitle;
 }
