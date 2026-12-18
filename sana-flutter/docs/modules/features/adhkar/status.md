@@ -625,7 +625,7 @@
   grants) plus the new favorites journey (1/1).
 
 ## Next
-- Screenshots (Part 8 box 172) deferred by the developer; capture later from the checklist.
+- Deferred by the developer (2026-12-18), to be done together later: the full screenshot set (Part 8 box 172) and a device integration test for the reminder permission-denied path.
 - Merge `feature/azkar` into `develop` (local only; no push by agents).
 
 ## Open questions
@@ -633,7 +633,7 @@
 - Notification package capability in sana is `unverified` until pub.dev check at coding gate.
 
 ## Decisions made this session
-- Screenshots (Part 8 box 172) deferred by the developer (2026-12-18): the feature closes now and the full state set is captured later.
+- Deferred by the developer (2026-12-18): the screenshot set (Part 8 box 172) and the reminder permission-denied device test; both are captured/done together later.
 - Route: new feature → full pipeline (orchestrator). Mode: requirements Light (old spec given).
 - One spec for all adhkar components, implemented in phases (developer, 2026-12-16).
 - Old code is reference only; only data/assets may carry over after review.

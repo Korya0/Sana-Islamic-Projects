@@ -108,7 +108,7 @@ Bundled content: `assets/json/azkar/` (categories index + 7 category files, 96 i
 
 ## Tech Debt / Incomplete
 - Screenshots (Part 8 box 172) are deferred: the developer closed and merged the feature on 2026-12-18 and will capture the full state set later (checklist kept outside the repo).
-- The reminder permission-denied path is covered by widget and cubit tests; the device integration test exercises the granted path only.
+- The reminder permission-denied path is covered by widget and cubit tests; the device integration test exercises the granted path only. Deferred with the screenshots (2026-12-18).
 
 ## Screenshots
 Files under `screenshots/adhkar/`, displayed as one composed showcase sheet (source captures kept beside it):
