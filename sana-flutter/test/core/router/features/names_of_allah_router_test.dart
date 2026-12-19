@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:sana/core/di/service_locator.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/router/features/names_of_allah_router.dart';
+import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/features/names_of_allah/data/models/name_of_allah_model.dart';
 import 'package:sana/features/names_of_allah/data/repositories/names_of_allah_repository.dart';
 import 'package:sana/features/names_of_allah/presentation/cubit/names_of_allah_cubit.dart';
@@ -55,7 +56,13 @@ void main() {
 
     final router = GoRouter(
       initialLocation: '/names-of-allah/1',
-      routes: namesOfAllahRouteList(),
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => const Scaffold(body: Text('هوم')),
+        ),
+        ...namesOfAllahRouteList(),
+      ],
     );
     await pumpRouterApp(tester, router);
     await tester.pumpAndSettle();
@@ -69,11 +76,13 @@ void main() {
     expect(router.routeInformationProvider.value.uri.path, '/names-of-allah/2');
     expect(createCalls, 1);
 
-    await tester.binding.handlePopRoute();
+    // Back leaves the detail screen; next/previous are the only way to move
+    // between names.
+    await tester.tap(find.byIcon(AppIcons.back));
     await tester.pumpAndSettle();
 
-    expect(find.text('الذي ليس قبله شيء'), findsOneWidget);
-    expect(router.routeInformationProvider.value.uri.path, '/names-of-allah/1');
+    expect(find.text('هوم'), findsOneWidget);
+    expect(router.routeInformationProvider.value.uri.path, '/');
     expect(createCalls, 1);
   });
 

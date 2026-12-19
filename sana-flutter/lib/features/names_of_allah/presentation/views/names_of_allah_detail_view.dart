@@ -37,20 +37,16 @@ class NamesOfAllahDetailView extends StatefulWidget {
 class _NamesOfAllahDetailViewState extends State<NamesOfAllahDetailView> {
   final ScrollController _scrollController = ScrollController();
 
-  /// Previously viewed ids, so Back walks the visited names before leaving.
-  final List<int> _history = [];
-
   late int? _currentId = widget.initialId;
 
   @override
   void didUpdateWidget(covariant NamesOfAllahDetailView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // A new id from the route (deep link) restarts the walk; the id we just
-    // reported ourselves arrives back equal to [_currentId] and keeps it.
+    // A new id from the route (deep link) restarts the shown name; the id we
+    // just reported ourselves arrives back equal to [_currentId] and keeps it.
     if (oldWidget.initialId != widget.initialId &&
         widget.initialId != _currentId) {
       _currentId = widget.initialId;
-      _history.clear();
     }
   }
 
@@ -62,27 +58,15 @@ class _NamesOfAllahDetailViewState extends State<NamesOfAllahDetailView> {
 
   void _selectId(int id) {
     if (id == _currentId) return;
-    setState(() {
-      final current = _currentId;
-      if (current != null) _history.add(current);
-      _currentId = id;
-    });
+    setState(() => _currentId = id);
     widget.onIdChanged?.call(id);
     if (_scrollController.hasClients) {
       _scrollController.jumpTo(AppConstants.p0);
     }
   }
 
-  void _handleBack() {
-    if (_history.isNotEmpty) {
-      final previous = _history.removeLast();
-      setState(() => _currentId = previous);
-      widget.onIdChanged?.call(previous);
-      return;
-    }
-    // Opened directly (no route beneath): fall back to Home.
-    context.popOrHome();
-  }
+  /// Leaves the detail screen; next/previous are the only in-screen moves.
+  void _handleBack() => context.popOrHome();
 
   NameOfAllahModel? _findByName(
     List<NameOfAllahModel> allNames,
@@ -101,67 +85,61 @@ class _NamesOfAllahDetailViewState extends State<NamesOfAllahDetailView> {
     final l10n = context.l10n;
     final cubit = context.read<NamesOfAllahCubit>();
 
-    return PopScope(
-      canPop: _history.isEmpty,
-      onPopInvokedWithResult: (didPop, result) {
-        if (!didPop) _handleBack();
-      },
-      child: Scaffold(
-        body: BlocBuilder<NamesOfAllahCubit, NamesOfAllahState>(
-          builder: (context, state) => switch (state) {
-            NamesOfAllahInitial() || NamesOfAllahLoading() => CustomScrollView(
-              slivers: [
-                AppSliverAppBar(
-                  title: l10n.namesOfAllahTitle,
-                  onBackPressed: _handleBack,
+    return Scaffold(
+      body: BlocBuilder<NamesOfAllahCubit, NamesOfAllahState>(
+        builder: (context, state) => switch (state) {
+          NamesOfAllahInitial() || NamesOfAllahLoading() => CustomScrollView(
+            slivers: [
+              AppSliverAppBar(
+                title: l10n.namesOfAllahTitle,
+                onBackPressed: _handleBack,
+              ),
+              SliverPadding(
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  AppSpacing.s16,
+                  AppSpacing.s12,
+                  AppSpacing.s16,
+                  context.screenBottom,
                 ),
-                SliverPadding(
+                sliver: const SliverToBoxAdapter(
+                  child: AppSkeleton(child: NameDetailSkeleton()),
+                ),
+              ),
+            ],
+          ),
+          NamesOfAllahError() => CustomScrollView(
+            slivers: [
+              AppSliverAppBar(
+                title: l10n.namesOfAllahTitle,
+                onBackPressed: _handleBack,
+              ),
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Padding(
                   padding: EdgeInsetsDirectional.fromSTEB(
                     AppSpacing.s16,
-                    AppSpacing.s12,
+                    AppSpacing.s16,
                     AppSpacing.s16,
                     context.screenBottom,
                   ),
-                  sliver: const SliverToBoxAdapter(
-                    child: AppSkeleton(child: NameDetailSkeleton()),
-                  ),
-                ),
-              ],
-            ),
-            NamesOfAllahError() => CustomScrollView(
-              slivers: [
-                AppSliverAppBar(
-                  title: l10n.namesOfAllahTitle,
-                  onBackPressed: _handleBack,
-                ),
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Padding(
-                    padding: EdgeInsetsDirectional.fromSTEB(
-                      AppSpacing.s16,
-                      AppSpacing.s16,
-                      AppSpacing.s16,
-                      context.screenBottom,
-                    ),
-                    child: Center(
-                      child: AppStateContent(
-                        icon: AppIcons.error,
-                        iconColor: context.colors.errorText,
-                        title: l10n.namesOfAllahLoadError,
-                        buttonLabel: l10n.namesOfAllahRetry,
-                        onPressed: cubit.load,
-                      ),
+                  child: Center(
+                    child: AppStateContent(
+                      icon: AppIcons.error,
+                      iconColor: context.colors.errorText,
+                      title: l10n.namesOfAllahLoadError,
+                      buttonLabel: l10n.namesOfAllahRetry,
+                      onPressed: cubit.load,
                     ),
                   ),
                 ),
-              ],
-            ),
-            NamesOfAllahLoaded(:final allNames) => _buildLoaded(
-              context,
-              allNames,
-            ),
-          },
-        ),
+              ),
+            ],
+          ),
+          NamesOfAllahLoaded(:final allNames) => _buildLoaded(
+            context,
+            allNames,
+          ),
+        },
       ),
     );
   }

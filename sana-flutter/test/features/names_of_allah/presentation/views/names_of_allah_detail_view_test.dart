@@ -217,17 +217,4 @@ void main() {
 
     expect(find.text('هذا الاسم غير موجود'), findsOneWidget);
   });
-
-  testWidgets('back returns to the previously viewed name', (tester) async {
-    await pumpDetail(tester);
-
-    await tester.tap(find.text('التالي'));
-    await tester.pumpAndSettle();
-    expect(find.text('الذي ليس بعده شيء'), findsOneWidget);
-
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-
-    expect(find.text('الذي ليس قبله شيء'), findsOneWidget);
-  });
 }
