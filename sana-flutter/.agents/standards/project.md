@@ -87,6 +87,6 @@ One name per concept, used in code and docs:
 - versionCode must be higher than the last published release (5) and increase on every upload; currently `1.0.0+6`.
 - Release signing reads the local `android/key.properties`; the upload keystore lives outside the repo. Never move it into the repo or commit it.
 - `MainActivity.kt` package and folder must match the namespace `com.sana.muslim.app`.
-- The universal APK is ~42 MB by design (3 ABIs: Flutter engine per ABI). Ship the AAB; Google Play delivers per-ABI splits (~15 MB per user).
+- Measured release sizes (fresh builds 2026-12-20, superseding earlier ~42/~15 MB figures): universal APK 63.6 MB; split APKs arm64-v8a 26.3 MB, armeabi-v7a 24.0 MB, x86_64 27.7 MB. Ship the AAB; Google Play delivers per-ABI splits, so the per-ABI figure is the operative per-user download size.
 - `/web/` is gitignored local-only; do not commit it by accident, and guard any `dart:io` usage before web runs.
 - Brand assets generate from `assets/native/` sources (launcher icon pair mode: light set + night-qualified dark adaptive/monochrome set; splash light/dark pair with Android 12 block; web icons/splash generated locally only and gitignored; colors are theme tokens). Re-run `dart run flutter_launcher_icons` and `dart run flutter_native_splash:create` after changing sources; pair-mode procedure is in the scaffolding skill's `icon-splash.md`.
