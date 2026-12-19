@@ -21,7 +21,7 @@
 | P1 | Daily stats, per-item goals & new round (vertical slice) | Part 2 (lines 37–51), Part 6 lines 92–93 | 15 | P0 | none | `plan-p1.md` | implemented (revised after feedback) — awaiting developer verification |
 | P2 | Reset confirmation & name-only free salawat presets | Part 3 (lines 57–61), Part 4 (lines 67–69) | 8 | P1 | none | `plan-p2.md` | implemented — awaiting developer verification |
 | P3 | Daily reminder notification | Part 5 (lines 75–86) | 12 | P2 (sequential; uses P0 l10n/compact widget) | none | `plan-p3.md` | implemented — awaiting developer verification |
-| P4 | Integration & QA close | Part 6 lines 94–95, Part 7 lines 101–102 and 104–107 | 8 | P0–P3 | none | `plan-p4.md` | not planned |
+| P4 | Integration & QA close | Part 6 lines 94–95, Part 7 lines 101–102 and 104–107 | 8 | P0–P3 | none | `plan-p4.md` | awaiting device journeys & sign-off |
 
 All phases run sequentially in one branch (`feature/azkar`): they extend the same adhkar feature files, so no phase is parallel-safe. Every phase adds its own unit/widget/integration tests with each task (Part 7 lines 101–102 and 104 are covered per phase and confirmed in P4).
 
