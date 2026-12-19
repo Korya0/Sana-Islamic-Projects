@@ -259,6 +259,15 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('adhkar_reset')));
     await tester.pumpAndSettle();
+    expect(find.text('تصفير العداد؟'), findsOneWidget);
+    await tester.tap(find.byIcon(AppIcons.close));
+    await tester.pumpAndSettle();
+    expect(counterText(tester), '١');
+
+    await tester.tap(find.byKey(const ValueKey('adhkar_reset')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تصفير'));
+    await tester.pumpAndSettle();
     expect(counterText(tester), '٣');
   });
 

@@ -112,6 +112,47 @@ void main() {
     expect(find.text('٢'), findsOneWidget);
   });
 
+  testWidgets('reset confirms first and keeps the daily stats', (tester) async {
+    repository = FakeTasbeehRepository(
+      saved: const SavedTasbeeh(
+        items: [TasbeehItem(id: 1, text: 'ذكر', targetCount: 3)],
+        selectedId: 1,
+        progress: TasbeehProgress(
+          todayCount: 3,
+          bestDayCount: 5,
+          streakDays: 4,
+          lastCountedDate: '2026-12-19',
+          lastPositiveDate: '2026-12-19',
+        ),
+      ),
+    );
+    final cubit = await pumpView(tester, now: () => DateTime(2026, 12, 19));
+    await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('adhkar_reset')));
+    await tester.pumpAndSettle();
+    expect(find.text('تصفير العداد؟'), findsOneWidget);
+    await tester.tap(find.byIcon(AppIcons.close));
+    await tester.pumpAndSettle();
+    var state = cubit.state as TasbeehLoaded;
+    expect(state.selected?.count, 1);
+    expect(state.progress.todayCount, 4);
+    expect(state.progress.bestDayCount, 5);
+    expect(state.progress.streakDays, 4);
+
+    await tester.tap(find.byKey(const ValueKey('adhkar_reset')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تصفير'));
+    await tester.pumpAndSettle();
+
+    state = cubit.state as TasbeehLoaded;
+    expect(state.selected?.count, 0);
+    expect(state.progress.todayCount, 4);
+    expect(state.progress.bestDayCount, 5);
+    expect(state.progress.streakDays, 4);
+  });
+
   testWidgets('long text scrolls inside the card', (tester) async {
     repository = FakeTasbeehRepository(
       saved: SavedTasbeeh(

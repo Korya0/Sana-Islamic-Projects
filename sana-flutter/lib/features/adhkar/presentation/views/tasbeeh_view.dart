@@ -189,6 +189,7 @@ class _TasbeehViewState extends State<TasbeehView> {
           onIncrement: context.read<TasbeehCubit>().increment,
           onDecrement: context.read<TasbeehCubit>().decrement,
           onReset: context.read<TasbeehCubit>().reset,
+          resetMessage: context.l10n.tasbeehResetCounterMessage,
           actions: [
             AdhkarCounterButton(
               key: const ValueKey('tasbeeh_edit'),
@@ -556,6 +557,7 @@ class _TasbeehSkeleton extends StatelessWidget {
             onIncrement: () {},
             onDecrement: () {},
             onReset: () {},
+            resetMessage: context.l10n.tasbeehResetCounterMessage,
             actions: [
               AdhkarCounterButton(
                 key: const ValueKey('tasbeeh_edit'),

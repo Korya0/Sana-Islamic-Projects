@@ -52,6 +52,7 @@ class AdhkarReaderSkeleton extends StatelessWidget {
             onIncrement: () {},
             onDecrement: () {},
             onReset: () {},
+            resetMessage: context.l10n.adhkarResetCounterMessage,
             actions: [
               AdhkarCounterButton(
                 icon: AppIcons.copy,

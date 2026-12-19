@@ -75,6 +75,7 @@ class AdhkarReaderContent extends StatelessWidget {
           onIncrement: cubit.increment,
           onDecrement: cubit.decrement,
           onReset: cubit.resetCurrent,
+          resetMessage: context.l10n.adhkarResetCounterMessage,
           actions: [
             AdhkarCounterButton(
               key: const ValueKey('adhkar_copy_chip'),

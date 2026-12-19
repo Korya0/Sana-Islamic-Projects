@@ -310,6 +310,30 @@ abstract class AppLocalizations {
   /// **'تصفير العداد'**
   String get adhkarResetCounter;
 
+  /// No description provided for @adhkarResetCounterTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفير العداد؟'**
+  String get adhkarResetCounterTitle;
+
+  /// No description provided for @adhkarResetCounterMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'هيتصفّر عدّاد الذكر الحالي. متأكد؟'**
+  String get adhkarResetCounterMessage;
+
+  /// No description provided for @tasbeehResetCounterMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'هيتصفّر عدّاد السبحة الحالية، وإحصاءات اليوم هتفضل زي ما هي. متأكد؟'**
+  String get tasbeehResetCounterMessage;
+
+  /// No description provided for @adhkarResetCounterConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفير'**
+  String get adhkarResetCounterConfirm;
+
   /// No description provided for @adhkarRemainingCount.
   ///
   /// In ar, this message translates to:

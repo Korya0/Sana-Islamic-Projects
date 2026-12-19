@@ -11,8 +11,9 @@
 | Coding — P0 plan | done | feature/azkar | `plan-p0.md` approved by developer 2026-12-19 |
 | Coding — P0 implementation | done | feature/azkar | Developer verified in the app and approved 2026-12-19. Above-target display tweak + stale cap removal applied; `dart format .` 0 changed, `flutter analyze` clean, full `flutter test` 597 passed. Committed as `22b17b7` (`feat(adhkar): raise count cap with compact display and above-target counting`, 42 files) |
 | Coding — P1 plan | done | feature/azkar | `plan-p1.md` approved by developer 2026-12-19 |
-| Coding — P1 implementation | awaiting developer app verification | feature/azkar | Implemented then redesigned from developer feedback 2026-12-19: global daily goal/card/sheet removed; each item target is its own goal with a per-item congratulation; item counters reset daily; today/best/streak stay global above the card; previous/next item navigation added above the card; list/create moved to the options menu; reader completion now shows a dismissible dialog instead of auto-exit. Fresh-context review: approve with suggestions; all Must/Should findings fixed. `dart format .` 0 changed, `flutter analyze` clean, full `flutter test` 648 passed. No commit |
-| Coding — P2–P3 + P4 Integration & QA | not planned | — | Sequential; P2 planning starts only after P1 verification and fresh-context review |
+| Coding — P1 implementation | done | feature/azkar | Developer approved the commit 2026-12-19 after the fresh-context review fixes. `dart format .` 0 changed, `flutter analyze` clean, full `flutter test` 648 passed. Committed as `129abb3` (`feat(adhkar): rework tasbih goals, stats, and dialogs`, 32 files) |
+| Coding — P2 implementation | awaiting developer app verification | feature/azkar | Reset now confirms in the shared counter bar (reader + tasbeeh); cancel/X/outside keep the count, confirm clears only the active counter, decrement stays immediate. Preset half was already in `129abb3`. Fresh-context review: approve with suggestions; all Should-fix findings fixed. `dart format .` 0 changed, `flutter analyze` clean, full `flutter test` 652 passed. No commit |
+| Coding — P3–P4 | not planned | — | Daily reminder notification, then integration & QA close |
 
 ## Done
 - `discovery.md`, `spec.md`, feature `README.md` stub, and `status.md` created/updated.
@@ -47,14 +48,16 @@
   - Adhkar reader: completing every item no longer exits the screen. It shows a congratulation dialog with an optional «خروج» action; the header X or a tap outside dismisses it and the user stays and keeps counting freely.
   - Revised P1 check: `dart format .` 324 files 0 changed, `flutter analyze` no issues, full `flutter test` 648 passed.
   - Fresh-context independent review 2026-12-19 (verdict: approve with suggestions). Fixed every Should-fix finding: count-path rollover tests without `refreshDay`, idempotent `refreshDay` (no re-emit when counts are already zero), 200% tests on a 360×640 surface, and tap-target/label guidelines for the new nav and menu. Also fixed stale comments, trimmed day-key validation, guarded menu actions while loading, and replaced inline skeleton values with named constants. Optional items left: extracting the duplicated private menu tile and queueing a second goal signal while the dialog is open.
-- Early P2 preset slice done 2026-12-19 at developer request: the three chips are name-only with the salawat first («اللهم صلِّ على محمد»، «أستغفر الله»، «الحمد لله»), preset items are created with no target (free counting), the unused `AdhkarLimits.tasbeehPresetTarget` is removed, and the stale integration journey was simplified to free counting. The reset-confirmation half of P2 is still not started. This slice was later folded into the revised P1 layout; the current check is in the P1 entry above.
+  - P1 committed 2026-12-19 as `129abb3` (`feat(adhkar): rework tasbih goals, stats, and dialogs`, 32 files) after the developer approved the commit.
+- P2 reset confirmation implemented 2026-12-19 after developer approval of `plan-p2.md`: the shared `AdhkarCounterBar` reset button opens an `AppDialog`; the header X or an outside tap keeps the counter, confirm clears only the active counter, and decrement remains immediate. Each screen passes its own message: the reader has no stats, the tasbeeh mentions that daily stats stay. There is no outline cancel button; the header X is the only close. Covered in the counter-bar test plus reader and tasbeeh view tests. The dialog closes via `context.pop` from `app_navigation_extensions.dart` (developer requirement; the counter-bar harness uses GoRouter). Fresh-context review 2026-12-19: approve with suggestions; fixed the a11y guideline coverage, the X-dismissal assertion, the X tooltip, the stats assertion, the 200% dialog test, and the l10n key naming. P2 check: `dart format .` 324 files 0 changed, `flutter analyze` no issues, full `flutter test` 652 passed.
+- Early P2 preset slice done 2026-12-19 at developer request: the three chips are name-only with the salawat first («اللهم صلِّ على محمد»، «أستغفر الله»، «الحمد لله»), preset items are created with no target (free counting), the unused `AdhkarLimits.tasbeehPresetTarget` is removed, and the stale integration journey was simplified to free counting. The reset-confirmation half was implemented later in P2 (see the P2 entry above). This slice was later folded into the revised P1 layout; the current check is in the P1 entry above.
 
 ## In progress
-- The independent fresh-context review is complete (approve with suggestions) and all Should-fix findings are fixed. Awaiting developer verification in the running app. Nothing is committed yet.
+- The P2 fresh-context review is complete (approve with suggestions) and all Should-fix findings are fixed. Awaiting developer verification in the running app. Nothing is committed yet.
 
 ## Next
-- Developer verifies in the app: per-item goal dialog/new round, daily stats and rollover, options menu, stats/nav cards, home indicator, and the reader completion dialog.
-- After verification: commit when asked, amend the spec (Part 2 lines 37–44 and the Part 1 completion behavior) with the developer, and plan P2.
+- Developer verifies P2 in the app (reset dialog in both screens: cancel/X/outside keep, confirm clears, stats stay, decrement immediate).
+- After verification: fresh-context review, fix findings, commit when asked, then plan P3 (daily reminder notification).
 - Reminder design details for P3 remain in `plan.md` (daily OS schedule `matchDateTimeComponents.time`, T+2h follow-up, cancel/re-arm on resume, notification taps route to tasbih screen, boot reschedule reuses existing receiver).
 
 ## Open questions
@@ -78,7 +81,7 @@
 
 ## Resume
 - Read `docs/modules/features/tasbih/plan.md`, `status.md`, then the `code-review` skill for the revised P1 review.
-- Commands run for the revised P1 check (2026-12-19): `flutter gen-l10n`, `dart format .` (324 files, 0 changed), `flutter analyze` (No issues found), full `flutter test` (648 passed).
-- P0 commit: `22b17b7` on `feature/azkar`; the P1 revision is uncommitted until the developer verifies and asks for a commit.
+- Commands run for the P2 check (2026-12-19): `flutter gen-l10n`, `dart format .` (324 files, 0 changed), `flutter analyze` (No issues found), full `flutter test` (652 passed).
+- Commits on `feature/azkar`: P0 `22b17b7`, P1 `129abb3`. P2 is implemented but uncommitted; read `plan-p2.md` first.
 - Key revised files: `lib/features/adhkar/domain/entities/tasbeeh_progress.dart`, `saved_tasbeeh.dart`, `lib/features/adhkar/data/models/saved_tasbeeh_model.dart`, `data/constants/tasbeeh_keys.dart`, `presentation/cubits/tasbeeh/tasbeeh_cubit.dart` + `tasbeeh_state.dart`, `presentation/widgets/tasbeeh/tasbeeh_stats_row.dart`, `tasbeeh_saved_card.dart`, `tasbeeh_home_section.dart`, `presentation/views/tasbeeh_view.dart`, `presentation/views/adhkar_reader_view.dart`, `lib/core/l10n/app_ar.arb` + generated l10n, and matching tests. The old `tasbeeh_goal_card.dart`/`tasbeeh_goal_sheet.dart` were deleted.
 - Reminder notification reuses `flutter_local_notifications` + shared `NotificationService` (currently weekly-only) and adhkar reminder permission sheet; no new package.

@@ -122,6 +122,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhkarResetCounter => 'تصفير العداد';
 
   @override
+  String get adhkarResetCounterTitle => 'تصفير العداد؟';
+
+  @override
+  String get adhkarResetCounterMessage => 'هيتصفّر عدّاد الذكر الحالي. متأكد؟';
+
+  @override
+  String get tasbeehResetCounterMessage =>
+      'هيتصفّر عدّاد السبحة الحالية، وإحصاءات اليوم هتفضل زي ما هي. متأكد؟';
+
+  @override
+  String get adhkarResetCounterConfirm => 'تصفير';
+
+  @override
   String adhkarRemainingCount(String remaining, String total) {
     return 'باقي $remaining من $total';
   }

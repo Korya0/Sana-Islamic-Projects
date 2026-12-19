@@ -42,6 +42,10 @@
   "adhkarPauseAudio": "إيقاف الصوت",
   "adhkarDecrementOne": "إنقاص واحد",
   "adhkarResetCounter": "تصفير العداد",
+  "adhkarResetCounterTitle": "تصفير العداد؟",
+  "adhkarResetCounterMessage": "هيتصفّر عدّاد الذكر الحالي. متأكد؟",
+  "tasbeehResetCounterMessage": "هيتصفّر عدّاد السبحة الحالية، وإحصاءات اليوم هتفضل زي ما هي. متأكد؟",
+  "adhkarResetCounterConfirm": "تصفير",
   "adhkarRemainingCount": "باقي {remaining} من {total}",
   "@adhkarRemainingCount": {
     "placeholders": {

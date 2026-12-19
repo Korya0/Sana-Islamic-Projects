@@ -1,16 +1,22 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
+import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
+import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
+import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_button.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_tap.dart';
 
 /// Counter bar shared by the reading and tasbeeh screens (spec Parts 1/2):
 /// the free circular counter at the start side and one outlined pill with
-/// decrement, reset, and the screen's extra actions.
+/// decrement, reset, and the screen's extra actions. Reset asks for
+/// confirmation first (spec Part 3); decrement stays immediate.
 class AdhkarCounterBar extends StatelessWidget {
   const AdhkarCounterBar({
     required this.count,
@@ -18,6 +24,7 @@ class AdhkarCounterBar extends StatelessWidget {
     required this.onIncrement,
     required this.onDecrement,
     required this.onReset,
+    required this.resetMessage,
     this.incrementEnabled,
     this.actions = const [],
     super.key,
@@ -31,6 +38,10 @@ class AdhkarCounterBar extends StatelessWidget {
   final VoidCallback onDecrement;
   final VoidCallback onReset;
 
+  /// Screen-specific confirmation text: the reader has no daily stats, the
+  /// tasbeeh does.
+  final String resetMessage;
+
   /// Whether the ring accepts another tap. Null derives it from the shared
   /// count cap, which is right for the reader: a completed item keeps
   /// counting above its target until the cap. Tasbeeh passes its own rule
@@ -40,6 +51,23 @@ class AdhkarCounterBar extends StatelessWidget {
   /// Extra 48x48 actions shown after a divider inside the pill (copy,
   /// audio, edit, delete...).
   final List<Widget> actions;
+
+  /// Spec Part 3: reset always confirms first; X/outside/cancel keep the
+  /// counter unchanged.
+  Future<void> _confirmReset(BuildContext context) async {
+    final confirmed = await AppDialog.show(
+      context,
+      title: context.l10n.adhkarResetCounterTitle,
+      content: Text(
+        resetMessage,
+        style: AppTextStyles.font14W500Secondary(context),
+      ),
+      primaryLabel: context.l10n.adhkarResetCounterConfirm,
+      onPrimaryPressed: () => context.pop(true),
+      closeTooltip: context.l10n.close,
+    );
+    if (confirmed == true && context.mounted) onReset();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +107,9 @@ class AdhkarCounterBar extends StatelessWidget {
                 key: const ValueKey('adhkar_reset'),
                 icon: AppIcons.refresh,
                 label: context.l10n.adhkarResetCounter,
-                onPressed: canAdjust ? onReset : null,
+                onPressed: canAdjust
+                    ? () => unawaited(_confirmReset(context))
+                    : null,
               ),
               if (actions.isNotEmpty) ...[
                 // Separates counting from the screen's own actions without
