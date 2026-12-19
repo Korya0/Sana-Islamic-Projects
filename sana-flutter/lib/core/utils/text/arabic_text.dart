@@ -9,9 +9,23 @@ abstract final class ArabicText {
   /// and spaces (no Latin letters, no digits).
   static final RegExp allowedPattern = RegExp(r'[\u0621-\u0652\s]');
 
+  /// Arabic diacritics (harakat, Quranic marks) and tatweel.
+  static final RegExp _diacritics = RegExp(
+    r'[\u0640\u064B-\u065F\u0670\u06D6-\u06ED]',
+  );
+
   /// Collapses runs of whitespace into single spaces and trims the ends.
   static String normalize(String text) =>
       text.trim().replaceAll(RegExp(r'\s+'), ' ');
+
+  /// Removes Arabic diacritics, e.g. `الرَّحْمَٰنُ` becomes `الرحمن`.
+  static String stripDiacritics(String text) =>
+      text.replaceAll(_diacritics, '');
+
+  /// [normalize] plus diacritic removal, for comparing Arabic text that may
+  /// be written with or without harakat.
+  static String normalizeForSearch(String text) =>
+      normalize(stripDiacritics(text));
 
   /// Counts Arabic letters (diacritics and punctuation do not count).
   static int letterCount(String text) =>

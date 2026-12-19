@@ -1018,6 +1018,12 @@ abstract class AppLocalizations {
   /// **'تعذّر تحميل أسماء الله الحسنى'**
   String get namesOfAllahLoadError;
 
+  /// No description provided for @namesOfAllahNotFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الاسم غير موجود'**
+  String get namesOfAllahNotFound;
+
   /// No description provided for @namesOfAllahRetry.
   ///
   /// In ar, this message translates to:

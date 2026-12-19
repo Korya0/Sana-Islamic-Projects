@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
+import 'package:sana/core/widgets/app_skeleton.dart';
 import 'package:sana/features/names_of_allah/data/models/name_of_allah_model.dart';
 import 'package:sana/features/names_of_allah/data/repositories/names_of_allah_repository.dart';
 import 'package:sana/features/names_of_allah/presentation/cubit/names_of_allah_cubit.dart';
@@ -45,20 +49,34 @@ const _sampleNames = [
 ];
 
 final class _FakeDetailRepository implements NamesOfAllahRepository {
+  _FakeDetailRepository({this.completer, this.shouldFail = false});
+
+  Completer<Result<List<NameOfAllahModel>>>? completer;
+  bool shouldFail;
+
   @override
-  Future<Result<List<NameOfAllahModel>>> getAll() async =>
-      const Success(_sampleNames);
+  Future<Result<List<NameOfAllahModel>>> getAll() {
+    final pending = completer;
+    if (pending != null) return pending.future;
+    if (shouldFail) {
+      return Future.value(const FailureResult(UnknownFailure()));
+    }
+    return Future.value(const Success(_sampleNames));
+  }
 }
 
 void main() {
-  Future<void> pumpDetail(
+  Future<NamesOfAllahCubit> pumpDetail(
     WidgetTester tester, {
-    int initialId = 1,
+    int? initialId = 1,
     double textScale = 1.0,
+    _FakeDetailRepository? repository,
+    bool load = true,
+    bool settle = true,
   }) async {
-    final cubit = NamesOfAllahCubit(_FakeDetailRepository());
+    final cubit = NamesOfAllahCubit(repository ?? _FakeDetailRepository());
     addTearDown(cubit.close);
-    await cubit.load();
+    if (load) await cubit.load();
 
     await pumpApp(
       tester,
@@ -67,7 +85,9 @@ void main() {
         child: NamesOfAllahDetailView(initialId: initialId),
       ),
       textScaler: TextScaler.linear(textScale),
+      settle: settle,
     );
+    return cubit;
   }
 
   testWidgets('displays all sections and hides empty ones on next', (
@@ -127,5 +147,87 @@ void main() {
   testWidgets('holds up at 200% text scale without overflow', (tester) async {
     await pumpDetail(tester, textScale: 2.0);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('fitting content does not scroll needlessly', (tester) async {
+    await pumpDetail(tester, initialId: 2);
+
+    final scrollable = tester.state<ScrollableState>(
+      find.byType(Scrollable).first,
+    );
+    expect(scrollable.position.extentAfter, 0);
+  });
+
+  testWidgets('long content keeps a positive scroll extent', (tester) async {
+    await pumpDetail(tester);
+
+    final scrollable = tester.state<ScrollableState>(
+      find.byType(Scrollable).first,
+    );
+    expect(scrollable.position.extentAfter, greaterThan(0));
+  });
+
+  testWidgets('shows loading skeleton while the name loads', (tester) async {
+    final completer = Completer<Result<List<NameOfAllahModel>>>();
+    final cubit = NamesOfAllahCubit(
+      _FakeDetailRepository(completer: completer),
+    );
+    addTearDown(cubit.close);
+    unawaited(cubit.load());
+
+    await pumpApp(
+      tester,
+      BlocProvider<NamesOfAllahCubit>.value(
+        value: cubit,
+        child: const NamesOfAllahDetailView(initialId: 1),
+      ),
+      settle: false,
+    );
+    await tester.pump();
+
+    expect(find.byType(AppSkeleton), findsOneWidget);
+    expect(find.text('الأوَّلُ'), findsNothing);
+
+    completer.complete(const Success(_sampleNames));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('shows error with retry and reloads', (tester) async {
+    final repository = _FakeDetailRepository(shouldFail: true);
+    await pumpDetail(tester, repository: repository);
+
+    expect(find.text('تعذّر تحميل أسماء الله الحسنى'), findsOneWidget);
+
+    repository.shouldFail = false;
+    await tester.tap(find.text('إعادة المحاولة'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('الأوَّلُ'), findsWidgets);
+  });
+
+  testWidgets('shows not-found state for an unknown id', (tester) async {
+    await pumpDetail(tester, initialId: 99);
+
+    expect(find.text('هذا الاسم غير موجود'), findsOneWidget);
+    expect(find.text('رجوع'), findsOneWidget);
+  });
+
+  testWidgets('shows not-found state when no id is given', (tester) async {
+    await pumpDetail(tester, initialId: null);
+
+    expect(find.text('هذا الاسم غير موجود'), findsOneWidget);
+  });
+
+  testWidgets('back returns to the previously viewed name', (tester) async {
+    await pumpDetail(tester);
+
+    await tester.tap(find.text('التالي'));
+    await tester.pumpAndSettle();
+    expect(find.text('الذي ليس بعده شيء'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.text('الذي ليس قبله شيء'), findsOneWidget);
   });
 }

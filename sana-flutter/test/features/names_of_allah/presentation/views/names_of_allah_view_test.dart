@@ -83,6 +83,9 @@ void main() {
     await tester.pump();
 
     expect(find.byType(AppSkeleton), findsOneWidget);
+    // Bones only: the skeleton must not read as real content.
+    expect(find.text('الرحمن'), findsNothing);
+    expect(find.text('ذو الرحمة الواسعة'), findsNothing);
     completer.complete(const Success(_sampleNames));
     await tester.pumpAndSettle();
   });
@@ -153,6 +156,24 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('الأوَّلُ'), findsOneWidget);
+  });
+
+  testWidgets('short grid does not scroll needlessly', (tester) async {
+    final cubit = NamesOfAllahCubit(_FakeNamesRepository());
+    addTearDown(cubit.close);
+    await cubit.load();
+
+    await pumpNamesView(tester, cubit);
+
+    final scrollable = tester.state<ScrollableState>(
+      find
+          .descendant(
+            of: find.byType(GridView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(scrollable.position.extentAfter, 0);
   });
 
   testWidgets('keyboard inset does not shrink grid card or cause overflow', (

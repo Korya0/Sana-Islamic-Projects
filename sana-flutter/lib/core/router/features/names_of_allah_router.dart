@@ -43,14 +43,22 @@ List<RouteBase> namesOfAllahRouteList() => [
     path: NamesOfAllahRoutes.namesOfAllahDetail,
     builder: (context, state) {
       final rawId = state.pathParameters[NamesOfAllahRoutes.idParam];
-      final initialId = int.tryParse(rawId ?? '') ?? 1;
+      final initialId = int.tryParse(rawId ?? '');
       return BlocProvider<NamesOfAllahCubit>(
         create: (_) {
           final cubit = getIt<NamesOfAllahCubit>();
           unawaited(cubit.load());
           return cubit;
         },
-        child: NamesOfAllahDetailView(initialId: initialId),
+        child: NamesOfAllahDetailView(
+          initialId: initialId,
+          onIdChanged: (id) => unawaited(
+            context.replaceNamed(
+              NamesOfAllahRoutes.namesOfAllahDetailName,
+              pathParameters: {NamesOfAllahRoutes.idParam: '$id'},
+            ),
+          ),
+        ),
       );
     },
   ),

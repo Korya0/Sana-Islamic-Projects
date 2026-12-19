@@ -18,9 +18,6 @@ class NamesOfAllahGrid extends StatelessWidget {
     super.key,
   });
 
-  static const int _columns = 2;
-  static const int _skeletonCount = 8;
-
   final List<NameOfAllahModel> names;
   final ValueChanged<NameOfAllahModel> onNameTap;
   final bool isSkeleton;
@@ -29,12 +26,13 @@ class NamesOfAllahGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = isSkeleton
         ? List<NameOfAllahModel>.generate(
-            _skeletonCount,
+            AppConstants.namesSkeletonCells,
+            // No label text: bones only, so nothing reads as real content.
             (index) => NameOfAllahModel(
               id: index + 1,
               name: '',
-              nameArabic: 'الرحمن',
-              meaning: 'ذو الرحمة الواسعة',
+              nameArabic: '',
+              meaning: '',
               explanation: '',
               quranEvidence: const [],
               hadithEvidence: const [],
@@ -53,17 +51,23 @@ class NamesOfAllahGrid extends StatelessWidget {
 
     final grid = GridView.builder(
       padding: EdgeInsets.zero,
+      physics: isSkeleton ? const NeverScrollableScrollPhysics() : null,
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: _columns,
+        crossAxisCount: AppConstants.namesGridColumns,
         mainAxisExtent: cellHeight,
       ),
       itemCount: items.length,
       itemBuilder: (context, index) {
         final item = items[index];
-        final isLastRow = index >= ((items.length - 1) ~/ _columns) * _columns;
+        final isLastRow =
+            index >=
+            ((items.length - 1) ~/ AppConstants.namesGridColumns) *
+                AppConstants.namesGridColumns;
         return NameOfAllahGridCard(
           item: item,
-          hasEndDivider: index % _columns != _columns - 1,
+          hasEndDivider:
+              index % AppConstants.namesGridColumns !=
+              AppConstants.namesGridColumns - 1,
           hasBottomDivider: !isLastRow,
           onTap: isSkeleton ? () {} : () => onNameTap(item),
         );

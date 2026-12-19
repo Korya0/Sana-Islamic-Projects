@@ -5,7 +5,6 @@ import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/controls/app_button.dart';
-import 'package:sana/features/names_of_allah/presentation/widgets/detail/name_detail_sections.dart';
 
 class NameDetailBottomNavBar extends StatelessWidget {
   const NameDetailBottomNavBar({
@@ -59,28 +58,6 @@ class NameDetailBottomNavBar extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class NameDetailSkeleton extends StatelessWidget {
-  const NameDetailSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        NameDetailTextSection(
-          title: 'المعنى المختصر',
-          body: 'الذي ليس قبله شيء',
-        ),
-        AppGap(AppSpacing.s12),
-        NameDetailTextSection(
-          title: 'الشرح',
-          body: 'شرح تفصيلي لاسم الله الحسنى في ضوء الكتاب والسنة',
-        ),
-      ],
     );
   }
 }

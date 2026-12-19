@@ -11,50 +11,53 @@ final class NamesOfAllahCubit extends Cubit<NamesOfAllahState> {
 
   final NamesOfAllahRepository _repository;
 
+  /// Query typed before the names finished loading; applied on load success.
+  String _pendingQuery = '';
+
   Future<void> load() async {
     emit(const NamesOfAllahLoading());
     final result = await _repository.getAll();
     if (isClosed) return;
     switch (result) {
       case Success<List<NameOfAllahModel>>(:final value):
-        emit(NamesOfAllahLoaded(allNames: value, filteredNames: value));
+        emit(
+          NamesOfAllahLoaded(
+            allNames: value,
+            filteredNames: _filter(value, _pendingQuery),
+            searchQuery: _pendingQuery,
+          ),
+        );
       case FailureResult<List<NameOfAllahModel>>():
         emit(const NamesOfAllahError());
     }
   }
 
   void search(String query) {
+    final normalized = ArabicText.normalizeForSearch(query);
+    _pendingQuery = normalized;
     final current = state;
     if (current is! NamesOfAllahLoaded) return;
-
-    final normalized = ArabicText.normalize(query);
-    if (normalized.isEmpty) {
-      emit(
-        NamesOfAllahLoaded(
-          allNames: current.allNames,
-          filteredNames: current.allNames,
-        ),
-      );
-      return;
-    }
-
-    final filtered = current.allNames
-        .where(
-          (item) =>
-              item.name.contains(normalized) ||
-              item.nameArabic.contains(normalized) ||
-              item.meaning.contains(normalized),
-        )
-        .toList(growable: false);
 
     emit(
       NamesOfAllahLoaded(
         allNames: current.allNames,
-        filteredNames: filtered,
+        filteredNames: _filter(current.allNames, normalized),
         searchQuery: normalized,
       ),
     );
   }
 
   void clearSearch() => search('');
+
+  List<NameOfAllahModel> _filter(List<NameOfAllahModel> names, String query) {
+    if (query.isEmpty) return names;
+    return names
+        .where(
+          (item) =>
+              ArabicText.normalizeForSearch(item.name).contains(query) ||
+              ArabicText.normalizeForSearch(item.nameArabic).contains(query) ||
+              ArabicText.normalizeForSearch(item.meaning).contains(query),
+        )
+        .toList(growable: false);
+  }
 }

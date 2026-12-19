@@ -32,16 +32,18 @@ class AppIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final button = Semantics(
-      label: semanticLabel ?? tooltip,
-      button: true,
-      child: AppPressable(
-        onPressed: onPressed,
-        child: SizedBox.square(
-          dimension: AppConstants.tap48,
-          child: Align(
-            alignment: alignment,
-            child: Icon(icon, size: size, color: color),
+    final button = MergeSemantics(
+      child: Semantics(
+        label: semanticLabel ?? tooltip,
+        button: true,
+        child: AppPressable(
+          onPressed: onPressed,
+          child: SizedBox.square(
+            dimension: AppConstants.tap48,
+            child: Align(
+              alignment: alignment,
+              child: Icon(icon, size: size, color: color),
+            ),
           ),
         ),
       ),

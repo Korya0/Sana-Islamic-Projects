@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
@@ -7,12 +9,19 @@ import 'package:sana/features/names_of_allah/presentation/cubit/names_of_allah_c
 import 'package:sana/features/names_of_allah/presentation/cubit/names_of_allah_state.dart';
 
 final class _FakeNamesOfAllahRepository implements NamesOfAllahRepository {
-  _FakeNamesOfAllahRepository(this._result);
+  _FakeNamesOfAllahRepository(this._result) : _completer = null;
 
-  final Result<List<NameOfAllahModel>> _result;
+  _FakeNamesOfAllahRepository.pending(
+    Completer<Result<List<NameOfAllahModel>>> completer,
+  ) : _result = null,
+      _completer = completer;
+
+  final Result<List<NameOfAllahModel>>? _result;
+  final Completer<Result<List<NameOfAllahModel>>>? _completer;
 
   @override
-  Future<Result<List<NameOfAllahModel>>> getAll() async => _result;
+  Future<Result<List<NameOfAllahModel>>> getAll() =>
+      _completer?.future ?? Future.value(_result!);
 }
 
 const _sampleNames = [
@@ -48,15 +57,18 @@ void main() {
       );
       addTearDown(cubit.close);
 
-      await cubit.load();
-
-      expect(
-        cubit.state,
-        const NamesOfAllahLoaded(
-          allNames: _sampleNames,
-          filteredNames: _sampleNames,
-        ),
+      final emissions = expectLater(
+        cubit.stream,
+        emitsInOrder([
+          const NamesOfAllahLoading(),
+          const NamesOfAllahLoaded(
+            allNames: _sampleNames,
+            filteredNames: _sampleNames,
+          ),
+        ]),
       );
+      await cubit.load();
+      await emissions;
     });
 
     test('load emits Error on failure', () async {
@@ -90,6 +102,36 @@ void main() {
       loaded = cubit.state as NamesOfAllahLoaded;
       expect(loaded.filteredNames, _sampleNames);
       expect(loaded.searchQuery, isEmpty);
+    });
+
+    test('search ignores diacritics in the query', () async {
+      final cubit = NamesOfAllahCubit(
+        _FakeNamesOfAllahRepository(const Success(_sampleNames)),
+      );
+      addTearDown(cubit.close);
+      await cubit.load();
+
+      cubit.search('الرَّحْمن');
+
+      final loaded = cubit.state as NamesOfAllahLoaded;
+      expect(loaded.filteredNames, [_sampleNames[1]]);
+    });
+
+    test('search typed while loading applies once the names load', () async {
+      final completer = Completer<Result<List<NameOfAllahModel>>>();
+      final cubit = NamesOfAllahCubit(
+        _FakeNamesOfAllahRepository.pending(completer),
+      );
+      addTearDown(cubit.close);
+
+      final loading = cubit.load();
+      cubit.search('الرحمن');
+      completer.complete(const Success(_sampleNames));
+      await loading;
+
+      final loaded = cubit.state as NamesOfAllahLoaded;
+      expect(loaded.filteredNames, [_sampleNames[1]]);
+      expect(loaded.searchQuery, 'الرحمن');
     });
   });
 }

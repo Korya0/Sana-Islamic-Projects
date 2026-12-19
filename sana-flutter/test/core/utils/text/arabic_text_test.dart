@@ -18,6 +18,13 @@ void main() {
       expect(ArabicText.normalize('  سبحان   الله \n'), 'سبحان الله');
     });
 
+    test('normalizeForSearch strips diacritics and collapses whitespace', () {
+      expect(ArabicText.normalizeForSearch('  الرَّحْمَٰنُ '), 'الرحمن');
+      expect(ArabicText.normalizeForSearch('الحيّ  القيوم'), 'الحي القيوم');
+      // Maddah and tatweel are not letters either.
+      expect(ArabicText.normalizeForSearch('آلـلّٰه'), 'الله');
+    });
+
     test('letterCount ignores diacritics and punctuation', () {
       expect(ArabicText.letterCount('سُبْحَانَ اللَّهِ!'), 9);
       expect(ArabicText.letterCount('...'), 0);

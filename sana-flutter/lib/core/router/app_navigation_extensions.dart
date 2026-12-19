@@ -48,4 +48,16 @@ extension AppNavigationContextX on BuildContext {
     pathParameters: pathParameters,
     queryParameters: queryParameters,
   );
+
+  Future<T?> replaceNamed<T>(
+    String name, {
+    Object? extra,
+    Map<String, String> pathParameters = const {},
+    Map<String, dynamic> queryParameters = const {},
+  }) => GoRouter.of(this).replaceNamed<T>(
+    name,
+    extra: extra,
+    pathParameters: pathParameters,
+    queryParameters: queryParameters,
+  );
 }

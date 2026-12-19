@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_durations.dart';
+import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
@@ -19,11 +20,15 @@ import 'package:sana/features/names_of_allah/presentation/widgets/detail/name_de
 import 'package:sana/features/names_of_allah/presentation/widgets/detail/name_detail_hero_card.dart';
 import 'package:sana/features/names_of_allah/presentation/widgets/detail/name_detail_related_names.dart';
 import 'package:sana/features/names_of_allah/presentation/widgets/detail/name_detail_sections.dart';
+import 'package:sana/features/names_of_allah/presentation/widgets/detail/name_detail_skeleton.dart';
 
 class NamesOfAllahDetailView extends StatefulWidget {
-  const NamesOfAllahDetailView({required this.initialId, super.key});
+  const NamesOfAllahDetailView({this.initialId, this.onIdChanged, super.key});
 
-  final int initialId;
+  final int? initialId;
+
+  /// Called whenever the shown name changes, so the route can follow it.
+  final ValueChanged<int>? onIdChanged;
 
   @override
   State<NamesOfAllahDetailView> createState() => _NamesOfAllahDetailViewState();
@@ -31,13 +36,21 @@ class NamesOfAllahDetailView extends StatefulWidget {
 
 class _NamesOfAllahDetailViewState extends State<NamesOfAllahDetailView> {
   final ScrollController _scrollController = ScrollController();
-  late int _currentId = widget.initialId;
+
+  /// Previously viewed ids, so Back walks the visited names before leaving.
+  final List<int> _history = [];
+
+  late int? _currentId = widget.initialId;
 
   @override
   void didUpdateWidget(covariant NamesOfAllahDetailView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.initialId != widget.initialId) {
+    // A new id from the route (deep link) restarts the walk; the id we just
+    // reported ourselves arrives back equal to [_currentId] and keeps it.
+    if (oldWidget.initialId != widget.initialId &&
+        widget.initialId != _currentId) {
       _currentId = widget.initialId;
+      _history.clear();
     }
   }
 
@@ -49,10 +62,26 @@ class _NamesOfAllahDetailViewState extends State<NamesOfAllahDetailView> {
 
   void _selectId(int id) {
     if (id == _currentId) return;
-    setState(() => _currentId = id);
+    setState(() {
+      final current = _currentId;
+      if (current != null) _history.add(current);
+      _currentId = id;
+    });
+    widget.onIdChanged?.call(id);
     if (_scrollController.hasClients) {
       _scrollController.jumpTo(AppConstants.p0);
     }
+  }
+
+  void _handleBack() {
+    if (_history.isNotEmpty) {
+      final previous = _history.removeLast();
+      setState(() => _currentId = previous);
+      widget.onIdChanged?.call(previous);
+      return;
+    }
+    // Opened directly (no route beneath): fall back to Home.
+    context.popOrHome();
   }
 
   NameOfAllahModel? _findByName(
@@ -72,55 +101,67 @@ class _NamesOfAllahDetailViewState extends State<NamesOfAllahDetailView> {
     final l10n = context.l10n;
     final cubit = context.read<NamesOfAllahCubit>();
 
-    return Scaffold(
-      body: BlocBuilder<NamesOfAllahCubit, NamesOfAllahState>(
-        builder: (context, state) => switch (state) {
-          NamesOfAllahInitial() || NamesOfAllahLoading() => CustomScrollView(
-            slivers: [
-              AppSliverAppBar(title: l10n.namesOfAllahTitle),
-              SliverPadding(
-                padding: EdgeInsetsDirectional.fromSTEB(
-                  AppSpacing.s16,
-                  AppSpacing.s12,
-                  AppSpacing.s16,
-                  context.screenBottom,
+    return PopScope(
+      canPop: _history.isEmpty,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) _handleBack();
+      },
+      child: Scaffold(
+        body: BlocBuilder<NamesOfAllahCubit, NamesOfAllahState>(
+          builder: (context, state) => switch (state) {
+            NamesOfAllahInitial() || NamesOfAllahLoading() => CustomScrollView(
+              slivers: [
+                AppSliverAppBar(
+                  title: l10n.namesOfAllahTitle,
+                  onBackPressed: _handleBack,
                 ),
-                sliver: const SliverToBoxAdapter(
-                  child: AppSkeleton(child: NameDetailSkeleton()),
-                ),
-              ),
-            ],
-          ),
-          NamesOfAllahError() => CustomScrollView(
-            slivers: [
-              AppSliverAppBar(title: l10n.namesOfAllahTitle),
-              SliverFillRemaining(
-                hasScrollBody: false,
-                child: Padding(
+                SliverPadding(
                   padding: EdgeInsetsDirectional.fromSTEB(
                     AppSpacing.s16,
-                    AppSpacing.s16,
+                    AppSpacing.s12,
                     AppSpacing.s16,
                     context.screenBottom,
                   ),
-                  child: Center(
-                    child: AppStateContent(
-                      icon: AppIcons.error,
-                      iconColor: context.colors.errorText,
-                      title: l10n.namesOfAllahLoadError,
-                      buttonLabel: l10n.namesOfAllahRetry,
-                      onPressed: cubit.load,
+                  sliver: const SliverToBoxAdapter(
+                    child: AppSkeleton(child: NameDetailSkeleton()),
+                  ),
+                ),
+              ],
+            ),
+            NamesOfAllahError() => CustomScrollView(
+              slivers: [
+                AppSliverAppBar(
+                  title: l10n.namesOfAllahTitle,
+                  onBackPressed: _handleBack,
+                ),
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      AppSpacing.s16,
+                      AppSpacing.s16,
+                      AppSpacing.s16,
+                      context.screenBottom,
+                    ),
+                    child: Center(
+                      child: AppStateContent(
+                        icon: AppIcons.error,
+                        iconColor: context.colors.errorText,
+                        title: l10n.namesOfAllahLoadError,
+                        buttonLabel: l10n.namesOfAllahRetry,
+                        onPressed: cubit.load,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
-          ),
-          NamesOfAllahLoaded(:final allNames) => _buildLoaded(
-            context,
-            allNames,
-          ),
-        },
+              ],
+            ),
+            NamesOfAllahLoaded(:final allNames) => _buildLoaded(
+              context,
+              allNames,
+            ),
+          },
+        ),
       ),
     );
   }
@@ -131,14 +172,27 @@ class _NamesOfAllahDetailViewState extends State<NamesOfAllahDetailView> {
     if (currentIndex < 0) {
       return CustomScrollView(
         slivers: [
-          AppSliverAppBar(title: l10n.namesOfAllahTitle),
+          AppSliverAppBar(
+            title: l10n.namesOfAllahTitle,
+            onBackPressed: _handleBack,
+          ),
           SliverFillRemaining(
             hasScrollBody: false,
-            child: Center(
-              child: AppStateContent(
-                icon: AppIcons.error,
-                iconColor: context.colors.errorText,
-                title: l10n.namesOfAllahLoadError,
+            child: Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                AppSpacing.s16,
+                AppSpacing.s16,
+                AppSpacing.s16,
+                context.screenBottom,
+              ),
+              child: Center(
+                child: AppStateContent(
+                  icon: AppIcons.error,
+                  iconColor: context.colors.errorText,
+                  title: l10n.namesOfAllahNotFound,
+                  buttonLabel: l10n.back,
+                  onPressed: _handleBack,
+                ),
               ),
             ),
           ),
@@ -162,7 +216,10 @@ class _NamesOfAllahDetailViewState extends State<NamesOfAllahDetailView> {
           child: CustomScrollView(
             controller: _scrollController,
             slivers: [
-              AppSliverAppBar(title: item.nameArabic),
+              AppSliverAppBar(
+                title: item.nameArabic,
+                onBackPressed: _handleBack,
+              ),
               SliverPadding(
                 padding: const EdgeInsetsDirectional.fromSTEB(
                   AppSpacing.s16,

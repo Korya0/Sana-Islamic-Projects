@@ -62,6 +62,10 @@ abstract final class AppConstants {
   // Names of Allah search field max length
   static const int namesSearchMaxLength = 40;
 
+  // Names of Allah home grid
+  static const int namesGridColumns = 2;
+  static const int namesSkeletonCells = 8;
+
   // Shown only if localization is unavailable (e.g. very first frame)
   static const String errorGenericFallback = 'حدث خطأ ما';
 }

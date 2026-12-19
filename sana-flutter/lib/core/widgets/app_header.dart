@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
+import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/controls/app_back_button.dart';
 
 /// Unified top bar for non-sliver feature screens: back button on the start
@@ -26,7 +27,7 @@ class AppTopBar extends StatelessWidget {
     return Row(
       children: [
         AppBackButton(
-          tooltip: backTooltip,
+          tooltip: backTooltip ?? context.l10n.back,
           onPressed:
               onBackPressed ??
               () {
@@ -42,7 +43,7 @@ class AppTopBar extends StatelessWidget {
             style: AppTextStyles.font16W700Primary(context),
           ),
         ),
-        trailing ?? const SizedBox(width: kMinInteractiveDimension),
+        trailing ?? const SizedBox(width: AppConstants.tap48),
       ],
     );
   }
@@ -70,7 +71,7 @@ class AppSliverAppBar extends StatelessWidget {
       pinned: true,
       automaticallyImplyLeading: false,
       leading: AppBackButton(
-        tooltip: backTooltip,
+        tooltip: backTooltip ?? context.l10n.back,
         onPressed:
             onBackPressed ??
             () {

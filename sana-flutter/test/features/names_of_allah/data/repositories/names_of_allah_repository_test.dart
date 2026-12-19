@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/error/failure.dart';
@@ -9,6 +11,16 @@ import 'package:sana/features/names_of_allah/data/repositories/names_of_allah_re
 final class _BrokenAssetBundle extends CachingAssetBundle {
   @override
   Future<ByteData> load(String key) => Future.error(StateError('missing'));
+}
+
+final class _FakeAssetBundle extends CachingAssetBundle {
+  _FakeAssetBundle(this._json);
+
+  final String _json;
+
+  @override
+  Future<ByteData> load(String key) async =>
+      ByteData.sublistView(Uint8List.fromList(utf8.encode(_json)));
 }
 
 void main() {
@@ -30,6 +42,43 @@ void main() {
       expect(names.first.nameArabic, isNotEmpty);
       expect(names.first.meaning, isNotEmpty);
       expect(names.last.id, 99);
+    });
+
+    test('parses names from the asset JSON', () async {
+      final repository = NamesOfAllahRepositoryImpl(
+        NamesOfAllahLocalDataSource(
+          _FakeAssetBundle(
+            jsonEncode([
+              {
+                'id': 1,
+                'name': 'الأول',
+                'name_arabic': 'الأوَّلُ',
+                'meaning': 'الذي ليس قبله شيء',
+                'related_names': ['الآخر'],
+              },
+            ]),
+          ),
+        ),
+      );
+
+      final result = await repository.getAll();
+
+      final names = (result as Success<List<NameOfAllahModel>>).value;
+      expect(names, hasLength(1));
+      expect(names.single.name, 'الأول');
+      expect(names.single.nameArabic, 'الأوَّلُ');
+      expect(names.single.relatedNames, ['الآخر']);
+    });
+
+    test('returns an empty success for an empty JSON array', () async {
+      final repository = NamesOfAllahRepositoryImpl(
+        NamesOfAllahLocalDataSource(_FakeAssetBundle('[]')),
+      );
+
+      final result = await repository.getAll();
+
+      expect(result, isA<Success<List<NameOfAllahModel>>>());
+      expect((result as Success<List<NameOfAllahModel>>).value, isEmpty);
     });
 
     test('returns FailureResult when asset loading fails', () async {

@@ -1,7 +1,5 @@
 /// JSON field keys for the bundled Names of Allah dataset.
 abstract final class NamesOfAllahKeys {
-  NamesOfAllahKeys._();
-
   static const String id = 'id';
   static const String name = 'name';
   static const String nameArabic = 'name_arabic';
