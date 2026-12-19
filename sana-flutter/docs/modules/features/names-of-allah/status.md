@@ -1,12 +1,24 @@
 # Status: Names of Allah
 
-- **Stage:** Stage 3 — Verify & Test (Implementation P0, P1, P2 complete; developer device verification done; awaiting fresh-context code review)
+- **Stage:** Closed (2026-12-19) — merged into `develop`; screenshots deferred
 - **Done:**
   - P0: Cleaned JSON (`assets/json/names_of_allah/asma_allah_alhusna.json`), unified `AppTopBar` & `AppSliverAppBar` (`lib/core/widgets/app_header.dart`), `AppTheme.appBarTheme`, removed Adhkar copy toast, data layer + `NamesOfAllahKeys`, DI + routes + l10n (`9d51870`)
   - P1: `NamesOfAllahCubit`, `NamesOfAllahHomeSection` next to Qibla, `NamesOfAllahView` + `NamesOfAllahGrid` + `NameOfAllahGridCard` (Arabic-only search via `AppInputFormatters.arabicText()`), navigation audit across `lib/` using `AppNavigationContextX` (`bde1f70`)
-  - P2: `NamesOfAllahDetailView` (meaning, explanation, Quran in `AmiriQuran`, Hadith, scholarly statements, clickable `related_names`, Prev/Next 1–99, no book metadata) + detail route + widget tests
-  - Verified: `dart format .` (0 changes), `flutter analyze` (0 issues), `flutter test test/features/names_of_allah/` (13/13 pass)
+  - P2: `NamesOfAllahDetailView` (meaning, explanation, Quran in `AmiriQuran`, Hadith, scholarly statements, clickable `related_names`, Prev/Next 1–99, no book metadata) + detail route + widget tests (`412731c`)
+  - Verified: `dart format .` (0 changes), `flutter analyze` (0 issues), `flutter test` (544/544 pass)
   - Verified on a real device by the developer (2026-12-19): full flow OK (Home -> Grid -> Search -> Detail -> Prev/Next -> Related name)
+  - Gate 4 review findings fixed:
+    - Shared header back buttons default to the localized «رجوع» label (a11y) and use `AppConstants.tap48`
+    - Search is diacritic-insensitive (`ArabicText.normalizeForSearch`); a query typed while loading is applied once the names load
+    - Skeletons are bones-only (no invented Arabic content); `NameDetailSkeleton` moved to its own file
+    - Detail view loading / error+retry / not-found states now have widget tests; unknown or missing id shows a not-found state instead of silently opening name 1
+    - Back walks the previously viewed names (Prev/Next/related) before leaving the detail route
+    - The detail URL follows the shown name: `onIdChanged` -> `replaceNamed`, keeping one cubit (go_router page key is the route pattern); covered by `test/core/router/features/names_of_allah_router_test.dart`
+    - Repository tests cover parse/empty via a fake asset bundle; grid constants moved to `AppConstants`
+  - Integration test added and passing on a real device: `flutter test integration_test/names_of_allah_test.dart` (home -> grid -> search -> detail -> prev/next -> related name)
+  - Gate 4 re-review (fresh context): **Approve with suggestions**, no Must findings. Quick suggestions fixed too: not-found back falls back to Home instead of a dead end, stronger integration assertions, `replaceNamed` future handled, diacritics range widened. Left intentionally: the skeleton still composes a detail-specific tree instead of boning the real widgets, `_buildLoaded` is long, and the 99-name asset test still uses `rootBundle`.
+  - Spec closed by the developer on 2026-12-19: all requirements `[x]` except the deferred screenshots; the device/manual checks and the bundled JSON content were confirmed. Gate 6 docs closed (feature README + modules index).
 - **Next:**
-  - Run fresh-context `code-review` (Gate 4) and close docs (Gate 6)
+  - Developer captures the deferred screenshots under `screenshots/names_of_allah/`
+  - Production confirmation at release time
 - **Resume command:** Read `docs/modules/features/names-of-allah/status.md` and `spec.md`
