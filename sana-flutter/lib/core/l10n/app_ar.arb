@@ -70,8 +70,6 @@
       "total": { "type": "int" }
     }
   },
-  "tasbeehPreviousZikr": "الذكر السابق",
-  "tasbeehNextZikr": "الذكر التالي",
   "edit": "تعديل",
   "delete": "حذف",
   "tasbeehEmptyList": "لا توجد سبح محفوظة",
@@ -97,6 +95,13 @@
   "tasbeehStatsToday": "اليوم",
   "tasbeehStatsBestDay": "أفضل يوم",
   "tasbeehStatsStreak": "أيام متتالية",
+  "tasbeehReminderLabel": "تذكير يومي",
+  "tasbeehReminderChannelName": "تذكير السبحة",
+  "tasbeehReminderChannelDescription": "إشعارات التذكير اليومي بالتسبيح",
+  "tasbeehReminderNotificationTitle": "لسه مكمّلتش ورد التسبيح النهارده",
+  "tasbeehReminderNotificationBody": "كمّل سبحتك",
+  "tasbeehReminderFollowUpTitle": "وردك مش هياخد ٣ دقايق",
+  "tasbeehReminderFollowUpBody": "كمّل سبحتك",
   "save": "حفظ",
   "discardChangesTitle": "تجاهل التعديلات؟",
   "discardChangesMessage": "فيه تعديلات مش محفوظة. متأكد إنك عايز تقفل؟",

@@ -10,7 +10,11 @@ final class FakeNotificationService implements NotificationService {
 
   final List<({int id, int minutesOfDay, Set<int> weekdays, String payload})>
   scheduled = [];
+  final List<({int id, int minutesOfDay, String payload})> scheduledDaily = [];
+  final List<({int id, DateTime scheduledAt, String payload})> scheduledOnce =
+      [];
   final List<int> cancelled = [];
+  final List<int> cancelledExact = [];
 
   /// When true, [scheduleWeekly] throws (the scheduling-failure path).
   bool scheduleFails = false;
@@ -78,6 +82,53 @@ final class FakeNotificationService implements NotificationService {
       weekdays: weekdays,
       payload: payload,
     ));
+  }
+
+  @override
+  Future<void> scheduleDaily({
+    required NotificationChannel channel,
+    required int notificationId,
+    required int minutesOfDay,
+    required String payload,
+    required String title,
+    required String body,
+  }) async {
+    _maybeFailSchedule();
+    scheduledDaily.add((
+      id: notificationId,
+      minutesOfDay: minutesOfDay,
+      payload: payload,
+    ));
+  }
+
+  @override
+  Future<void> scheduleOnce({
+    required NotificationChannel channel,
+    required int notificationId,
+    required DateTime scheduledAt,
+    required String payload,
+    required String title,
+    required String body,
+  }) async {
+    _maybeFailSchedule();
+    scheduledOnce.add((
+      id: notificationId,
+      scheduledAt: scheduledAt,
+      payload: payload,
+    ));
+  }
+
+  void _maybeFailSchedule() {
+    if (failNextSchedules > 0) {
+      failNextSchedules--;
+      throw StateError('schedule failed');
+    }
+    if (scheduleFails) throw StateError('schedule failed');
+  }
+
+  @override
+  Future<void> cancelExact(int notificationId) async {
+    cancelledExact.add(notificationId);
   }
 
   @override

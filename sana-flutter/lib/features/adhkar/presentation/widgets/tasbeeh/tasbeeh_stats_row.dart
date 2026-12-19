@@ -58,22 +58,25 @@ class _StatCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.center,
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        AppNumberText(
-          value,
-          style: AppTextStyles.font14W700Brand(context),
-          textAlign: TextAlign.center,
+        Flexible(
+          child: Text(
+            label,
+            maxLines: AppConstants.max1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.font12W500Secondary(context),
+          ),
         ),
-        const SizedBox(height: AppSpacing.s4),
-        Text(
-          label,
-          maxLines: AppConstants.max2,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-          style: AppTextStyles.font12W500Secondary(context),
+        const SizedBox(width: AppSpacing.s4),
+        Flexible(
+          child: AppNumberText(
+            value,
+            style: AppTextStyles.font14W700Brand(context),
+            textAlign: TextAlign.center,
+          ),
         ),
       ],
     );

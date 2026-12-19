@@ -76,6 +76,41 @@ void main() {
     });
   });
 
+  group('nextDailyOccurrence', () {
+    tz.TZDateTime at(int year, int month, int day, int hour, int minute) =>
+        tz.TZDateTime(cairo, year, month, day, hour, minute);
+
+    test('picks today when the time is still ahead', () {
+      final now = at(2026, 12, 19, 10, 0);
+
+      final next = LocalNotificationService.nextDailyOccurrence(now, 12 * 60);
+
+      expect(next.day, 19);
+      expect(next.hour, 12);
+      expect(next.minute, 0);
+    });
+
+    test('rolls to tomorrow when the time already passed', () {
+      final now = at(2026, 12, 19, 13, 0);
+
+      final next = LocalNotificationService.nextDailyOccurrence(now, 12 * 60);
+
+      expect(next.day, 20);
+      expect(next.hour, 12);
+      expect(next.isAfter(now), isTrue);
+    });
+
+    test('crosses a month boundary', () {
+      final now = at(2026, 12, 31, 23, 30);
+
+      final next = LocalNotificationService.nextDailyOccurrence(now, 12 * 60);
+
+      expect(next.year, 2027);
+      expect(next.month, 1);
+      expect(next.day, 1);
+    });
+  });
+
   test('each reminder owns a seven-slot id block', () {
     const base = 1000;
 

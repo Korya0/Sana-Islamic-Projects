@@ -72,6 +72,35 @@ final class LocalNotificationService implements NotificationService {
     );
   }
 
+  /// The next local occurrence of [minutesOfDay], strictly after [now].
+  @visibleForTesting
+  static tz.TZDateTime nextDailyOccurrence(
+    tz.TZDateTime now,
+    int minutesOfDay,
+  ) {
+    final hour = minutesOfDay ~/ AppConstants.minutesPerHour;
+    final minute = minutesOfDay % AppConstants.minutesPerHour;
+    var candidate = tz.TZDateTime(
+      now.location,
+      now.year,
+      now.month,
+      now.day,
+      hour,
+      minute,
+    );
+    if (!candidate.isAfter(now)) {
+      candidate = tz.TZDateTime(
+        now.location,
+        now.year,
+        now.month,
+        now.day + 1,
+        hour,
+        minute,
+      );
+    }
+    return candidate;
+  }
+
   AndroidFlutterLocalNotificationsPlugin? get _android =>
       defaultTargetPlatform == TargetPlatform.android
       ? _plugin
@@ -158,15 +187,7 @@ final class LocalNotificationService implements NotificationService {
   }) async {
     await cancel(notificationId);
     final now = tz.TZDateTime.now(tz.local);
-    final details = NotificationDetails(
-      android: AndroidNotificationDetails(
-        channel.id,
-        channel.name,
-        channelDescription: channel.description,
-        importance: Importance.defaultImportance,
-        priority: Priority.defaultPriority,
-      ),
-    );
+    final details = _details(channel);
     for (final weekday in weekdays) {
       await _plugin.zonedSchedule(
         id: slotId(notificationId, weekday),
@@ -179,6 +200,64 @@ final class LocalNotificationService implements NotificationService {
         matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
       );
     }
+  }
+
+  @override
+  Future<void> scheduleDaily({
+    required NotificationChannel channel,
+    required int notificationId,
+    required int minutesOfDay,
+    required String payload,
+    required String title,
+    required String body,
+  }) async {
+    final now = tz.TZDateTime.now(tz.local);
+    await _plugin.zonedSchedule(
+      id: notificationId,
+      scheduledDate: nextDailyOccurrence(now, minutesOfDay),
+      notificationDetails: _details(channel),
+      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      title: title,
+      body: body,
+      payload: payload,
+      matchDateTimeComponents: DateTimeComponents.time,
+    );
+  }
+
+  @override
+  Future<void> scheduleOnce({
+    required NotificationChannel channel,
+    required int notificationId,
+    required DateTime scheduledAt,
+    required String payload,
+    required String title,
+    required String body,
+  }) async {
+    await _plugin.zonedSchedule(
+      id: notificationId,
+      scheduledDate: tz.TZDateTime.from(scheduledAt, tz.local),
+      notificationDetails: _details(channel),
+      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      title: title,
+      body: body,
+      payload: payload,
+    );
+  }
+
+  NotificationDetails _details(NotificationChannel channel) =>
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          channel.id,
+          channel.name,
+          channelDescription: channel.description,
+          importance: Importance.defaultImportance,
+          priority: Priority.defaultPriority,
+        ),
+      );
+
+  @override
+  Future<void> cancelExact(int notificationId) async {
+    await _plugin.cancel(id: notificationId);
   }
 
   @override

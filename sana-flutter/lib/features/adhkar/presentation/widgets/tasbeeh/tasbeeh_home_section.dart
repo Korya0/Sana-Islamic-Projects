@@ -66,7 +66,6 @@ class _TasbeehHomeSectionState extends State<TasbeehHomeSection> {
       buildWhen: (previous, current) => switch ((previous, current)) {
         (final TasbeehLoaded before, final TasbeehLoaded after) =>
           before.selectedId != after.selectedId ||
-              before.progress != after.progress ||
               !listEquals(before.items, after.items),
         _ => previous.runtimeType != current.runtimeType,
       },
@@ -122,7 +121,6 @@ class _TasbeehHomeSectionState extends State<TasbeehHomeSection> {
             ] else
               TasbeehSavedCard(
                 item: selected,
-                progress: (state as TasbeehLoaded).progress,
                 onContinuePressed: widget.onContinuePressed,
               ),
           ],

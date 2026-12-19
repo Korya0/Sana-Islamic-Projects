@@ -11,4 +11,8 @@ abstract final class TasbeehKeys {
   static const String streakDaysField = 'streakDays';
   static const String lastCountedDateField = 'lastCountedDate';
   static const String lastPositiveDateField = 'lastPositiveDate';
+
+  static const String reminderEnabledField = 'enabled';
+  static const String reminderMinutesField = 'minutesOfDay';
+  static const String reminderManualOffField = 'manualOff';
 }

@@ -22,6 +22,7 @@ import 'package:sana/features/adhkar/domain/constants/adhkar_weekdays.dart';
 import 'package:sana/features/adhkar/domain/entities/reminder_data.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reminder/reminder_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reminder/reminder_state.dart';
+import 'package:sana/features/adhkar/presentation/widgets/reminder/notification_permission_content.dart';
 
 /// Reminder sheet (spec Part 4, lines 111-113): one time row per variant,
 /// weekday chips Saturday-first in 4+3, Save in the header only when the
@@ -214,9 +215,9 @@ class _ReadyContent extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (state.budgetFull)
-            _Notice(message: context.l10n.reminderBudgetFull),
+            ReminderNotice(message: context.l10n.reminderBudgetFull),
           if (state.failure != null)
-            _Notice(
+            ReminderNotice(
               message: state.failure!.message(context.l10n),
               isError: true,
             ),
@@ -306,31 +307,18 @@ class _GuidanceContentState extends State<_GuidanceContent> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!state.permissionGranted && !state.permissionFinalDenial)
-            _Notice(
-              message: context.l10n.reminderPermissionNeeded,
-              action: context.l10n.reminderAllow,
-              onPressed: () => unawaited(cubit.requestPermission()),
-            ),
-          if (!state.permissionGranted && state.permissionRequested)
-            _Notice(
-              message: context.l10n.reminderPermissionFromSettings,
-              action: context.l10n.reminderOpenSettings,
-              onPressed: () => unawaited(cubit.openNotificationSettings()),
-            ),
-          if (!state.exactAlarmsAvailable)
-            _Notice(
-              message: context.l10n.reminderExactAlarmNeeded,
-              action: context.l10n.reminderAllow,
-              onPressed: () => unawaited(cubit.requestExactAlarms()),
-            ),
-          // Battery comes after notifications: one step at a time.
-          if (!state.batteryExempt && state.permissionGranted)
-            _Notice(
-              message: context.l10n.reminderBatteryGuidance,
-              action: context.l10n.reminderOpenSettings,
-              onPressed: () => unawaited(cubit.requestBatteryExemption()),
-            ),
+          NotificationPermissionContent(
+            permissionGranted: state.permissionGranted,
+            permissionRequested: state.permissionRequested,
+            permissionFinalDenial: state.permissionFinalDenial,
+            exactAlarmsAvailable: state.exactAlarmsAvailable,
+            batteryExempt: state.batteryExempt,
+            onRequestPermission: () => unawaited(cubit.requestPermission()),
+            onOpenSettings: () => unawaited(cubit.openNotificationSettings()),
+            onRequestExactAlarms: () => unawaited(cubit.requestExactAlarms()),
+            onRequestBatteryExemption: () =>
+                unawaited(cubit.requestBatteryExemption()),
+          ),
           for (final draft in state.drafts)
             if (draft.saved)
               AppPressable(
@@ -505,37 +493,3 @@ class _WeekdayChips extends StatelessWidget {
 
 /// Permission or error line under the header, without an extra card
 /// (spec line 112).
-class _Notice extends StatelessWidget {
-  const _Notice({
-    required this.message,
-    this.action,
-    this.onPressed,
-    this.isError = false,
-  });
-
-  final String message;
-  final String? action;
-  final VoidCallback? onPressed;
-  final bool isError;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: AppSpacing.s8),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          message,
-          style: isError
-              ? AppTextStyles.font12W700Error(context)
-              : AppTextStyles.font12W500Secondary(context),
-        ),
-        if (action != null)
-          AppPressable(
-            onPressed: onPressed,
-            child: Text(action!, style: AppTextStyles.font12W700Brand(context)),
-          ),
-      ],
-    ),
-  );
-}

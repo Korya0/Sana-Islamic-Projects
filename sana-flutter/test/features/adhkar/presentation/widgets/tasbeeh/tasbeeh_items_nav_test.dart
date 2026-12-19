@@ -36,8 +36,8 @@ void main() {
     );
 
     expect(find.text('السبحة 2 من 3'), findsOneWidget);
-    expect(find.text('الذكر السابق'), findsOneWidget);
-    expect(find.text('الذكر التالي'), findsOneWidget);
+    expect(find.text('السابق'), findsOneWidget);
+    expect(find.text('التالي'), findsOneWidget);
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
 

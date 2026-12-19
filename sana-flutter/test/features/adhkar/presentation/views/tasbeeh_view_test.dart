@@ -13,9 +13,12 @@ import 'package:sana/features/adhkar/domain/entities/tasbeeh_progress.dart';
 import 'package:sana/features/adhkar/domain/services/volume_direction.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_state.dart';
+import 'package:sana/features/adhkar/presentation/cubits/tasbeeh_reminder/tasbeeh_reminder_cubit.dart';
 import 'package:sana/features/adhkar/presentation/views/tasbeeh_view.dart';
 
 import '../../../../helpers/fake_adhkar_settings_repository.dart';
+import '../../../../helpers/fake_notification_service.dart';
+import '../../../../helpers/fake_tasbeeh_reminder_repository.dart';
 import '../../../../helpers/fake_tasbeeh_repository.dart';
 import '../../../../helpers/fake_volume_buttons_service.dart';
 import '../../../../helpers/pump_app.dart';
@@ -56,6 +59,11 @@ void main() {
     );
     addTearDown(cubit.close);
     if (load) await cubit.load();
+    final reminder = TasbeehReminderCubit(
+      repository: FakeTasbeehReminderRepository(),
+      notifications: FakeNotificationService(),
+    );
+    addTearDown(reminder.close);
     final router = GoRouter(
       initialLocation: '/tasbeeh',
       routes: [
@@ -65,8 +73,11 @@ void main() {
         ),
         GoRoute(
           path: '/tasbeeh',
-          builder: (context, state) => BlocProvider<TasbeehCubit>.value(
-            value: cubit,
+          builder: (context, state) => MultiBlocProvider(
+            providers: [
+              BlocProvider<TasbeehCubit>.value(value: cubit),
+              BlocProvider<TasbeehReminderCubit>.value(value: reminder),
+            ],
             child: TasbeehView(
               onListPressed: () => listCalls++,
               onCreatePressed: () => createCalls++,
@@ -153,6 +164,17 @@ void main() {
     expect(state.progress.streakDays, 4);
   });
 
+  testWidgets('back from a directly opened tasbih route lands home', (
+    tester,
+  ) async {
+    await pumpView(tester);
+
+    await tester.tap(find.byIcon(AppIcons.back));
+    await tester.pumpAndSettle();
+
+    expect(find.text('هوم'), findsOneWidget);
+  });
+
   testWidgets('long text scrolls inside the card', (tester) async {
     repository = FakeTasbeehRepository(
       saved: SavedTasbeeh(
@@ -206,6 +228,7 @@ void main() {
     await tester.tap(find.byIcon(AppIcons.more));
     await tester.pumpAndSettle();
     expect(find.text('خيارات'), findsOneWidget);
+    expect(find.text('التذكير'), findsOneWidget);
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     await tester.tap(find.byKey(const ValueKey('tasbeeh_menu_settings')));
@@ -213,6 +236,32 @@ void main() {
 
     expect(find.text('الإعدادات'), findsOneWidget);
     expect(find.text('حجم الخط'), findsOneWidget);
+  });
+
+  testWidgets('the reminder entry opens the reminder sheet', (tester) async {
+    await pumpView(tester);
+
+    await tester.tap(find.byIcon(AppIcons.more));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('tasbeeh_menu_reminder')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('تذكير يومي'), findsWidgets);
+    expect(
+      find.byKey(const ValueKey('tasbeeh_reminder_toggle')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('tasbeeh_reminder_time')), findsOneWidget);
+    expect(find.text('حفظ'), findsOneWidget);
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    await tester.tap(find.byKey(const ValueKey('tasbeeh_reminder_toggle')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('tasbeeh_reminder_toggle')), findsNothing);
   });
 
   testWidgets('a preset on the initial card is saved and shown', (
@@ -570,11 +619,19 @@ void main() {
     );
     addTearDown(cubit.close);
     await cubit.load();
+    final reminder = TasbeehReminderCubit(
+      repository: FakeTasbeehReminderRepository(),
+      notifications: FakeNotificationService(),
+    );
+    addTearDown(reminder.close);
 
     await pumpApp(
       tester,
-      BlocProvider<TasbeehCubit>.value(
-        value: cubit,
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<TasbeehCubit>.value(value: cubit),
+          BlocProvider<TasbeehReminderCubit>.value(value: reminder),
+        ],
         child: Builder(
           builder: (context) => MediaQuery(
             data: MediaQuery.of(context)

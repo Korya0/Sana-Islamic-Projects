@@ -64,6 +64,29 @@ abstract interface class NotificationService {
     required String body,
   });
 
+  /// Repeats a notification every day at [minutesOfDay] local time.
+  Future<void> scheduleDaily({
+    required NotificationChannel channel,
+    required int notificationId,
+    required int minutesOfDay,
+    required String payload,
+    required String title,
+    required String body,
+  });
+
+  /// Schedules one notification at [scheduledAt] local time.
+  Future<void> scheduleOnce({
+    required NotificationChannel channel,
+    required int notificationId,
+    required DateTime scheduledAt,
+    required String payload,
+    required String title,
+    required String body,
+  });
+
+  /// Cancels one exact notification id (unlike [cancel], which owns a block).
+  Future<void> cancelExact(int notificationId);
+
   /// Cancels every notification owned by [notificationId].
   Future<void> cancel(int notificationId);
 

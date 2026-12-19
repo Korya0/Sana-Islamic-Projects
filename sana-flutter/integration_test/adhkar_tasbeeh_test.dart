@@ -39,12 +39,5 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(TasbeehView), findsNothing);
     expect(find.text('متابعة التسبيح'), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('tasbeeh_home_progress')),
-        matching: find.text('١'),
-      ),
-      findsOneWidget,
-    );
   });
 }

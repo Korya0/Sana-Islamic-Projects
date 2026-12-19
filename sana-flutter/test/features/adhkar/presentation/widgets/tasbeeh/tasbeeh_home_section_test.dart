@@ -7,6 +7,7 @@ import 'package:sana/features/adhkar/domain/entities/saved_tasbeeh.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_progress.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
+import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_state.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_home_section.dart';
 
 import '../../../../../helpers/fake_adhkar_settings_repository.dart';
@@ -148,36 +149,6 @@ void main() {
     expect(text.overflow, TextOverflow.ellipsis);
   });
 
-  testWidgets('the saved card shows the compact today indicator', (
-    tester,
-  ) async {
-    repository = FakeTasbeehRepository(
-      saved: const SavedTasbeeh(
-        items: [TasbeehItem(id: 1, text: 'سبحان الله وبحمده', count: 5)],
-        selectedId: 1,
-        progress: TasbeehProgress(
-          todayCount: 5,
-          bestDayCount: 5,
-          lastCountedDate: '2026-12-19',
-          lastPositiveDate: '2026-12-19',
-        ),
-      ),
-    );
-
-    await pumpCard(tester, now: () => DateTime(2026, 12, 19));
-
-    final indicator = find.byKey(const ValueKey('tasbeeh_home_progress'));
-    expect(indicator, findsOneWidget);
-    expect(
-      find.descendant(of: indicator, matching: find.text('اليوم')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: indicator, matching: find.text('٥')),
-      findsOneWidget,
-    );
-  });
-
   testWidgets('a resume after midnight rolls the home progress', (
     tester,
   ) async {
@@ -194,22 +165,18 @@ void main() {
         ),
       ),
     );
-    await pumpCard(tester, now: () => clock);
-    final indicator = find.byKey(const ValueKey('tasbeeh_home_progress'));
-    expect(
-      find.descendant(of: indicator, matching: find.text('٣')),
-      findsOneWidget,
-    );
+    final cubit = await pumpCard(tester, now: () => clock);
+    expect((cubit.state as TasbeehLoaded).progress.todayCount, 3);
 
     clock = DateTime(2026, 12, 20, 0, 1);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
 
-    expect(
-      find.descendant(of: indicator, matching: find.text('٠')),
-      findsOneWidget,
-    );
+    final state = cubit.state as TasbeehLoaded;
+    expect(state.progress.todayCount, 0);
+    expect(state.progress.bestDayCount, 3);
+    expect(state.items.first.count, 0);
   });
 
   testWidgets('saved card holds up at 200% text scale', (tester) async {

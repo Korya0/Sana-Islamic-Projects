@@ -30,36 +30,28 @@ class TasbeehItemsNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      mainAxisSize: MainAxisSize.min,
+    return Row(
       children: [
-        Text(
-          context.l10n.tasbeehItemsProgress(currentIndex + 1, total),
-          textAlign: TextAlign.center,
-          maxLines: AppConstants.max1,
-          overflow: TextOverflow.ellipsis,
-          style: AppTextStyles.font12W500Secondary(context),
+        _NavButton(
+          key: const ValueKey('tasbeeh_previous'),
+          label: context.l10n.adhkarPrevious,
+          onPressed: _canGoPrevious ? onPrevious : null,
         ),
-        const AppGap(AppSpacing.s4),
-        Row(
-          children: [
-            Expanded(
-              child: _NavButton(
-                key: const ValueKey('tasbeeh_previous'),
-                label: context.l10n.tasbeehPreviousZikr,
-                onPressed: _canGoPrevious ? onPrevious : null,
-              ),
-            ),
-            const AppGap.horizontal(AppSpacing.s4),
-            Expanded(
-              child: _NavButton(
-                key: const ValueKey('tasbeeh_next'),
-                label: context.l10n.tasbeehNextZikr,
-                onPressed: _canGoNext ? onNext : null,
-              ),
-            ),
-          ],
+        const AppGap.horizontal(AppSpacing.s4),
+        Expanded(
+          child: Text(
+            context.l10n.tasbeehItemsProgress(currentIndex + 1, total),
+            textAlign: TextAlign.center,
+            maxLines: AppConstants.max1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.font12W500Secondary(context),
+          ),
+        ),
+        const AppGap.horizontal(AppSpacing.s4),
+        _NavButton(
+          key: const ValueKey('tasbeeh_next'),
+          label: context.l10n.adhkarNext,
+          onPressed: _canGoNext ? onNext : null,
         ),
       ],
     );

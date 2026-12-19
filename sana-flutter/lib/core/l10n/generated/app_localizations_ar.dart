@@ -175,12 +175,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get tasbeehPreviousZikr => 'الذكر السابق';
-
-  @override
-  String get tasbeehNextZikr => 'الذكر التالي';
-
-  @override
   String get edit => 'تعديل';
 
   @override
@@ -228,6 +222,29 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tasbeehStatsStreak => 'أيام متتالية';
+
+  @override
+  String get tasbeehReminderLabel => 'تذكير يومي';
+
+  @override
+  String get tasbeehReminderChannelName => 'تذكير السبحة';
+
+  @override
+  String get tasbeehReminderChannelDescription =>
+      'إشعارات التذكير اليومي بالتسبيح';
+
+  @override
+  String get tasbeehReminderNotificationTitle =>
+      'لسه مكمّلتش ورد التسبيح النهارده';
+
+  @override
+  String get tasbeehReminderNotificationBody => 'كمّل سبحتك';
+
+  @override
+  String get tasbeehReminderFollowUpTitle => 'وردك مش هياخد ٣ دقايق';
+
+  @override
+  String get tasbeehReminderFollowUpBody => 'كمّل سبحتك';
 
   @override
   String get save => 'حفظ';

@@ -406,18 +406,6 @@ abstract class AppLocalizations {
   /// **'السبحة {current} من {total}'**
   String tasbeehItemsProgress(int current, int total);
 
-  /// No description provided for @tasbeehPreviousZikr.
-  ///
-  /// In ar, this message translates to:
-  /// **'الذكر السابق'**
-  String get tasbeehPreviousZikr;
-
-  /// No description provided for @tasbeehNextZikr.
-  ///
-  /// In ar, this message translates to:
-  /// **'الذكر التالي'**
-  String get tasbeehNextZikr;
-
   /// No description provided for @edit.
   ///
   /// In ar, this message translates to:
@@ -507,6 +495,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أيام متتالية'**
   String get tasbeehStatsStreak;
+
+  /// No description provided for @tasbeehReminderLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير يومي'**
+  String get tasbeehReminderLabel;
+
+  /// No description provided for @tasbeehReminderChannelName.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير السبحة'**
+  String get tasbeehReminderChannelName;
+
+  /// No description provided for @tasbeehReminderChannelDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعارات التذكير اليومي بالتسبيح'**
+  String get tasbeehReminderChannelDescription;
+
+  /// No description provided for @tasbeehReminderNotificationTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مكمّلتش ورد التسبيح النهارده'**
+  String get tasbeehReminderNotificationTitle;
+
+  /// No description provided for @tasbeehReminderNotificationBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل سبحتك'**
+  String get tasbeehReminderNotificationBody;
+
+  /// No description provided for @tasbeehReminderFollowUpTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'وردك مش هياخد ٣ دقايق'**
+  String get tasbeehReminderFollowUpTitle;
+
+  /// No description provided for @tasbeehReminderFollowUpBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل سبحتك'**
+  String get tasbeehReminderFollowUpBody;
 
   /// No description provided for @save.
   ///

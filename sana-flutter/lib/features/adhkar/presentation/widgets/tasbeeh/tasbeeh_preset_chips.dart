@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 
-import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
-import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
 
 /// The three name-only tasbeeh preset chips, shared by the home section and
-/// the tasbeeh screen. The salawat comes first (spec Part 4).
+/// the tasbeeh screen. The salawat comes first (spec Part 4). Chips size to
+/// their text and wrap to the next line instead of being squeezed equally.
 class TasbeehPresetChips extends StatelessWidget {
   const TasbeehPresetChips({required this.onPresetSelected, super.key});
 
@@ -22,17 +21,12 @@ class TasbeehPresetChips extends StatelessWidget {
       context.l10n.tasbeehPresetIstighfar,
       context.l10n.tasbeehPresetAlhamdulillah,
     ];
-    return Row(
+    return Wrap(
+      spacing: AppSpacing.s8,
+      runSpacing: AppSpacing.s8,
       children: [
-        for (var index = 0; index < presets.length; index++) ...[
-          if (index > 0) const AppGap.horizontal(AppSpacing.s8),
-          Expanded(
-            child: _PresetChip(
-              text: presets[index],
-              onTap: () => onPresetSelected(presets[index]),
-            ),
-          ),
-        ],
+        for (final preset in presets)
+          _PresetChip(text: preset, onTap: () => onPresetSelected(preset)),
       ],
     );
   }
@@ -62,8 +56,6 @@ class _PresetChip extends StatelessWidget {
         ),
         child: Text(
           text,
-          maxLines: AppConstants.max1,
-          overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
           style: AppTextStyles.font14W700Primary(context),
         ),

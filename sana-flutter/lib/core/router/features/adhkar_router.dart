@@ -13,11 +13,14 @@ import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_notification.dart';
+import 'package:sana/features/adhkar/domain/constants/tasbeeh_notification.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
 import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
 import 'package:sana/features/adhkar/domain/repositories/custom_azkar_repository.dart';
+import 'package:sana/features/adhkar/domain/repositories/tasbeeh_reminder_repository.dart';
+import 'package:sana/features/adhkar/domain/services/tasbeeh_reminder_schedule.dart';
 import 'package:sana/features/adhkar/presentation/cubits/categories/categories_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/categories/categories_state.dart';
 import 'package:sana/features/adhkar/presentation/cubits/editor/category_editor_cubit.dart';
@@ -30,6 +33,7 @@ import 'package:sana/features/adhkar/presentation/widgets/reminder/reminder_shee
 import 'package:sana/features/adhkar/presentation/cubits/settings/reading_settings_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/settings/reading_settings_state.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
+import 'package:sana/features/adhkar/presentation/cubits/tasbeeh_reminder/tasbeeh_reminder_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_state.dart';
 import 'package:sana/features/adhkar/presentation/views/adhkar_reader_view.dart';
 import 'package:sana/features/adhkar/presentation/views/category_editor_view.dart';
@@ -145,20 +149,24 @@ List<RouteBase> adhkarRouteList() => [
   GoRoute(
     name: AdhkarRoutes.tasbeehName,
     path: AdhkarRoutes.tasbeehPath,
-    builder: (context, state) => BlocProvider<TasbeehCubit>(
-      create: (_) => getIt<TasbeehCubit>()..load(),
-      child: Builder(
-        builder: (context) {
-          final cubit = context.read<TasbeehCubit>();
-          return TasbeehView(
-            onListPressed: () => unawaited(_showTasbeehItems(context, cubit)),
-            onCreatePressed: () => unawaited(_showTasbeehForm(context, cubit)),
-            onEditPressed: (item) =>
-                unawaited(_showTasbeehForm(context, cubit, item: item)),
-            onDeletePressed: (item) =>
-                unawaited(_confirmDeleteTasbeeh(context, cubit, item)),
-          );
-        },
+    builder: (context, state) => BlocProvider<TasbeehReminderCubit>(
+      create: (_) => getIt<TasbeehReminderCubit>(),
+      child: BlocProvider<TasbeehCubit>(
+        create: (_) => getIt<TasbeehCubit>()..load(),
+        child: Builder(
+          builder: (context) {
+            final cubit = context.read<TasbeehCubit>();
+            return TasbeehView(
+              onListPressed: () => unawaited(_showTasbeehItems(context, cubit)),
+              onCreatePressed: () =>
+                  unawaited(_showTasbeehForm(context, cubit)),
+              onEditPressed: (item) =>
+                  unawaited(_showTasbeehForm(context, cubit, item: item)),
+              onDeletePressed: (item) =>
+                  unawaited(_confirmDeleteTasbeeh(context, cubit, item)),
+            );
+          },
+        ),
       ),
     ),
   ),
@@ -166,10 +174,26 @@ List<RouteBase> adhkarRouteList() => [
 
 /// Routes notification taps (and a cold-start launch) to the reader of the
 /// category in the payload (spec Part 4). Lives as long as the app.
-Future<void> listenToAdhkarNotificationTaps(GoRouter router) async {
-  final service = getIt<NotificationService>();
+Future<AppLifecycleListener> listenToAdhkarNotificationTaps(
+  GoRouter router, {
+  NotificationService? notifications,
+  TasbeehReminderRepository? reminderRepository,
+  DateTime Function() now = DateTime.now,
+}) async {
+  final service = notifications ?? getIt<NotificationService>();
+  final reminderRepo = reminderRepository ?? getIt<TasbeehReminderRepository>();
+  // Opening the app between the tasbih reminder and its +2h follow-up
+  // cancels that day's follow-up, even when the user lands on Home.
+  final lifecycle = AppLifecycleListener(
+    onResume: () =>
+        unawaited(_cancelTasbeehFollowUpOnResume(service, reminderRepo, now)),
+  );
   await service.ensureInitialized();
   void open(String? payload) {
+    if (payload == TasbeehNotification.payload) {
+      router.go(AdhkarRoutes.tasbeehPath);
+      return;
+    }
     final categoryKey = AdhkarNotification.categoryKeyFrom(payload);
     if (categoryKey != null) router.go(AdhkarRoutes.reader(categoryKey));
   }
@@ -177,6 +201,18 @@ Future<void> listenToAdhkarNotificationTaps(GoRouter router) async {
   final launchPayload = service.launchPayload;
   if (launchPayload != null) open(launchPayload);
   service.taps.listen(open);
+  return lifecycle;
+}
+
+Future<void> _cancelTasbeehFollowUpOnResume(
+  NotificationService service,
+  TasbeehReminderRepository repository,
+  DateTime Function() now,
+) async {
+  final settings = await repository.read();
+  if (!settings.enabled) return;
+  if (!isTasbeehFollowUpWindow(now(), settings.minutesOfDay)) return;
+  await service.cancelExact(TasbeehNotification.followUpId);
 }
 
 /// Opens the reminder sheet for [categoryKey] (spec Part 4). While a
