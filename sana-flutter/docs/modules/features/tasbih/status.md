@@ -14,7 +14,7 @@
 | Coding — P1 implementation | done | feature/azkar | Developer approved the commit 2026-12-19 after the fresh-context review fixes. `dart format .` 0 changed, `flutter analyze` clean, full `flutter test` 648 passed. Committed as `129abb3` (`feat(adhkar): rework tasbih goals, stats, and dialogs`, 32 files) |
 | Coding — P2 implementation | done | feature/azkar | Reset confirmation in the shared counter bar (reader + tasbeeh), screen-specific messages, header X only, decrement immediate. Fresh-context review passed with suggestions fixed; full `flutter test` 652 passed. Committed as `fd49b34` (`feat(adhkar): confirm counter resets before clearing`, 13 files) |
 | Coding — P3 implementation | done | feature/azkar | Developer verified in the app 2026-12-19. Fresh-context review findings fixed; full `flutter test` 690 passed. Committed as `51e755e` (`feat(adhkar): add daily tasbih reminder`, 42 files) |
-| Coding — P4 Integration & QA | done | feature/azkar | `plan-p4.md` approved and executed: seeded integration journeys added, final RTL/l10n/text-scale/dark/reduce-motion sweep passed, test inventory confirmed, feature docs closed, and the 4 integration journeys passed on the connected device (`flutter test integration_test/adhkar_tasbeeh_test.dart -d R9AT2059S7L`). Screenshots deferred with Adhkar/Qibla/Names of Allah (developer). `dart format .` 0 changed, `flutter analyze` clean, full `flutter test` 690 passed. No commit |
+| Coding — P4 Integration & QA | done | feature/azkar | `plan-p4.md` approved and executed: seeded integration journeys added, final RTL/l10n/text-scale/dark/reduce-motion sweep passed, test inventory confirmed, feature docs closed, and the 4 integration journeys passed on the connected device (`flutter test integration_test/adhkar_tasbeeh_test.dart -d R9AT2059S7L`). Screenshots deferred with Adhkar/Qibla/Names of Allah (developer). `dart format .` 0 changed, `flutter analyze` clean, full `flutter test` 690 passed. Committed as `3070f36` (`test(adhkar): close tasbih integration and QA`, 6 files) |
 
 ## Done
 - `discovery.md`, `spec.md`, feature `README.md` stub, and `status.md` created/updated.
@@ -69,11 +69,11 @@
 - P4 Integration & QA 2026-12-19: the device integration journey was extended with seeded storage for counting past 9,999, the per-item dialog/new round preserving today's count, and reset cancel/confirm. The final RTL/l10n/text-scale/dark/reduce-motion sweep found no new wiring gaps, the test inventory was confirmed (nothing skipped or weakened for the old cap), and the feature docs were closed. Full `flutter test` 690 passed; the integration journeys still need a device, and screenshots plus final acceptance are developer-owned.
 
 ## In progress
-- None. All four integration journeys passed on the connected device and the docs are closed; screenshots are deferred with the other features. The only remaining action is the P4 commit when the developer asks.
+- None. The Tasbih feature is implemented and committed through P4; screenshots are deferred with the other features.
 
 ## Next
-- Commit P4 when asked. The spec `[ ]` acceptance boxes stay developer-owned.
-- Reminder coverage stays in widget/unit tests; the OS permission dialog is not drivable in the device journey.
+- Developer-owned: spec acceptance boxes, screenshots (deferred), and any merge/PR action.
+- Otherwise the feature is closed; the next step is whatever feature or backlog item the developer picks.
 
 ## Open questions
 - Spec amendment pending developer sign-off: the approved `spec.md` still describes one global daily goal and auto-close on completion, while the implemented behavior follows the 2026-12-19 app feedback (per-item goal, global stats, completion dialog). The developer owns the spec `[ ]` updates.
