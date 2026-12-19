@@ -4,6 +4,7 @@ import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
+import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_button.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_tap.dart';
 
@@ -23,15 +24,17 @@ class AdhkarCounterBar extends StatelessWidget {
   });
 
   final int count;
-  final int target;
+
+  /// Repetitions target, or null for free counting.
+  final int? target;
   final VoidCallback onIncrement;
   final VoidCallback onDecrement;
   final VoidCallback onReset;
 
-  /// Whether the ring accepts another tap. Null derives it from the display
-  /// target (`count < target`), which is right for the reader; tasbeeh
-  /// passes its own rule because a tap at the target restarts the cycle
-  /// and free counting runs to the count cap, past the gauge wrap.
+  /// Whether the ring accepts another tap. Null derives it from the shared
+  /// count cap, which is right for the reader: a completed item keeps
+  /// counting above its target until the cap. Tasbeeh passes its own rule
+  /// because a tap at the target restarts the cycle.
   final bool? incrementEnabled;
 
   /// Extra 48x48 actions shown after a divider inside the pill (copy,
@@ -41,7 +44,7 @@ class AdhkarCounterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final canAdjust = count > 0;
-    final canIncrement = incrementEnabled ?? count < target;
+    final canIncrement = incrementEnabled ?? count < AdhkarLimits.countCap;
     return Row(
       children: [
         AdhkarCounterTap(

@@ -1,6 +1,9 @@
 {
   "@@locale": "ar",
   "appTitle": "سَـنَـا",
+  "appNumberThousand": "ألف",
+  "appNumberMillion": "مليون",
+  "appNumberBillion": "مليار",
   "errorGeneric": "حدث خطأ ما",
   "errorUnknown": "حدث خطأ غير متوقع",
   "errorNetwork": "لا يوجد اتصال بالإنترنت",
@@ -41,8 +44,8 @@
   "adhkarRemainingCount": "باقي {remaining} من {total}",
   "@adhkarRemainingCount": {
     "placeholders": {
-      "remaining": { "type": "int" },
-      "total": { "type": "int" }
+      "remaining": { "type": "String" },
+      "total": { "type": "String" }
     }
   },
   "adhkarEmptyItems": "لا توجد أذكار في هذا القسم",
@@ -62,7 +65,12 @@
   "tasbeehTargetLabel": "عدد المرات (اختياري)",
   "textTooShort": "اكتب 3 حروف عربية على الأقل",
   "textDuplicate": "الذكر ده موجود بالفعل",
-  "targetInvalid": "من 1 لـ 9999",
+  "targetInvalid": "من 1 لـ {max}",
+  "@targetInvalid": {
+    "placeholders": {
+      "max": { "type": "String" }
+    }
+  },
   "save": "حفظ",
   "discardChangesTitle": "تجاهل التعديلات؟",
   "discardChangesMessage": "فيه تعديلات مش محفوظة. متأكد إنك عايز تقفل؟",

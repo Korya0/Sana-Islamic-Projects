@@ -22,11 +22,11 @@ void main() {
     });
 
     test('missing or invalid fields fall back safely', () {
-      final model = TasbeehItemModel.fromJson(const {
+      final model = TasbeehItemModel.fromJson({
         'id': 'x',
         'text': 4,
         'targetCount': 0,
-        'count': 99999,
+        'count': AdhkarLimits.countCap + 1,
       });
 
       expect(model.id, 0);
@@ -35,14 +35,62 @@ void main() {
       expect(model.count, AdhkarLimits.countCap);
     });
 
-    test('a target above the cap is clamped', () {
-      final model = TasbeehItemModel.fromJson(const {
+    test('loads counts and targets above the old 9999 limit as stored', () {
+      final model = TasbeehItemModel.fromJson({
         'id': 1,
         'text': 'ذكر',
         'targetCount': 50000,
+        'count': 10000,
+      });
+
+      expect(model.targetCount, 50000);
+      expect(model.count, 10000);
+    });
+
+    test('existing saved values within the old limit load unchanged', () {
+      final model = TasbeehItemModel.fromJson(const {
+        'id': 2,
+        'text': 'سبحان الله',
+        'targetCount': 33,
+        'count': 9999,
+      });
+
+      expect(model.id, 2);
+      expect(model.text, 'سبحان الله');
+      expect(model.targetCount, 33);
+      expect(model.count, 9999);
+    });
+
+    test('a count or target at the new cap loads as stored', () {
+      final model = TasbeehItemModel.fromJson({
+        'id': 1,
+        'text': 'ذكر',
+        'targetCount': AdhkarLimits.countCap,
+        'count': AdhkarLimits.countCap,
       });
 
       expect(model.targetCount, AdhkarLimits.countCap);
+      expect(model.count, AdhkarLimits.countCap);
+    });
+
+    test('a target above the cap is clamped', () {
+      final model = TasbeehItemModel.fromJson({
+        'id': 1,
+        'text': 'ذكر',
+        'targetCount': AdhkarLimits.countCap + 1,
+      });
+
+      expect(model.targetCount, AdhkarLimits.countCap);
+    });
+
+    test('a negative count clamps to zero', () {
+      final model = TasbeehItemModel.fromJson(const {
+        'id': 1,
+        'text': 'ذكر',
+        'count': -3,
+      });
+
+      expect(model.count, 0);
     });
 
     test('toJson round-trips through fromJson', () {

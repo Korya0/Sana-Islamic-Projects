@@ -94,12 +94,12 @@ void main() {
     await pumpView(tester);
 
     expect(find.text('سبحان الله وبحمده'), findsOneWidget);
-    expect(find.text('3'), findsOneWidget);
+    expect(find.text('٣'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
     await tester.pumpAndSettle();
 
-    expect(find.text('2'), findsOneWidget);
+    expect(find.text('٢'), findsOneWidget);
   });
 
   testWidgets('long text scrolls inside the card', (tester) async {
@@ -178,7 +178,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
     await tester.pumpAndSettle();
 
-    expect(find.text('2'), findsOneWidget);
+    expect(find.text('٢'), findsOneWidget);
   });
 
   testWidgets('free counting keeps going past the gauge wrap', (tester) async {
@@ -190,10 +190,39 @@ void main() {
     );
     final cubit = await pumpView(tester);
 
+    expect(find.text('١ ألف'), findsOneWidget);
+
     await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
     await tester.pumpAndSettle();
 
     expect((cubit.state as TasbeehLoaded).selected?.count, 1001);
+    expect(find.text('١ ألف'), findsOneWidget);
+  });
+
+  testWidgets('free counting above 9,999 shows the actual compact count', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    repository = FakeTasbeehRepository(
+      saved: const SavedTasbeeh(
+        items: [TasbeehItem(id: 1, text: 'سبحان الله', count: 12345)],
+        selectedId: 1,
+      ),
+    );
+    final cubit = await pumpView(tester);
+
+    expect(find.text('١٢٫٣ ألف'), findsOneWidget);
+    final node = tester.getSemantics(
+      find.byKey(const ValueKey('adhkar_counter_tap')),
+    );
+    expect(node.value, '١٢٣٤٥');
+
+    await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+    await tester.pumpAndSettle();
+
+    expect((cubit.state as TasbeehLoaded).selected?.count, 12346);
+    expect(find.text('١٢٫٣ ألف'), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('a failed preset save shows an error and stays initial', (

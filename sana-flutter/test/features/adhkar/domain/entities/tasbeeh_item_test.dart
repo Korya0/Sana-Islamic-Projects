@@ -40,6 +40,37 @@ void main() {
       expect(item.counted().count, AdhkarLimits.countCap);
     });
 
+    test('free counting keeps going past 9999 and stops at the new cap', () {
+      const below = TasbeehItem(id: 1, text: 'سبحان الله', count: 9999);
+      expect(below.counted().count, 10000);
+
+      const nearCap = TasbeehItem(id: 1, text: 'سبحان الله', count: 999999998);
+      expect(nearCap.counted().count, 999999999);
+      expect(
+        const TasbeehItem(
+          id: 1,
+          text: 'سبحان الله',
+          count: AdhkarLimits.countCap,
+        ).counted().count,
+        AdhkarLimits.countCap,
+      );
+    });
+
+    test('a targeted item accepts a nine-digit target and counts to it', () {
+      const item = TasbeehItem(
+        id: 1,
+        text: 'سبحان الله',
+        targetCount: AdhkarLimits.countCap,
+        count: AdhkarLimits.countCap - 1,
+      );
+
+      expect(item.hasTarget, isTrue);
+      expect(item.isAtTarget, isFalse);
+      expect(item.counted().count, AdhkarLimits.countCap);
+      expect(item.counted().isAtTarget, isTrue);
+      expect(item.counted().counted().count, 1);
+    });
+
     test('decrement floors at zero and reset clears the counter', () {
       const item = TasbeehItem(id: 1, text: 'سبحان الله', count: 2);
 
@@ -54,6 +85,25 @@ void main() {
       expect(item.copyWith(count: 5).targetCount, 33);
       expect(item.copyWith(targetCount: () => null).targetCount, isNull);
       expect(item.copyWith(targetCount: () => 7).targetCount, 7);
+    });
+
+    test('rejects values beyond the shared cap in debug assertions', () {
+      expect(
+        () => TasbeehItem(
+          id: 1,
+          text: 'سبحان الله',
+          count: AdhkarLimits.countCap + 1,
+        ),
+        throwsAssertionError,
+      );
+      expect(
+        () => TasbeehItem(
+          id: 1,
+          text: 'سبحان الله',
+          targetCount: AdhkarLimits.countCap + 1,
+        ),
+        throwsAssertionError,
+      );
     });
 
     test('equality covers text, target, and count', () {

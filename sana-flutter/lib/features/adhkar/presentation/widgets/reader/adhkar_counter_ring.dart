@@ -9,11 +9,15 @@ import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/animations/app_animated_value.dart';
 import 'package:sana/core/widgets/animations/app_cross_fade.dart';
+import 'package:sana/core/widgets/app_number_text.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 
-/// Circular counter for the reader pill (mirrors the old app's ring): the
+/// Circular counter for the reader pill and the tasbeeh screen: the
 /// remaining repetitions in a progress ring over a faint fingerprint cue,
-/// or a check circle when the item is complete.
+/// or a check circle when a targeted item is complete. A null [target]
+/// counts freely: the ring shows the actual count and its progress wraps at
+/// 1,000. Once a targeted item goes above its target, the check stays faded
+/// behind the actual count.
 class AdhkarCounterRing extends StatelessWidget {
   const AdhkarCounterRing({
     required this.count,
@@ -23,18 +27,49 @@ class AdhkarCounterRing extends StatelessWidget {
   });
 
   final int count;
-  final int target;
+
+  /// Repetitions target, or null for free counting.
+  final int? target;
   final double dimension;
+
+  /// Whether a targeted item has reached its target.
+  bool get isComplete {
+    final targetCount = target;
+    return targetCount != null && targetCount > 0 && count >= targetCount;
+  }
+
+  /// Whether a targeted item has counted past its target.
+  bool get isAboveTarget {
+    final targetCount = target;
+    return targetCount != null && targetCount > 0 && count > targetCount;
+  }
+
+  /// Number shown inside: remaining repetitions for a target, the actual
+  /// count when counting freely, or the actual count once a target is passed.
+  int get displayValue {
+    final targetCount = target;
+    if (targetCount == null) return count;
+    if (isAboveTarget) return count;
+    return (targetCount - count).clamp(0, AdhkarLimits.countCap);
+  }
+
+  /// Ring fill: progress toward the target, or the free-mode wrap at 1,000.
+  double get progress {
+    final targetCount = target;
+    if (targetCount == null) {
+      return (count % AdhkarLimits.tasbeehGaugeWrap) /
+          AdhkarLimits.tasbeehGaugeWrap;
+    }
+    return targetCount <= 0 ? 0.0 : (count / targetCount).clamp(0.0, 1.0);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final isComplete = target > 0 && count >= target;
-    final remaining = (target - count).clamp(0, AdhkarLimits.countCap);
-    final progress = target <= 0 ? 0.0 : (count / target).clamp(0.0, 1.0);
+    final ringProgress = progress;
     return SizedBox.square(
       dimension: dimension,
       child: AppAnimatedValue(
-        value: progress,
+        value: ringProgress,
         builder: (context, value) => CustomPaint(
           painter: _RingPainter(
             progress: value,
@@ -60,26 +95,51 @@ class AdhkarCounterRing extends StatelessWidget {
                 padding: const EdgeInsets.all(AppSpacing.s8),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: AppCrossFade(
-                    child: isComplete
-                        ? Icon(
-                            AppIcons.checkCircle,
-                            key: const ValueKey('adhkar_counter_done'),
-                            size: AppSpacing.icon32,
-                            color: context.colors.iconPrimary,
-                          )
-                        : Text(
-                            '$remaining',
-                            key: ValueKey<int>(remaining),
-                            style: AppTextStyles.font24W700Brand(context),
-                          ),
-                  ),
+                  child: AppCrossFade(child: _buildContent(context)),
                 ),
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildContent(BuildContext context) {
+    if (isAboveTarget) {
+      return Stack(
+        key: const ValueKey('adhkar_counter_over_target'),
+        alignment: Alignment.center,
+        children: [
+          Opacity(
+            opacity: AppConstants.opacity40,
+            child: Icon(
+              AppIcons.checkCircle,
+              key: const ValueKey('adhkar_counter_done'),
+              size: AppSpacing.icon32,
+              color: context.colors.iconPrimary,
+            ),
+          ),
+          AppNumberText(
+            displayValue,
+            key: ValueKey<int>(displayValue),
+            style: AppTextStyles.font24W700Brand(context),
+          ),
+        ],
+      );
+    }
+    if (isComplete) {
+      return Icon(
+        AppIcons.checkCircle,
+        key: const ValueKey('adhkar_counter_done'),
+        size: AppSpacing.icon32,
+        color: context.colors.iconPrimary,
+      );
+    }
+    return AppNumberText(
+      displayValue,
+      key: ValueKey<int>(displayValue),
+      style: AppTextStyles.font24W700Brand(context),
     );
   }
 }

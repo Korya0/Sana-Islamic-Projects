@@ -32,8 +32,9 @@ class ReaderCubit extends Cubit<ReaderState> {
     this._hapticFeedback,
     this._customRepository,
     VolumeButtonsService? volumeButtons,
+    ReaderState initialState = const ReaderInitial(),
   }) : _volumeButtons = volumeButtons,
-       super(const ReaderInitial()) {
+       super(initialState) {
     _volumeSubscription = volumeButtons?.events.listen(_onVolumeDirection);
     _playingSubscription = _audioPlayer.playingStream.listen(_onPlayingChanged);
     _completedSubscription = _audioPlayer.completedStream.listen(
@@ -105,9 +106,10 @@ class ReaderCubit extends Cubit<ReaderState> {
       custom.builtInEditFor(categoryKey)?.isModified ?? false;
 
   /// Replaces the session items after a category edit (spec Part 3): counts
-  /// follow each item by id and clamp to its new target, and the current
-  /// index stays in range. Playing audio is stopped because the playlist
-  /// may no longer match the items.
+  /// follow each item by id, keeping any above-target progress (clamped only
+  /// to the shared count cap), and the current index stays in range.
+  /// Playing audio is stopped because the playlist may no longer match the
+  /// items.
   void applyUpdatedItems(List<AzkarItem> items, {String? categoryTitle}) {
     final current = state;
     if (isClosed || current is! ReaderLoaded) return;
@@ -123,7 +125,7 @@ class ReaderCubit extends Cubit<ReaderState> {
     };
     final counts = [
       for (final item in items)
-        (countsById[item.id] ?? 0).clamp(0, item.targetCount),
+        (countsById[item.id] ?? 0).clamp(0, AdhkarLimits.countCap),
     ];
     final currentIndex = items.isEmpty
         ? 0
@@ -373,17 +375,19 @@ class ReaderCubit extends Cubit<ReaderState> {
 
   void _incrementAt(ReaderLoaded current, int index) {
     if (index < 0 || index >= current.items.length) return;
+    final count = current.counts[index];
+    if (count >= AdhkarLimits.countCap) return;
     final item = current.items[index];
-    if (current.counts[index] >= item.targetCount) return;
-    if (current.counts[index] >= AdhkarLimits.countCap) return;
+    final wasIncomplete = count < item.targetCount;
 
-    final counts = [...current.counts];
-    counts[index]++;
+    final counts = [...current.counts]..[index] = count + 1;
     _hapticCount(current.settings);
 
     var currentIndex = current.currentIndex;
     var completionSignal = current.completionSignal;
-    if (counts[index] >= item.targetCount) {
+    // Only the tap that reaches the target completes the item and moves on;
+    // later taps on a completed item keep counting above its target.
+    if (wasIncomplete && counts[index] >= item.targetCount) {
       _hapticCompletion(current.settings);
       final firstIncomplete = _firstIncompleteIndex(current, counts);
       if (firstIncomplete == -1) {

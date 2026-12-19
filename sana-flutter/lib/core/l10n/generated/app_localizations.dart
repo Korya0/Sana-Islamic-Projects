@@ -100,6 +100,24 @@ abstract class AppLocalizations {
   /// **'سَـنَـا'**
   String get appTitle;
 
+  /// No description provided for @appNumberThousand.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألف'**
+  String get appNumberThousand;
+
+  /// No description provided for @appNumberMillion.
+  ///
+  /// In ar, this message translates to:
+  /// **'مليون'**
+  String get appNumberMillion;
+
+  /// No description provided for @appNumberBillion.
+  ///
+  /// In ar, this message translates to:
+  /// **'مليار'**
+  String get appNumberBillion;
+
   /// No description provided for @errorGeneric.
   ///
   /// In ar, this message translates to:
@@ -290,7 +308,7 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'باقي {remaining} من {total}'**
-  String adhkarRemainingCount(int remaining, int total);
+  String adhkarRemainingCount(String remaining, String total);
 
   /// No description provided for @adhkarEmptyItems.
   ///
@@ -397,8 +415,8 @@ abstract class AppLocalizations {
   /// No description provided for @targetInvalid.
   ///
   /// In ar, this message translates to:
-  /// **'من 1 لـ 9999'**
-  String get targetInvalid;
+  /// **'من 1 لـ {max}'**
+  String targetInvalid(String max);
 
   /// No description provided for @save.
   ///

@@ -43,9 +43,6 @@ abstract final class AppSpacing {
 
   // Adhkar reading font size per settings step (index = step)
   static const List<double> adhkarReadingFontSizes = [f16, f20, f24, f28, f32];
-
-  // Adhkar counter cap (spec Part 5: counts are capped at 9999)
-  static const int adhkarCountCap = 9999;
 }
 
 abstract final class AppRadius {

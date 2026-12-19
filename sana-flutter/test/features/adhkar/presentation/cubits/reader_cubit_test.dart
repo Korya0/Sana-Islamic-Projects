@@ -214,20 +214,88 @@ void main() {
     expect(state.counts, [0, 0, 0]);
   });
 
-  test('increment never passes the 9999 cap', () async {
+  test('increment stops at the 999,999,999 cap', () async {
+    const item = AzkarItem(
+      id: 1,
+      text: 'ذكر',
+      targetCount: AdhkarLimits.countCap + 1,
+    );
+    ReaderCubit seeded(int count) => ReaderCubit(
+      repository: FakeAdhkarRepository(
+        itemsByKey: const {
+          'test': [item],
+        },
+      ),
+      settingsRepository: FakeAdhkarSettingsRepository(),
+      audioPlayer: audio,
+      hapticFeedback: (kind) async => hapticKinds.add(kind),
+      volumeButtons: volume,
+      initialState: ReaderLoaded(
+        items: const [item],
+        counts: [count],
+        currentIndex: 0,
+        settings: const ReadingSettings.defaults(),
+      ),
+    );
+
+    final below = seeded(AdhkarLimits.countCap - 1);
+    addTearDown(below.close);
+    below.increment();
+    await flush();
+    expect((below.state as ReaderLoaded).counts.single, AdhkarLimits.countCap);
+    expect(hapticKinds, [AdhkarHapticKind.count]);
+
+    below.increment();
+    await flush();
+    expect((below.state as ReaderLoaded).counts.single, AdhkarLimits.countCap);
+    expect(hapticKinds, [AdhkarHapticKind.count]);
+  });
+
+  test('incrementing a completed item continues above its target', () async {
+    final cubit = makeCubit();
+    addTearDown(cubit.close);
+    await load(cubit);
+
+    cubit.increment();
+    cubit.increment(); // completes item 1 (target 2), moves to item 2
+    await flush();
+    cubit.previous(); // back to the completed item 1
+    cubit.increment();
+    await flush();
+
+    var state = cubit.state as ReaderLoaded;
+    expect(state.counts, [3, 0, 0]);
+    expect(state.currentIndex, 0);
+    expect(state.completionSignal, 0);
+
+    cubit.increment();
+    await flush();
+    state = cubit.state as ReaderLoaded;
+    expect(state.counts, [4, 0, 0]);
+    expect(state.currentIndex, 0);
+    expect(
+      hapticKinds.where((kind) => kind == AdhkarHapticKind.completion),
+      hasLength(1),
+    );
+  });
+
+  test('volume up on a completed item counts above its target', () async {
     final cubit = makeCubit(
-      items: const [
-        AzkarItem(id: 1, text: 'ذكر', targetCount: AdhkarLimits.countCap + 1),
-      ],
+      items: const [AzkarItem(id: 1, text: 'ذكر', targetCount: 1)],
+      initialSettings: _countingSettings,
     );
     addTearDown(cubit.close);
     await load(cubit);
 
-    for (var i = 0; i < AdhkarLimits.countCap + 3; i++) {
-      cubit.increment();
-    }
+    cubit.increment(); // completes the only item, signal 1
+    await flush();
+    volume.controller.add(VolumeDirection.up);
+    await flush();
 
-    expect((cubit.state as ReaderLoaded).counts.single, AdhkarLimits.countCap);
+    final state = cubit.state as ReaderLoaded;
+    expect(state.counts, [2]);
+    expect(state.currentIndex, 0);
+    expect(state.completionSignal, 1);
   });
 
   test('decrement never changes the completion signal', () async {
@@ -667,7 +735,7 @@ void main() {
     );
 
     test(
-      'applyUpdatedItems keeps counts by id and clamps to targets',
+      'applyUpdatedItems keeps counts by id, even above a lowered target',
       () async {
         final cubit = makeCubit();
         addTearDown(cubit.close);
@@ -684,8 +752,9 @@ void main() {
 
         final state = cubit.state as ReaderLoaded;
         expect(state.items.first.id, 2);
-        // Item 1 had 2 counts but its new target is 1: clamped, not lost.
-        expect(state.counts, [0, 1]);
+        // Item 1 had 2 counts and its new target is 1: the above-target
+        // progress is kept, not clamped away.
+        expect(state.counts, [0, 2]);
         expect(state.currentIndex, inInclusiveRange(0, state.items.length - 1));
         expect(state.isPlaying, isFalse);
         // The playlist no longer matches the items: playback was stopped.

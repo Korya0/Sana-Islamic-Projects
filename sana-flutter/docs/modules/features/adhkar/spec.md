@@ -31,6 +31,7 @@ Let users browse and read azkar with a simple counter, create and manage their o
 - [x] Choosing a category opens the reading screen with one focused zikr card at a time; the screen itself never scrolls, while long zikr content scrolls inside its card.
 - [x] An animated dotted strip above the card fills by completed azkar, and a centered label states how many azkar have been read out of the total.
 - [x] Previous/next controls navigate between azkar; completing a repetition cross-fades to the first incomplete zikr card, and reaching the end returns to the first incomplete zikr when any remain.
+- [ ] **Amended 2026-12-19 (tasbih spec Part 1):** when the user goes back to a zikr whose target is already complete and taps its counter, the count keeps increasing above the target instead of being blocked; the automatic move to the next incomplete zikr on completion stays.
 - [ ] Each card centers the zikr text, separates any virtue section with a divider, aligns virtue text to the reading direction, and keeps copy in a compact outlined chip at the card's top side.
 - [ ] The circular counter and the decrement/reset controls sit together in one outlined pill beside the inline counting hint; copy, reset, and counter controls are equally sized where they appear together.
 - [x] Reading counters are kept only for the current session and are not saved between app restarts.
@@ -53,7 +54,7 @@ Let users browse and read azkar with a simple counter, create and manage their o
 ### Home card and screen
 
 - [ ] A full-width tasbeeh card appears above the azkar categories on the home screen.
-- [ ] When no tasbeeh items are saved, the home card and the tasbeeh screen share the same initial card: title "السبحة", hint "اختر ذكر", three preset chips (سبحان الله، أستغفر الله، الحمد لله — each with 33 beneath it), and an "إنشاء سبحة" header action that opens the custom-tasbeeh form.
+- [ ] When no tasbeeh items are saved, the home card and the tasbeeh screen share the same initial card: title "السبحة", hint "اختر ذكر", three preset chips ~~(سبحان الله، أستغفر الله، الحمد لله — each with 33 beneath it)~~ → **amended 2026-12-19 (tasbih spec Part 4):** chips show the name only with no 33 beneath: «اللهم صلِّ على محمد»، «أستغفر الله»، «الحمد لله», and each preset is created free (no target); plus an "إنشاء سبحة" header action that opens the custom-tasbeeh form.
 - [ ] While saved items are loading, the tasbeeh screen does not briefly flash the empty preset state; the loaded state is shown once loading completes.
 - [ ] The saved-tasbeeh home card shows the zikr on up to two lines with a 33-dot ring gauge and the count inside it, plus one "متابعة التسبيح" action; the card shows no remaining-count line.
 - [ ] The tasbeeh screen reuses the reading-card layout, does not scroll itself (long text scrolls inside the card), and its app-bar three-dot action opens the shared inline settings (font size, haptics, volume-button counting).
@@ -63,8 +64,8 @@ Let users browse and read azkar with a simple counter, create and manage their o
 
 - [ ] Tapping the circular counter increases the count; the circular counter displays the remaining count when a target exists and shows completion at the target.
 - [ ] After reaching a target, the next tap starts a new counting cycle at one.
-- [ ] The user can count freely without a target; free counting stops at 9999 and target counts accept at most four digits.
-- [ ] The counter, decrement (minus one), and full reset controls appear together in one outlined pill beside the counting hint; decrement and reset need no confirmation and open no menu or dialog.
+- [ ] The user can count freely without a target; free counting stops at ~~9999~~ **999,999,999** and target counts accept at most ~~four~~ **nine** digits (**amended 2026-12-19, tasbih spec Part 1**).
+- [ ] The counter, decrement (minus one), and full reset controls appear together in one outlined pill beside the counting hint; decrement ~~and reset~~ needs no confirmation and opens no menu or dialog **— amended 2026-12-19 (tasbih spec Part 3): reset now asks for confirmation in both the adhkar reading counter and the tasbeeh counter; decrement stays immediate**.
 - [ ] The zikr text and counter are centered together in the reading area, long text scrolls within that area, and edit/delete appear as icon-only actions inside the card.
 - [ ] Each tasbeeh item keeps its own independent counter, and counts and targets are still there after closing and reopening the app.
 - [ ] In free mode the home gauge display wraps to zero at 1000 while the ring follows the wrapped value.
@@ -129,7 +130,7 @@ Let users browse and read azkar with a simple counter, create and manage their o
 
 - [ ] Every text field requires at least three Arabic letters; one-character and punctuation-only values are rejected.
 - [ ] Duplicate category names and duplicate tasbeeh texts are rejected.
-- [ ] Counts are capped at 9999 in form fields, counters, and stored data.
+- [ ] Counts are capped at ~~9999~~ **999,999,999 (9 digits)** in form fields, counters, and stored data (**amended 2026-12-19, tasbih spec Part 1**).
 - [ ] Every bottom sheet shows its title at the start of the header beside a close (or back, when opened from another sheet) icon; form sheets show a text Save action at the end of the header, have no Save/Cancel buttons at the bottom, keep Save disabled until the fields are valid, and ask before discarding unsaved changes on close.
 
 ### Feedback and data consistency
@@ -181,7 +182,7 @@ Decided by the developer (Gate 1, 2026-12-16); not part of this spec for now. La
 - AI-generated azkar (no plan for it).
 - Saving daily reading progress between sessions (reader counters stay session-only).
 - Time-based category reordering on the home screen (stable places; highlighting without reordering is specified in Part 1).
-- Statistics and streaks.
+- ~~Statistics and streaks.~~ → **Reopened 2026-12-19 for Tasbih only** (daily goal, today/best-day/streak — see `modules/features/tasbih/spec.md` Part 2 and `docs/backlog.md`); adhkar reading itself still has no such statistics.
 - Search across categories at this stage (favorites pinning is specified in Part 1; search itself is Later in the backlog).
 - Backup/export of custom azkar.
 - Sharing azkar as an image, link, or importable format.

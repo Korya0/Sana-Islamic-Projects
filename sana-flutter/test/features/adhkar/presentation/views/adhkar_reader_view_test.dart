@@ -22,6 +22,7 @@ import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
 import 'package:sana/features/adhkar/domain/repositories/adhkar_repository.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_cubit.dart';
+import 'package:sana/features/adhkar/presentation/cubits/reader/reader_state.dart';
 import 'package:sana/features/adhkar/presentation/views/adhkar_reader_view.dart';
 
 import '../../../../helpers/fake_adhkar_audio_player.dart';
@@ -201,6 +202,39 @@ void main() {
     expect(find.text('تم قراءة 1 من 2'), findsOneWidget);
   });
 
+  testWidgets('tapping a completed item keeps counting above its target', (
+    tester,
+  ) async {
+    final cubit = await loadedCubit();
+    await pumpView(tester, cubit);
+    final tap = find.byKey(const ValueKey('adhkar_counter_tap'));
+
+    await tester.tap(tap);
+    await tester.pumpAndSettle();
+    await tester.tap(tap);
+    await tester.pumpAndSettle();
+    expect(find.text('اللهم بك أصبحنا'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('adhkar_previous')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('adhkar_counter_done')), findsOneWidget);
+    expect(find.text('٣'), findsNothing);
+
+    await tester.tap(tap);
+    await tester.pumpAndSettle();
+    expect(counterText(tester), '٣');
+    await tester.tap(tap);
+    await tester.pumpAndSettle();
+    expect(counterText(tester), '٤');
+
+    final state = cubit.state as ReaderLoaded;
+    expect(state.counts, [4, 0]);
+    expect(state.currentIndex, 0);
+    expect(find.text('أصبحنا وأصبح الملك لله'), findsOneWidget);
+    expect(find.byKey(const ValueKey('adhkar_counter_done')), findsOneWidget);
+    expect(find.text('٤'), findsOneWidget);
+  });
+
   testWidgets('decrement and reset adjust the current counter', (tester) async {
     await pumpView(
       tester,
@@ -208,24 +242,44 @@ void main() {
         items: const [AzkarItem(id: 1, text: 'ذكر', targetCount: 3)],
       ),
     );
-    expect(counterText(tester), '3');
+    expect(counterText(tester), '٣');
 
     await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
     await tester.pumpAndSettle();
-    expect(counterText(tester), '2');
+    expect(counterText(tester), '٢');
 
     await tester.tap(find.byKey(const ValueKey('adhkar_decrement')));
     await tester.pumpAndSettle();
-    expect(counterText(tester), '3');
+    expect(counterText(tester), '٣');
 
     await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
     await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
     await tester.pumpAndSettle();
-    expect(counterText(tester), '1');
+    expect(counterText(tester), '١');
 
     await tester.tap(find.byKey(const ValueKey('adhkar_reset')));
     await tester.pumpAndSettle();
-    expect(counterText(tester), '3');
+    expect(counterText(tester), '٣');
+  });
+
+  testWidgets('the reading counter shows a large remaining count compactly', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpView(
+      tester,
+      await loadedCubit(
+        items: const [AzkarItem(id: 1, text: 'ذكر', targetCount: 12345)],
+      ),
+    );
+
+    expect(counterText(tester), '١٢٫٣ ألف');
+    final node = tester.getSemantics(
+      find.byKey(const ValueKey('adhkar_counter_tap')),
+    );
+    expect(node.value, 'باقي ١٢٣٤٥ من ١٢٣٤٥');
+    expect(find.bySemanticsLabel('١٢٫٣ ألف'), findsNothing);
+    semantics.dispose();
   });
 
   testWidgets('previous and next navigate between cards', (tester) async {

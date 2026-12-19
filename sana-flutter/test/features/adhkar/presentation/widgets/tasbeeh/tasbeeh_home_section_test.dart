@@ -102,12 +102,31 @@ void main() {
     await pumpCard(tester);
 
     expect(find.text('سبحان الله وبحمده'), findsOneWidget);
-    expect(find.text('5'), findsOneWidget);
+    expect(find.text('٥'), findsOneWidget);
     expect(find.text('متابعة التسبيح'), findsOneWidget);
 
     await tester.tap(find.text('متابعة التسبيح'));
     await tester.pump();
     expect(continueCalls, 1);
+  });
+
+  testWidgets('the saved gauge shows a large free count compactly', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    repository = FakeTasbeehRepository(
+      saved: const SavedTasbeeh(
+        items: [TasbeehItem(id: 1, text: 'سبحان الله وبحمده', count: 12345)],
+        selectedId: 1,
+      ),
+    );
+
+    await pumpCard(tester);
+
+    expect(find.text('١٢٫٣ ألف'), findsOneWidget);
+    expect(find.bySemanticsLabel('١٢٣٤٥'), findsOneWidget);
+    expect(find.bySemanticsLabel('١٢٫٣ ألف'), findsNothing);
+    semantics.dispose();
   });
 
   testWidgets('the saved zikr stays on two lines at most', (tester) async {

@@ -123,7 +123,7 @@ void main() {
     expect(saved.single.targetCount, 33);
   });
 
-  testWidgets('the text field takes Arabic only and the target four digits', (
+  testWidgets('the text field takes Arabic only and the target nine digits', (
     tester,
   ) async {
     await pumpForm(tester);
@@ -136,6 +136,21 @@ void main() {
         .text;
     expect(fieldText(0).trim(), 'سبحان');
     expect(fieldText(2), '125');
+
+    // Six digits are now accepted; a ten-digit value stops at nine.
+    await enter(tester, target: '123456');
+    expect(fieldText(2), '123456');
+    await enter(tester, target: '1234567890123');
+    expect(fieldText(2), '123456789');
+  });
+
+  testWidgets('a nine-digit target up to the shared cap saves', (tester) async {
+    await pumpForm(tester);
+
+    await enter(tester, text: 'سبحان الله', target: '999999999');
+    await tapSave(tester);
+
+    expect(saved.single.targetCount, 999999999);
   });
 
   testWidgets('a duplicate text shows its message', (tester) async {
@@ -151,7 +166,7 @@ void main() {
 
     await enter(tester, text: 'سبحان الله', target: '0');
 
-    expect(find.text('من 1 لـ 9999'), findsOneWidget);
+    expect(find.text('من 1 لـ 999,999,999'), findsOneWidget);
   });
 
   testWidgets('an original opens target-only with its text locked', (

@@ -1,7 +1,7 @@
-/// Adhkar counting limits (spec Part 5: counts are capped at 9999),
-/// shared by the reading and the tasbeeh counters.
+/// Adhkar counting limits (spec Part 1: counts, targets, and the daily goal
+/// are capped at 999,999,999), shared by the reading and tasbeeh counters.
 abstract final class AdhkarLimits {
-  static const int countCap = 9999;
+  static const int countCap = 999999999;
 
   /// Repetitions behind a tasbeeh preset chip (spec Part 2).
   static const int tasbeehPresetTarget = 33;

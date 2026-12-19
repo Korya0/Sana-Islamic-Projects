@@ -31,8 +31,17 @@ void main() {
   test('the target stays within the counted range', () {
     expect(TasbeehValidators.isValidTarget(null), isTrue);
     expect(TasbeehValidators.isValidTarget(1), isTrue);
+    expect(TasbeehValidators.isValidTarget(9999), isTrue);
+    expect(TasbeehValidators.isValidTarget(10000), isTrue);
     expect(TasbeehValidators.isValidTarget(AdhkarLimits.countCap), isTrue);
     expect(TasbeehValidators.isValidTarget(0), isFalse);
+    expect(TasbeehValidators.isValidTarget(-1), isFalse);
     expect(TasbeehValidators.isValidTarget(AdhkarLimits.countCap + 1), isFalse);
+    expect(TasbeehValidators.isValidTarget(1000000000), isFalse);
+  });
+
+  test('the target input accepts nine digits', () {
+    expect(AdhkarLimits.countCap, 999999999);
+    expect(TasbeehValidators.targetMaxDigits, 9);
   });
 }

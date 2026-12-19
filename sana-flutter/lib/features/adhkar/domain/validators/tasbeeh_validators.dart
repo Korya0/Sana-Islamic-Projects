@@ -11,7 +11,7 @@ abstract final class TasbeehValidators {
   /// Characters accepted in tasbeeh texts (see [ArabicText.allowedPattern]).
   static final RegExp allowedTextPattern = ArabicText.allowedPattern;
 
-  /// Longest accepted target input: the count cap has four digits.
+  /// Longest accepted target input: the shared cap has nine digits.
   static final int targetMaxDigits = '${AdhkarLimits.countCap}'.length;
 
   /// Collapses runs of whitespace into single spaces and trims the ends.

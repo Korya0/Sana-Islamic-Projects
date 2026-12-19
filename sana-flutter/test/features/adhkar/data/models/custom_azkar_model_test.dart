@@ -138,8 +138,8 @@ void main() {
       );
     });
 
-    test('item target counts are defaulted and clamped', () {
-      final model = CustomAzkarDataModel.fromJson(const {
+    test('item target counts are defaulted and clamped at the shared cap', () {
+      final model = CustomAzkarDataModel.fromJson({
         'customCategories': [
           {
             'key': 'custom_1',
@@ -151,6 +151,11 @@ void main() {
               {'id': 4, 'text': 'رابع', 'targetCount': -5},
               {'id': 5, 'text': 'خامس', 'targetCount': 50000},
               {'id': 6, 'text': 'سادس', 'targetCount': 2.9, 'description': 4},
+              {
+                'id': 7,
+                'text': 'سابع',
+                'targetCount': AdhkarLimits.countCap + 1,
+              },
             ],
           },
         ],
@@ -162,14 +167,35 @@ void main() {
         1,
         1,
         1,
-        AdhkarLimits.countCap,
+        50000,
         2,
+        AdhkarLimits.countCap,
       ]);
       expect(items.last.description, isNull);
     });
 
-    test('target overrides parse, skip invalid, and clamp', () {
+    test('existing item values within the old limit load unchanged', () {
       final model = CustomAzkarDataModel.fromJson(const {
+        'customCategories': [
+          {
+            'key': 'custom_1',
+            'title': 'أذكار',
+            'items': [
+              {'id': 1, 'text': 'أول', 'targetCount': 33},
+              {'id': 2, 'text': 'ثاني', 'targetCount': 9999},
+            ],
+          },
+        ],
+      });
+
+      expect(
+        model.customCategories.single.items.map((item) => item.targetCount),
+        [33, 9999],
+      );
+    });
+
+    test('target overrides parse, skip invalid, and clamp', () {
+      final model = CustomAzkarDataModel.fromJson({
         'builtInEdits': {
           'morning_evening': {
             'targetOverrides': {
@@ -181,6 +207,7 @@ void main() {
               '7': '9',
               '8': 2.9,
               '9': true,
+              '10': AdhkarLimits.countCap + 1,
             },
           },
           'after_prayer': 'not a map',
@@ -192,8 +219,9 @@ void main() {
 
       expect(model.builtInEdits['morning_evening']!.targetOverrides, {
         3: 33,
-        6: AdhkarLimits.countCap,
+        6: 20000,
         8: 2,
+        10: AdhkarLimits.countCap,
       });
       expect(model.builtInEdits.containsKey('after_prayer'), isFalse);
       expect(model.builtInEdits.containsKey(''), isFalse);

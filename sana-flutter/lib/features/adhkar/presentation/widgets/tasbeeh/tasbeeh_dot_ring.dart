@@ -8,11 +8,12 @@ import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/widgets/animations/app_animated_value.dart';
+import 'package:sana/core/widgets/app_number_text.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 
 /// 33-dot circular gauge for the tasbeeh home card (spec Part 2): dots fill
-/// by progress and the effective count shows inside; free counting wraps the
-/// gauge at 1000.
+/// by progress and the actual count shows inside; free counting wraps only
+/// the gauge progress at 1000.
 class TasbeehDotRing extends StatelessWidget {
   const TasbeehDotRing({
     required this.count,
@@ -25,9 +26,9 @@ class TasbeehDotRing extends StatelessWidget {
   final int? targetCount;
   final double dimension;
 
-  /// Count shown inside: the raw count, or its wrapped value in free mode.
-  int get displayCount =>
-      targetCount == null ? count % AdhkarLimits.tasbeehGaugeWrap : count;
+  /// Count shown inside: the actual count in both modes; free counting
+  /// wraps only [progress] at 1000.
+  int get displayCount => count;
 
   double get progress {
     final target = targetCount;
@@ -59,12 +60,9 @@ class TasbeehDotRing extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsets.all(AppSpacing.s8),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  '$displayCount',
-                  style: AppTextStyles.font14W700Brand(context),
-                ),
+              child: AppNumberText(
+                displayCount,
+                style: AppTextStyles.font14W700Brand(context),
               ),
             ),
           ],

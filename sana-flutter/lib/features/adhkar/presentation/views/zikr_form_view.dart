@@ -5,12 +5,13 @@ import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
+import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/utils/formatters/app_input_formatters.dart';
+import 'package:sana/core/utils/formatters/app_number_formatter.dart';
 import 'package:sana/core/utils/text/arabic_text.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/controls/app_text_field.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
-import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
 import 'package:sana/features/adhkar/domain/validators/tasbeeh_validators.dart';
@@ -92,7 +93,9 @@ class _ZikrFormViewState extends State<ZikrFormView> {
     final text = _targetController.text;
     if (text.isEmpty) return null;
     if (!TasbeehValidators.isValidTarget(int.tryParse(text))) {
-      return context.l10n.targetInvalid;
+      return context.l10n.targetInvalid(
+        AppNumberFormatter.grouped(AdhkarLimits.countCap),
+      );
     }
     return null;
   }

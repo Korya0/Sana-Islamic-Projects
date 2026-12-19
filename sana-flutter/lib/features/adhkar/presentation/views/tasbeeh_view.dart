@@ -144,9 +144,10 @@ class _TasbeehViewState extends State<TasbeehView> {
                                   const AppGap(AppSpacing.s12),
                                   AdhkarCounterBar(
                                     count: selected.count,
-                                    target:
-                                        selected.targetCount ??
-                                        AdhkarLimits.tasbeehGaugeWrap,
+                                    // Null target means free counting: the
+                                    // ring shows the actual compact count and
+                                    // wraps its progress at 1000.
+                                    target: selected.targetCount,
                                     // A tap at the target starts the next
                                     // cycle; free counting runs to the cap,
                                     // past the 1000 gauge wrap.

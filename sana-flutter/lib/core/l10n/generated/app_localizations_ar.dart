@@ -13,6 +13,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appTitle => 'سَـنَـا';
 
   @override
+  String get appNumberThousand => 'ألف';
+
+  @override
+  String get appNumberMillion => 'مليون';
+
+  @override
+  String get appNumberBillion => 'مليار';
+
+  @override
   String get errorGeneric => 'حدث خطأ ما';
 
   @override
@@ -109,7 +118,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhkarResetCounter => 'تصفير العداد';
 
   @override
-  String adhkarRemainingCount(int remaining, int total) {
+  String adhkarRemainingCount(String remaining, String total) {
     return 'باقي $remaining من $total';
   }
 
@@ -165,7 +174,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get textDuplicate => 'الذكر ده موجود بالفعل';
 
   @override
-  String get targetInvalid => 'من 1 لـ 9999';
+  String targetInvalid(String max) {
+    return 'من 1 لـ $max';
+  }
 
   @override
   String get save => 'حفظ';
