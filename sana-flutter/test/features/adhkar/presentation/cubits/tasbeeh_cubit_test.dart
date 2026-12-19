@@ -36,11 +36,13 @@ void main() {
   TasbeehCubit makeCubit({
     FakeAdhkarSettingsRepository? settingsRepository,
     FakeVolumeButtonsService? volumeButtons,
+    DateTime Function()? now,
   }) => TasbeehCubit(
     repository: repository,
     settingsRepository: settingsRepository ?? FakeAdhkarSettingsRepository(),
     hapticFeedback: (kind) async => haptics.add(kind),
     volumeButtons: volumeButtons,
+    now: now,
   );
 
   Future<void> flush() async {
@@ -199,7 +201,7 @@ void main() {
     expect(repository.saved.items, hasLength(2));
   });
 
-  test('addPreset saves the preset with a target of 33', () async {
+  test('addPreset saves the preset as a free-counting item', () async {
     final cubit = makeCubit();
     addTearDown(cubit.close);
     await loaded(cubit);
@@ -207,7 +209,8 @@ void main() {
     final result = await cubit.addPreset('سبحان الله وبحمده');
 
     expect(result, isA<Success<void>>());
-    expect((cubit.state as TasbeehLoaded).selected?.targetCount, 33);
+    expect((cubit.state as TasbeehLoaded).selected?.targetCount, isNull);
+    expect((cubit.state as TasbeehLoaded).selected?.hasTarget, isFalse);
   });
 
   test(
@@ -474,6 +477,253 @@ void main() {
     expect(repository.saved.items.last.count, 0);
   });
 
+  group('daily stats and item goals', () {
+    final day = DateTime(2026, 12, 19, 9);
+    final nextDay = DateTime(2026, 12, 20, 0, 1);
+
+    test('counting any item updates the shared today and best day', () async {
+      final cubit = makeCubit(now: () => day);
+      addTearDown(cubit.close);
+      await loaded(cubit);
+
+      cubit.increment();
+      await cubit.select(2);
+      cubit.increment();
+
+      final state = cubit.state as TasbeehLoaded;
+      expect(state.progress.todayCount, 2);
+      expect(state.progress.bestDayCount, 2);
+      expect(state.items.first.count, 1);
+      expect(state.items.last.count, 1);
+    });
+
+    test('decrement subtracts from today, never below zero', () async {
+      final cubit = makeCubit(now: () => day);
+      addTearDown(cubit.close);
+      await loaded(cubit);
+      cubit.increment();
+      cubit.increment();
+
+      cubit.decrement();
+      cubit.decrement();
+      cubit.decrement();
+
+      final state = cubit.state as TasbeehLoaded;
+      expect(state.progress.todayCount, 0);
+      expect(state.selected?.count, 0);
+    });
+
+    test('a manual reset leaves today and the stats unchanged', () async {
+      final cubit = makeCubit(now: () => day);
+      addTearDown(cubit.close);
+      await loaded(cubit);
+      cubit.increment();
+      cubit.increment();
+
+      cubit.reset();
+
+      final state = cubit.state as TasbeehLoaded;
+      expect(state.selected?.count, 0);
+      expect(state.progress.todayCount, 2);
+      expect(state.progress.bestDayCount, 2);
+    });
+
+    test('reaching an item target signals its own dialog', () async {
+      final cubit = makeCubit(now: () => day);
+      addTearDown(cubit.close);
+      await loaded(cubit);
+
+      cubit.increment();
+      expect((cubit.state as TasbeehLoaded).itemGoalReachedSignal, 0);
+
+      cubit.increment();
+      var state = cubit.state as TasbeehLoaded;
+      expect(state.itemGoalReachedSignal, 1);
+      expect(state.goalReachedItemId, 1);
+
+      // The next tap starts the item cycle again at one, with no new dialog.
+      cubit.increment();
+      state = cubit.state as TasbeehLoaded;
+      expect(state.selected?.count, 1);
+      expect(state.itemGoalReachedSignal, 1);
+
+      // A new item round from the dialog resets only that item; reaching the
+      // target again signals again.
+      final result = await cubit.startItemRound(1);
+      expect(result, isA<Success<void>>());
+      expect((cubit.state as TasbeehLoaded).selected?.count, 0);
+      cubit.increment();
+      cubit.increment();
+      expect((cubit.state as TasbeehLoaded).itemGoalReachedSignal, 2);
+    });
+
+    test('a failed item round restores the item count', () async {
+      final cubit = makeCubit(now: () => day);
+      addTearDown(cubit.close);
+      await loaded(cubit);
+      cubit.increment();
+      await flush();
+      repository.writeFailure = const UnknownFailure();
+
+      final result = await cubit.startItemRound(1);
+
+      expect(result, isA<FailureResult<void>>());
+      expect((cubit.state as TasbeehLoaded).selected?.count, 1);
+    });
+
+    test('rollover resets the item counters and keeps the best day', () async {
+      var clock = day;
+      final cubit = makeCubit(now: () => clock);
+      addTearDown(cubit.close);
+      await loaded(cubit);
+      cubit.increment();
+      cubit.increment();
+      await flush();
+
+      clock = nextDay;
+      await cubit.refreshDay();
+
+      final state = cubit.state as TasbeehLoaded;
+      expect(state.progress.todayCount, 0);
+      expect(state.progress.bestDayCount, 2);
+      expect(state.items.first.count, 0);
+    });
+
+    test('a count after midnight rolls the day first', () async {
+      var clock = day;
+      final cubit = makeCubit(now: () => clock);
+      addTearDown(cubit.close);
+      await loaded(cubit);
+      cubit.increment();
+      await flush();
+
+      clock = nextDay;
+      cubit.increment();
+
+      final state = cubit.state as TasbeehLoaded;
+      expect(state.items.first.count, 1, reason: 'reset then counted');
+      expect(state.progress.todayCount, 1);
+      expect(state.progress.bestDayCount, 1);
+      expect(state.progress.streakDays, 1);
+    });
+
+    test('a decrement after midnight rolls the day first', () async {
+      var clock = day;
+      final cubit = makeCubit(now: () => clock);
+      addTearDown(cubit.close);
+      await loaded(cubit);
+      cubit.increment();
+      cubit.increment();
+      await flush();
+
+      clock = nextDay;
+      cubit.decrement();
+
+      final state = cubit.state as TasbeehLoaded;
+      expect(state.items.first.count, 0);
+      expect(state.progress.todayCount, 0);
+      expect(state.progress.bestDayCount, 2);
+    });
+
+    test('resume rollover updates no disk', () async {
+      var clock = day;
+      final cubit = makeCubit(now: () => clock);
+      addTearDown(cubit.close);
+      await loaded(cubit);
+      cubit.increment();
+      await flush();
+      final writes = repository.writeCalls;
+
+      await cubit.refreshDay();
+      expect((cubit.state as TasbeehLoaded).progress.todayCount, 1);
+      expect(repository.writeCalls, writes);
+
+      clock = nextDay;
+      await cubit.refreshDay();
+      final rolledState = cubit.state;
+      await cubit.refreshDay();
+
+      final state = cubit.state as TasbeehLoaded;
+      expect(state, same(rolledState), reason: 'second refresh is a no-op');
+      expect(state.progress.todayCount, 0);
+      expect(state.progress.bestDayCount, 1);
+      expect(repository.writeCalls, writes, reason: 'refresh never writes');
+    });
+
+    test(
+      'consecutive days increase the streak; a skipped day resets it',
+      () async {
+        var clock = day;
+        final cubit = makeCubit(now: () => clock);
+        addTearDown(cubit.close);
+        await loaded(cubit);
+
+        cubit.increment(); // day 1: first day starts at 0
+        expect((cubit.state as TasbeehLoaded).progress.streakDays, 0);
+
+        clock = DateTime(2026, 12, 20, 9);
+        await cubit.refreshDay();
+        cubit.increment();
+        expect((cubit.state as TasbeehLoaded).progress.streakDays, 1);
+
+        clock = DateTime(2026, 12, 22, 9); // skipped the 21st
+        await cubit.refreshDay();
+        cubit.increment();
+        expect((cubit.state as TasbeehLoaded).progress.streakDays, 0);
+      },
+    );
+
+    test('a failed burst reverts the progress snapshot too', () async {
+      final cubit = makeCubit(now: () => day);
+      addTearDown(cubit.close);
+      await loaded(cubit);
+      repository.writeFailure = const UnknownFailure();
+
+      cubit.increment();
+      cubit.increment();
+      cubit.increment();
+      await flush();
+      await flush();
+
+      final state = cubit.state as TasbeehLoaded;
+      expect(state.progress.todayCount, 0);
+      expect(state.progress.bestDayCount, 0);
+      expect(state.selected?.count, 0);
+    });
+
+    test('progress survives a reload on the same day', () async {
+      final cubit = makeCubit(now: () => day);
+      addTearDown(cubit.close);
+      await loaded(cubit);
+      cubit.increment();
+      await flush();
+
+      final restarted = makeCubit(now: () => day);
+      addTearDown(restarted.close);
+      final state = await loaded(restarted);
+
+      expect(state.progress.todayCount, 1);
+      expect(state.progress.bestDayCount, 1);
+      expect(state.selected?.count, 1);
+    });
+
+    test('a reload on the next day resets today and the item counts', () async {
+      final cubit = makeCubit(now: () => day);
+      addTearDown(cubit.close);
+      await loaded(cubit);
+      cubit.increment();
+      await flush();
+
+      final restarted = makeCubit(now: () => nextDay);
+      addTearDown(restarted.close);
+      final state = await loaded(restarted);
+
+      expect(state.progress.todayCount, 0);
+      expect(state.progress.bestDayCount, 1);
+      expect(state.selected?.count, 0);
+    });
+  });
+
   group('volume-button counting', () {
     const countingSettings = ReadingSettings(
       fontSizeStep: 2,
@@ -522,10 +772,12 @@ void main() {
       volume.controller.add(VolumeDirection.up);
       await flush();
       expect((cubit.state as TasbeehLoaded).selected?.count, 1);
+      expect((cubit.state as TasbeehLoaded).progress.todayCount, 1);
 
       volume.controller.add(VolumeDirection.down);
       await flush();
       expect((cubit.state as TasbeehLoaded).selected?.count, 0);
+      expect((cubit.state as TasbeehLoaded).progress.todayCount, 0);
     });
 
     test('a covering sheet ignores volume presses until it closes', () async {

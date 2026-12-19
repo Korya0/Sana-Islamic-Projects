@@ -4,6 +4,7 @@ import 'package:sana/features/adhkar/data/models/saved_tasbeeh_model.dart';
 import 'package:sana/features/adhkar/data/models/tasbeeh_item_model.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
+import 'package:sana/features/adhkar/domain/entities/tasbeeh_progress.dart';
 
 void main() {
   group('TasbeehItemModel', () {
@@ -163,6 +164,88 @@ void main() {
         SavedTasbeehModel.fromEntity(saved).toJson(),
       );
 
+      expect(restored.items, saved.items);
+      expect(restored.selectedId, saved.selectedId);
+    });
+
+    test('missing progress fields load the defaults', () {
+      final model = SavedTasbeehModel.fromJson(const {'items': []});
+
+      expect(model.progress, const TasbeehProgress());
+      expect(model.progress.lastCountedDate, isNull);
+    });
+
+    test('flat progress fields are parsed from the payload', () {
+      final model = SavedTasbeehModel.fromJson(const {
+        'todayCount': 12,
+        'bestDayCount': 40,
+        'streakDays': 3,
+        'lastCountedDate': '2026-12-19',
+        'lastPositiveDate': '2026-12-18',
+      });
+
+      expect(model.progress.todayCount, 12);
+      expect(model.progress.bestDayCount, 40);
+      expect(model.progress.streakDays, 3);
+      expect(model.progress.lastCountedDate, '2026-12-19');
+      expect(model.progress.lastPositiveDate, '2026-12-18');
+    });
+
+    test('old daily-goal and round fields are ignored', () {
+      final model = SavedTasbeehModel.fromJson(const {
+        'dailyGoal': 250,
+        'roundCount': 12,
+        'roundGoalReached': true,
+        'todayCount': 4,
+      });
+
+      expect(model.progress.todayCount, 4);
+      expect(model.progress.bestDayCount, 4);
+      expect(model.progress.lastCountedDate, isNull);
+    });
+
+    test('corrupt progress values are clamped, never throwing', () {
+      final model = SavedTasbeehModel.fromJson({
+        'todayCount': AdhkarLimits.countCap + 1,
+        'bestDayCount': 2,
+        'streakDays': -4,
+        'lastCountedDate': 7,
+        'lastPositiveDate': '',
+      });
+
+      expect(model.progress.todayCount, AdhkarLimits.countCap);
+      expect(model.progress.bestDayCount, AdhkarLimits.countCap);
+      expect(model.progress.streakDays, 0);
+      expect(model.progress.lastCountedDate, isNull);
+      expect(model.progress.lastPositiveDate, isNull);
+    });
+
+    test('best day is never stored below today', () {
+      final model = SavedTasbeehModel.fromJson(const {
+        'todayCount': 9,
+        'bestDayCount': 2,
+      });
+
+      expect(model.progress.todayCount, 9);
+      expect(model.progress.bestDayCount, 9);
+    });
+
+    test('progress round-trips through toJson', () {
+      const saved = SavedTasbeehModel(
+        items: [TasbeehItem(id: 1, text: 'سبحان الله')],
+        selectedId: 1,
+        progress: TasbeehProgress(
+          todayCount: 5,
+          bestDayCount: 8,
+          streakDays: 2,
+          lastCountedDate: '2026-12-19',
+          lastPositiveDate: '2026-12-18',
+        ),
+      );
+
+      final restored = SavedTasbeehModel.fromJson(saved.toJson());
+
+      expect(restored.progress, saved.progress);
       expect(restored.items, saved.items);
       expect(restored.selectedId, saved.selectedId);
     });

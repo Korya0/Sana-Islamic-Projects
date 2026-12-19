@@ -5,10 +5,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
-import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
 import 'package:sana/features/adhkar/domain/entities/saved_tasbeeh.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
+import 'package:sana/features/adhkar/domain/entities/tasbeeh_progress.dart';
 import 'package:sana/features/adhkar/domain/repositories/adhkar_settings_repository.dart';
 import 'package:sana/features/adhkar/domain/repositories/tasbeeh_repository.dart';
 import 'package:sana/features/adhkar/domain/services/volume_buttons_service.dart';
@@ -17,28 +17,37 @@ import 'package:sana/features/adhkar/domain/validators/tasbeeh_validators.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_state.dart';
 import 'package:sana/features/adhkar/presentation/utils/adhkar_haptics.dart';
 
+/// Snapshot of the earliest unpersisted counter change for silent reverts.
+typedef _CounterRevert = ({TasbeehItem item, TasbeehProgress progress});
+
 /// Tasbeeh logic (spec Part 2): the saved items, the selected one, its
 /// persisted counter (tap cycle, free cap, decrement/reset), item
 /// management, and volume-button counting (spec Part 5).
 ///
 /// Counter taps persist through a coalescing write pump: bursts produce at
 /// most one in-flight write plus one follow-up, and a failed counter write
-/// reverts only the count on the latest item. User-initiated mutations
-/// (select/add/edit/delete) await the pump and roll back on failure,
-/// returning the [Result] for the caller to report.
+/// reverts only the count and daily snapshot on the latest item. User-
+/// initiated mutations (select/add/edit/delete) await the pump and roll back
+/// on failure, returning the [Result] for the caller to report.
 class TasbeehCubit extends Cubit<TasbeehState> {
   TasbeehCubit({
     required this._repository,
     required this._settingsRepository,
+    DateTime Function()? now,
     this._hapticFeedback,
     VolumeButtonsService? volumeButtons,
-  }) : _volumeButtons = volumeButtons,
+  }) : _now = now ?? DateTime.now,
+       _volumeButtons = volumeButtons,
        super(const TasbeehLoading()) {
     _volumeSubscription = volumeButtons?.events.listen(_onVolumeDirection);
   }
 
   final TasbeehRepository _repository;
   final AdhkarSettingsRepository _settingsRepository;
+
+  /// Injectable clock so day rollover and streaks are deterministic in tests.
+  final DateTime Function() _now;
+
   final AdhkarHapticFeedback? _hapticFeedback;
   final VolumeButtonsService? _volumeButtons;
   StreamSubscription<VolumeDirection>? _volumeSubscription;
@@ -50,9 +59,9 @@ class TasbeehCubit extends Cubit<TasbeehState> {
   Future<void>? _pumpFuture;
   Result<void> _lastWriteResult = const Success<void>(null);
 
-  /// Earliest not-yet-persisted counter change; its count is the revert
-  /// target if the write carrying it fails.
-  TasbeehItem? _pendingRevert;
+  /// Earliest not-yet-persisted counter change; its count and progress are
+  /// the revert target if the write carrying them fails.
+  _CounterRevert? _pendingRevert;
 
   /// Whether the tasbeeh screen itself is showing. Unlike [ReaderCubit]
   /// this defaults to false: this cubit also serves the home section,
@@ -73,14 +82,59 @@ class TasbeehCubit extends Cubit<TasbeehState> {
     final selectedId = saved.items.any((item) => item.id == saved.selectedId)
         ? saved.selectedId
         : (saved.items.isEmpty ? null : saved.items.first.id);
+    // Rollover on load is kept in memory only; the next mutation writes it,
+    // so opening the app never writes by itself.
+    final rolled = _rollDay(saved.items, saved.progress, _now());
     emit(
       TasbeehLoaded(
-        items: saved.items,
+        items: rolled.items,
         selectedId: selectedId,
         settings: settings,
+        progress: rolled.progress,
       ),
     );
     await _syncVolumeInterception();
+  }
+
+  /// Applies a pending local-day rollover without writing to disk. The view
+  /// and the home section call this on app resume; counts call it too.
+  Future<void> refreshDay() async {
+    if (isClosed) return;
+    final current = state;
+    if (current is! TasbeehLoaded) return;
+    final rolled = _rollDay(current.items, current.progress, _now());
+    if (rolled.progress == current.progress &&
+        identical(rolled.items, current.items)) {
+      return;
+    }
+    emit(current.copyWith(items: rolled.items, progress: rolled.progress));
+  }
+
+  /// Rolls the global stats and every item counter to [now]'s local day.
+  /// Items reset only when a saved day key exists and is a different day, so
+  /// legacy payloads without a date keep their counts until the first count.
+  ({List<TasbeehItem> items, TasbeehProgress progress}) _rollDay(
+    List<TasbeehItem> items,
+    TasbeehProgress progress,
+    DateTime now,
+  ) {
+    final dayChanged =
+        progress.lastCountedDate != null && !progress.isSameLocalDay(now);
+    final needsItemReset = dayChanged && items.any((item) => item.count != 0);
+    return (
+      items: needsItemReset
+          ? [for (final item in items) item.copyWith(count: 0)]
+          : items,
+      progress: progress.rolledOver(now),
+    );
+  }
+
+  TasbeehItem? _itemById(List<TasbeehItem> items, int? id) {
+    if (id == null) return null;
+    for (final item in items) {
+      if (item.id == id) return item;
+    }
+    return null;
   }
 
   /// Persists [settings] and applies them to the live screen. On failure the
@@ -174,22 +228,65 @@ class TasbeehCubit extends Cubit<TasbeehState> {
   }
 
   void increment() {
-    final item = _selectedItem;
-    if (item == null) return;
+    final current = state;
+    if (current is! TasbeehLoaded) return;
+    final now = _now();
+    final rolled = _rollDay(current.items, current.progress, now);
+    final item = _itemById(rolled.items, current.selectedId);
+    if (item == null) {
+      if (rolled.progress != current.progress ||
+          !identical(rolled.items, current.items)) {
+        emit(current.copyWith(items: rolled.items, progress: rolled.progress));
+      }
+      return;
+    }
     final counted = item.counted();
-    if (counted == item) return;
+    if (counted == item) {
+      if (rolled.progress != current.progress ||
+          !identical(rolled.items, current.items)) {
+        emit(current.copyWith(items: rolled.items, progress: rolled.progress));
+      }
+      return;
+    }
     _haptic(AdhkarHapticKind.count);
     if (counted.isAtTarget) _haptic(AdhkarHapticKind.completion);
-    _replace(counted, persistedBefore: item);
+    _replace(
+      counted,
+      persistedBefore: item,
+      baseItems: rolled.items,
+      progress: rolled.progress.counted(now),
+      goalReachedItemId: counted.isAtTarget ? counted.id : null,
+    );
   }
 
   void decrement() {
-    final item = _selectedItem;
-    if (item == null) return;
+    final current = state;
+    if (current is! TasbeehLoaded) return;
+    final now = _now();
+    final rolled = _rollDay(current.items, current.progress, now);
+    final item = _itemById(rolled.items, current.selectedId);
+    if (item == null) {
+      if (rolled.progress != current.progress ||
+          !identical(rolled.items, current.items)) {
+        emit(current.copyWith(items: rolled.items, progress: rolled.progress));
+      }
+      return;
+    }
     final decremented = item.decremented();
-    if (decremented == item) return;
+    if (decremented == item) {
+      if (rolled.progress != current.progress ||
+          !identical(rolled.items, current.items)) {
+        emit(current.copyWith(items: rolled.items, progress: rolled.progress));
+      }
+      return;
+    }
     _haptic(AdhkarHapticKind.count);
-    _replace(decremented, persistedBefore: item);
+    _replace(
+      decremented,
+      persistedBefore: item,
+      baseItems: rolled.items,
+      progress: rolled.progress.decremented(now),
+    );
   }
 
   void reset() {
@@ -197,11 +294,51 @@ class TasbeehCubit extends Cubit<TasbeehState> {
     if (item == null) return;
     final cleared = item.reset();
     if (cleared == item) return;
+    // Spec Part 2: a manual reset clears only the item counter; today's count
+    // and the stats stay as they are.
     _replace(cleared, persistedBefore: item);
   }
 
-  Future<Result<void>> addPreset(String text) =>
-      addItem(text, targetCount: AdhkarLimits.tasbeehPresetTarget);
+  /// Starts a fresh round for one item from its congratulation dialog: only
+  /// that item counter goes back to zero. Returns the write result so the view
+  /// can keep the dialog open and report a failure.
+  Future<Result<void>> startItemRound(int id) async {
+    final current = state;
+    if (current is! TasbeehLoaded) {
+      return const FailureResult<void>(UnknownFailure());
+    }
+    TasbeehItem? previous;
+    for (final item in current.items) {
+      if (item.id == id) previous = item;
+    }
+    if (previous == null || previous.count == 0) {
+      return const Success<void>(null);
+    }
+    emit(
+      current.copyWith(
+        items: [
+          for (final item in current.items)
+            if (item.id == id) item.reset() else item,
+        ],
+      ),
+    );
+    return _persistUserChange(
+      rollback: (latest) => emit(
+        latest.copyWith(
+          items: [
+            for (final item in latest.items)
+              if (item.id == id)
+                item.copyWith(count: previous!.count)
+              else
+                item,
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Adds a preset as a free-counting item (spec Part 4): no target.
+  Future<Result<void>> addPreset(String text) => addItem(text);
 
   Future<Result<void>> addItem(String text, {int? targetCount}) async {
     final current = state;
@@ -347,18 +484,34 @@ class TasbeehCubit extends Cubit<TasbeehState> {
     return current is TasbeehLoaded ? current.selected : null;
   }
 
-  void _replace(TasbeehItem item, {required TasbeehItem persistedBefore}) {
+  void _replace(
+    TasbeehItem item, {
+    required TasbeehItem persistedBefore,
+    List<TasbeehItem>? baseItems,
+    TasbeehProgress? progress,
+    int? goalReachedItemId,
+  }) {
     final current = state;
     if (current is! TasbeehLoaded) return;
+    final items = baseItems ?? current.items;
     emit(
       current.copyWith(
         items: [
-          for (final each in current.items)
+          for (final each in items)
             if (each.id == item.id) item else each,
         ],
+        progress: progress,
+        itemGoalReachedSignal: goalReachedItemId == null
+            ? null
+            : current.itemGoalReachedSignal + 1,
+        goalReachedItemId: goalReachedItemId == null
+            ? null
+            : () => goalReachedItemId,
       ),
     );
-    _schedulePersist(counterRevert: persistedBefore);
+    _schedulePersist(
+      counterRevert: (item: persistedBefore, progress: current.progress),
+    );
   }
 
   void _haptic(AdhkarHapticKind kind) =>
@@ -385,7 +538,7 @@ class TasbeehCubit extends Cubit<TasbeehState> {
     return result;
   }
 
-  void _schedulePersist({TasbeehItem? counterRevert}) {
+  void _schedulePersist({_CounterRevert? counterRevert}) {
     if (counterRevert != null) _pendingRevert ??= counterRevert;
     _needsWrite = true;
     unawaited(_ensurePump());
@@ -408,11 +561,15 @@ class TasbeehCubit extends Cubit<TasbeehState> {
           continue;
         }
         final result = await _repository.write(
-          SavedTasbeeh(items: current.items, selectedId: current.selectedId),
+          SavedTasbeeh(
+            items: current.items,
+            selectedId: current.selectedId,
+            progress: current.progress,
+          ),
         );
         _lastWriteResult = result;
         if (result is FailureResult<void> && revert != null && !isClosed) {
-          _revertCount(revert);
+          _revertCounter(revert);
         }
       }
     } finally {
@@ -420,27 +577,36 @@ class TasbeehCubit extends Cubit<TasbeehState> {
     }
   }
 
-  /// Part 5: a failed counter change reverts silently, only the count and
-  /// only on the latest item, so taps or edits made in the meantime survive.
-  void _revertCount(TasbeehItem revertTo) {
+  /// Part 5: a failed counter change reverts silently, only the count and the
+  /// daily snapshot, so taps or edits made in the meantime survive.
+  void _revertCounter(_CounterRevert revert) {
     final latest = state;
     if (latest is! TasbeehLoaded) return;
     TasbeehItem? restored;
     final items = <TasbeehItem>[];
     for (final item in latest.items) {
-      if (item.id == revertTo.id) {
-        final copy = item.copyWith(count: revertTo.count);
+      if (item.id == revert.item.id) {
+        final copy = item.copyWith(count: revert.item.count);
         items.add(copy);
         restored = copy;
       } else {
         items.add(item);
       }
     }
-    emit(latest.copyWith(items: items));
+    final progress = latest.progress.copyWith(
+      todayCount: revert.progress.todayCount,
+      bestDayCount: revert.progress.bestDayCount,
+      streakDays: revert.progress.streakDays,
+      lastCountedDate: () => revert.progress.lastCountedDate,
+      lastPositiveDate: () => revert.progress.lastPositiveDate,
+    );
+    emit(latest.copyWith(items: items, progress: progress));
     // A follow-up write carrying later taps must revert to the count this
     // failure restored, not to the snapshot taken before those taps.
     final restoredItem = restored;
-    if (restoredItem != null) _pendingRevert = restoredItem;
+    if (restoredItem != null) {
+      _pendingRevert = (item: restoredItem, progress: progress);
+    }
   }
 
   @override

@@ -280,6 +280,12 @@ abstract class AppLocalizations {
   /// **'تم إتمام الأذكار'**
   String get adhkarCompleted;
 
+  /// No description provided for @adhkarCompletedMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما شاء الله! خلّصت أذكار القسم. تحب تخرج ولا تكمل براحتك؟'**
+  String get adhkarCompletedMessage;
+
   /// No description provided for @adhkarPlayAudio.
   ///
   /// In ar, this message translates to:
@@ -346,11 +352,11 @@ abstract class AppLocalizations {
   /// **'متابعة التسبيح'**
   String get tasbeehContinue;
 
-  /// No description provided for @tasbeehPresetSubhanAllah.
+  /// No description provided for @tasbeehPresetSalatAlaNabi.
   ///
   /// In ar, this message translates to:
-  /// **'سبحان الله'**
-  String get tasbeehPresetSubhanAllah;
+  /// **'اللهم صلِّ على محمد'**
+  String get tasbeehPresetSalatAlaNabi;
 
   /// No description provided for @tasbeehPresetIstighfar.
   ///
@@ -369,6 +375,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'قائمة السبح'**
   String get tasbeehList;
+
+  /// No description provided for @tasbeehItemsProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبحة {current} من {total}'**
+  String tasbeehItemsProgress(int current, int total);
+
+  /// No description provided for @tasbeehPreviousZikr.
+  ///
+  /// In ar, this message translates to:
+  /// **'الذكر السابق'**
+  String get tasbeehPreviousZikr;
+
+  /// No description provided for @tasbeehNextZikr.
+  ///
+  /// In ar, this message translates to:
+  /// **'الذكر التالي'**
+  String get tasbeehNextZikr;
 
   /// No description provided for @edit.
   ///
@@ -417,6 +441,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'من 1 لـ {max}'**
   String targetInvalid(String max);
+
+  /// No description provided for @tasbeehItemGoalTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلصت هدف السبحة'**
+  String get tasbeehItemGoalTitle;
+
+  /// No description provided for @tasbeehItemGoalMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما شاء الله! خلّصت هدف «{zikr}». تقدر تبدأ جولة جديدة أو تكمل براحتك.'**
+  String tasbeehItemGoalMessage(String zikr);
+
+  /// No description provided for @tasbeehNewRound.
+  ///
+  /// In ar, this message translates to:
+  /// **'جولة جديدة'**
+  String get tasbeehNewRound;
+
+  /// No description provided for @close.
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاق'**
+  String get close;
+
+  /// No description provided for @tasbeehStatsToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get tasbeehStatsToday;
+
+  /// No description provided for @tasbeehStatsBestDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'أفضل يوم'**
+  String get tasbeehStatsBestDay;
+
+  /// No description provided for @tasbeehStatsStreak.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام متتالية'**
+  String get tasbeehStatsStreak;
 
   /// No description provided for @save.
   ///

@@ -10,14 +10,18 @@ import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
+import 'package:sana/core/widgets/app_card.dart';
+import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_skeleton.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
+import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
+import 'package:sana/features/adhkar/domain/entities/tasbeeh_progress.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_state.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_bar.dart';
@@ -25,12 +29,15 @@ import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_screen_header.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_card.dart';
 import 'package:sana/features/adhkar/presentation/widgets/settings/adhkar_settings_sheet.dart';
+import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_items_nav.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_preset_chips.dart';
+import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_stats_row.dart';
 
-/// Tasbeeh screen (spec Part 2): the shared header, the focused reading card,
-/// and the shared counter bar with edit/delete. The screen itself never
-/// scrolls; long text scrolls in the card. Like the reader, it owns the
-/// volume-button interception lifetime while it is on screen (spec Part 5).
+/// Tasbeeh screen (spec Part 2): the shared header, compact daily stats, the
+/// focused reading card, and the shared counter bar with edit/delete. The
+/// screen itself never scrolls; long text scrolls in the card. Like the
+/// reader, it owns the volume-button interception lifetime while on screen
+/// (spec Part 5).
 class TasbeehView extends StatefulWidget {
   const TasbeehView({
     required this.onListPressed,
@@ -52,6 +59,8 @@ class TasbeehView extends StatefulWidget {
 class _TasbeehViewState extends State<TasbeehView> {
   late final TasbeehCubit _cubit;
   late final AppLifecycleListener _lifecycleListener;
+  bool _itemGoalDialogOpen = false;
+  bool _startingItemRound = false;
 
   @override
   void initState() {
@@ -60,10 +69,9 @@ class _TasbeehViewState extends State<TasbeehView> {
     // deactivated by then, and looking up ancestors would throw.
     _cubit = context.read<TasbeehCubit>();
     // The native bridge drops interception while backgrounded; restore it
-    // when tasbeeh comes back to the foreground.
-    _lifecycleListener = AppLifecycleListener(
-      onResume: _resyncVolumeInterception,
-    );
+    // when tasbeeh comes back to the foreground. A resume may also be the
+    // first moment after midnight, so the day rolls over here too.
+    _lifecycleListener = AppLifecycleListener(onResume: _onResume);
     unawaited(_cubit.setVolumeInterceptionActive(true));
   }
 
@@ -76,15 +84,25 @@ class _TasbeehViewState extends State<TasbeehView> {
     super.dispose();
   }
 
-  void _resyncVolumeInterception() {
-    if (!_cubit.isClosed) unawaited(_cubit.resyncVolumeInterception());
+  void _onResume() {
+    if (_cubit.isClosed) return;
+    unawaited(_cubit.resyncVolumeInterception());
+    unawaited(_cubit.refreshDay());
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<TasbeehCubit, TasbeehState>(
+    return BlocConsumer<TasbeehCubit, TasbeehState>(
+      listenWhen: (previous, current) =>
+          previous is TasbeehLoaded &&
+          current is TasbeehLoaded &&
+          previous.itemGoalReachedSignal != current.itemGoalReachedSignal,
+      listener: (context, state) {
+        if (state is TasbeehLoaded) {
+          unawaited(_showItemGoalDialog(context, state.goalReachedItemId));
+        }
+      },
       builder: (context, state) {
-        final selected = state is TasbeehLoaded ? state.selected : null;
         return Scaffold(
           body: SafeArea(
             child: Padding(
@@ -98,91 +116,13 @@ class _TasbeehViewState extends State<TasbeehView> {
                   AdhkarScreenHeader(
                     title: context.l10n.tasbeehTitle,
                     onBackPressed: () => context.pop(),
-                    onOptionsPressed: () => unawaited(_openSettings(context)),
+                    onOptionsPressed: () => unawaited(_openMenu(context)),
                   ),
                   const AppGap(AppSpacing.s8),
-                  // The initial card already offers create, so the screen's
-                  // own actions only appear once an item is shown.
-                  if (selected != null)
-                    _ActionsRow(
-                      onListPressed: widget.onListPressed,
-                      onCreatePressed: widget.onCreatePressed,
-                    ),
-                  const AppGap(AppSpacing.s12),
                   Expanded(
                     child: switch (state) {
                       TasbeehLoading() => const _TasbeehSkeleton(),
-                      TasbeehLoaded(:final selected, :final settings) =>
-                        selected == null
-                            ? Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Text(
-                                    context.l10n.tasbeehChooseZikr,
-                                    style: AppTextStyles.font12W500Secondary(
-                                      context,
-                                    ),
-                                  ),
-                                  const AppGap(AppSpacing.s12),
-                                  TasbeehPresetChips(
-                                    onPresetSelected: (text) =>
-                                        unawaited(_addPreset(context, text)),
-                                  ),
-                                ],
-                              )
-                            : Column(
-                                children: [
-                                  Expanded(
-                                    child: AdhkarReaderCard(
-                                      text: selected.text,
-                                      fontSize:
-                                          AppSpacing
-                                              .adhkarReadingFontSizes[settings
-                                              .fontSizeStep],
-                                    ),
-                                  ),
-                                  const AppGap(AppSpacing.s12),
-                                  AdhkarCounterBar(
-                                    count: selected.count,
-                                    // Null target means free counting: the
-                                    // ring shows the actual compact count and
-                                    // wraps its progress at 1000.
-                                    target: selected.targetCount,
-                                    // A tap at the target starts the next
-                                    // cycle; free counting runs to the cap,
-                                    // past the 1000 gauge wrap.
-                                    incrementEnabled: selected.hasTarget
-                                        ? true
-                                        : selected.count <
-                                              AdhkarLimits.countCap,
-                                    onIncrement: context
-                                        .read<TasbeehCubit>()
-                                        .increment,
-                                    onDecrement: context
-                                        .read<TasbeehCubit>()
-                                        .decrement,
-                                    onReset: context.read<TasbeehCubit>().reset,
-                                    actions: [
-                                      AdhkarCounterButton(
-                                        key: const ValueKey('tasbeeh_edit'),
-                                        icon: AppIcons.edit,
-                                        label: context.l10n.edit,
-                                        size: AppSpacing.icon20,
-                                        onPressed: () =>
-                                            widget.onEditPressed(selected),
-                                      ),
-                                      AdhkarCounterButton(
-                                        key: const ValueKey('tasbeeh_delete'),
-                                        icon: AppIcons.delete,
-                                        label: context.l10n.delete,
-                                        size: AppSpacing.icon20,
-                                        onPressed: () =>
-                                            widget.onDeletePressed(selected),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
+                      TasbeehLoaded loaded => _buildLoaded(context, loaded),
                     },
                   ),
                 ],
@@ -192,6 +132,98 @@ class _TasbeehViewState extends State<TasbeehView> {
         );
       },
     );
+  }
+
+  Widget _buildLoaded(BuildContext context, TasbeehLoaded state) {
+    final selected = state.selected;
+    final progress = state.progress;
+    if (selected == null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppCard(child: TasbeehStatsRow(progress: progress)),
+          const AppGap(AppSpacing.s12),
+          Text(
+            context.l10n.tasbeehChooseZikr,
+            style: AppTextStyles.font12W500Secondary(context),
+          ),
+          const AppGap(AppSpacing.s12),
+          TasbeehPresetChips(
+            onPresetSelected: (text) => unawaited(_addPreset(context, text)),
+          ),
+        ],
+      );
+    }
+    var index = 0;
+    for (var i = 0; i < state.items.length; i++) {
+      if (state.items[i].id == selected.id) index = i;
+    }
+    return Column(
+      children: [
+        _StatsAndNav(
+          progress: progress,
+          currentIndex: index,
+          total: state.items.length,
+          onPrevious: () => _selectIndex(context, state, index - 1),
+          onNext: () => _selectIndex(context, state, index + 1),
+        ),
+        const AppGap(AppSpacing.s8),
+        Expanded(
+          child: AdhkarReaderCard(
+            text: selected.text,
+            fontSize:
+                AppSpacing.adhkarReadingFontSizes[state.settings.fontSizeStep],
+          ),
+        ),
+        const AppGap(AppSpacing.s12),
+        AdhkarCounterBar(
+          count: selected.count,
+          // Null target means free counting: the ring shows the actual
+          // compact count and wraps at 1000.
+          target: selected.targetCount,
+          // A tap at the target starts the next cycle; free counting runs to
+          // the cap, past the 1000 wrap.
+          incrementEnabled: selected.hasTarget
+              ? true
+              : selected.count < AdhkarLimits.countCap,
+          onIncrement: context.read<TasbeehCubit>().increment,
+          onDecrement: context.read<TasbeehCubit>().decrement,
+          onReset: context.read<TasbeehCubit>().reset,
+          actions: [
+            AdhkarCounterButton(
+              key: const ValueKey('tasbeeh_edit'),
+              icon: AppIcons.edit,
+              label: context.l10n.edit,
+              size: AppSpacing.icon20,
+              onPressed: () => widget.onEditPressed(selected),
+            ),
+            AdhkarCounterButton(
+              key: const ValueKey('tasbeeh_delete'),
+              icon: AppIcons.delete,
+              label: context.l10n.delete,
+              size: AppSpacing.icon20,
+              onPressed: () => widget.onDeletePressed(selected),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  void _selectIndex(BuildContext context, TasbeehLoaded state, int index) {
+    if (index < 0 || index >= state.items.length) return;
+    unawaited(_selectItem(context, state.items[index].id));
+  }
+
+  Future<void> _selectItem(BuildContext context, int id) async {
+    final result = await context.read<TasbeehCubit>().select(id);
+    if (result is FailureResult<void> && context.mounted) {
+      AppToast.show(
+        context,
+        result.failure.message(context.l10n),
+        type: AppToastType.error,
+      );
+    }
   }
 
   Future<void> _addPreset(BuildContext context, String text) async {
@@ -205,12 +237,78 @@ class _TasbeehViewState extends State<TasbeehView> {
     }
   }
 
+  Future<void> _openMenu(BuildContext context) async {
+    final cubit = context.read<TasbeehCubit>();
+    await cubit.pushVolumeCover();
+    if (!context.mounted) {
+      if (!cubit.isClosed) await cubit.popVolumeCover();
+      return;
+    }
+    final action = await _showMenu(
+      context,
+      isEnabled: cubit.state is TasbeehLoaded,
+    );
+    if (!cubit.isClosed) await cubit.popVolumeCover();
+    if (!context.mounted) return;
+    switch (action) {
+      case _TasbeehMenuAction.settings:
+        await _openSettings(context);
+      case _TasbeehMenuAction.list:
+        widget.onListPressed();
+      case _TasbeehMenuAction.create:
+        widget.onCreatePressed();
+      case null:
+        break;
+    }
+  }
+
+  Future<_TasbeehMenuAction?> _showMenu(
+    BuildContext context, {
+    required bool isEnabled,
+  }) {
+    VoidCallback? action(_TasbeehMenuAction value) =>
+        isEnabled ? () => context.pop(value) : null;
+    return AppBottomSheet.show<_TasbeehMenuAction>(
+      context,
+      title: context.l10n.adhkarOptions,
+      closeTooltip: context.l10n.adhkarBack,
+      body: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _MenuTile(
+            key: const ValueKey('tasbeeh_menu_settings'),
+            icon: AppIcons.settings,
+            label: context.l10n.adhkarSettingsTitle,
+            onPressed: action(_TasbeehMenuAction.settings),
+          ),
+          const AppDivider(),
+          _MenuTile(
+            key: const ValueKey('tasbeeh_menu_list'),
+            icon: AppIcons.listCheck,
+            label: context.l10n.tasbeehList,
+            onPressed: action(_TasbeehMenuAction.list),
+          ),
+          const AppDivider(),
+          _MenuTile(
+            key: const ValueKey('tasbeeh_menu_create'),
+            icon: AppIcons.add,
+            label: context.l10n.tasbeehCreate,
+            onPressed: action(_TasbeehMenuAction.create),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _openSettings(BuildContext context) async {
     final cubit = context.read<TasbeehCubit>();
     final state = cubit.state;
     if (state is! TasbeehLoaded) return;
     await cubit.pushVolumeCover();
-    if (!context.mounted) return;
+    if (!context.mounted) {
+      if (!cubit.isClosed) await cubit.popVolumeCover();
+      return;
+    }
     await AppBottomSheet.show<void>(
       context,
       title: context.l10n.adhkarSettingsTitle,
@@ -241,41 +339,71 @@ class _TasbeehViewState extends State<TasbeehView> {
     }
     return true;
   }
-}
 
-class _ActionsRow extends StatelessWidget {
-  const _ActionsRow({
-    required this.onListPressed,
-    required this.onCreatePressed,
-  });
-
-  final VoidCallback onListPressed;
-  final VoidCallback onCreatePressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        _TextAction(
-          key: const ValueKey('tasbeeh_list_action'),
-          icon: AppIcons.listCheck,
-          label: context.l10n.tasbeehList,
-          onPressed: onListPressed,
-        ),
-        const Spacer(),
-        _TextAction(
-          key: const ValueKey('tasbeeh_create_action'),
-          icon: AppIcons.add,
-          label: context.l10n.tasbeehCreate,
-          onPressed: onCreatePressed,
-        ),
-      ],
+  /// Shows the per-item congratulation once per target completion. Volume
+  /// counting stays active while it is open, so the count can pass the goal.
+  Future<void> _showItemGoalDialog(BuildContext context, int? itemId) async {
+    if (_itemGoalDialogOpen || _cubit.isClosed || itemId == null) return;
+    _itemGoalDialogOpen = true;
+    final state = _cubit.state;
+    var zikr = '';
+    if (state is TasbeehLoaded) {
+      for (final item in state.items) {
+        if (item.id == itemId) zikr = item.text;
+      }
+    }
+    var dialogOpen = true;
+    final dialog = AppDialog.show(
+      context,
+      title: context.l10n.tasbeehItemGoalTitle,
+      content: Text(
+        context.l10n.tasbeehItemGoalMessage(zikr),
+        style: AppTextStyles.font14W500Secondary(context),
+      ),
+      primaryLabel: context.l10n.tasbeehNewRound,
+      onPrimaryPressed: () => unawaited(
+        _startItemRound(context, itemId, isDialogOpen: () => dialogOpen),
+      ),
+      closeTooltip: context.l10n.close,
     );
+    unawaited(dialog.whenComplete(() => dialogOpen = false));
+    await dialog;
+    _itemGoalDialogOpen = false;
+  }
+
+  Future<void> _startItemRound(
+    BuildContext context,
+    int itemId, {
+    required bool Function() isDialogOpen,
+  }) async {
+    if (_startingItemRound || _cubit.isClosed) return;
+    _startingItemRound = true;
+    try {
+      final result = await _cubit.startItemRound(itemId);
+      if (result is FailureResult<void>) {
+        if (context.mounted) {
+          AppToast.show(
+            context,
+            result.failure.message(context.l10n),
+            type: AppToastType.error,
+          );
+        }
+        return;
+      }
+      // The header X may have closed the dialog while the write was in
+      // flight; only pop when it is still the top route.
+      if (isDialogOpen() && context.mounted) context.pop();
+    } finally {
+      _startingItemRound = false;
+    }
   }
 }
 
-class _TextAction extends StatelessWidget {
-  const _TextAction({
+/// Actions offered by the tasbeeh options menu.
+enum _TasbeehMenuAction { settings, list, create }
+
+class _MenuTile extends StatelessWidget {
+  const _MenuTile({
     required this.icon,
     required this.label,
     required this.onPressed,
@@ -284,19 +412,107 @@ class _TextAction extends StatelessWidget {
 
   final IconData icon;
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
+    final enabled = onPressed != null;
     return AppPressable(
       onPressed: onPressed,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: AppSpacing.s8,
+          vertical: AppSpacing.s12,
+        ),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              size: AppSpacing.icon20,
+              color: enabled
+                  ? context.colors.iconBrand
+                  : context.colors.iconDisabled,
+            ),
+            const AppGap.horizontal(AppSpacing.s12),
+            Expanded(
+              child: Text(
+                label,
+                style: AppTextStyles.withOverrides(
+                  AppTextStyles.font14W700Primary(context),
+                  color: enabled ? null : context.colors.textDisabled,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StatsAndNav extends StatelessWidget {
+  const _StatsAndNav({
+    required this.progress,
+    required this.currentIndex,
+    required this.total,
+    required this.onPrevious,
+    required this.onNext,
+  });
+
+  static const EdgeInsetsGeometry _cardPadding =
+      EdgeInsetsDirectional.symmetric(
+        horizontal: AppSpacing.s4,
+        vertical: AppSpacing.s4,
+      );
+
+  final TasbeehProgress progress;
+  final int currentIndex;
+  final int total;
+  final VoidCallback onPrevious;
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    return IntrinsicHeight(
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Icon(icon, size: AppSpacing.icon16, color: context.colors.iconBrand),
-          const AppGap.horizontal(AppSpacing.s4),
-          Text(label, style: AppTextStyles.font12W700Brand(context)),
+          Expanded(
+            flex: 2,
+            child: AppCard(
+              padding: _cardPadding,
+              child: TasbeehItemsNav(
+                currentIndex: currentIndex,
+                total: total,
+                onPrevious: onPrevious,
+                onNext: onNext,
+              ),
+            ),
+          ),
+          const _SectionDivider(),
+          Expanded(
+            flex: 3,
+            child: AppCard(
+              padding: _cardPadding,
+              child: TasbeehStatsRow(progress: progress),
+            ),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+class _SectionDivider extends StatelessWidget {
+  const _SectionDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.s4),
+      child: SizedBox(
+        width: AppSpacing.bw1,
+        child: ColoredBox(color: context.colors.dividerColor),
       ),
     );
   }
@@ -308,6 +524,13 @@ class _TasbeehSkeleton extends StatelessWidget {
   // Fake values for the loading bones only.
   static const int _bonesCount = 0;
   static const int _bonesTarget = 1;
+  static const int _bonesNavIndex = 0;
+  static const int _bonesItems = 3;
+  static const TasbeehProgress _bonesProgress = TasbeehProgress(
+    todayCount: 3,
+    bestDayCount: 5,
+    streakDays: 2,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -315,8 +538,14 @@ class _TasbeehSkeleton extends StatelessWidget {
     return AppSkeleton(
       child: Column(
         children: [
-          _ActionsRow(onListPressed: () {}, onCreatePressed: () {}),
-          const AppGap(AppSpacing.s12),
+          _StatsAndNav(
+            progress: _bonesProgress,
+            currentIndex: _bonesNavIndex,
+            total: _bonesItems,
+            onPrevious: () {},
+            onNext: () {},
+          ),
+          const AppGap(AppSpacing.s8),
           Expanded(
             child: AdhkarReaderCard(text: sample, fontSize: AppSpacing.f24),
           ),

@@ -6,14 +6,18 @@ import 'package:go_router/go_router.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/app_skeleton.dart';
+import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
 import 'package:sana/features/adhkar/domain/entities/saved_tasbeeh.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
+import 'package:sana/features/adhkar/domain/entities/tasbeeh_progress.dart';
+import 'package:sana/features/adhkar/domain/services/volume_direction.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_state.dart';
 import 'package:sana/features/adhkar/presentation/views/tasbeeh_view.dart';
 
 import '../../../../helpers/fake_adhkar_settings_repository.dart';
 import '../../../../helpers/fake_tasbeeh_repository.dart';
+import '../../../../helpers/fake_volume_buttons_service.dart';
 import '../../../../helpers/pump_app.dart';
 
 void main() {
@@ -40,10 +44,15 @@ void main() {
     WidgetTester tester, {
     bool load = true,
     bool settle = true,
+    DateTime Function()? now,
+    FakeVolumeButtonsService? volumeButtons,
+    FakeAdhkarSettingsRepository? settingsRepository,
   }) async {
     final cubit = TasbeehCubit(
       repository: repository,
-      settingsRepository: FakeAdhkarSettingsRepository(),
+      settingsRepository: settingsRepository ?? FakeAdhkarSettingsRepository(),
+      now: now,
+      volumeButtons: volumeButtons,
     );
     addTearDown(cubit.close);
     if (load) await cubit.load();
@@ -84,8 +93,9 @@ void main() {
     await pumpView(tester, load: false, settle: false);
 
     expect(find.byType(AppSkeleton), findsOneWidget);
-    // The bones mirror the loaded layout, actions row included.
-    expect(find.byKey(const ValueKey('tasbeeh_list_action')), findsOneWidget);
+    // The bones mirror the loaded layout: stats, counter, and its actions.
+    expect(find.byKey(const ValueKey('tasbeeh_stat_today')), findsOneWidget);
+    expect(find.byKey(const ValueKey('tasbeeh_next')), findsOneWidget);
     expect(find.byKey(const ValueKey('tasbeeh_edit')), findsOneWidget);
     expect(find.byKey(const ValueKey('tasbeeh_delete')), findsOneWidget);
   });
@@ -129,22 +139,35 @@ void main() {
     expect(deleted.single.id, 1);
   });
 
-  testWidgets('list and create actions fire', (tester) async {
-    await pumpView(tester);
-
-    await tester.tap(find.byKey(const ValueKey('tasbeeh_list_action')));
-    await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('tasbeeh_create_action')));
-    await tester.pump();
-
-    expect(listCalls, 1);
-    expect(createCalls, 1);
-  });
-
-  testWidgets('options opens the shared settings sheet', (tester) async {
+  testWidgets('list and create actions fire from the options menu', (
+    tester,
+  ) async {
     await pumpView(tester);
 
     await tester.tap(find.byIcon(AppIcons.more));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('tasbeeh_menu_list')));
+    await tester.pumpAndSettle();
+    expect(listCalls, 1);
+
+    await tester.tap(find.byIcon(AppIcons.more));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('tasbeeh_menu_create')));
+    await tester.pumpAndSettle();
+    expect(createCalls, 1);
+  });
+
+  testWidgets('the options menu opens the shared settings sheet', (
+    tester,
+  ) async {
+    await pumpView(tester);
+
+    await tester.tap(find.byIcon(AppIcons.more));
+    await tester.pumpAndSettle();
+    expect(find.text('خيارات'), findsOneWidget);
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await tester.tap(find.byKey(const ValueKey('tasbeeh_menu_settings')));
     await tester.pumpAndSettle();
 
     expect(find.text('الإعدادات'), findsOneWidget);
@@ -159,10 +182,10 @@ void main() {
 
     expect(find.text('اختر ذكر'), findsOneWidget);
 
-    await tester.tap(find.text('سبحان الله'));
+    await tester.tap(find.text('اللهم صلِّ على محمد'));
     await tester.pumpAndSettle();
 
-    expect(repository.saved.items.single.targetCount, 33);
+    expect(repository.saved.items.single.targetCount, isNull);
     expect(find.text('اختر ذكر'), findsNothing);
   });
 
@@ -174,7 +197,10 @@ void main() {
       await tester.pumpAndSettle();
     }
     expect(find.byKey(const ValueKey('adhkar_counter_done')), findsOneWidget);
+    expect(find.text('خلصت هدف السبحة'), findsOneWidget);
 
+    await tester.tap(find.byIcon(AppIcons.close));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
     await tester.pumpAndSettle();
 
@@ -231,7 +257,7 @@ void main() {
     repository = FakeTasbeehRepository(writeFailure: const UnknownFailure());
     await pumpView(tester);
 
-    await tester.tap(find.text('سبحان الله'));
+    await tester.tap(find.text('اللهم صلِّ على محمد'));
     await tester.pumpAndSettle();
 
     expect(find.text('حدث خطأ غير متوقع'), findsOneWidget);
@@ -242,7 +268,261 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('the items nav moves between saved tasbeeh items', (
+    tester,
+  ) async {
+    repository = FakeTasbeehRepository(
+      saved: const SavedTasbeeh(
+        items: [
+          TasbeehItem(id: 1, text: 'ذكر أول'),
+          TasbeehItem(id: 2, text: 'ذكر تاني'),
+          TasbeehItem(id: 3, text: 'ذكر تالت'),
+        ],
+        selectedId: 1,
+      ),
+    );
+    final cubit = await pumpView(tester);
+
+    expect(find.text('السبحة 1 من 3'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('tasbeeh_next')));
+    await tester.pumpAndSettle();
+    expect((cubit.state as TasbeehLoaded).selected?.id, 2);
+    expect(find.text('ذكر تاني'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('tasbeeh_next')));
+    await tester.pumpAndSettle();
+    expect((cubit.state as TasbeehLoaded).selected?.id, 3);
+
+    await tester.tap(find.byKey(const ValueKey('tasbeeh_previous')));
+    await tester.pumpAndSettle();
+    expect((cubit.state as TasbeehLoaded).selected?.id, 2);
+    expect(repository.saved.selectedId, 2);
+  });
+
+  testWidgets('the stats row shows above the tasbeeh card', (tester) async {
+    repository = FakeTasbeehRepository(
+      saved: const SavedTasbeeh(
+        items: [TasbeehItem(id: 1, text: 'سبحان الله')],
+        selectedId: 1,
+        progress: TasbeehProgress(
+          todayCount: 5,
+          bestDayCount: 8,
+          streakDays: 2,
+          lastCountedDate: '2026-12-19',
+          lastPositiveDate: '2026-12-19',
+        ),
+      ),
+    );
+    await pumpView(tester, now: () => DateTime(2026, 12, 19));
+
+    expect(find.byKey(const ValueKey('tasbeeh_goal_card')), findsNothing);
+    expect(find.text('اليوم'), findsOneWidget);
+    expect(find.text('أفضل يوم'), findsOneWidget);
+    expect(find.text('أيام متتالية'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('tasbeeh_stat_today')),
+        matching: find.text('٥'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('tasbeeh_stat_best')),
+        matching: find.text('٨'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a free-counting item never shows the item goal dialog', (
+    tester,
+  ) async {
+    repository = FakeTasbeehRepository(
+      saved: const SavedTasbeeh(
+        items: [TasbeehItem(id: 1, text: 'ذكر')],
+        selectedId: 1,
+      ),
+    );
+    await pumpView(tester);
+
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.text('خلصت هدف السبحة'), findsNothing);
+  });
+
+  testWidgets('reaching an item target shows its dialog and starts a round', (
+    tester,
+  ) async {
+    repository = FakeTasbeehRepository(
+      saved: const SavedTasbeeh(
+        items: [TasbeehItem(id: 1, text: 'ذكر', targetCount: 2)],
+        selectedId: 1,
+      ),
+    );
+    final cubit = await pumpView(tester, now: () => DateTime(2026, 12, 19));
+
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('خلصت هدف السبحة'), findsOneWidget);
+    expect(find.textContaining('ذكر'), findsWidgets);
+    expect(find.text('جولة جديدة'), findsOneWidget);
+
+    await tester.tap(find.text('جولة جديدة'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('خلصت هدف السبحة'), findsNothing);
+    var state = cubit.state as TasbeehLoaded;
+    expect(state.selected?.count, 0);
+    expect(state.progress.todayCount, 2);
+    expect(state.itemGoalReachedSignal, 1);
+
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('خلصت هدف السبحة'), findsOneWidget);
+    state = cubit.state as TasbeehLoaded;
+    expect(state.itemGoalReachedSignal, 2);
+  });
+
+  testWidgets('closing the item dialog leaves the counter running', (
+    tester,
+  ) async {
+    repository = FakeTasbeehRepository(
+      saved: const SavedTasbeeh(
+        items: [TasbeehItem(id: 1, text: 'ذكر', targetCount: 2)],
+        selectedId: 1,
+      ),
+    );
+    final cubit = await pumpView(tester, now: () => DateTime(2026, 12, 19));
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('خلصت هدف السبحة'), findsOneWidget);
+
+    await tester.tap(find.byIcon(AppIcons.close));
+    await tester.pumpAndSettle();
+    expect(find.text('خلصت هدف السبحة'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+    await tester.pumpAndSettle();
+
+    final state = cubit.state as TasbeehLoaded;
+    expect(state.selected?.count, 1);
+    expect(state.itemGoalReachedSignal, 1);
+    expect(find.text('خلصت هدف السبحة'), findsNothing);
+  });
+
+  testWidgets('volume buttons keep counting while the item dialog is open', (
+    tester,
+  ) async {
+    final volume = FakeVolumeButtonsService();
+    addTearDown(volume.dispose);
+    repository = FakeTasbeehRepository(
+      saved: const SavedTasbeeh(
+        items: [TasbeehItem(id: 1, text: 'ذكر', targetCount: 2)],
+        selectedId: 1,
+      ),
+    );
+    final cubit = await pumpView(
+      tester,
+      now: () => DateTime(2026, 12, 19),
+      volumeButtons: volume,
+      settingsRepository: FakeAdhkarSettingsRepository(
+        initialSettings: const ReadingSettings(
+          fontSizeStep: 2,
+          hapticsEnabled: true,
+          volumeCountingEnabled: true,
+        ),
+      ),
+    );
+
+    volume.controller.add(VolumeDirection.up);
+    await tester.pumpAndSettle();
+    volume.controller.add(VolumeDirection.up);
+    await tester.pumpAndSettle();
+    expect(find.text('خلصت هدف السبحة'), findsOneWidget);
+
+    volume.controller.add(VolumeDirection.up);
+    await tester.pumpAndSettle();
+
+    expect(find.text('خلصت هدف السبحة'), findsOneWidget);
+    expect((cubit.state as TasbeehLoaded).progress.todayCount, 3);
+  });
+
+  testWidgets('a failed item round keeps the dialog and reports an error', (
+    tester,
+  ) async {
+    repository = FakeTasbeehRepository(
+      saved: const SavedTasbeeh(
+        items: [TasbeehItem(id: 1, text: 'ذكر', targetCount: 2)],
+        selectedId: 1,
+      ),
+    );
+    final cubit = await pumpView(tester, now: () => DateTime(2026, 12, 19));
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+      await tester.pumpAndSettle();
+    }
+    repository.writeFailure = const UnknownFailure();
+
+    await tester.tap(find.text('جولة جديدة'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('خلصت هدف السبحة'), findsOneWidget);
+    expect(find.text('حدث خطأ غير متوقع'), findsOneWidget);
+    final state = cubit.state as TasbeehLoaded;
+    expect(state.selected?.count, 2);
+
+    // Let the toast auto-close so no timer outlives the test.
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('resuming after midnight rolls the stats', (tester) async {
+    var clock = DateTime(2026, 12, 19, 23, 59);
+    repository = FakeTasbeehRepository(
+      saved: const SavedTasbeeh(
+        items: [TasbeehItem(id: 1, text: 'ذكر', count: 3)],
+        selectedId: 1,
+        progress: TasbeehProgress(
+          todayCount: 3,
+          bestDayCount: 3,
+          lastCountedDate: '2026-12-19',
+          lastPositiveDate: '2026-12-19',
+        ),
+      ),
+    );
+    final cubit = await pumpView(tester, now: () => clock);
+    final todayCell = find.byKey(const ValueKey('tasbeeh_stat_today'));
+    expect(
+      find.descendant(of: todayCell, matching: find.text('٣')),
+      findsOneWidget,
+    );
+
+    clock = DateTime(2026, 12, 20, 0, 1);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(of: todayCell, matching: find.text('٠')),
+      findsOneWidget,
+    );
+    expect((cubit.state as TasbeehLoaded).items.first.count, 0);
+  });
+
   testWidgets('holds up at 200% text scale', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
     final cubit = TasbeehCubit(
       repository: repository,
       settingsRepository: FakeAdhkarSettingsRepository(),

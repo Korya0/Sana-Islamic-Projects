@@ -9,8 +9,10 @@
 | Requirements (A/B/C) | done | feature/azkar | Spec approved by developer 2026-12-19 (Gate 1) |
 | Coding — Slice (master plan) | done | feature/azkar | `plan.md` split approved by developer 2026-12-19 (Gate 2) |
 | Coding — P0 plan | done | feature/azkar | `plan-p0.md` approved by developer 2026-12-19 |
-| Coding — P0 implementation | done | feature/azkar | Developer verified in the app and approved 2026-12-19. Above-target display tweak + stale cap removal applied; `dart format .` 0 changed, `flutter analyze` clean, full `flutter test` 597 passed. P0 committed before P1 planning |
-| Coding — P1–P3 + P4 Integration & QA | not planned | — | Sequential; each phase ends with developer verification + fresh-context code review. Next: write `plan-p1.md` for developer approval |
+| Coding — P0 implementation | done | feature/azkar | Developer verified in the app and approved 2026-12-19. Above-target display tweak + stale cap removal applied; `dart format .` 0 changed, `flutter analyze` clean, full `flutter test` 597 passed. Committed as `22b17b7` (`feat(adhkar): raise count cap with compact display and above-target counting`, 42 files) |
+| Coding — P1 plan | done | feature/azkar | `plan-p1.md` approved by developer 2026-12-19 |
+| Coding — P1 implementation | awaiting developer app verification | feature/azkar | Implemented then redesigned from developer feedback 2026-12-19: global daily goal/card/sheet removed; each item target is its own goal with a per-item congratulation; item counters reset daily; today/best/streak stay global above the card; previous/next item navigation added above the card; list/create moved to the options menu; reader completion now shows a dismissible dialog instead of auto-exit. Fresh-context review: approve with suggestions; all Must/Should findings fixed. `dart format .` 0 changed, `flutter analyze` clean, full `flutter test` 648 passed. No commit |
+| Coding — P2–P3 + P4 Integration & QA | not planned | — | Sequential; P2 planning starts only after P1 verification and fresh-context review |
 
 ## Done
 - `discovery.md`, `spec.md`, feature `README.md` stub, and `status.md` created/updated.
@@ -33,16 +35,30 @@
     - Removed the unused stale `AppSpacing.adhkarCountCap = 9999` from `lib/core/theme/app_spacing.dart`.
   - Final P0 check before commit: `dart format .` 318 files 0 changed, `flutter analyze` no issues, full `flutter test` 597 passed.
   - Recorded the above-target display decision in `spec.md` (Part 1 line 23 amendment) and `docs/decisions.md`.
+  - P0 committed 2026-12-19 from repo root as `22b17b7` (`feat(adhkar): raise count cap with compact display and above-target counting`), covering all 42 changed files including the approved `app_spacing.dart` cleanup and docs.
+- `plan-p1.md` drafted 2026-12-19 for developer approval: 9 tasks covering Part 2 lines 37–51 and Part 6 lines 92–93.
+- `plan-p1.md` approved by developer 2026-12-19; P1 implemented and then revised from app feedback:
+  - `TasbeehProgress` now holds only the global today/best-day/streak stats and the local-day keys; the global daily goal and round fields were removed.
+  - Each tasbeeh item's own `targetCount` is its goal. Reaching it shows a per-item congratulation with X and «جولة جديدة»; the primary action resets only that item. Free items never show it.
+  - Item counters reset on local-day rollover (load, resume, and before a count); the global stats roll over separately. No timer, and a rollover alone never writes to disk.
+  - The goal card and goal sheet were removed; a compact stats row (today/best/streak) sits above the card; list/create moved into the options sheet next to settings.
+  - Previous/next navigation between saved tasbeeh items sits above the card beside the stats, each group in its own `AppCard` with a divider between them (and dividers between the three stats), using «الذكر السابق»/«الذكر التالي» with the position label and no dotted strip.
+  - The home saved card shows only today's compact count.
+  - Adhkar reader: completing every item no longer exits the screen. It shows a congratulation dialog with an optional «خروج» action; the header X or a tap outside dismisses it and the user stays and keeps counting freely.
+  - Revised P1 check: `dart format .` 324 files 0 changed, `flutter analyze` no issues, full `flutter test` 648 passed.
+  - Fresh-context independent review 2026-12-19 (verdict: approve with suggestions). Fixed every Should-fix finding: count-path rollover tests without `refreshDay`, idempotent `refreshDay` (no re-emit when counts are already zero), 200% tests on a 360×640 surface, and tap-target/label guidelines for the new nav and menu. Also fixed stale comments, trimmed day-key validation, guarded menu actions while loading, and replaced inline skeleton values with named constants. Optional items left: extracting the duplicated private menu tile and queueing a second goal signal while the dialog is open.
+- Early P2 preset slice done 2026-12-19 at developer request: the three chips are name-only with the salawat first («اللهم صلِّ على محمد»، «أستغفر الله»، «الحمد لله»), preset items are created with no target (free counting), the unused `AdhkarLimits.tasbeehPresetTarget` is removed, and the stale integration journey was simplified to free counting. The reset-confirmation half of P2 is still not started. This slice was later folded into the revised P1 layout; the current check is in the P1 entry above.
 
 ## In progress
-- None — P0 complete and ready for commit; next is planning P1 (daily goal, stats, new round) via `plan-p1.md` for developer approval before code.
+- The independent fresh-context review is complete (approve with suggestions) and all Should-fix findings are fixed. Awaiting developer verification in the running app. Nothing is committed yet.
 
 ## Next
-- Write `plan-p1.md` (Part 2 lines 37–51 + Part 6 lines 92–93) for developer approval, resolving the round-state vs `TasbeehItem.counted()` interaction and injecting a clock/date provider for deterministic day-rollover tests.
+- Developer verifies in the app: per-item goal dialog/new round, daily stats and rollover, options menu, stats/nav cards, home indicator, and the reader completion dialog.
+- After verification: commit when asked, amend the spec (Part 2 lines 37–44 and the Part 1 completion behavior) with the developer, and plan P2.
 - Reminder design details for P3 remain in `plan.md` (daily OS schedule `matchDateTimeComponents.time`, T+2h follow-up, cancel/re-arm on resume, notification taps route to tasbih screen, boot reschedule reuses existing receiver).
 
 ## Open questions
-- None for P0. P1 plan must resolve the saved-data/round-state design (goal, today's count, best day, streak) and how `TasbeehItem.counted()` interacts with round progress; stop and ask if the spec contradicts itself.
+- Spec amendment pending developer sign-off: the approved `spec.md` still describes one global daily goal and auto-close on completion, while the implemented behavior follows the 2026-12-19 app feedback (per-item goal, global stats, completion dialog). The developer owns the spec `[ ]` updates.
 
 ## Decisions made this session
 - Feature decisions: `spec.md` D-001..D-006.
@@ -53,9 +69,16 @@
   - `ReaderCubit` gained an optional `initialState` constructor parameter (default `ReaderInitial`, no behavior change) so the 1 billion cap boundary can be tested deterministically without a giant loop.
   - Above-target reading display: faded completion check with actual count overlay (compact above 1,000; full screen-reader value); unused legacy `AppSpacing.adhkarCountCap` deleted with developer approval.
   - P0 plan spec coverage corrected to actual current spec lines: Part 1 lines 18–30 (11 requirements) + Part 7 line 103.
+- P1 revised rulings (developer feedback 2026-12-19, implemented):
+  - No global daily goal: each tasbeeh item's `targetCount` is its goal, and reaching it opens a per-item congratulation with X and «جولة جديدة» (only that item resets). Free items have no goal dialog.
+  - Item counters reset on local-day rollover; global stats (today / best day / streak) stay across items. Streak changes on the first counted tap of a day per spec line 49; `lastPositiveDate` remembers a day with any positive count.
+  - Optional clock injection on `TasbeehCubit` (defaults to `DateTime.now`); rollover on load/refreshDay/increment/decrement and on view/home resume; no timer and no disk write from rollover alone.
+  - The goal card/sheet were removed; a compact stats row sits above the card and the list/create actions moved into the options sheet.
+  - Adhkar reader completion is a dismissible congratulation dialog with an optional exit, never an automatic exit.
 
 ## Resume
-- Read `docs/modules/features/tasbih/plan.md`, `plan-p0.md`, then `.agents/skills/coding/SKILL.md`.
-- Commands run for P0 final check (2026-12-19): `flutter gen-l10n`, `dart format .` (318 files, 0 changed), `flutter analyze` (No issues found), full `flutter test` (597 passed).
-- Key P0 files: `lib/core/utils/formatters/app_number_formatter.dart`, `lib/core/widgets/app_number_text.dart`, `lib/features/adhkar/domain/constants/adhkar_limits.dart`, `lib/features/adhkar/presentation/cubits/reader/reader_cubit.dart`, `lib/features/adhkar/presentation/widgets/common/adhkar_counter_{bar,tap}.dart`, `reader/adhkar_counter_ring.dart`, `tasbeeh/tasbeeh_dot_ring.dart`, `views/tasbeeh_view.dart`, forms/validators/models, `lib/core/l10n/app_ar.arb` + generated l10n.
-- No commits made; reminder notification reuses `flutter_local_notifications` + shared `NotificationService` (currently weekly-only) and adhkar reminder permission sheet; no new package.
+- Read `docs/modules/features/tasbih/plan.md`, `status.md`, then the `code-review` skill for the revised P1 review.
+- Commands run for the revised P1 check (2026-12-19): `flutter gen-l10n`, `dart format .` (324 files, 0 changed), `flutter analyze` (No issues found), full `flutter test` (648 passed).
+- P0 commit: `22b17b7` on `feature/azkar`; the P1 revision is uncommitted until the developer verifies and asks for a commit.
+- Key revised files: `lib/features/adhkar/domain/entities/tasbeeh_progress.dart`, `saved_tasbeeh.dart`, `lib/features/adhkar/data/models/saved_tasbeeh_model.dart`, `data/constants/tasbeeh_keys.dart`, `presentation/cubits/tasbeeh/tasbeeh_cubit.dart` + `tasbeeh_state.dart`, `presentation/widgets/tasbeeh/tasbeeh_stats_row.dart`, `tasbeeh_saved_card.dart`, `tasbeeh_home_section.dart`, `presentation/views/tasbeeh_view.dart`, `presentation/views/adhkar_reader_view.dart`, `lib/core/l10n/app_ar.arb` + generated l10n, and matching tests. The old `tasbeeh_goal_card.dart`/`tasbeeh_goal_sheet.dart` were deleted.
+- Reminder notification reuses `flutter_local_notifications` + shared `NotificationService` (currently weekly-only) and adhkar reminder permission sheet; no new package.

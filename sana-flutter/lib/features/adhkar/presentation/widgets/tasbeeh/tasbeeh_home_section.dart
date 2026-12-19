@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -19,7 +21,7 @@ import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_saved_
 /// Tasbeeh section for the main home (spec Part 2): the section header with
 /// the create action, then the presets or the saved gauge card - always
 /// directly on the screen, never wrapped in an outer card.
-class TasbeehHomeSection extends StatelessWidget {
+class TasbeehHomeSection extends StatefulWidget {
   const TasbeehHomeSection({
     required this.onPresetSelected,
     required this.onCreatePressed,
@@ -32,11 +34,39 @@ class TasbeehHomeSection extends StatelessWidget {
   final VoidCallback onContinuePressed;
 
   @override
+  State<TasbeehHomeSection> createState() => _TasbeehHomeSectionState();
+}
+
+class _TasbeehHomeSectionState extends State<TasbeehHomeSection> {
+  late final AppLifecycleListener _lifecycleListener;
+
+  @override
+  void initState() {
+    super.initState();
+    // A resume may be the first moment after midnight, so the home card
+    // rolls the day over without waiting for a tap.
+    _lifecycleListener = AppLifecycleListener(onResume: _refreshDay);
+  }
+
+  @override
+  void dispose() {
+    _lifecycleListener.dispose();
+    super.dispose();
+  }
+
+  void _refreshDay() {
+    if (!mounted) return;
+    final cubit = context.read<TasbeehCubit>();
+    if (!cubit.isClosed) unawaited(cubit.refreshDay());
+  }
+
+  @override
   Widget build(BuildContext context) {
     return BlocBuilder<TasbeehCubit, TasbeehState>(
       buildWhen: (previous, current) => switch ((previous, current)) {
         (final TasbeehLoaded before, final TasbeehLoaded after) =>
           before.selectedId != after.selectedId ||
+              before.progress != after.progress ||
               !listEquals(before.items, after.items),
         _ => previous.runtimeType != current.runtimeType,
       },
@@ -50,7 +80,7 @@ class TasbeehHomeSection extends StatelessWidget {
               title: context.l10n.tasbeehTitle,
               trailingMaxWidth: null,
               trailing: AppPressable(
-                onPressed: onCreatePressed,
+                onPressed: widget.onCreatePressed,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -88,11 +118,12 @@ class TasbeehHomeSection extends StatelessWidget {
                 style: AppTextStyles.font12W500Secondary(context),
               ),
               const AppGap(AppSpacing.s12),
-              TasbeehPresetChips(onPresetSelected: onPresetSelected),
+              TasbeehPresetChips(onPresetSelected: widget.onPresetSelected),
             ] else
               TasbeehSavedCard(
                 item: selected,
-                onContinuePressed: onContinuePressed,
+                progress: (state as TasbeehLoaded).progress,
+                onContinuePressed: widget.onContinuePressed,
               ),
           ],
         );

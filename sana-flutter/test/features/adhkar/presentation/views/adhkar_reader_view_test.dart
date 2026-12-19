@@ -462,24 +462,47 @@ void main() {
     expect(scrollable.position.maxScrollExtent, greaterThan(0));
   });
 
-  testWidgets('completing everything closes the reader with feedback', (
+  testWidgets('completing everything offers exit but keeps the reader open', (
     tester,
   ) async {
-    await pumpPushedView(
-      tester,
-      await loadedCubit(
-        items: const [AzkarItem(id: 1, text: 'ذكر واحد', targetCount: 1)],
-      ),
+    final cubit = await loadedCubit(
+      items: const [AzkarItem(id: 1, text: 'ذكر واحد', targetCount: 1)],
     );
+    await pumpPushedView(tester, cubit);
 
     await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
     await tester.pumpAndSettle();
 
-    expect(find.byType(AdhkarReaderView), findsNothing);
+    expect(find.byType(AdhkarReaderView), findsOneWidget);
     expect(find.text('تم إتمام الأذكار'), findsOneWidget);
-    // Let the toast auto-close so no timer outlives the test.
-    await tester.pump(const Duration(seconds: 3));
+    expect(find.text('خروج'), findsWidgets);
+
+    // Closing from the header keeps the reader and counting freely.
+    await tester.tap(find.byIcon(AppIcons.close));
     await tester.pumpAndSettle();
+    expect(find.text('تم إتمام الأذكار'), findsNothing);
+    expect(find.byType(AdhkarReaderView), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+    await tester.pumpAndSettle();
+    expect(cubit.state, isA<ReaderLoaded>());
+    expect((cubit.state as ReaderLoaded).counts.first, 2);
+  });
+
+  testWidgets('the completion dialog can exit the reader', (tester) async {
+    final cubit = await loadedCubit(
+      items: const [AzkarItem(id: 1, text: 'ذكر واحد', targetCount: 1)],
+    );
+    await pumpPushedView(tester, cubit);
+
+    await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+    await tester.pumpAndSettle();
+    expect(find.text('تم إتمام الأذكار'), findsOneWidget);
+
+    await tester.tap(find.text('خروج').last);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AdhkarReaderView), findsNothing);
   });
 
   testWidgets('exiting without progress leaves immediately', (tester) async {

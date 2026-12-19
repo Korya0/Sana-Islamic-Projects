@@ -106,6 +106,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhkarCompleted => 'تم إتمام الأذكار';
 
   @override
+  String get adhkarCompletedMessage =>
+      'ما شاء الله! خلّصت أذكار القسم. تحب تخرج ولا تكمل براحتك؟';
+
+  @override
   String get adhkarPlayAudio => 'تشغيل الصوت';
 
   @override
@@ -141,7 +145,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tasbeehContinue => 'متابعة التسبيح';
 
   @override
-  String get tasbeehPresetSubhanAllah => 'سبحان الله';
+  String get tasbeehPresetSalatAlaNabi => 'اللهم صلِّ على محمد';
 
   @override
   String get tasbeehPresetIstighfar => 'أستغفر الله';
@@ -151,6 +155,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tasbeehList => 'قائمة السبح';
+
+  @override
+  String tasbeehItemsProgress(int current, int total) {
+    return 'السبحة $current من $total';
+  }
+
+  @override
+  String get tasbeehPreviousZikr => 'الذكر السابق';
+
+  @override
+  String get tasbeehNextZikr => 'الذكر التالي';
 
   @override
   String get edit => 'تعديل';
@@ -177,6 +192,29 @@ class AppLocalizationsAr extends AppLocalizations {
   String targetInvalid(String max) {
     return 'من 1 لـ $max';
   }
+
+  @override
+  String get tasbeehItemGoalTitle => 'خلصت هدف السبحة';
+
+  @override
+  String tasbeehItemGoalMessage(String zikr) {
+    return 'ما شاء الله! خلّصت هدف «$zikr». تقدر تبدأ جولة جديدة أو تكمل براحتك.';
+  }
+
+  @override
+  String get tasbeehNewRound => 'جولة جديدة';
+
+  @override
+  String get close => 'إغلاق';
+
+  @override
+  String get tasbeehStatsToday => 'اليوم';
+
+  @override
+  String get tasbeehStatsBestDay => 'أفضل يوم';
+
+  @override
+  String get tasbeehStatsStreak => 'أيام متتالية';
 
   @override
   String get save => 'حفظ';

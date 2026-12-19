@@ -25,37 +25,26 @@ void main() {
     await tester.pumpWidget(const App());
     await tester.pumpAndSettle();
 
-    // A preset on the home card opens the tasbeeh screen with a 33 target.
-    await tester.tap(find.text('سبحان الله').first);
+    // A preset on the home card is free counting (no target) and opens the
+    // tasbeeh screen.
+    await tester.tap(find.text('اللهم صلِّ على محمد').first);
     await tester.pumpAndSettle();
     expect(find.byType(TasbeehView), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
     await tester.pumpAndSettle();
-    expect(
-      find.text('32'),
-      findsOneWidget,
-      reason: 'remaining after one count',
-    );
-
-    // Count to the target: the ring flips to its completion check.
-    final counter = find.byKey(const ValueKey('adhkar_counter_tap'));
-    for (var i = 0; i < 32; i++) {
-      await tester.tap(counter);
-      await tester.pump();
-    }
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('adhkar_counter_done')), findsOneWidget);
-
-    // The next tap starts a new counting cycle at one.
-    await tester.tap(counter);
-    await tester.pumpAndSettle();
-    expect(find.text('32'), findsOneWidget);
 
     // Back home: the card re-reads the saved state from storage.
     await tester.tap(find.byIcon(AppIcons.back));
     await tester.pumpAndSettle();
     expect(find.byType(TasbeehView), findsNothing);
     expect(find.text('متابعة التسبيح'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('tasbeeh_home_progress')),
+        matching: find.text('١'),
+      ),
+      findsOneWidget,
+    );
   });
 }

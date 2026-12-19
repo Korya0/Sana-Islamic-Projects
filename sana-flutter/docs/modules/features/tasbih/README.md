@@ -9,6 +9,6 @@
 - The existing tasbeeh feature was built inside Adhkar; its current behavior is documented in `docs/modules/features/adhkar/README.md` and `docs/modules/features/adhkar/spec.md` Part 2.
 
 ## Docs
-- Requirements: [`spec.md`](spec.md) — approved 2026-12-19; implementation not started.
+- Requirements: [`spec.md`](spec.md) — approved 2026-12-19; P0 committed and P1 implemented, awaiting developer verification.
 - Exploration and decision history: [`discovery.md`](discovery.md).
 - Session handoff: [`status.md`](status.md).

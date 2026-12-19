@@ -6,6 +6,7 @@ import 'package:sana/core/services/storage/storage_keys.dart';
 import 'package:sana/features/adhkar/data/repositories/tasbeeh_repository_impl.dart';
 import 'package:sana/features/adhkar/domain/entities/saved_tasbeeh.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
+import 'package:sana/features/adhkar/domain/entities/tasbeeh_progress.dart';
 
 final class _ThrowingStorage implements LocalStorage {
   @override
@@ -27,6 +28,13 @@ void main() {
       TasbeehItem(id: 2, text: 'الحمد لله'),
     ],
     selectedId: 1,
+    progress: TasbeehProgress(
+      todayCount: 12,
+      bestDayCount: 40,
+      streakDays: 3,
+      lastCountedDate: '2026-12-19',
+      lastPositiveDate: '2026-12-18',
+    ),
   );
 
   test('first read is empty and writes nothing', () async {
@@ -48,6 +56,7 @@ void main() {
     expect(write, isA<Success<void>>());
     expect(restored.items, saved.items);
     expect(restored.selectedId, 1);
+    expect(restored.progress, saved.progress);
   });
 
   test('corrupt payload falls back to empty and is preserved', () async {

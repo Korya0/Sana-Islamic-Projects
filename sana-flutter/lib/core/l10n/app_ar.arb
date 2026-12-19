@@ -37,6 +37,7 @@
   "adhkarExitConfirm": "خروج",
   "adhkarExitCancel": "استمرار",
   "adhkarCompleted": "تم إتمام الأذكار",
+  "adhkarCompletedMessage": "ما شاء الله! خلّصت أذكار القسم. تحب تخرج ولا تكمل براحتك؟",
   "adhkarPlayAudio": "تشغيل الصوت",
   "adhkarPauseAudio": "إيقاف الصوت",
   "adhkarDecrementOne": "إنقاص واحد",
@@ -54,10 +55,19 @@
   "tasbeehChooseZikr": "اختر ذكر",
   "tasbeehCreate": "إنشاء سبحة",
   "tasbeehContinue": "متابعة التسبيح",
-  "tasbeehPresetSubhanAllah": "سبحان الله",
+  "tasbeehPresetSalatAlaNabi": "اللهم صلِّ على محمد",
   "tasbeehPresetIstighfar": "أستغفر الله",
   "tasbeehPresetAlhamdulillah": "الحمد لله",
   "tasbeehList": "قائمة السبح",
+  "tasbeehItemsProgress": "السبحة {current} من {total}",
+  "@tasbeehItemsProgress": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "tasbeehPreviousZikr": "الذكر السابق",
+  "tasbeehNextZikr": "الذكر التالي",
   "edit": "تعديل",
   "delete": "حذف",
   "tasbeehEmptyList": "لا توجد سبح محفوظة",
@@ -71,6 +81,18 @@
       "max": { "type": "String" }
     }
   },
+  "tasbeehItemGoalTitle": "خلصت هدف السبحة",
+  "tasbeehItemGoalMessage": "ما شاء الله! خلّصت هدف «{zikr}». تقدر تبدأ جولة جديدة أو تكمل براحتك.",
+  "@tasbeehItemGoalMessage": {
+    "placeholders": {
+      "zikr": { "type": "String" }
+    }
+  },
+  "tasbeehNewRound": "جولة جديدة",
+  "close": "إغلاق",
+  "tasbeehStatsToday": "اليوم",
+  "tasbeehStatsBestDay": "أفضل يوم",
+  "tasbeehStatsStreak": "أيام متتالية",
   "save": "حفظ",
   "discardChangesTitle": "تجاهل التعديلات؟",
   "discardChangesMessage": "فيه تعديلات مش محفوظة. متأكد إنك عايز تقفل؟",

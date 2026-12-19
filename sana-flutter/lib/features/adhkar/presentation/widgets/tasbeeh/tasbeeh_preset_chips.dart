@@ -7,10 +7,9 @@ import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
-import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 
-/// The three tasbeeh preset chips (each showing its 33 repetitions),
-/// shared by the home section and the tasbeeh screen.
+/// The three name-only tasbeeh preset chips, shared by the home section and
+/// the tasbeeh screen. The salawat comes first (spec Part 4).
 class TasbeehPresetChips extends StatelessWidget {
   const TasbeehPresetChips({required this.onPresetSelected, super.key});
 
@@ -19,7 +18,7 @@ class TasbeehPresetChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final presets = [
-      context.l10n.tasbeehPresetSubhanAllah,
+      context.l10n.tasbeehPresetSalatAlaNabi,
       context.l10n.tasbeehPresetIstighfar,
       context.l10n.tasbeehPresetAlhamdulillah,
     ];
@@ -61,22 +60,12 @@ class _PresetChip extends StatelessWidget {
             color: context.colors.dividerColor,
           ),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              text,
-              maxLines: AppConstants.max1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.font14W700Primary(context),
-            ),
-            const AppGap(AppSpacing.s2),
-            Text(
-              '${AdhkarLimits.tasbeehPresetTarget}',
-              style: AppTextStyles.font12W500Secondary(context),
-            ),
-          ],
+        child: Text(
+          text,
+          maxLines: AppConstants.max1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: AppTextStyles.font14W700Primary(context),
         ),
       ),
     );

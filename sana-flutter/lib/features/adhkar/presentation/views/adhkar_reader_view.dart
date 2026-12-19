@@ -28,7 +28,7 @@ import 'package:sana/features/adhkar/presentation/widgets/settings/adhkar_settin
 /// Reading screen (spec Part 1): a fixed, non-scrolling layout whose card
 /// scrolls internally. Loading starts above the screen; this view handles
 /// every state, the shared settings sheet, the exit confirmation, and the
-/// completion auto-close.
+/// completion dialog (which no longer closes the reader by itself).
 class AdhkarReaderView extends StatefulWidget {
   const AdhkarReaderView({
     required this.categoryKey,
@@ -56,6 +56,7 @@ class AdhkarReaderView extends StatefulWidget {
 
 class _AdhkarReaderViewState extends State<AdhkarReaderView> {
   late final AppLifecycleListener _lifecycleListener;
+  bool _completionDialogOpen = false;
 
   @override
   void initState() {
@@ -78,6 +79,28 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
     if (!cubit.isClosed) unawaited(cubit.resyncVolumeInterception());
   }
 
+  /// Offers an exit after the whole session is complete, but never closes the
+  /// reader by itself: the header X or a tap outside dismisses the dialog and
+  /// counting can continue freely.
+  Future<void> _showCompletionDialog(BuildContext context) async {
+    if (_completionDialogOpen) return;
+    _completionDialogOpen = true;
+    final shouldExit = await AppDialog.show(
+      context,
+      title: context.l10n.adhkarCompleted,
+      content: Text(
+        context.l10n.adhkarCompletedMessage,
+        style: AppTextStyles.font14W500Secondary(context),
+      ),
+      primaryLabel: context.l10n.adhkarExitConfirm,
+      onPrimaryPressed: () =>
+          Navigator.of(context, rootNavigator: true).pop(true),
+      closeTooltip: context.l10n.close,
+    );
+    _completionDialogOpen = false;
+    if (shouldExit == true && context.mounted) context.popOrHome();
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<ReaderCubit, ReaderState>(
@@ -85,15 +108,7 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
           previous is ReaderLoaded &&
           current is ReaderLoaded &&
           current.completionSignal > previous.completionSignal,
-      listener: (context, state) {
-        AppToast.show(
-          context,
-          context.l10n.adhkarCompleted,
-          type: AppToastType.success,
-        );
-        // A reader opened from a notification has nothing to pop to.
-        context.popOrHome();
-      },
+      listener: (context, state) => unawaited(_showCompletionDialog(context)),
       builder: (context, state) => PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) {

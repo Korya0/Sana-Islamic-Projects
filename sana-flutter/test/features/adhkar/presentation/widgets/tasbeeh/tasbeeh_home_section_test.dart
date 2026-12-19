@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/widgets/app_skeleton.dart';
 import 'package:sana/features/adhkar/domain/entities/saved_tasbeeh.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
+import 'package:sana/features/adhkar/domain/entities/tasbeeh_progress.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_home_section.dart';
 
@@ -25,10 +26,15 @@ void main() {
     continueCalls = 0;
   });
 
-  Future<TasbeehCubit> pumpCard(WidgetTester tester, {bool load = true}) async {
+  Future<TasbeehCubit> pumpCard(
+    WidgetTester tester, {
+    bool load = true,
+    DateTime Function()? now,
+  }) async {
     final cubit = TasbeehCubit(
       repository: repository,
       settingsRepository: FakeAdhkarSettingsRepository(),
+      now: now,
     );
     addTearDown(cubit.close);
     if (load) await cubit.load();
@@ -55,17 +61,15 @@ void main() {
     expect(find.byType(AppSkeleton), findsOneWidget);
   });
 
-  testWidgets('empty state shows the presets with 33 beneath each', (
-    tester,
-  ) async {
+  testWidgets('empty state shows the three name-only presets', (tester) async {
     await pumpCard(tester);
 
     expect(find.text('السبحة'), findsOneWidget);
     expect(find.text('اختر ذكر'), findsOneWidget);
-    expect(find.text('سبحان الله'), findsOneWidget);
+    expect(find.text('اللهم صلِّ على محمد'), findsOneWidget);
     expect(find.text('أستغفر الله'), findsOneWidget);
     expect(find.text('الحمد لله'), findsOneWidget);
-    expect(find.text('33'), findsNWidgets(3));
+    expect(find.text('33'), findsNothing);
   });
 
   testWidgets('preset taps are reported and create action fires', (
@@ -73,12 +77,12 @@ void main() {
   ) async {
     await pumpCard(tester);
 
-    await tester.tap(find.text('سبحان الله'));
+    await tester.tap(find.text('اللهم صلِّ على محمد'));
     await tester.pump();
     await tester.tap(find.text('إنشاء سبحة'));
     await tester.pump();
 
-    expect(presetSelections, ['سبحان الله']);
+    expect(presetSelections, ['اللهم صلِّ على محمد']);
     expect(createCalls, 1);
   });
 
@@ -142,6 +146,70 @@ void main() {
     final text = tester.widget<Text>(find.text('ذكر طويل ' * 40));
     expect(text.maxLines, 2);
     expect(text.overflow, TextOverflow.ellipsis);
+  });
+
+  testWidgets('the saved card shows the compact today indicator', (
+    tester,
+  ) async {
+    repository = FakeTasbeehRepository(
+      saved: const SavedTasbeeh(
+        items: [TasbeehItem(id: 1, text: 'سبحان الله وبحمده', count: 5)],
+        selectedId: 1,
+        progress: TasbeehProgress(
+          todayCount: 5,
+          bestDayCount: 5,
+          lastCountedDate: '2026-12-19',
+          lastPositiveDate: '2026-12-19',
+        ),
+      ),
+    );
+
+    await pumpCard(tester, now: () => DateTime(2026, 12, 19));
+
+    final indicator = find.byKey(const ValueKey('tasbeeh_home_progress'));
+    expect(indicator, findsOneWidget);
+    expect(
+      find.descendant(of: indicator, matching: find.text('اليوم')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: indicator, matching: find.text('٥')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a resume after midnight rolls the home progress', (
+    tester,
+  ) async {
+    var clock = DateTime(2026, 12, 19, 23, 59);
+    repository = FakeTasbeehRepository(
+      saved: const SavedTasbeeh(
+        items: [TasbeehItem(id: 1, text: 'سبحان الله وبحمده', count: 3)],
+        selectedId: 1,
+        progress: TasbeehProgress(
+          todayCount: 3,
+          bestDayCount: 3,
+          lastCountedDate: '2026-12-19',
+          lastPositiveDate: '2026-12-19',
+        ),
+      ),
+    );
+    await pumpCard(tester, now: () => clock);
+    final indicator = find.byKey(const ValueKey('tasbeeh_home_progress'));
+    expect(
+      find.descendant(of: indicator, matching: find.text('٣')),
+      findsOneWidget,
+    );
+
+    clock = DateTime(2026, 12, 20, 0, 1);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(of: indicator, matching: find.text('٠')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('saved card holds up at 200% text scale', (tester) async {
