@@ -118,6 +118,11 @@ void main() {
     await tester.tap(find.text('متابعة التسبيح'));
     await tester.pump();
     expect(continueCalls, 1);
+
+    // The whole card is the target, not just the continue label.
+    await tester.tap(find.text('سبحان الله وبحمده'));
+    await tester.pump();
+    expect(continueCalls, 2);
   });
 
   testWidgets('the saved gauge shows a large free count compactly', (
@@ -134,7 +139,9 @@ void main() {
     await pumpCard(tester);
 
     expect(find.text('١٢٫٣ ألف'), findsOneWidget);
-    expect(find.bySemanticsLabel('١٢٣٤٥'), findsOneWidget);
+    // The card is one merged button: the full un-abbreviated count is part
+    // of its announcement.
+    expect(find.bySemanticsLabel(RegExp('١٢٣٤٥')), findsOneWidget);
     expect(find.bySemanticsLabel('١٢٫٣ ألف'), findsNothing);
     semantics.dispose();
   });

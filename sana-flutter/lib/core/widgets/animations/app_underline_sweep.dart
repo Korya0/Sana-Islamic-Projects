@@ -12,7 +12,8 @@ import 'package:sana/core/utils/extensions/context_extensions.dart';
 /// end and retracts, then rests for a random pause before sweeping again,
 /// to pull the eye (a preset chip, an enabled save action, the pick-time
 /// action). The line's space is always reserved, so activating or finishing
-/// never shifts the layout. Stops under reduce motion.
+/// never shifts the layout. Under reduce motion the line is drawn fully but
+/// statically (no sweep), so the affordance stays visible without motion.
 class AppUnderlineSweep extends StatefulWidget {
   const AppUnderlineSweep({
     required this.child,
@@ -123,6 +124,7 @@ class _AppUnderlineSweepState extends State<AppUnderlineSweep>
   /// 0 -> 1 while drawing to the end, then 1 -> 0 while retracting; the
   /// remainder of the cycle is the random pause.
   double get _progress {
+    if (_reduceMotion) return 1;
     final value = _controller.value;
     final moving = 1 - _pauseFraction;
     if (value <= 0 || value >= moving) return 0;

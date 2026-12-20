@@ -63,6 +63,8 @@ void main() {
     await tester.pump();
 
     expect(find.text('ذكر'), findsOneWidget);
+    // A static line stays visible; only the motion is dropped.
+    expect(find.byType(CustomPaint), findsWidgets);
     expect(tester.binding.transientCallbackCount, 0);
     expect(tester.takeException(), isNull);
   });
