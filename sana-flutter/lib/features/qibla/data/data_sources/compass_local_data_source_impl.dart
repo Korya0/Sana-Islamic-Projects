@@ -40,6 +40,9 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
     }
   }
 
+  double _headingFrom(double y, double x) =>
+      AngleUtils.normalize(math.atan2(y, x) * AngleUtils.radToDeg);
+
   @override
   Stream<CompassSensorData> onCompassChanged() {
     late StreamController<CompassSensorData> controller;
@@ -56,7 +59,7 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
       final accNorm = math.sqrt(accX * accX + accY * accY + accZ * accZ);
       final tilt = accNorm > QiblaDataConstants.accNormThreshold
           ? (math.acos((accZ.abs() / accNorm).clamp(0.0, 1.0)) *
-                QiblaDataConstants.radToDeg)
+                AngleUtils.radToDeg)
           : 0.0;
 
       final magStrength = math.sqrt(
@@ -68,8 +71,7 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
 
       final double rawHeading;
       if (tilt < QiblaTolerances.tiltDegrees) {
-        final angle = math.atan2(-mag.x, mag.y) * QiblaDataConstants.radToDeg;
-        rawHeading = AngleUtils.normalize(angle);
+        rawHeading = _headingFrom(-mag.x, mag.y);
       } else {
         final pitch = math.atan2(-accX, math.sqrt(accY * accY + accZ * accZ));
         final roll = math.atan2(accY, accZ);
@@ -80,8 +82,7 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
             mag.z * math.sin(pitch) * math.cos(roll);
         final by = mag.y * math.cos(roll) - mag.z * math.sin(roll);
 
-        final angle = math.atan2(-by, bx) * QiblaDataConstants.radToDeg;
-        rawHeading = AngleUtils.normalize(angle);
+        rawHeading = _headingFrom(-by, bx);
       }
 
       if (!hasInitialized) {

@@ -42,17 +42,18 @@ class TasbeehItemsSheet extends StatelessWidget {
       );
     }
     return AppCard(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.s6,
-        vertical: AppSpacing.s2,
-      ),
+      // No outer padding: the list clips at the card border while scrolling.
+      padding: EdgeInsets.zero,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: AppSpacing.icon56 * AppConstants.rows55,
         ),
         child: ListView.separated(
           shrinkWrap: true,
-          padding: EdgeInsets.zero,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.s6,
+            vertical: AppSpacing.s2,
+          ),
           itemCount: items.length,
           separatorBuilder: (context, index) => const AppDivider(),
           itemBuilder: (context, index) => SizedBox(
@@ -125,6 +126,7 @@ class _TasbeehItemTile extends StatelessWidget {
                 icon: AppIcons.delete,
                 label: context.l10n.delete,
                 size: AppSpacing.icon20,
+                isDanger: true,
                 onPressed: onDelete,
               ),
             ],

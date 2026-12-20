@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/error/result.dart';
-import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/theme/app_spacing.dart';
-import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
@@ -11,14 +9,13 @@ import 'package:sana/core/utils/formatters/app_input_formatters.dart';
 import 'package:sana/core/utils/text/arabic_text.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_skeleton.dart';
-import 'package:sana/core/widgets/controls/app_pressable.dart';
+import 'package:sana/core/widgets/controls/app_text_button.dart';
 import 'package:sana/core/widgets/controls/app_text_field.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
 import 'package:sana/core/widgets/states/app_state_content.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
-import 'package:sana/features/adhkar/domain/validators/tasbeeh_validators.dart';
 import 'package:sana/features/adhkar/presentation/cubits/editor/category_editor_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/editor/category_editor_state.dart';
 import 'package:sana/features/adhkar/presentation/widgets/editor/editor_header.dart';
@@ -77,41 +74,41 @@ class _CategoryEditorViewState extends State<CategoryEditorView> {
             _handleClose(context);
           },
           child: Scaffold(
-            body: SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: EdgeInsetsDirectional.only(
-                  start: context.screenPaddingX,
-                  end: context.screenPaddingX,
+            body: Column(
+              children: [
+                EditorHeader(
+                  title: _title(context, ready),
+                  canSave: ready?.canSave ?? false,
+                  saveButtonKey: const ValueKey('category_editor_save'),
+                  onBackPressed: () => _handleClose(context),
+                  onSavePressed: () => _save(context),
                 ),
-                child: Column(
-                  children: [
-                    EditorHeader(
-                      title: _title(context, ready),
-                      canSave: ready?.canSave ?? false,
-                      saveButtonKey: const ValueKey('category_editor_save'),
-                      onBackPressed: () => _handleClose(context),
-                      onSavePressed: () => _save(context),
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      start: context.screenPaddingX,
+                      end: context.screenPaddingX,
                     ),
-                    const AppGap(AppSpacing.s12),
-                    Expanded(
-                      child: switch (state) {
-                        CategoryEditorLoading() => const _EditorSkeleton(),
-                        CategoryEditorFailed(:final failure) => AppStateContent(
-                          icon: AppIcons.error,
-                          iconColor: context.colors.errorText,
-                          title: context.l10n.stateErrorTitle,
-                          message: failure.message(context.l10n),
-                          buttonLabel: context.l10n.stateRetry,
-                          onPressed: widget.onRetry,
-                          variant: AppStateVariant.inline,
+                    child: Column(
+                      children: [
+                        const AppGap(AppSpacing.s12),
+                        Expanded(
+                          child: switch (state) {
+                            CategoryEditorLoading() => const _EditorSkeleton(),
+                            CategoryEditorFailed(:final failure) =>
+                              AppStateContent.error(
+                                context,
+                                message: failure.message(context.l10n),
+                                onRetry: widget.onRetry,
+                              ),
+                            CategoryEditorReady() => _buildBody(context, state),
+                          },
                         ),
-                        CategoryEditorReady() => _buildBody(context, state),
-                      },
+                      ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
         );
@@ -155,24 +152,12 @@ class _CategoryEditorViewState extends State<CategoryEditorView> {
               ),
             ),
             const AppGap.horizontal(AppSpacing.s8),
-            AppPressable(
-              key: const ValueKey('category_editor_add_item'),
+            AppTextButton(
+              label: context.l10n.categoryEditorAddZikr,
+              buttonKey: const ValueKey('category_editor_add_item'),
+              leadingIcon: AppIcons.add,
+              textStyle: AppTextStyles.font12W700Brand(context),
               onPressed: widget.onAddItemPressed,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    AppIcons.add,
-                    size: AppSpacing.icon16,
-                    color: context.colors.iconBrand,
-                  ),
-                  const AppGap.horizontal(AppSpacing.s4),
-                  Text(
-                    context.l10n.categoryEditorAddZikr,
-                    style: AppTextStyles.font12W700Brand(context),
-                  ),
-                ],
-              ),
             ),
           ],
         ),
@@ -216,14 +201,14 @@ class _CategoryEditorViewState extends State<CategoryEditorView> {
   /// Live message under the name field; null while empty or valid.
   String? _nameError(BuildContext context, CategoryEditorReady state) {
     if (!state.nameEditable) return null;
-    final name = TasbeehValidators.normalizeText(state.name);
+    final name = ArabicText.normalize(state.name);
     if (name.isEmpty) return null;
     if (name.length > AdhkarLimits.customCategoryNameMax) {
       return context.l10n.categoryEditorNameTooLong(
         AdhkarLimits.customCategoryNameMax,
       );
     }
-    if (!TasbeehValidators.hasEnoughLetters(name)) {
+    if (!ArabicText.hasLetters(name)) {
       return context.l10n.categoryEditorNameTooShort;
     }
     if (ArabicText.isDuplicate(name, state.existingNames)) {
@@ -240,11 +225,7 @@ class _CategoryEditorViewState extends State<CategoryEditorView> {
     final result = await cubit.save();
     if (!context.mounted) return;
     if (result is FailureResult<void>) {
-      AppToast.show(
-        context,
-        result.failure.message(context.l10n),
-        type: AppToastType.error,
-      );
+      AppToast.showError(context, result.failure);
       return;
     }
     widget.onSaved();
@@ -257,20 +238,8 @@ class _CategoryEditorViewState extends State<CategoryEditorView> {
       widget.onBackPressed();
       return;
     }
-    final discard = await AppDialog.show(
-      context,
-      title: context.l10n.discardChangesTitle,
-      content: Text(
-        context.l10n.discardChangesMessage,
-        style: AppTextStyles.font14W500Secondary(context),
-      ),
-      outlineLabel: context.l10n.discardChangesCancel,
-      onOutlinePressed: () => context.pop(false),
-      primaryLabel: context.l10n.discardChangesConfirm,
-      onPrimaryPressed: () => context.pop(true),
-      closeTooltip: context.l10n.discardChangesCancel,
-    );
-    if ((discard ?? false) && context.mounted) widget.onBackPressed();
+    final discard = await AppDialog.showDiscardConfirm(context);
+    if (discard && context.mounted) widget.onBackPressed();
   }
 }
 

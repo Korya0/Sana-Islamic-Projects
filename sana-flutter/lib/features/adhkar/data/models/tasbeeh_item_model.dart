@@ -1,4 +1,5 @@
 import 'package:sana/features/adhkar/data/constants/tasbeeh_keys.dart';
+import 'package:sana/features/adhkar/data/models/json_parse_helpers.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
 
@@ -23,21 +24,14 @@ class TasbeehItemModel extends TasbeehItem {
   );
 
   factory TasbeehItemModel.fromJson(Map<String, dynamic> json) {
-    final id = json[TasbeehKeys.idField];
-    final text = json[TasbeehKeys.textField];
-    final target = json[TasbeehKeys.targetCountField];
-    final count = json[TasbeehKeys.countField];
-    final parsedTarget = target is num ? target.toInt() : null;
-    final parsedCount = count is num ? count.toInt() : 0;
+    final parsedTarget = intOrNull(json[TasbeehKeys.targetCountField]);
     return TasbeehItemModel(
-      id: id is num ? id.toInt() : 0,
-      text: text is String ? text : '',
+      id: intOrDefault(json[TasbeehKeys.idField], 0),
+      text: stringOrEmpty(json[TasbeehKeys.textField]),
       targetCount: parsedTarget == null || parsedTarget < 1
           ? null
-          : (parsedTarget > AdhkarLimits.countCap
-                ? AdhkarLimits.countCap
-                : parsedTarget),
-      count: parsedCount.clamp(0, AdhkarLimits.countCap),
+          : parsedTarget.clamp(1, AdhkarLimits.countCap),
+      count: clampedCount(intOrDefault(json[TasbeehKeys.countField], 0)),
     );
   }
 

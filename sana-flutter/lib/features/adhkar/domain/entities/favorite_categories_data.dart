@@ -1,3 +1,5 @@
+import 'package:sana/features/adhkar/domain/utils/collection_equality.dart';
+
 /// Pinned home categories (spec Part 1 line 27), persisted locally.
 ///
 /// The grid's stable order is never stored here: pinning is membership
@@ -32,15 +34,7 @@ class FavoriteCategoriesData {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is FavoriteCategoriesData && _sameKeys(other.keys, keys);
-
-  static bool _sameKeys(List<String> first, List<String> second) {
-    if (first.length != second.length) return false;
-    for (var index = 0; index < first.length; index++) {
-      if (first[index] != second[index]) return false;
-    }
-    return true;
-  }
+      other is FavoriteCategoriesData && listsEqual(other.keys, keys);
 
   @override
   int get hashCode => Object.hashAll(keys);

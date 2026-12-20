@@ -9,6 +9,7 @@ import 'package:sana/features/adhkar/domain/constants/adhkar_weekdays.dart';
 import 'package:sana/features/adhkar/domain/entities/reminder_data.dart';
 import 'package:sana/features/adhkar/domain/repositories/reminders_repository.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reminder/reminder_state.dart';
+import 'package:sana/features/adhkar/presentation/cubits/shared/notification_permission_flags.dart';
 
 /// Reminder sheet logic (spec Part 4): drafts per variant, then the ordered
 /// persistence rules of lines 109-110 (store before scheduling, record
@@ -24,19 +25,9 @@ class ReminderCubit extends Cubit<ReminderState> {
     try {
       await _notifications.ensureInitialized();
       final data = await _repository.read();
-      final enabled = await _notifications.areEnabled();
-      final exact = await _notifications.canScheduleExactAlarms();
-      final exempt = await _notifications.isBatteryOptimizationExempt();
+      final flags = await fetchNotificationPermissionFlags(_notifications);
       if (isClosed) return;
-      emit(
-        _readyFor(
-          categoryKey,
-          data,
-          permissionGranted: enabled,
-          exactAlarmsAvailable: exact,
-          batteryExempt: exempt,
-        ),
-      );
+      emit(_readyFor(categoryKey, data, flags: flags));
     } on Object {
       // A platform-channel failure is shown, never ignored (line 113).
       if (!isClosed) emit(const ReminderFailed(UnknownFailure()));
@@ -78,20 +69,14 @@ class ReminderCubit extends Cubit<ReminderState> {
     final current = state;
     if (current is! ReminderReady) return;
     try {
-      final enabled = await _notifications.areEnabled();
-      final exact = await _notifications.canScheduleExactAlarms();
-      final exempt = await _notifications.isBatteryOptimizationExempt();
+      final flags = await fetchNotificationPermissionFlags(_notifications);
       if (isClosed) return;
-      final unchanged =
-          enabled == current.permissionGranted &&
-          exact == current.exactAlarmsAvailable &&
-          exempt == current.batteryExempt;
-      if (unchanged) return;
+      if (flags == current.permissionFlags) return;
       emit(
         current.copyWith(
-          permissionGranted: enabled,
-          exactAlarmsAvailable: exact,
-          batteryExempt: exempt,
+          permissionGranted: flags.permissionGranted,
+          exactAlarmsAvailable: flags.exactAlarmsAvailable,
+          batteryExempt: flags.batteryExempt,
         ),
       );
     } on Object {
@@ -104,15 +89,16 @@ class ReminderCubit extends Cubit<ReminderState> {
     final current = state;
     if (current is! ReminderReady) return;
     try {
-      final wasRequested = current.permissionRequested;
-      final granted = await _notifications.requestPermission();
+      final outcome = await requestNotificationPermission(
+        _notifications,
+        wasRequested: current.permissionRequested,
+      );
       if (isClosed) return;
       emit(
         current.copyWith(
-          permissionGranted: granted,
+          permissionGranted: outcome.granted,
           permissionRequested: true,
-          // A second refusal means the system will not ask again.
-          permissionFinalDenial: !granted && wasRequested,
+          permissionFinalDenial: outcome.finalDenial,
         ),
       );
     } on Object {
@@ -142,8 +128,7 @@ class ReminderCubit extends Cubit<ReminderState> {
     final current = state;
     if (current is! ReminderReady) return;
     try {
-      await _notifications.requestBatteryOptimizationExemption();
-      final exempt = await _notifications.isBatteryOptimizationExempt();
+      final exempt = await requestBatteryExemptionAndCheck(_notifications);
       if (isClosed) return;
       emit(current.copyWith(batteryExempt: exempt));
     } on Object {
@@ -233,9 +218,7 @@ class ReminderCubit extends Cubit<ReminderState> {
           _readyFor(
             ready.categoryKey,
             previous,
-            permissionGranted: ready.permissionGranted,
-            exactAlarmsAvailable: ready.exactAlarmsAvailable,
-            batteryExempt: ready.batteryExempt,
+            flags: ready.permissionFlags,
           ).copyWith(failure: const UnknownFailure()),
         );
       }
@@ -269,13 +252,7 @@ class ReminderCubit extends Cubit<ReminderState> {
     }
     if (!isClosed) {
       emit(
-        _readyFor(
-          current.categoryKey,
-          next,
-          permissionGranted: current.permissionGranted,
-          exactAlarmsAvailable: current.exactAlarmsAvailable,
-          batteryExempt: current.batteryExempt,
-        ),
+        _readyFor(current.categoryKey, next, flags: current.permissionFlags),
       );
     }
     return const Success<void>(null);
@@ -322,9 +299,11 @@ class ReminderCubit extends Cubit<ReminderState> {
   ReminderReady _readyFor(
     String categoryKey,
     RemindersData data, {
-    bool permissionGranted = true,
-    bool exactAlarmsAvailable = true,
-    bool batteryExempt = true,
+    NotificationPermissionFlags flags = const (
+      permissionGranted: true,
+      exactAlarmsAvailable: true,
+      batteryExempt: true,
+    ),
     Failure? failure,
   }) {
     final variants = categoryKey == AdhkarCategorySlugs.morningEvening
@@ -350,9 +329,9 @@ class ReminderCubit extends Cubit<ReminderState> {
       categoryKey: categoryKey,
       drafts: drafts,
       initial: drafts,
-      permissionGranted: permissionGranted,
-      exactAlarmsAvailable: exactAlarmsAvailable,
-      batteryExempt: batteryExempt,
+      permissionGranted: flags.permissionGranted,
+      exactAlarmsAvailable: flags.exactAlarmsAvailable,
+      batteryExempt: flags.batteryExempt,
       budgetFull: !data.canAdd(categoryKey),
       failure: failure,
     );

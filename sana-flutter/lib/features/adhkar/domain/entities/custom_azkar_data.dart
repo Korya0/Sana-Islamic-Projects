@@ -1,5 +1,6 @@
 import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
+import 'package:sana/features/adhkar/domain/utils/collection_equality.dart';
 
 /// A user-created azkar category and its items (spec Part 3).
 class CustomCategory {
@@ -14,7 +15,7 @@ class CustomCategory {
       identical(this, other) ||
       other is CustomCategory &&
           other.category == category &&
-          _listEquals(other.items, items);
+          listsEqual(other.items, items);
 
   @override
   int get hashCode => Object.hash(category, Object.hashAll(items));
@@ -51,8 +52,8 @@ class BuiltInEdit {
       identical(this, other) ||
       other is BuiltInEdit &&
           _mapEquals(other.targetOverrides, targetOverrides) &&
-          _listEquals(other.addedItems, addedItems) &&
-          _listEquals(other.orderedIds, orderedIds);
+          listsEqual(other.addedItems, addedItems) &&
+          listsEqual(other.orderedIds, orderedIds);
 
   @override
   int get hashCode {
@@ -87,11 +88,47 @@ class CustomAzkarData {
   /// The edit stored for [categoryKey], or null when untouched.
   BuiltInEdit? builtInEditFor(String categoryKey) => builtInEdits[categoryKey];
 
+  /// Whether [categoryKey] has a saved built-in edit that changes content.
+  bool isBuiltInModified(String categoryKey) =>
+      builtInEditFor(categoryKey)?.isModified ?? false;
+
+  /// The user-created category with [categoryKey], or null when absent.
+  CustomCategory? customCategoryFor(String categoryKey) {
+    for (final entry in customCategories) {
+      if (entry.category.key == categoryKey) return entry;
+    }
+    return null;
+  }
+
+  /// Whether a user-created category with [categoryKey] exists.
+  bool hasCustomCategory(String categoryKey) =>
+      customCategoryFor(categoryKey) != null;
+
+  CustomAzkarData copyWith({
+    List<CustomCategory>? customCategories,
+    Map<String, BuiltInEdit>? builtInEdits,
+  }) => CustomAzkarData(
+    customCategories: customCategories ?? this.customCategories,
+    builtInEdits: builtInEdits ?? this.builtInEdits,
+  );
+
+  /// This data without the user-created category [categoryKey].
+  CustomAzkarData withoutCustomCategory(String categoryKey) => copyWith(
+    customCategories: [
+      for (final entry in customCategories)
+        if (entry.category.key != categoryKey) entry,
+    ],
+  );
+
+  /// This data without the built-in edit for [categoryKey].
+  CustomAzkarData withoutBuiltInEdit(String categoryKey) =>
+      copyWith(builtInEdits: {...builtInEdits}..remove(categoryKey));
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is CustomAzkarData &&
-          _listEquals(other.customCategories, customCategories) &&
+          listsEqual(other.customCategories, customCategories) &&
           _mapEquals(other.builtInEdits, builtInEdits);
 
   @override
@@ -102,15 +139,6 @@ class CustomAzkarData {
   String toString() =>
       'CustomAzkarData(custom: ${customCategories.length}, '
       'edits: ${builtInEdits.length})';
-}
-
-bool _listEquals<T>(List<T>? a, List<T>? b) {
-  if (identical(a, b)) return true;
-  if (a == null || b == null || a.length != b.length) return false;
-  for (var i = 0; i < a.length; i++) {
-    if (a[i] != b[i]) return false;
-  }
-  return true;
 }
 
 bool _mapEquals<K, V>(Map<K, V> a, Map<K, V> b) {

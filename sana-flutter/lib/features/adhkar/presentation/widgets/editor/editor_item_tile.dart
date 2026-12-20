@@ -8,6 +8,7 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/features/adhkar/presentation/cubits/editor/category_editor_state.dart';
+import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_bordered_container.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_button.dart';
 
 /// One reorderable row in the category editor (spec Part 3): drag handle,
@@ -34,18 +35,12 @@ class EditorItemTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final item = entry.item;
-    return Container(
+    return AdhkarBorderedContainer(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.s4,
         vertical: AppSpacing.s2,
       ),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadius.r12),
-        border: Border.all(
-          width: AppSpacing.bw1,
-          color: context.colors.dividerColor,
-        ),
-      ),
+      borderRadius: AppRadius.r12,
       child: Row(
         children: [
           ReorderableDragStartListener(
@@ -95,6 +90,7 @@ class EditorItemTile extends StatelessWidget {
               icon: AppIcons.delete,
               label: context.l10n.categoryEditorRemoveItem,
               size: AppSpacing.icon20,
+              isDanger: true,
               onPressed: onRemovePressed,
             ),
         ],

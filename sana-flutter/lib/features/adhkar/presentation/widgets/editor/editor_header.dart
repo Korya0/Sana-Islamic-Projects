@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 
-import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_header.dart';
-import 'package:sana/core/widgets/controls/app_pressable.dart';
+import 'package:sana/core/widgets/controls/app_text_button.dart';
 
 /// Header shared by the full-screen editors (category editor, zikr form):
 /// back button, centered title, and the text Save action at the end.
@@ -31,23 +30,12 @@ class EditorHeader extends StatelessWidget {
       title: title,
       backTooltip: context.l10n.adhkarBack,
       onBackPressed: onBackPressed,
-      trailing: AppPressable(
-        key: saveButtonKey,
+      trailing: AppTextButton(
+        label: context.l10n.save,
+        buttonKey: saveButtonKey,
+        textStyle: AppTextStyles.font14W700Primary(context),
+        color: context.colors.textBrand,
         onPressed: canSave ? onSavePressed : null,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.symmetric(
-            horizontal: AppSpacing.s8,
-            vertical: AppSpacing.s12,
-          ),
-          child: Text(
-            context.l10n.save,
-            style: AppTextStyles.font14W700Primary(context).copyWith(
-              color: canSave
-                  ? context.colors.textBrand
-                  : context.colors.textDisabled,
-            ),
-          ),
-        ),
       ),
     );
   }

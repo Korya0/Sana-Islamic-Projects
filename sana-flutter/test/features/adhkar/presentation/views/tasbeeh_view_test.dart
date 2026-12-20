@@ -270,13 +270,13 @@ void main() {
     repository = FakeTasbeehRepository();
     await pumpView(tester);
 
-    expect(find.text('اختر ذكر'), findsOneWidget);
+    expect(find.text('اللهم صلِّ على محمد'), findsOneWidget);
 
     await tester.tap(find.text('اللهم صلِّ على محمد'));
     await tester.pumpAndSettle();
 
     expect(repository.saved.items.single.targetCount, isNull);
-    expect(find.text('اختر ذكر'), findsNothing);
+    expect(find.byKey(const ValueKey('adhkar_counter_tap')), findsOneWidget);
   });
 
   testWidgets('tapping at the target starts a new cycle', (tester) async {
@@ -348,10 +348,14 @@ void main() {
     await pumpView(tester);
 
     await tester.tap(find.text('اللهم صلِّ على محمد'));
-    await tester.pumpAndSettle();
+    // Not pumpAndSettle: the chip's underline sweep keeps scheduling frames
+    // past the toast's auto-close, which would hide it before the assertion.
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(milliseconds: 150));
+    }
 
     expect(find.text('حدث خطأ غير متوقع'), findsOneWidget);
-    expect(find.text('اختر ذكر'), findsOneWidget);
+    expect(find.text('اللهم صلِّ على محمد'), findsOneWidget);
     expect(repository.saved.items, isEmpty);
     // Let the toast auto-close so no timer outlives the test.
     await tester.pump(const Duration(seconds: 3));

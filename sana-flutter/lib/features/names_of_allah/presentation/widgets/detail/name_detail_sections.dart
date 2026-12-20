@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
-import 'package:sana/core/widgets/app_card.dart';
 import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/app_gap.dart';
-import 'package:sana/core/widgets/app_section_header.dart';
 import 'package:sana/features/names_of_allah/data/models/name_of_allah_model.dart';
+import 'package:sana/features/names_of_allah/presentation/widgets/detail/name_detail_section_card.dart';
 
 class NameDetailTextSection extends StatelessWidget {
   const NameDetailTextSection({
@@ -20,15 +19,9 @@ class NameDetailTextSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppSectionHeader(title: title),
-          const AppGap(AppSpacing.s8),
-          Text(body, style: AppTextStyles.font14W500Primary(context)),
-        ],
-      ),
+    return NameDetailSectionCard(
+      title: title,
+      child: Text(body, style: AppTextStyles.font14W500Primary(context)),
     );
   }
 }
@@ -47,32 +40,29 @@ class NameDetailEvidenceSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    return NameDetailSectionCard(
+      title: title,
+      child: _DividedEntries(
         children: [
-          AppSectionHeader(title: title),
-          const AppGap(AppSpacing.s8),
-          for (var i = 0; i < evidences.length; i++) ...[
-            if (i > 0) ...[
-              const AppGap(AppSpacing.s12),
-              const AppDivider(),
-              const AppGap(AppSpacing.s12),
-            ],
-            Text(
-              evidences[i].text,
-              style: isQuran
-                  ? AppTextStyles.fontQuran24W400Primary(context)
-                  : AppTextStyles.font14W500Primary(context),
+          for (final evidence in evidences)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  evidence.text,
+                  style: isQuran
+                      ? AppTextStyles.fontQuran24W400Primary(context)
+                      : AppTextStyles.font14W500Primary(context),
+                ),
+                if (evidence.source.isNotEmpty) ...[
+                  const AppGap(AppSpacing.s4),
+                  Text(
+                    evidence.source,
+                    style: AppTextStyles.font12W500Secondary(context),
+                  ),
+                ],
+              ],
             ),
-            if (evidences[i].source.isNotEmpty) ...[
-              const AppGap(AppSpacing.s4),
-              Text(
-                evidences[i].source,
-                style: AppTextStyles.font12W500Secondary(context),
-              ),
-            ],
-          ],
         ],
       ),
     );
@@ -91,25 +81,39 @@ class NameDetailScholarlySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    return NameDetailSectionCard(
+      title: title,
+      child: _DividedEntries(
         children: [
-          AppSectionHeader(title: title),
-          const AppGap(AppSpacing.s8),
-          for (var i = 0; i < statements.length; i++) ...[
-            if (i > 0) ...[
-              const AppGap(AppSpacing.s12),
-              const AppDivider(),
-              const AppGap(AppSpacing.s12),
-            ],
-            Text(
-              statements[i],
-              style: AppTextStyles.font14W500Primary(context),
-            ),
-          ],
+          for (final statement in statements)
+            Text(statement, style: AppTextStyles.font14W500Primary(context)),
         ],
       ),
+    );
+  }
+}
+
+/// Stacks [children], separating consecutive entries with the shared
+/// gap/divider/gap rhythm.
+class _DividedEntries extends StatelessWidget {
+  const _DividedEntries({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < children.length; i++) ...[
+          if (i > 0) ...[
+            const AppGap(AppSpacing.s12),
+            const AppDivider(),
+            const AppGap(AppSpacing.s12),
+          ],
+          children[i],
+        ],
+      ],
     );
   }
 }

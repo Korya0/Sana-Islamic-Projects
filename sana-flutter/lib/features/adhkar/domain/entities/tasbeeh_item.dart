@@ -77,3 +77,13 @@ class TasbeehItem {
   String toString() =>
       'TasbeehItem(id: $id, target: $targetCount, count: $count)';
 }
+
+/// Lookup by id, returning null when no item matches.
+extension TasbeehItemsById on List<TasbeehItem> {
+  TasbeehItem? itemById(int id) {
+    for (final item in this) {
+      if (item.id == id) return item;
+    }
+    return null;
+  }
+}

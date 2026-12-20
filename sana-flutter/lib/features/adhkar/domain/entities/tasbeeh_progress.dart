@@ -42,6 +42,12 @@ class TasbeehProgress {
     return '${value.year}-$month-$day';
   }
 
+  static final RegExp _dayKeyPattern = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+
+  /// Whether [value] has the local day-key shape from [localDayKey].
+  static bool isValidDayKey(String? value) =>
+      value != null && _dayKeyPattern.hasMatch(value);
+
   static String _previousDayKey(DateTime value) =>
       localDayKey(DateTime(value.year, value.month, value.day - 1));
 

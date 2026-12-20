@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import 'package:sana/core/theme/app_spacing.dart';
+import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
-import 'package:sana/core/widgets/controls/app_pressable.dart';
+import 'package:sana/core/widgets/controls/app_text_button.dart';
+import 'package:sana/features/adhkar/presentation/cubits/shared/notification_permission_flags.dart';
 
 /// Permission, exact-alarm, and battery guidance shared by the adhkar
 /// reminder sheet and the tasbih reminder settings (spec Part 5 line 86).
@@ -20,6 +22,30 @@ class NotificationPermissionContent extends StatelessWidget {
     required this.onRequestBatteryExemption,
     super.key,
   });
+
+  /// Builds from a cubit's [NotificationPermissionFlags] record plus its
+  /// requested/denied tracking, so call sites map their state once.
+  factory NotificationPermissionContent.fromFlags({
+    required NotificationPermissionFlags flags,
+    required bool permissionRequested,
+    required bool permissionFinalDenial,
+    required VoidCallback onRequestPermission,
+    required VoidCallback onOpenSettings,
+    required VoidCallback onRequestExactAlarms,
+    required VoidCallback onRequestBatteryExemption,
+    Key? key,
+  }) => NotificationPermissionContent(
+    key: key,
+    permissionGranted: flags.permissionGranted,
+    permissionRequested: permissionRequested,
+    permissionFinalDenial: permissionFinalDenial,
+    exactAlarmsAvailable: flags.exactAlarmsAvailable,
+    batteryExempt: flags.batteryExempt,
+    onRequestPermission: onRequestPermission,
+    onOpenSettings: onOpenSettings,
+    onRequestExactAlarms: onRequestExactAlarms,
+    onRequestBatteryExemption: onRequestBatteryExemption,
+  );
 
   final bool permissionGranted;
   final bool permissionRequested;
@@ -95,9 +121,11 @@ class ReminderNotice extends StatelessWidget {
               : AppTextStyles.font12W500Secondary(context),
         ),
         if (action != null)
-          AppPressable(
+          AppTextButton(
+            label: action!,
+            textStyle: AppTextStyles.font12W700Brand(context),
+            color: context.colors.textBrand,
             onPressed: onPressed,
-            child: Text(action!, style: AppTextStyles.font12W700Brand(context)),
           ),
       ],
     ),

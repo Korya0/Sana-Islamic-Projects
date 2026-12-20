@@ -3,57 +3,17 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sana/core/error/failure.dart';
+import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/error/result.dart';
+import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/app_skeleton.dart';
 import 'package:sana/features/names_of_allah/data/models/name_of_allah_model.dart';
-import 'package:sana/features/names_of_allah/data/repositories/names_of_allah_repository.dart';
 import 'package:sana/features/names_of_allah/presentation/cubit/names_of_allah_cubit.dart';
 import 'package:sana/features/names_of_allah/presentation/views/names_of_allah_view.dart';
 
 import '../../../../helpers/pump_app.dart';
-
-const _sampleNames = [
-  NameOfAllahModel(
-    id: 1,
-    name: 'الأول',
-    nameArabic: 'الأوَّلُ',
-    meaning: 'الذي ليس قبله شيء',
-    explanation: 'شرح الأول',
-    quranEvidence: [],
-    hadithEvidence: [],
-    scholarlyStatements: [],
-    relatedNames: [],
-  ),
-  NameOfAllahModel(
-    id: 2,
-    name: 'الرحمن',
-    nameArabic: 'الرَّحْمَٰنُ',
-    meaning: 'ذو الرحمة الواسعة',
-    explanation: 'شرح الرحمن',
-    quranEvidence: [],
-    hadithEvidence: [],
-    scholarlyStatements: [],
-    relatedNames: [],
-  ),
-];
-
-final class _FakeNamesRepository implements NamesOfAllahRepository {
-  _FakeNamesRepository({this.completer, this.shouldFail = false});
-
-  Completer<Result<List<NameOfAllahModel>>>? completer;
-  bool shouldFail;
-
-  @override
-  Future<Result<List<NameOfAllahModel>>> getAll() {
-    final c = completer;
-    if (c != null) return c.future;
-    if (shouldFail) {
-      return Future.value(const FailureResult(UnknownFailure()));
-    }
-    return Future.value(const Success(_sampleNames));
-  }
-}
+import '../../helpers/fake_names_repository.dart';
+import '../../helpers/sample_names.dart';
 
 void main() {
   Future<void> pumpNamesView(
@@ -75,7 +35,9 @@ void main() {
 
   testWidgets('shows loading skeleton while data is loading', (tester) async {
     final completer = Completer<Result<List<NameOfAllahModel>>>();
-    final cubit = NamesOfAllahCubit(_FakeNamesRepository(completer: completer));
+    final cubit = NamesOfAllahCubit(
+      FakeNamesOfAllahRepository(completer: completer),
+    );
     addTearDown(cubit.close);
     unawaited(cubit.load());
 
@@ -86,12 +48,12 @@ void main() {
     // Bones only: the skeleton must not read as real content.
     expect(find.text('الرحمن'), findsNothing);
     expect(find.text('ذو الرحمة الواسعة'), findsNothing);
-    completer.complete(const Success(_sampleNames));
+    completer.complete(const Success(sampleNames));
     await tester.pumpAndSettle();
   });
 
   testWidgets('shows error state and retries on tap', (tester) async {
-    final repo = _FakeNamesRepository(shouldFail: true);
+    final repo = FakeNamesOfAllahRepository(shouldFail: true);
     final cubit = NamesOfAllahCubit(repo);
     addTearDown(cubit.close);
     await cubit.load();
@@ -111,11 +73,16 @@ void main() {
   testWidgets(
     'search accepts Arabic only, filters grid, and clears on empty state',
     (tester) async {
-      final cubit = NamesOfAllahCubit(_FakeNamesRepository());
+      final cubit = NamesOfAllahCubit(FakeNamesOfAllahRepository());
       addTearDown(cubit.close);
       await cubit.load();
 
       await pumpNamesView(tester, cubit, settle: false);
+      await tester.pumpAndSettle();
+
+      // The search field lives in the app bar, opened by the search icon.
+      expect(find.byType(TextField), findsNothing);
+      await tester.tap(find.byIcon(AppIcons.search));
       await tester.pumpAndSettle();
 
       // Digits and Latin characters are stripped by AppInputFormatters.arabicText.
@@ -129,11 +96,11 @@ void main() {
       expect(find.text('الأوَّلُ'), findsNothing);
       expect(find.text('الرَّحْمَٰنُ'), findsOneWidget);
 
-      // Input exceeding 40 Arabic characters is truncated by maxLength.
+      // Input exceeding the max length is truncated by maxLength.
       await tester.enterText(find.byType(TextField), 'ا' * 50);
       await tester.pumpAndSettle();
       final field = tester.widget<TextField>(find.byType(TextField));
-      expect(field.controller!.text.length, 40);
+      expect(field.controller!.text.length, AppConstants.namesSearchMaxLength);
 
       await tester.enterText(find.byType(TextField), 'غيرموجود');
       await tester.pumpAndSettle();
@@ -147,7 +114,7 @@ void main() {
   );
 
   testWidgets('holds up at 200% text scale without overflow', (tester) async {
-    final cubit = NamesOfAllahCubit(_FakeNamesRepository());
+    final cubit = NamesOfAllahCubit(FakeNamesOfAllahRepository());
     addTearDown(cubit.close);
     await cubit.load();
 
@@ -159,7 +126,7 @@ void main() {
   });
 
   testWidgets('short grid does not scroll needlessly', (tester) async {
-    final cubit = NamesOfAllahCubit(_FakeNamesRepository());
+    final cubit = NamesOfAllahCubit(FakeNamesOfAllahRepository());
     addTearDown(cubit.close);
     await cubit.load();
 
@@ -179,7 +146,7 @@ void main() {
   testWidgets('keyboard inset does not shrink grid card or cause overflow', (
     tester,
   ) async {
-    final cubit = NamesOfAllahCubit(_FakeNamesRepository());
+    final cubit = NamesOfAllahCubit(FakeNamesOfAllahRepository());
     addTearDown(cubit.close);
     await cubit.load();
 

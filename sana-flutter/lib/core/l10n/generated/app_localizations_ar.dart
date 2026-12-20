@@ -316,9 +316,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get zikrFormTextLabel => 'نص الذكر';
 
   @override
-  String get zikrFormVirtueLabel => 'فضل الذكر (اختياري)';
-
-  @override
   String get zikrFormTargetLabel => 'عدد المرات (اختياري)';
 
   @override
@@ -359,6 +356,9 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get adhkarVolumeCountingUnsupported =>
       'العدّ بأزرار الصوت متاح على أندرويد فقط';
+
+  @override
+  String get adhkarCountCooldownLabel => 'مهلة بين العدّات';
 
   @override
   String get adhkarFontSizeLabel => 'حجم الخط';
@@ -596,10 +596,4 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get namesOfAllahRelatedNamesLabel => 'أسماء مرتبطة';
-
-  @override
-  String get namesOfAllahPrevious => 'السابق';
-
-  @override
-  String get namesOfAllahNext => 'التالي';
 }

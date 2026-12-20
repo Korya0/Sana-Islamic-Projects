@@ -13,6 +13,7 @@ import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
 import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
 import 'package:sana/features/adhkar/domain/entities/custom_azkar_data.dart';
+import 'package:sana/features/adhkar/domain/services/count_cooldown.dart';
 import 'package:sana/features/adhkar/domain/services/volume_buttons_service.dart';
 import 'package:sana/features/adhkar/domain/services/volume_direction.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_cubit.dart';
@@ -75,6 +76,8 @@ void main() {
     List<AzkarCategory> categories = const [],
     Failure? categoriesFailure,
     FakeCustomAzkarRepository? custom,
+    CountCooldown? countCooldown,
+    DateTime Function()? now,
   }) {
     return ReaderCubit(
       repository: FakeAdhkarRepository(
@@ -93,6 +96,8 @@ void main() {
       hapticFeedback: (kind) async => hapticKinds.add(kind),
       volumeButtons: volume,
       customRepository: custom,
+      countCooldown: countCooldown,
+      now: now,
     );
   }
 
@@ -105,6 +110,21 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     await Future<void>.delayed(Duration.zero);
   }
+
+  test('count cooldown blocks rapid taps until the gap passes', () async {
+    var clock = DateTime(2026, 12, 20, 12);
+    final cubit = makeCubit(countCooldown: CountCooldown(), now: () => clock);
+    addTearDown(cubit.close);
+    await load(cubit);
+
+    cubit.increment();
+    cubit.increment();
+    expect((cubit.state as ReaderLoaded).counts.first, 1);
+
+    clock = clock.add(const Duration(milliseconds: 260));
+    cubit.increment();
+    expect((cubit.state as ReaderLoaded).counts.first, 2);
+  });
 
   test('load success emits counts at zero with repo settings', () async {
     final cubit = makeCubit(

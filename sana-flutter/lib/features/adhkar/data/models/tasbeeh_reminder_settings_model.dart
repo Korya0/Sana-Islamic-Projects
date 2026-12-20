@@ -1,5 +1,6 @@
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/features/adhkar/data/constants/tasbeeh_keys.dart';
+import 'package:sana/features/adhkar/data/models/json_parse_helpers.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_reminder_settings.dart';
 
 /// Tolerant JSON mapping for [TasbeehReminderSettings]: missing or corrupt
@@ -20,13 +21,13 @@ class TasbeehReminderSettingsModel extends TasbeehReminderSettings {
   );
 
   factory TasbeehReminderSettingsModel.fromJson(Map<String, dynamic> json) {
-    final minutes = json[TasbeehKeys.reminderMinutesField];
     return TasbeehReminderSettingsModel(
-      enabled: json[TasbeehKeys.reminderEnabledField] == true,
-      minutesOfDay: minutes is num
-          ? minutes.toInt().clamp(0, AppConstants.minutesPerDay - 1).toInt()
-          : TasbeehReminderSettings.defaultMinutesOfDay,
-      manualOff: json[TasbeehKeys.reminderManualOffField] == true,
+      enabled: boolOrDefault(json[TasbeehKeys.reminderEnabledField], false),
+      minutesOfDay:
+          intOrNull(json[TasbeehKeys.reminderMinutesField])
+              ?.clamp(0, AppConstants.minutesPerDay - 1) ??
+          TasbeehReminderSettings.defaultMinutesOfDay,
+      manualOff: boolOrDefault(json[TasbeehKeys.reminderManualOffField], false),
     );
   }
 

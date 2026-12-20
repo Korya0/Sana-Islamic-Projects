@@ -27,11 +27,7 @@ class QiblaRepositoryImpl implements QiblaRepository {
     try {
       return Success(await compassDataSource.hasCompassSensor());
     } on Object catch (error, stackTrace) {
-      _logger.error(
-        'QiblaRepository: hasCompassSensor failed',
-        error: error,
-        stackTrace: stackTrace,
-      );
+      _logError('hasCompassSensor', error, stackTrace);
       return const Success(false);
     }
   }
@@ -60,38 +56,18 @@ class QiblaRepositoryImpl implements QiblaRepository {
     } on Failure catch (failure) {
       return FailureResult(failure);
     } on Object catch (error, stackTrace) {
-      _logger.error(
-        'QiblaRepository: calculateQiblaDirection failed',
-        error: error,
-        stackTrace: stackTrace,
-      );
+      _logError('calculateQiblaDirection', error, stackTrace);
       return const FailureResult(LocationFailure());
     }
   }
 
   @override
-  Stream<Result<CompassSensorData>> getCompassStream() => compassDataSource
-      .onCompassChanged()
-      .map<Result<CompassSensorData>>(Success.new)
-      .handleError((Object error, StackTrace stackTrace) {
-        _logger.error(
-          'QiblaRepository: compass stream failed',
-          error: error,
-          stackTrace: stackTrace,
-        );
-      });
+  Stream<Result<CompassSensorData>> getCompassStream() =>
+      _guard(compassDataSource.onCompassChanged(), 'compass');
 
   @override
-  Stream<Result<QiblaLocation>> getLocationStream() => locationDataSource
-      .onLocationChanged()
-      .map<Result<QiblaLocation>>(Success.new)
-      .handleError((Object error, StackTrace stackTrace) {
-        _logger.error(
-          'QiblaRepository: location stream failed',
-          error: error,
-          stackTrace: stackTrace,
-        );
-      });
+  Stream<Result<QiblaLocation>> getLocationStream() =>
+      _guard(locationDataSource.onLocationChanged(), 'location');
 
   @override
   Future<Result<void>> openAppSettings() => locationService.openAppSettings();
@@ -99,4 +75,20 @@ class QiblaRepositoryImpl implements QiblaRepository {
   @override
   Future<Result<void>> openLocationSettings() =>
       locationService.openLocationSettings();
+
+  /// Maps [source] values to [Success] and logs stream errors without
+  /// terminating the stream.
+  Stream<Result<T>> _guard<T>(Stream<T> source, String label) => source
+      .map<Result<T>>(Success.new)
+      .handleError((Object error, StackTrace stackTrace) {
+        _logError('$label stream failed', error, stackTrace);
+      });
+
+  void _logError(String operation, Object error, StackTrace stackTrace) {
+    _logger.error(
+      'QiblaRepository: $operation failed',
+      error: error,
+      stackTrace: stackTrace,
+    );
+  }
 }

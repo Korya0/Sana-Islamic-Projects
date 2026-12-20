@@ -21,11 +21,7 @@ class SavedTasbeeh {
 
   TasbeehItem? get selected {
     final id = selectedId;
-    if (id == null) return null;
-    for (final item in items) {
-      if (item.id == id) return item;
-    }
-    return null;
+    return id == null ? null : items.itemById(id);
   }
 
   SavedTasbeeh copyWith({

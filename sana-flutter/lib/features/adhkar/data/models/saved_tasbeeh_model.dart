@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:sana/features/adhkar/data/constants/tasbeeh_keys.dart';
+import 'package:sana/features/adhkar/data/models/json_parse_helpers.dart';
 import 'package:sana/features/adhkar/data/models/tasbeeh_item_model.dart';
-import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 import 'package:sana/features/adhkar/domain/entities/saved_tasbeeh.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_progress.dart';
 
@@ -20,21 +20,14 @@ class SavedTasbeehModel extends SavedTasbeeh {
   );
 
   factory SavedTasbeehModel.fromJson(Map<String, dynamic> json) {
-    final items = json[TasbeehKeys.itemsField];
-    final selected = json[TasbeehKeys.selectedIdField];
     return SavedTasbeehModel(
       // Entries without a positive id or any text are unusable (they would
       // collapse onto duplicate id 0), so they are skipped on read.
-      items: items is List
-          ? [
-                  for (final entry in items)
-                    if (entry is Map)
-                      TasbeehItemModel.fromJson(entry.cast<String, dynamic>()),
-                ]
-                .where((item) => item.id > 0 && item.text.trim().isNotEmpty)
-                .toList()
-          : const [],
-      selectedId: selected is num ? selected.toInt() : null,
+      items: parseObjectList(
+        json[TasbeehKeys.itemsField],
+        TasbeehItemModel.fromJson,
+      ).where((item) => isUsableItem(item.id, item.text)).toList(),
+      selectedId: intOrNull(json[TasbeehKeys.selectedIdField]),
       progress: _progressFromJson(json),
     );
   }
@@ -51,17 +44,12 @@ class SavedTasbeehModel extends SavedTasbeeh {
     );
   }
 
-  static int _count(Object? value) => value is num ? _clamp(value.toInt()) : 0;
-
-  static int _clamp(int value) =>
-      math.min(math.max(value, 0), AdhkarLimits.countCap);
-
-  static final RegExp _dayKeyPattern = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+  static int _count(Object? value) => clampedCount(intOrDefault(value, 0));
 
   static String? _date(Object? value) {
     if (value is! String) return null;
     final trimmed = value.trim();
-    return _dayKeyPattern.hasMatch(trimmed) ? trimmed : null;
+    return TasbeehProgress.isValidDayKey(trimmed) ? trimmed : null;
   }
 
   Map<String, dynamic> toJson() => {

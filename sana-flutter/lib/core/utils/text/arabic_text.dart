@@ -41,4 +41,15 @@ abstract final class ArabicText {
     final normalized = normalize(text);
     return existing.any((other) => normalize(other) == normalized);
   }
+
+  /// The shared form-field rule: at least [minLetters] Arabic letters, at
+  /// most [maxLength] normalized characters, and no duplicate in [existing].
+  static bool isValidField(
+    String text, {
+    required int maxLength,
+    Iterable<String> existing = const [],
+  }) =>
+      hasLetters(text) &&
+      normalize(text).length <= maxLength &&
+      !isDuplicate(text, existing);
 }

@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
-import 'package:sana/features/adhkar/domain/entities/custom_azkar_data.dart';
 import 'package:sana/features/adhkar/domain/entities/favorite_categories_data.dart';
 import 'package:sana/features/adhkar/domain/repositories/adhkar_repository.dart';
 import 'package:sana/features/adhkar/domain/repositories/custom_azkar_repository.dart';
@@ -73,13 +72,7 @@ class CategoriesCubit extends Cubit<CategoriesState> {
   Future<Result<void>> deleteCustomCategory(String key) async {
     final custom = await _customRepository.read();
     final result = await _customRepository.write(
-      CustomAzkarData(
-        customCategories: [
-          for (final entry in custom.customCategories)
-            if (entry.category.key != key) entry,
-        ],
-        builtInEdits: custom.builtInEdits,
-      ),
+      custom.withoutCustomCategory(key),
     );
     if (isClosed) return result;
     if (result is Success<void>) await load();
@@ -90,13 +83,7 @@ class CategoriesCubit extends Cubit<CategoriesState> {
   Future<Result<void>> restoreBuiltInCategory(String key) async {
     final custom = await _customRepository.read();
     final result = await _customRepository.write(
-      CustomAzkarData(
-        customCategories: custom.customCategories,
-        builtInEdits: {
-          for (final entry in custom.builtInEdits.entries)
-            if (entry.key != key) entry.key: entry.value,
-        },
-      ),
+      custom.withoutBuiltInEdit(key),
     );
     if (isClosed) return result;
     if (result is Success<void>) await load();

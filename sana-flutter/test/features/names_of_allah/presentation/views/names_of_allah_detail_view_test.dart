@@ -3,78 +3,29 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/widgets/app_skeleton.dart';
+import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/features/names_of_allah/data/models/name_of_allah_model.dart';
-import 'package:sana/features/names_of_allah/data/repositories/names_of_allah_repository.dart';
 import 'package:sana/features/names_of_allah/presentation/cubit/names_of_allah_cubit.dart';
 import 'package:sana/features/names_of_allah/presentation/views/names_of_allah_detail_view.dart';
 
 import '../../../../helpers/pump_app.dart';
-
-const _sampleNames = [
-  NameOfAllahModel(
-    id: 1,
-    name: 'الأول',
-    nameArabic: 'الأوَّلُ',
-    meaning: 'الذي ليس قبله شيء',
-    explanation: 'شرح الاسم الأول',
-    quranEvidence: [
-      NameEvidenceModel(
-        text: 'هُوَ الْأَوَّلُ وَالْآخِرُ',
-        source: 'سورة الحديد، الآية: ٣',
-      ),
-    ],
-    hadithEvidence: [
-      NameEvidenceModel(
-        text: 'اللَّهم أنت الأول فليس قبلك شيء',
-        source: 'أخرجه مسلم',
-      ),
-    ],
-    scholarlyStatements: ['قول ابن القيم'],
-    relatedNames: ['الآخر'],
-  ),
-  NameOfAllahModel(
-    id: 2,
-    name: 'الآخر',
-    nameArabic: 'الآخِرُ',
-    meaning: 'الذي ليس بعده شيء',
-    explanation: 'شرح الاسم الآخر',
-    quranEvidence: [],
-    hadithEvidence: [],
-    scholarlyStatements: [],
-    relatedNames: [],
-  ),
-];
-
-final class _FakeDetailRepository implements NamesOfAllahRepository {
-  _FakeDetailRepository({this.completer, this.shouldFail = false});
-
-  Completer<Result<List<NameOfAllahModel>>>? completer;
-  bool shouldFail;
-
-  @override
-  Future<Result<List<NameOfAllahModel>>> getAll() {
-    final pending = completer;
-    if (pending != null) return pending.future;
-    if (shouldFail) {
-      return Future.value(const FailureResult(UnknownFailure()));
-    }
-    return Future.value(const Success(_sampleNames));
-  }
-}
+import '../../helpers/fake_names_repository.dart';
+import '../../helpers/sample_names.dart';
 
 void main() {
   Future<NamesOfAllahCubit> pumpDetail(
     WidgetTester tester, {
     int? initialId = 1,
     double textScale = 1.0,
-    _FakeDetailRepository? repository,
+    FakeNamesOfAllahRepository? repository,
     bool load = true,
     bool settle = true,
   }) async {
-    final cubit = NamesOfAllahCubit(repository ?? _FakeDetailRepository());
+    final cubit = NamesOfAllahCubit(
+      repository ?? FakeNamesOfAllahRepository(names: sampleDetailNames),
+    );
     addTearDown(cubit.close);
     if (load) await cubit.load();
 
@@ -101,10 +52,11 @@ void main() {
     expect(find.text('هُوَ الْأَوَّلُ وَالْآخِرُ'), findsOneWidget);
     expect(find.text('اللَّهم أنت الأول فليس قبلك شيء'), findsOneWidget);
     expect(find.text('قول ابن القيم'), findsOneWidget);
-    expect(find.text('الآخِرُ'), findsOneWidget);
+    // The name appears in the body and as the next preview label.
+    expect(find.text('الآخِرُ'), findsWidgets);
 
     // Tap Next to move to id 2 (which has no optional sections).
-    await tester.tap(find.text('التالي'));
+    await tester.tap(find.byKey(const ValueKey('names_next')));
     await tester.pumpAndSettle();
 
     expect(find.text('الذي ليس بعده شيء'), findsOneWidget);
@@ -130,18 +82,14 @@ void main() {
   ) async {
     await pumpDetail(tester);
 
-    final prevButton = tester.widget<OutlinedButton>(
-      find.byType(OutlinedButton),
-    );
-    expect(prevButton.onPressed, isNull);
+    AppPressable button(String key) =>
+        tester.widget<AppPressable>(find.byKey(ValueKey(key)));
+    expect(button('names_previous').onPressed, isNull);
 
-    await tester.tap(find.text('التالي'));
+    await tester.tap(find.byKey(const ValueKey('names_next')));
     await tester.pumpAndSettle();
 
-    final nextButton = tester.widget<ElevatedButton>(
-      find.byType(ElevatedButton),
-    );
-    expect(nextButton.onPressed, isNull);
+    expect(button('names_next').onPressed, isNull);
   });
 
   testWidgets('holds up at 200% text scale without overflow', (tester) async {
@@ -170,7 +118,10 @@ void main() {
   testWidgets('shows loading skeleton while the name loads', (tester) async {
     final completer = Completer<Result<List<NameOfAllahModel>>>();
     final cubit = NamesOfAllahCubit(
-      _FakeDetailRepository(completer: completer),
+      FakeNamesOfAllahRepository(
+        names: sampleDetailNames,
+        completer: completer,
+      ),
     );
     addTearDown(cubit.close);
     unawaited(cubit.load());
@@ -188,12 +139,15 @@ void main() {
     expect(find.byType(AppSkeleton), findsOneWidget);
     expect(find.text('الأوَّلُ'), findsNothing);
 
-    completer.complete(const Success(_sampleNames));
+    completer.complete(const Success(sampleDetailNames));
     await tester.pumpAndSettle();
   });
 
   testWidgets('shows error with retry and reloads', (tester) async {
-    final repository = _FakeDetailRepository(shouldFail: true);
+    final repository = FakeNamesOfAllahRepository(
+      names: sampleDetailNames,
+      shouldFail: true,
+    );
     await pumpDetail(tester, repository: repository);
 
     expect(find.text('تعذّر تحميل أسماء الله الحسنى'), findsOneWidget);

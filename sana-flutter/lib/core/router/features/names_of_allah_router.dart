@@ -25,18 +25,20 @@ Widget buildNamesOfAllahHomeSection(BuildContext context) =>
           unawaited(context.pushNamed(NamesOfAllahRoutes.namesOfAllahName)),
     );
 
+Widget _namesCubitScope(Widget child) => BlocProvider<NamesOfAllahCubit>(
+  create: (_) {
+    final cubit = getIt<NamesOfAllahCubit>();
+    unawaited(cubit.load());
+    return cubit;
+  },
+  child: child,
+);
+
 List<RouteBase> namesOfAllahRouteList() => [
   GoRoute(
     name: NamesOfAllahRoutes.namesOfAllahName,
     path: NamesOfAllahRoutes.namesOfAllah,
-    builder: (context, state) => BlocProvider<NamesOfAllahCubit>(
-      create: (_) {
-        final cubit = getIt<NamesOfAllahCubit>();
-        unawaited(cubit.load());
-        return cubit;
-      },
-      child: const NamesOfAllahView(),
-    ),
+    builder: (context, state) => _namesCubitScope(const NamesOfAllahView()),
   ),
   GoRoute(
     name: NamesOfAllahRoutes.namesOfAllahDetailName,
@@ -44,13 +46,8 @@ List<RouteBase> namesOfAllahRouteList() => [
     builder: (context, state) {
       final rawId = state.pathParameters[NamesOfAllahRoutes.idParam];
       final initialId = int.tryParse(rawId ?? '');
-      return BlocProvider<NamesOfAllahCubit>(
-        create: (_) {
-          final cubit = getIt<NamesOfAllahCubit>();
-          unawaited(cubit.load());
-          return cubit;
-        },
-        child: NamesOfAllahDetailView(
+      return _namesCubitScope(
+        NamesOfAllahDetailView(
           initialId: initialId,
           onIdChanged: (id) => unawaited(
             context.replaceNamed(

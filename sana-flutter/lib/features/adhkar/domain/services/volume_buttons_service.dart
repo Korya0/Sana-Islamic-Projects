@@ -11,6 +11,8 @@ abstract interface class VolumeButtonsService {
   /// Volume presses forwarded from the platform while enabled.
   Stream<VolumeDirection> get events;
 
+  /// Never throws: platforms without the native bridge (or with the
+  /// activity not ready yet) treat the call as a no-op.
   Future<void> setEnabled(bool enabled);
 
   Future<void> dispose();

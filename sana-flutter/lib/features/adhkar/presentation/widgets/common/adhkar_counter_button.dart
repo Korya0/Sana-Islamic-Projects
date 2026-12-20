@@ -13,6 +13,7 @@ class AdhkarCounterButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.size = AppSpacing.icon24,
+    this.isDanger = false,
     super.key,
   });
 
@@ -20,6 +21,9 @@ class AdhkarCounterButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
   final double size;
+
+  /// Destructive actions (delete) render in the error color.
+  final bool isDanger;
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +38,8 @@ class AdhkarCounterButton extends StatelessWidget {
             size: size,
             color: onPressed == null
                 ? context.colors.iconDisabled
+                : isDanger
+                ? context.colors.errorText
                 : context.colors.iconNeutral,
           ),
         ),

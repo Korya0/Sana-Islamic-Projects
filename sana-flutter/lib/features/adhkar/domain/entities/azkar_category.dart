@@ -29,3 +29,14 @@ class AzkarCategory {
   @override
   String toString() => 'AzkarCategory(key: $key, title: $title)';
 }
+
+/// Lookup by stable key.
+extension AzkarCategoriesByKey on List<AzkarCategory> {
+  /// The full title of the category with [key], or null when absent.
+  String? titleForKey(String key) {
+    for (final category in this) {
+      if (category.key == key) return category.title;
+    }
+    return null;
+  }
+}

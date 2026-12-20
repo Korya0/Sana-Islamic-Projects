@@ -4,20 +4,20 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
-import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_section_header.dart';
 import 'package:sana/core/widgets/app_skeleton.dart';
-import 'package:sana/core/widgets/controls/app_pressable.dart';
+import 'package:sana/core/widgets/controls/app_icon_button.dart';
+import 'package:sana/features/adhkar/domain/entities/tasbeeh_progress.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_state.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_preset_chips.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_saved_card.dart';
+import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_stats_row.dart';
 
 /// Tasbeeh section for the main home (spec Part 2): the section header with
 /// the options action, then the presets or the saved gauge card - always
@@ -39,6 +39,13 @@ class TasbeehHomeSection extends StatefulWidget {
 }
 
 class _TasbeehHomeSectionState extends State<TasbeehHomeSection> {
+  // Fake values for the loading bones only.
+  static const TasbeehProgress _skeletonProgress = TasbeehProgress(
+    todayCount: 3,
+    bestDayCount: 5,
+    streakDays: 2,
+  );
+
   late final AppLifecycleListener _lifecycleListener;
 
   @override
@@ -67,32 +74,26 @@ class _TasbeehHomeSectionState extends State<TasbeehHomeSection> {
       buildWhen: (previous, current) => switch ((previous, current)) {
         (final TasbeehLoaded before, final TasbeehLoaded after) =>
           before.selectedId != after.selectedId ||
+              before.progress != after.progress ||
               !listEquals(before.items, after.items),
         _ => previous.runtimeType != current.runtimeType,
       },
       builder: (context, state) {
         final selected = state is TasbeehLoaded ? state.selected : null;
+        final progress = state is TasbeehLoaded
+            ? state.progress
+            : _skeletonProgress;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
             AppSectionHeader(
               title: context.l10n.tasbeehTitle,
-              trailing: Semantics(
-                label: context.l10n.adhkarOptions,
-                button: true,
-                child: AppPressable(
-                  onPressed: widget.onOptionsPressed,
-                  child: SizedBox(
-                    width: AppConstants.tap48,
-                    height: AppConstants.tap48,
-                    child: Icon(
-                      AppIcons.more,
-                      size: AppSpacing.icon24,
-                      color: context.colors.iconBrand,
-                    ),
-                  ),
-                ),
+              trailing: AppIconButton(
+                icon: AppIcons.more,
+                semanticLabel: context.l10n.adhkarOptions,
+                color: context.colors.iconBrand,
+                onPressed: widget.onOptionsPressed,
               ),
             ),
             const AppGap(AppSpacing.s8),
@@ -100,27 +101,23 @@ class _TasbeehHomeSectionState extends State<TasbeehHomeSection> {
               AppSkeleton(
                 child: Column(
                   children: [
-                    Text(
-                      context.l10n.tasbeehChooseZikr,
-                      style: AppTextStyles.font12W500Secondary(context),
-                    ),
-                    const AppGap(AppSpacing.s12),
+                    TasbeehStatsCard(progress: progress),
+                    const AppGap(AppSpacing.s8),
                     TasbeehPresetChips(onPresetSelected: (_) {}),
                   ],
                 ),
               )
-            else if (selected == null) ...[
-              Text(
-                context.l10n.tasbeehChooseZikr,
-                style: AppTextStyles.font12W500Secondary(context),
-              ),
-              const AppGap(AppSpacing.s12),
-              TasbeehPresetChips(onPresetSelected: widget.onPresetSelected),
-            ] else
-              TasbeehSavedCard(
-                item: selected,
-                onContinuePressed: widget.onContinuePressed,
-              ),
+            else ...[
+              TasbeehStatsCard(progress: progress),
+              const AppGap(AppSpacing.s8),
+              if (selected == null)
+                TasbeehPresetChips(onPresetSelected: widget.onPresetSelected)
+              else
+                TasbeehSavedCard(
+                  item: selected,
+                  onContinuePressed: widget.onContinuePressed,
+                ),
+            ],
           ],
         );
       },

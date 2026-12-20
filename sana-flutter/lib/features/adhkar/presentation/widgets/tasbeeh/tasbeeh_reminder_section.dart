@@ -7,17 +7,15 @@ import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/core/theme/app_spacing.dart';
-import 'package:sana/core/theme/app_theme.dart';
-import 'package:sana/core/theme/fonts/app_text_styles.dart';
-import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_gap.dart';
-import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/features/adhkar/domain/constants/tasbeeh_notification.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_reminder_settings.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh_reminder/tasbeeh_reminder_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh_reminder/tasbeeh_reminder_state.dart';
+import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_reminder_time_row.dart';
+import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_switch_row.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reminder/notification_permission_content.dart';
 
 /// The view-supplied reminder text, so the cubit never touches l10n.
@@ -61,6 +59,60 @@ Future<void> showTasbeehReminderPermissionSheet(
     ),
   ),
 );
+
+/// Makes sure the notification permission is granted, showing the guidance
+/// sheet first when it is missing. Returns whether the caller may proceed.
+Future<bool> ensureTasbeehReminderPermission(
+  BuildContext context,
+  TasbeehReminderCubit cubit,
+) async {
+  await cubit.refreshPermissionFlags();
+  if (!context.mounted) return false;
+  var state = cubit.state;
+  if (state is! TasbeehReminderReady) return false;
+  if (state.permissionGranted) return true;
+  await showTasbeehReminderPermissionSheet(context, cubit);
+  if (!context.mounted) return false;
+  await cubit.refreshPermissionFlags();
+  state = cubit.state;
+  return state is TasbeehReminderReady && state.permissionGranted;
+}
+
+/// Opens the tasbeeh reminder sheet (permission gate first, then the
+/// draft-save sheet), shared by the tasbeeh screen and the home header.
+/// Callers own cubit's preload and any volume cover around this call.
+Future<void> showTasbeehReminderSheet(
+  BuildContext context,
+  TasbeehReminderCubit cubit,
+) async {
+  if (!await ensureTasbeehReminderPermission(context, cubit)) return;
+  if (!context.mounted) return;
+  final saveEnabled = ValueNotifier<bool>(false);
+  final sectionKey = GlobalKey<TasbeehReminderSectionState>();
+  await AppBottomSheet.show<void>(
+    context,
+    title: context.l10n.tasbeehReminderLabel,
+    closeTooltip: context.l10n.adhkarBack,
+    saveText: context.l10n.save,
+    saveEnabled: saveEnabled,
+    onSave: () => unawaited(_saveTasbeehReminder(context, sectionKey)),
+    body: TasbeehReminderSection(
+      key: sectionKey,
+      cubit: cubit,
+      saveEnabled: saveEnabled,
+    ),
+  );
+}
+
+Future<void> _saveTasbeehReminder(
+  BuildContext context,
+  GlobalKey<TasbeehReminderSectionState> sectionKey,
+) async {
+  final section = sectionKey.currentState;
+  if (section == null) return;
+  final saved = await section.save();
+  if (saved && context.mounted) context.pop();
+}
 
 /// «تذكير يومي» switch + time row for the tasbeeh settings sheet
 /// (spec Part 5). The host owns the sheet; this section owns its cubit.
@@ -128,11 +180,10 @@ class TasbeehReminderSectionState extends State<TasbeehReminderSection> {
     bool value,
     TasbeehReminderContent content,
   ) async {
-    if (value && !state.permissionGranted) {
-      await showTasbeehReminderPermissionSheet(context, widget.cubit);
-      if (!context.mounted) return;
-      final after = widget.cubit.state;
-      if (after is! TasbeehReminderReady || !after.permissionGranted) return;
+    if (value &&
+        !state.permissionGranted &&
+        !await ensureTasbeehReminderPermission(context, widget.cubit)) {
+      return;
     }
     if (_isDraftMode) {
       setState(() => _draftEnabled = value);
@@ -207,74 +258,33 @@ class TasbeehReminderSectionState extends State<TasbeehReminderSection> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            MergeSemantics(
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      context.l10n.tasbeehReminderLabel,
-                      style: AppTextStyles.font14W700Primary(context),
-                    ),
-                  ),
-                  Switch.adaptive(
-                    key: const ValueKey('tasbeeh_reminder_toggle'),
-                    value: enabled,
-                    onChanged: disabled
-                        ? null
-                        : (value) => unawaited(
-                            _toggle(context, state, value, content),
-                          ),
-                  ),
-                ],
-              ),
+            AdhkarSwitchRow(
+              label: context.l10n.tasbeehReminderLabel,
+              value: enabled,
+              onChanged: disabled
+                  ? null
+                  : (value) =>
+                        unawaited(_toggle(context, state, value, content)),
+              switchKey: const ValueKey('tasbeeh_reminder_toggle'),
+              mergeSemantics: true,
             ),
             const AppGap(AppSpacing.s8),
-            Row(
-              children: [
-                Icon(
-                  AppIcons.clock,
-                  size: AppSpacing.icon24,
-                  color: context.colors.iconBrand,
-                ),
-                const AppGap.horizontal(AppSpacing.s8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.l10n.reminderTimeLabel,
-                        style: AppTextStyles.font12W500Secondary(context),
-                      ),
-                      Text(
-                        TimeOfDay(
-                          hour: time ~/ AppConstants.minutesPerHour,
-                          minute: time % AppConstants.minutesPerHour,
-                        ).format(context),
-                        style: AppTextStyles.font14W700Primary(context),
-                      ),
-                    ],
-                  ),
-                ),
-                AppPressable(
-                  key: const ValueKey('tasbeeh_reminder_time'),
-                  onPressed: disabled
-                      ? null
-                      : () => unawaited(_pickTime(context, state, content)),
-                  child: Text(
-                    context.l10n.reminderPickTime,
-                    style: AppTextStyles.font12W700Brand(context),
-                  ),
-                ),
-              ],
+            AdhkarReminderTimeRow(
+              valueText: TimeOfDay(
+                hour: time ~/ AppConstants.minutesPerHour,
+                minute: time % AppConstants.minutesPerHour,
+              ).format(context),
+              onPickPressed: disabled
+                  ? null
+                  : () => unawaited(_pickTime(context, state, content)),
+              pickKey: const ValueKey('tasbeeh_reminder_time'),
             ),
             if (state.permissionGranted && state.needsGuidance) ...[
               const AppGap(AppSpacing.s8),
-              NotificationPermissionContent(
-                permissionGranted: state.permissionGranted,
+              NotificationPermissionContent.fromFlags(
+                flags: state.permissionFlags,
                 permissionRequested: state.permissionRequested,
                 permissionFinalDenial: state.permissionFinalDenial,
-                exactAlarmsAvailable: state.exactAlarmsAvailable,
-                batteryExempt: state.batteryExempt,
                 onRequestPermission: () =>
                     unawaited(widget.cubit.requestPermission()),
                 onOpenSettings: () =>
@@ -304,12 +314,10 @@ class _PermissionBody extends StatelessWidget {
   final TasbeehReminderReady state;
 
   @override
-  Widget build(BuildContext context) => NotificationPermissionContent(
-    permissionGranted: state.permissionGranted,
+  Widget build(BuildContext context) => NotificationPermissionContent.fromFlags(
+    flags: state.permissionFlags,
     permissionRequested: state.permissionRequested,
     permissionFinalDenial: state.permissionFinalDenial,
-    exactAlarmsAvailable: state.exactAlarmsAvailable,
-    batteryExempt: state.batteryExempt,
     onRequestPermission: () => unawaited(cubit.requestPermission()),
     onOpenSettings: () => unawaited(cubit.openNotificationSettings()),
     onRequestExactAlarms: () => unawaited(cubit.requestExactAlarms()),

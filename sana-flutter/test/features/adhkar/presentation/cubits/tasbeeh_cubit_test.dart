@@ -7,6 +7,7 @@ import 'package:sana/core/error/result.dart';
 import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
 import 'package:sana/features/adhkar/domain/entities/saved_tasbeeh.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
+import 'package:sana/features/adhkar/domain/services/count_cooldown.dart';
 import 'package:sana/features/adhkar/domain/services/volume_direction.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_state.dart';
@@ -36,12 +37,14 @@ void main() {
   TasbeehCubit makeCubit({
     FakeAdhkarSettingsRepository? settingsRepository,
     FakeVolumeButtonsService? volumeButtons,
+    CountCooldown? countCooldown,
     DateTime Function()? now,
   }) => TasbeehCubit(
     repository: repository,
     settingsRepository: settingsRepository ?? FakeAdhkarSettingsRepository(),
     hapticFeedback: (kind) async => haptics.add(kind),
     volumeButtons: volumeButtons,
+    countCooldown: countCooldown,
     now: now,
   );
 
@@ -54,6 +57,55 @@ void main() {
     await cubit.load();
     return cubit.state as TasbeehLoaded;
   }
+
+  group('count cooldown', () {
+    test('rapid taps count once until the gap passes', () async {
+      var clock = DateTime(2026, 12, 20, 12);
+      final cubit = makeCubit(countCooldown: CountCooldown(), now: () => clock);
+      addTearDown(cubit.close);
+      await loaded(cubit);
+
+      cubit.increment();
+      await flush();
+      cubit.increment();
+      await flush();
+      expect((cubit.state as TasbeehLoaded).selected!.count, 1);
+
+      clock = clock.add(const Duration(milliseconds: 400));
+      cubit.increment();
+      await flush();
+      expect((cubit.state as TasbeehLoaded).selected!.count, 2);
+    });
+
+    test('the adaptive setting off keeps the shared minimum', () async {
+      var clock = DateTime(2026, 12, 20, 12);
+      final cubit = makeCubit(
+        settingsRepository: FakeAdhkarSettingsRepository(
+          initialSettings: const ReadingSettings(
+            fontSizeStep: 2,
+            hapticsEnabled: true,
+            volumeCountingEnabled: false,
+            countCooldownEnabled: false,
+          ),
+        ),
+        countCooldown: CountCooldown(),
+        now: () => clock,
+      );
+      addTearDown(cubit.close);
+      await loaded(cubit);
+
+      cubit.increment();
+      await flush();
+      cubit.increment();
+      await flush();
+      expect((cubit.state as TasbeehLoaded).selected!.count, 1);
+
+      clock = clock.add(const Duration(milliseconds: 260));
+      cubit.increment();
+      await flush();
+      expect((cubit.state as TasbeehLoaded).selected!.count, 2);
+    });
+  });
 
   test('load emits the saved items and the selection', () async {
     final cubit = makeCubit();

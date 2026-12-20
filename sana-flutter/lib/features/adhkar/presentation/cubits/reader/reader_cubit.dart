@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show listEquals;
-import 'package:flutter/services.dart' show MissingPluginException;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:sana/core/error/result.dart';
@@ -14,6 +13,7 @@ import 'package:sana/features/adhkar/domain/repositories/adhkar_repository.dart'
 import 'package:sana/features/adhkar/domain/repositories/adhkar_settings_repository.dart';
 import 'package:sana/features/adhkar/domain/repositories/custom_azkar_repository.dart';
 import 'package:sana/features/adhkar/domain/services/adhkar_audio_player.dart';
+import 'package:sana/features/adhkar/domain/services/count_cooldown.dart';
 import 'package:sana/features/adhkar/domain/services/volume_buttons_service.dart';
 import 'package:sana/features/adhkar/domain/services/volume_direction.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_state.dart';
@@ -32,8 +32,11 @@ class ReaderCubit extends Cubit<ReaderState> {
     this._hapticFeedback,
     this._customRepository,
     VolumeButtonsService? volumeButtons,
+    this._countCooldown,
+    DateTime Function()? now,
     ReaderState initialState = const ReaderInitial(),
   }) : _volumeButtons = volumeButtons,
+       _now = now ?? DateTime.now,
        super(initialState) {
     _volumeSubscription = volumeButtons?.events.listen(_onVolumeDirection);
     _playingSubscription = _audioPlayer.playingStream.listen(_onPlayingChanged);
@@ -48,12 +51,18 @@ class ReaderCubit extends Cubit<ReaderState> {
   final AdhkarHapticFeedback? _hapticFeedback;
   final CustomAzkarRepository? _customRepository;
   final VolumeButtonsService? _volumeButtons;
+  final CountCooldown? _countCooldown;
+  final DateTime Function() _now;
   StreamSubscription<VolumeDirection>? _volumeSubscription;
   StreamSubscription<bool>? _playingSubscription;
   StreamSubscription<bool>? _completedSubscription;
 
   /// Whether the counter is actually visible (no sheet or dialog over it).
   bool _volumeInterceptionActive = true;
+
+  /// How many sheets or dialogs currently cover the counter; volume
+  /// counting pauses while any is open.
+  int _volumeCoverCount = 0;
 
   /// The open category key, for custom/edit lookups after an edit.
   String _categoryKey = '';
@@ -82,8 +91,8 @@ class ReaderCubit extends Cubit<ReaderState> {
             currentIndex: 0,
             settings: settings,
             categoryTitle: _titleOf(categoriesResult, categoryKey),
-            isCustomCategory: _isCustom(custom, categoryKey),
-            isBuiltInModified: _isModified(custom, categoryKey),
+            isCustomCategory: custom.hasCustomCategory(categoryKey),
+            isBuiltInModified: custom.isBuiltInModified(categoryKey),
           ),
         );
         await _syncVolumeInterception();
@@ -98,12 +107,6 @@ class ReaderCubit extends Cubit<ReaderState> {
     if (customRepository == null) return const CustomAzkarData();
     return customRepository.read();
   }
-
-  bool _isCustom(CustomAzkarData custom, String categoryKey) =>
-      custom.customCategories.any((entry) => entry.category.key == categoryKey);
-
-  bool _isModified(CustomAzkarData custom, String categoryKey) =>
-      custom.builtInEditFor(categoryKey)?.isModified ?? false;
 
   /// Replaces the session items after a category edit (spec Part 3): counts
   /// follow each item by id, keeping any above-target progress (clamped only
@@ -163,8 +166,8 @@ class ReaderCubit extends Cubit<ReaderState> {
     if (current is ReaderLoaded) {
       emit(
         current.copyWith(
-          isCustomCategory: _isCustom(custom, categoryKey),
-          isBuiltInModified: _isModified(custom, categoryKey),
+          isCustomCategory: custom.hasCustomCategory(categoryKey),
+          isBuiltInModified: custom.isBuiltInModified(categoryKey),
         ),
       );
     }
@@ -177,13 +180,7 @@ class ReaderCubit extends Cubit<ReaderState> {
     if (customRepository == null) return const Success<void>(null);
     final custom = await customRepository.read();
     final result = await customRepository.write(
-      CustomAzkarData(
-        customCategories: [
-          for (final entry in custom.customCategories)
-            if (entry.category.key != _categoryKey) entry,
-        ],
-        builtInEdits: custom.builtInEdits,
-      ),
+      custom.withoutCustomCategory(_categoryKey),
     );
     return result;
   }
@@ -195,13 +192,7 @@ class ReaderCubit extends Cubit<ReaderState> {
     if (customRepository == null) return const Success<void>(null);
     final custom = await customRepository.read();
     final result = await customRepository.write(
-      CustomAzkarData(
-        customCategories: custom.customCategories,
-        builtInEdits: {
-          for (final entry in custom.builtInEdits.entries)
-            if (entry.key != _categoryKey) entry.key: entry.value,
-        },
-      ),
+      custom.withoutBuiltInEdit(_categoryKey),
     );
     if (isClosed) return result;
     if (result is Success<void>) await refreshCategory();
@@ -213,13 +204,10 @@ class ReaderCubit extends Cubit<ReaderState> {
   String _titleOf(Result<List<AzkarCategory>> result, String categoryKey) {
     switch (result) {
       case Success(:final value):
-        for (final category in value) {
-          if (category.key == categoryKey) return category.title;
-        }
+        return value.titleForKey(categoryKey) ?? '';
       case FailureResult():
-        break;
+        return '';
     }
-    return '';
   }
 
   /// Persists [settings] and applies them to the live session. On failure
@@ -235,12 +223,37 @@ class ReaderCubit extends Cubit<ReaderState> {
     return result;
   }
 
-  /// Disables hardware volume interception while a sheet or dialog covers
-  /// the counter, and restores it afterwards (spec Part 5).
+  /// Marks the counter visible (or hidden on exit), so volume interception
+  /// only runs while the reader is actually on screen.
   Future<void> setVolumeInterceptionActive(bool active) async {
     if (isClosed) return;
     _volumeInterceptionActive = active;
     await _syncVolumeInterception();
+  }
+
+  /// Pauses volume counting while a sheet or dialog covers the counter.
+  Future<void> pushVolumeCover() async {
+    if (isClosed) return;
+    _volumeCoverCount++;
+    await _syncVolumeInterception();
+  }
+
+  /// Resumes volume counting once the covering sheet or dialog closes.
+  Future<void> popVolumeCover() async {
+    if (isClosed) return;
+    if (_volumeCoverCount > 0) _volumeCoverCount--;
+    await _syncVolumeInterception();
+  }
+
+  /// Runs [body] with volume counting paused, resuming it afterwards even
+  /// when [body] throws.
+  Future<void> withVolumeCovered(Future<void> Function() body) async {
+    await pushVolumeCover();
+    try {
+      await body();
+    } finally {
+      if (!isClosed) await popVolumeCover();
+    }
   }
 
   Future<void> _syncVolumeInterception() async {
@@ -248,12 +261,9 @@ class ReaderCubit extends Cubit<ReaderState> {
     final enabled =
         current is ReaderLoaded &&
         _volumeInterceptionActive &&
+        _volumeCoverCount == 0 &&
         current.settings.volumeCountingEnabled;
-    try {
-      await _volumeButtons?.setEnabled(enabled);
-    } on MissingPluginException {
-      // Platform without the native bridge (non-Android).
-    }
+    await _volumeButtons?.setEnabled(enabled);
   }
 
   /// Re-sends the current interception state: the native side drops it when
@@ -360,6 +370,7 @@ class ReaderCubit extends Cubit<ReaderState> {
   void _onVolumeDirection(VolumeDirection direction) {
     final current = state;
     if (isClosed || current is! ReaderLoaded) return;
+    if (!_volumeInterceptionActive || _volumeCoverCount > 0) return;
     if (!current.settings.volumeCountingEnabled) return;
     switch (direction) {
       case VolumeDirection.up:
@@ -378,6 +389,18 @@ class ReaderCubit extends Cubit<ReaderState> {
     final count = current.counts[index];
     if (count >= AdhkarLimits.countCap) return;
     final item = current.items[index];
+    final cooldown = _countCooldown;
+    if (cooldown != null) {
+      final now = _now();
+      if (!cooldown.canCount(
+        item.text,
+        adaptive: current.settings.countCooldownEnabled,
+        now: now,
+      )) {
+        return;
+      }
+      cooldown.markCounted(now);
+    }
     final wasIncomplete = count < item.targetCount;
 
     final counts = [...current.counts]..[index] = count + 1;
@@ -389,7 +412,7 @@ class ReaderCubit extends Cubit<ReaderState> {
     // later taps on a completed item keep counting above its target.
     if (wasIncomplete && counts[index] >= item.targetCount) {
       _hapticCompletion(current.settings);
-      final firstIncomplete = _firstIncompleteIndex(current, counts);
+      final firstIncomplete = current.firstIncompleteIndexIn(counts);
       if (firstIncomplete == -1) {
         completionSignal++;
       } else {
@@ -412,13 +435,6 @@ class ReaderCubit extends Cubit<ReaderState> {
     counts[index]--;
     _hapticCount(current.settings);
     emit(current.copyWith(counts: counts));
-  }
-
-  int _firstIncompleteIndex(ReaderLoaded current, List<int> counts) {
-    for (var i = 0; i < current.items.length; i++) {
-      if (counts[i] < current.items[i].targetCount) return i;
-    }
-    return -1;
   }
 
   void _hapticCount(ReadingSettings settings) => unawaited(
@@ -453,11 +469,7 @@ class ReaderCubit extends Cubit<ReaderState> {
     await _volumeSubscription?.cancel();
     await _playingSubscription?.cancel();
     await _completedSubscription?.cancel();
-    try {
-      await _volumeButtons?.setEnabled(false);
-    } on MissingPluginException {
-      // Platform without the native bridge (non-Android).
-    }
+    await _volumeButtons?.setEnabled(false);
     await _stopAudio();
     return super.close();
   }

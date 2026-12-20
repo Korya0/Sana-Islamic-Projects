@@ -36,8 +36,9 @@ abstract final class TasbeehValidators {
   static bool isValidText(
     String text, {
     Iterable<String> existing = const [],
-  }) =>
-      hasEnoughLetters(text) &&
-      fitsMaxLength(text) &&
-      !isDuplicate(text, existing);
+  }) => ArabicText.isValidField(
+    text,
+    maxLength: AdhkarLimits.tasbeehTextMax,
+    existing: existing,
+  );
 }

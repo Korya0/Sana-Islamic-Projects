@@ -74,7 +74,11 @@ final class ReaderLoaded extends ReaderState {
       !isComplete && counts.any((count) => count > 0);
 
   /// Index of the first item below its target, or -1 when all complete.
-  int get firstIncompleteIndex {
+  int get firstIncompleteIndex => firstIncompleteIndexIn(counts);
+
+  /// [firstIncompleteIndex] computed against an explicit [counts] list
+  /// (the just-incremented counts before they are emitted).
+  int firstIncompleteIndexIn(List<int> counts) {
     for (var i = 0; i < items.length; i++) {
       if (counts[i] < items[i].targetCount) return i;
     }

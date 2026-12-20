@@ -25,6 +25,7 @@ import 'package:sana/features/adhkar/domain/repositories/reminders_repository.da
 import 'package:sana/features/adhkar/domain/repositories/tasbeeh_reminder_repository.dart';
 import 'package:sana/features/adhkar/domain/repositories/tasbeeh_repository.dart';
 import 'package:sana/features/adhkar/domain/services/adhkar_audio_player.dart';
+import 'package:sana/features/adhkar/domain/services/count_cooldown.dart';
 import 'package:sana/features/adhkar/domain/services/volume_buttons_service.dart';
 import 'package:sana/features/adhkar/presentation/cubits/categories/categories_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/editor/category_editor_cubit.dart';
@@ -88,6 +89,7 @@ void setupAdhkarDependencies(GetIt getIt) {
         settingsRepository: getIt<AdhkarSettingsRepository>(),
         audioPlayer: getIt<AdhkarAudioPlayer>(),
         volumeButtons: getIt<VolumeButtonsService>(),
+        countCooldown: CountCooldown(),
         customRepository: getIt<CustomAzkarRepository>(),
       ),
     )
@@ -114,6 +116,7 @@ void setupAdhkarDependencies(GetIt getIt) {
         repository: getIt<TasbeehRepository>(),
         settingsRepository: getIt<AdhkarSettingsRepository>(),
         volumeButtons: getIt<VolumeButtonsService>(),
+        countCooldown: CountCooldown(),
       ),
     )
     ..registerFactory<TasbeehReminderCubit>(

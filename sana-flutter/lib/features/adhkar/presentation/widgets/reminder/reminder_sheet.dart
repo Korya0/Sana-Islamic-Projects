@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/error/result.dart';
-import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
@@ -22,6 +21,8 @@ import 'package:sana/features/adhkar/domain/constants/adhkar_weekdays.dart';
 import 'package:sana/features/adhkar/domain/entities/reminder_data.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reminder/reminder_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reminder/reminder_state.dart';
+import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_bordered_container.dart';
+import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_reminder_time_row.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reminder/notification_permission_content.dart';
 
 /// Reminder sheet (spec Part 4, lines 111-113): one time row per variant,
@@ -157,20 +158,8 @@ class _ReminderBodyState extends State<_ReminderBody> {
       Navigator.of(context).pop();
       return;
     }
-    final discard = await AppDialog.show(
-      context,
-      title: context.l10n.discardChangesTitle,
-      content: Text(
-        context.l10n.discardChangesMessage,
-        style: AppTextStyles.font14W500Secondary(context),
-      ),
-      outlineLabel: context.l10n.discardChangesCancel,
-      onOutlinePressed: () => context.pop(false),
-      primaryLabel: context.l10n.discardChangesConfirm,
-      onPrimaryPressed: () => context.pop(true),
-      closeTooltip: context.l10n.discardChangesCancel,
-    );
-    if ((discard ?? false) && mounted) Navigator.of(context).pop();
+    final discard = await AppDialog.showDiscardConfirm(context);
+    if (discard && mounted) Navigator.of(context).pop();
   }
 
   @override
@@ -222,7 +211,7 @@ class _ReadyContent extends StatelessWidget {
               isError: true,
             ),
           for (final (index, draft) in state.drafts.indexed) ...[
-            if (index > 0) const AppDivider(),
+            if (index > 0) ...[const AppDivider(), const AppGap(AppSpacing.s8)],
             if (draft.variant != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.s4),
@@ -238,25 +227,9 @@ class _ReadyContent extends StatelessWidget {
             _WeekdayChips(cubit: cubit, draft: draft),
             if (draft.saved) ...[
               const AppGap(AppSpacing.s8),
-              AppPressable(
-                key: ValueKey(
-                  'reminder_remove_${draft.variant?.name ?? 'single'}',
-                ),
-                onPressed: () => unawaited(cubit.remove(draft.variant)),
-                child: Row(
-                  children: [
-                    Icon(
-                      AppIcons.delete,
-                      size: AppSpacing.icon16,
-                      color: context.colors.errorText,
-                    ),
-                    const AppGap.horizontal(AppSpacing.s4),
-                    Text(
-                      context.l10n.reminderRemove,
-                      style: AppTextStyles.font12W700Error(context),
-                    ),
-                  ],
-                ),
+              _ReminderRemoveAction(
+                variantKey: draft.variant?.name ?? 'single',
+                onRemove: () => unawaited(cubit.remove(draft.variant)),
               ),
             ],
             const AppGap(AppSpacing.s16),
@@ -307,12 +280,10 @@ class _GuidanceContentState extends State<_GuidanceContent> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          NotificationPermissionContent(
-            permissionGranted: state.permissionGranted,
+          NotificationPermissionContent.fromFlags(
+            flags: state.permissionFlags,
             permissionRequested: state.permissionRequested,
             permissionFinalDenial: state.permissionFinalDenial,
-            exactAlarmsAvailable: state.exactAlarmsAvailable,
-            batteryExempt: state.batteryExempt,
             onRequestPermission: () => unawaited(cubit.requestPermission()),
             onOpenSettings: () => unawaited(cubit.openNotificationSettings()),
             onRequestExactAlarms: () => unawaited(cubit.requestExactAlarms()),
@@ -321,25 +292,9 @@ class _GuidanceContentState extends State<_GuidanceContent> {
           ),
           for (final draft in state.drafts)
             if (draft.saved)
-              AppPressable(
-                key: ValueKey(
-                  'reminder_remove_${draft.variant?.name ?? 'single'}',
-                ),
-                onPressed: () => unawaited(cubit.remove(draft.variant)),
-                child: Row(
-                  children: [
-                    Icon(
-                      AppIcons.delete,
-                      size: AppSpacing.icon16,
-                      color: context.colors.errorText,
-                    ),
-                    const AppGap.horizontal(AppSpacing.s4),
-                    Text(
-                      context.l10n.reminderRemove,
-                      style: AppTextStyles.font12W700Error(context),
-                    ),
-                  ],
-                ),
+              _ReminderRemoveAction(
+                variantKey: draft.variant?.name ?? 'single',
+                onRemove: () => unawaited(cubit.remove(draft.variant)),
               ),
         ],
       ),
@@ -375,45 +330,17 @@ class _TimeRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final time = draft.minutesOfDay;
-    return Row(
-      children: [
-        Icon(
-          AppIcons.clock,
-          size: AppSpacing.icon24,
-          color: context.colors.iconBrand,
-        ),
-        const AppGap.horizontal(AppSpacing.s8),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                context.l10n.reminderTimeLabel,
-                style: AppTextStyles.font12W500Secondary(context),
-              ),
-              Text(
-                time == null
-                    ? context.l10n.reminderNoTime
-                    : TimeOfDay(
-                        hour: time ~/ AppConstants.minutesPerHour,
-                        minute: time % AppConstants.minutesPerHour,
-                      ).format(context),
-                style: AppTextStyles.font14W700Primary(context),
-              ),
-            ],
-          ),
-        ),
-        AppPressable(
-          key: ValueKey(
-            'reminder_pick_time_${draft.variant?.name ?? 'single'}',
-          ),
-          onPressed: () => unawaited(_pickTime(context)),
-          child: Text(
-            context.l10n.reminderPickTime,
-            style: AppTextStyles.font12W700Brand(context),
-          ),
-        ),
-      ],
+    return AdhkarReminderTimeRow(
+      valueText: time == null
+          ? context.l10n.reminderNoTime
+          : TimeOfDay(
+              hour: time ~/ AppConstants.minutesPerHour,
+              minute: time % AppConstants.minutesPerHour,
+            ).format(context),
+      onPickPressed: () => unawaited(_pickTime(context)),
+      pickKey: ValueKey(
+        'reminder_pick_time_${draft.variant?.name ?? 'single'}',
+      ),
     );
   }
 }
@@ -457,19 +384,14 @@ class _WeekdayChips extends StatelessWidget {
     return AppPressable(
       key: ValueKey('reminder_weekday_${draft.variant?.name ?? 'single'}_$day'),
       onPressed: () => cubit.toggleWeekday(draft.variant, day),
-      child: Container(
+      child: AdhkarBorderedContainer(
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.s8),
-        decoration: BoxDecoration(
-          color: selected ? context.colors.surfaceSelected : null,
-          border: Border.all(
-            width: AppSpacing.bw1,
-            color: selected
-                ? context.colors.borderBrand
-                : context.colors.dividerColor,
-          ),
-          borderRadius: BorderRadius.circular(AppRadius.r8),
-        ),
+        backgroundColor: selected ? context.colors.surfaceSelected : null,
+        borderColor: selected
+            ? context.colors.borderBrand
+            : context.colors.dividerColor,
+        borderRadius: AppRadius.r8,
         child: Text(
           _label(context, day),
           style: selected
@@ -489,6 +411,40 @@ class _WeekdayChips extends StatelessWidget {
     DateTime.thursday => context.l10n.weekdayThursday,
     _ => context.l10n.weekdayFriday,
   };
+}
+
+/// The saved-reminder remove action row, shared by the ready and guidance
+/// contents of this sheet.
+class _ReminderRemoveAction extends StatelessWidget {
+  const _ReminderRemoveAction({
+    required this.variantKey,
+    required this.onRemove,
+  });
+
+  final String variantKey;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppPressable(
+      key: ValueKey('reminder_remove_$variantKey'),
+      onPressed: onRemove,
+      child: Row(
+        children: [
+          Icon(
+            AppIcons.delete,
+            size: AppSpacing.icon16,
+            color: context.colors.errorText,
+          ),
+          const AppGap.horizontal(AppSpacing.s4),
+          Text(
+            context.l10n.reminderRemove,
+            style: AppTextStyles.font12W700Error(context),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Permission or error line under the header, without an extra card

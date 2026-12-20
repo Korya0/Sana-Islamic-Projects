@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
@@ -10,7 +9,7 @@ import 'package:sana/core/widgets/app_card.dart';
 import 'package:sana/core/widgets/app_delayed_skeleton.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_section_header.dart';
-import 'package:sana/core/widgets/controls/app_pressable.dart';
+import 'package:sana/core/widgets/controls/app_icon_button.dart';
 import 'package:sana/core/widgets/states/app_state_content.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
 import 'package:sana/features/adhkar/presentation/cubits/categories/categories_cubit.dart';
@@ -58,14 +57,10 @@ class AdhkarHomeSection extends StatelessWidget {
           children: [
             _SectionHeader(onOptionsPressed: onOptionsPressed),
             const AppGap(AppSpacing.s8),
-            AppStateContent(
-              icon: AppIcons.error,
-              iconColor: context.colors.errorText,
-              title: context.l10n.stateErrorTitle,
+            AppStateContent.error(
+              context,
               message: failure.message(context.l10n),
-              buttonLabel: context.l10n.stateRetry,
-              onPressed: () => context.read<CategoriesCubit>().load(),
-              variant: AppStateVariant.inline,
+              onRetry: () => context.read<CategoriesCubit>().load(),
             ),
           ],
         ),
@@ -107,21 +102,11 @@ class _SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppSectionHeader(
       title: context.l10n.adhkarSectionTitle,
-      trailing: Semantics(
-        label: context.l10n.adhkarOptions,
-        button: true,
-        child: AppPressable(
-          onPressed: onOptionsPressed,
-          child: SizedBox(
-            width: AppConstants.tap48,
-            height: AppConstants.tap48,
-            child: Icon(
-              AppIcons.more,
-              size: AppSpacing.icon24,
-              color: context.colors.iconBrand,
-            ),
-          ),
-        ),
+      trailing: AppIconButton(
+        icon: AppIcons.more,
+        semanticLabel: context.l10n.adhkarOptions,
+        color: context.colors.iconBrand,
+        onPressed: onOptionsPressed,
       ),
     );
   }
@@ -150,14 +135,15 @@ class _CategoriesContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final pinned = favoriteKeys.toSet();
     final card = AppCard(
-      // The grid draws its own separators; the card adds its frame
-      // padding around it, outside the scroll area so the top and
-      // bottom insets never get clipped while the grid scrolls.
+      // The grid draws its own separators and owns its vertical extent: no
+      // top/bottom card padding, so scrolling clips exactly at the card
+      // border like the names grid (the horizontal inset keeps the side
+      // separators off the frame).
       padding: const EdgeInsetsDirectional.fromSTEB(
         AppSpacing.s6,
-        AppSpacing.s8,
+        0,
         AppSpacing.s6,
-        AppSpacing.s8,
+        0,
       ),
       child: AdhkarHomeGrid(
         categories: orderCategoriesByFavorites(categories, pinned),

@@ -5,16 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/theme/app_spacing.dart';
-import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/utils/formatters/app_input_formatters.dart';
-import 'package:sana/core/utils/formatters/app_number_formatter.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/controls/app_text_field.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 import 'package:sana/features/adhkar/domain/validators/tasbeeh_validators.dart';
+import 'package:sana/features/adhkar/presentation/utils/dhikr_form_validation.dart';
 
 /// Create/edit tasbeeh form (spec Part 2): a fixed-height text field that
 /// scrolls inside, whitespace collapsed on save, and a header save action
@@ -46,20 +45,8 @@ abstract final class TasbeehFormSheet {
         if (context.mounted) context.pop();
         return;
       }
-      final discard = await AppDialog.show(
-        context,
-        title: context.l10n.discardChangesTitle,
-        content: Text(
-          context.l10n.discardChangesMessage,
-          style: AppTextStyles.font14W500Secondary(context),
-        ),
-        outlineLabel: context.l10n.discardChangesCancel,
-        onOutlinePressed: () => context.pop(false),
-        primaryLabel: context.l10n.discardChangesConfirm,
-        onPrimaryPressed: () => context.pop(true),
-        closeTooltip: context.l10n.discardChangesCancel,
-      );
-      if ((discard ?? false) && context.mounted) context.pop();
+      final discard = await AppDialog.showDiscardConfirm(context);
+      if (discard && context.mounted) context.pop();
     }
 
     // Header X and system back share this path, so the discard
@@ -138,37 +125,18 @@ class _TasbeehFormBodyState extends State<_TasbeehFormBody> {
       _textController.text != widget.initialText ||
       _targetController.text != (widget.initialTarget?.toString() ?? '');
 
-  bool get _isValid =>
-      TasbeehValidators.isValidText(
-        _textController.text,
-        existing: widget.existingTexts,
-      ) &&
-      TasbeehValidators.isValidTarget(int.tryParse(_targetController.text));
+  bool get _isValid => isValidDhikrForm(
+    text: _textController.text,
+    targetText: _targetController.text,
+    existingTexts: widget.existingTexts,
+  );
 
   /// Live message under the text field; null while empty or valid.
-  String? get _textError {
-    final text = _textController.text;
-    if (text.isEmpty) return null;
-    if (!TasbeehValidators.hasEnoughLetters(text)) {
-      return context.l10n.textTooShort;
-    }
-    if (TasbeehValidators.isDuplicate(text, widget.existingTexts)) {
-      return context.l10n.textDuplicate;
-    }
-    return null;
-  }
+  String? get _textError =>
+      dhikrTextError(context, _textController.text, widget.existingTexts);
 
   /// Live message under the target field; null while empty or valid.
-  String? get _targetError {
-    final text = _targetController.text;
-    if (text.isEmpty) return null;
-    if (!TasbeehValidators.isValidTarget(int.tryParse(text))) {
-      return context.l10n.targetInvalid(
-        AppNumberFormatter.grouped(AdhkarLimits.countCap),
-      );
-    }
-    return null;
-  }
+  String? get _targetError => dhikrTargetError(context, _targetController.text);
 
   @override
   void initState() {

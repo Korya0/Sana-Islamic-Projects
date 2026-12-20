@@ -17,8 +17,6 @@ class CompassDialPainter extends CustomPainter {
     required this.backgroundColor,
   });
 
-  static const _degreesToRadians = math.pi / QiblaUiConstants.halfTurn;
-
   final double heading;
   final double qiblaDirection;
   final bool isFacing;
@@ -30,14 +28,14 @@ class CompassDialPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(
-      size.width * QiblaUiConstants.half,
-      size.height * QiblaUiConstants.half,
+      size.width * AppConstants.half50,
+      size.height * AppConstants.half50,
     );
-    final radius = size.width * QiblaUiConstants.half;
-    final needleRad = (qiblaDirection - heading) * _degreesToRadians;
+    final radius = size.width * AppConstants.half50;
     final needleOffsetDegrees = AngleUtils.shortestTurn(
       qiblaDirection - heading,
     );
+    final needleRad = needleOffsetDegrees * AngleUtils.degToRad;
 
     canvas.save();
     canvas.translate(center.dx, center.dy);
@@ -111,7 +109,7 @@ class CompassDialPainter extends CustomPainter {
       }
 
       final angle =
-          i * QiblaUiConstants.tickAngleStepDegrees * _degreesToRadians;
+          i * QiblaUiConstants.tickAngleStepDegrees * AngleUtils.degToRad;
       tickPaint.color = Color.lerp(
         neutralColor.withValues(alpha: AppConstants.opacity40),
         activeColor,
@@ -151,9 +149,9 @@ class CompassDialPainter extends CustomPainter {
 
     final head = Path()
       ..moveTo(0, -tipR)
-      ..lineTo(headHalfWidth, -(tipR - headLength * QiblaUiConstants.half))
+      ..lineTo(headHalfWidth, -(tipR - headLength * AppConstants.half50))
       ..lineTo(0, -(tipR - headLength))
-      ..lineTo(-headHalfWidth, -(tipR - headLength * QiblaUiConstants.half))
+      ..lineTo(-headHalfWidth, -(tipR - headLength * AppConstants.half50))
       ..close();
     canvas.drawPath(
       head,

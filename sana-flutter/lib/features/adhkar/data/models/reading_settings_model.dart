@@ -1,4 +1,5 @@
 import 'package:sana/features/adhkar/data/constants/reading_settings_keys.dart';
+import 'package:sana/features/adhkar/data/models/json_parse_helpers.dart';
 import 'package:sana/features/adhkar/domain/constants/reading_settings_limits.dart';
 import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
 
@@ -12,6 +13,7 @@ class ReadingSettingsModel extends ReadingSettings {
     required super.fontSizeStep,
     required super.hapticsEnabled,
     required super.volumeCountingEnabled,
+    super.countCooldownEnabled,
   });
 
   factory ReadingSettingsModel.fromEntity(ReadingSettings settings) {
@@ -19,6 +21,7 @@ class ReadingSettingsModel extends ReadingSettings {
       fontSizeStep: settings.fontSizeStep,
       hapticsEnabled: settings.hapticsEnabled,
       volumeCountingEnabled: settings.volumeCountingEnabled,
+      countCooldownEnabled: settings.countCooldownEnabled,
     );
   }
 
@@ -27,17 +30,23 @@ class ReadingSettingsModel extends ReadingSettings {
     final step = json[ReadingSettingsKeys.fontSizeStepField];
     final haptics = json[ReadingSettingsKeys.hapticsEnabledField];
     final volume = json[ReadingSettingsKeys.volumeCountingEnabledField];
+    final cooldown = json[ReadingSettingsKeys.countCooldownEnabledField];
     return ReadingSettingsModel(
-      fontSizeStep: step is num
-          ? step.toInt().clamp(
-              ReadingSettingsLimits.fontSizeStepMin,
-              ReadingSettingsLimits.fontSizeStepMax,
-            )
-          : defaults.fontSizeStep,
-      hapticsEnabled: haptics is bool ? haptics : defaults.hapticsEnabled,
-      volumeCountingEnabled: volume is bool
-          ? volume
-          : defaults.volumeCountingEnabled,
+      fontSizeStep:
+          intOrNull(step)?.clamp(
+            ReadingSettingsLimits.fontSizeStepMin,
+            ReadingSettingsLimits.fontSizeStepMax,
+          ) ??
+          defaults.fontSizeStep,
+      hapticsEnabled: boolOrDefault(haptics, defaults.hapticsEnabled),
+      volumeCountingEnabled: boolOrDefault(
+        volume,
+        defaults.volumeCountingEnabled,
+      ),
+      countCooldownEnabled: boolOrDefault(
+        cooldown,
+        defaults.countCooldownEnabled,
+      ),
     );
   }
 
@@ -45,5 +54,6 @@ class ReadingSettingsModel extends ReadingSettings {
     ReadingSettingsKeys.fontSizeStepField: fontSizeStep,
     ReadingSettingsKeys.hapticsEnabledField: hapticsEnabled,
     ReadingSettingsKeys.volumeCountingEnabledField: volumeCountingEnabled,
+    ReadingSettingsKeys.countCooldownEnabledField: countCooldownEnabled,
   };
 }

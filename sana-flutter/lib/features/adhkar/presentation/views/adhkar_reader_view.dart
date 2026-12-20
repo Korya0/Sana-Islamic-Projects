@@ -6,7 +6,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/theme/app_spacing.dart';
-import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
@@ -15,12 +14,11 @@ import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
-import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/core/widgets/states/app_state_content.dart';
-import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_state.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_content.dart';
+import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_menu_tile.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_screen_header.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_skeleton.dart';
 import 'package:sana/features/adhkar/presentation/widgets/settings/adhkar_settings_sheet.dart';
@@ -116,42 +114,42 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
           unawaited(_handleExit(context));
         },
         child: Scaffold(
-          body: SafeArea(
-            child: Padding(
-              padding: EdgeInsetsDirectional.only(
-                start: context.screenPaddingX,
-                end: context.screenPaddingX,
-                bottom: context.screenBottom,
+          body: Column(
+            children: [
+              AdhkarScreenHeader(
+                title: state is ReaderLoaded ? state.categoryTitle : '',
+                onBackPressed: () => unawaited(_handleExit(context)),
+                onOptionsPressed: () => unawaited(_openMenu(context)),
               ),
-              child: Column(
-                children: [
-                  AdhkarScreenHeader(
-                    title: state is ReaderLoaded ? state.categoryTitle : '',
-                    onBackPressed: () => unawaited(_handleExit(context)),
-                    onOptionsPressed: () => unawaited(_openMenu(context)),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    start: context.screenPaddingX,
+                    end: context.screenPaddingX,
+                    bottom: context.screenBottom,
                   ),
-                  const AppGap(AppSpacing.s12),
-                  Expanded(
-                    child: switch (state) {
-                      ReaderInitial() ||
-                      ReaderLoading() => const AdhkarReaderSkeleton(),
-                      ReaderFailed(:final failure) => AppStateContent(
-                        icon: AppIcons.error,
-                        iconColor: context.colors.errorText,
-                        title: context.l10n.stateErrorTitle,
-                        message: failure.message(context.l10n),
-                        buttonLabel: context.l10n.stateRetry,
-                        onPressed: () => context.read<ReaderCubit>().load(
-                          widget.categoryKey,
-                        ),
-                        variant: AppStateVariant.inline,
+                  child: Column(
+                    children: [
+                      const AppGap(AppSpacing.s12),
+                      Expanded(
+                        child: switch (state) {
+                          ReaderInitial() ||
+                          ReaderLoading() => const AdhkarReaderSkeleton(),
+                          ReaderFailed(:final failure) => AppStateContent.error(
+                            context,
+                            message: failure.message(context.l10n),
+                            onRetry: () => context.read<ReaderCubit>().load(
+                              widget.categoryKey,
+                            ),
+                          ),
+                          ReaderLoaded() => AdhkarReaderContent(state: state),
+                        },
                       ),
-                      ReaderLoaded() => AdhkarReaderContent(state: state),
-                    },
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         ),
       ),
@@ -168,19 +166,18 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
       context.popOrHome();
       return;
     }
-    await cubit.setVolumeInterceptionActive(false);
-    if (!context.mounted) return;
-    final confirmed = await _confirmExit(context);
-    if (!cubit.isClosed) await cubit.setVolumeInterceptionActive(true);
+    var confirmed = false;
+    await cubit.withVolumeCovered(() async {
+      confirmed = await _confirmExit(context);
+    });
     if (confirmed && context.mounted) context.popOrHome();
   }
 
   Future<void> _openMenu(BuildContext context) async {
     final cubit = context.read<ReaderCubit>();
-    await cubit.setVolumeInterceptionActive(false);
-    if (!context.mounted) return;
-    final action = await _showMenu(context);
-    if (context.mounted) {
+    await cubit.withVolumeCovered(() async {
+      final action = await _showMenu(context);
+      if (!context.mounted) return;
       switch (action) {
         case _MenuAction.settings:
           await _openSettingsSheet(context);
@@ -197,8 +194,7 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
         case null:
           break;
       }
-    }
-    if (!cubit.isClosed) await cubit.setVolumeInterceptionActive(true);
+    });
   }
 
   /// Category actions (spec Part 3): settings always, edit always, delete
@@ -214,20 +210,20 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
       body: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _MenuTile(
+          AdhkarMenuTile(
             icon: AppIcons.settings,
             label: context.l10n.adhkarSettingsTitle,
             onPressed: () => context.pop(_MenuAction.settings),
           ),
           const AppDivider(),
-          _MenuTile(
+          AdhkarMenuTile(
             key: const ValueKey('reader_menu_reminder'),
             icon: AppIcons.clock,
             label: context.l10n.reminderSheetTitle,
             onPressed: () => context.pop(_MenuAction.reminder),
           ),
           const AppDivider(),
-          _MenuTile(
+          AdhkarMenuTile(
             key: const ValueKey('reader_menu_edit'),
             icon: AppIcons.edit,
             label: context.l10n.categoryMenuEdit,
@@ -235,7 +231,7 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
           ),
           if (isCustom) ...[
             const AppDivider(),
-            _MenuTile(
+            AdhkarMenuTile(
               key: const ValueKey('reader_menu_delete'),
               icon: AppIcons.delete,
               label: context.l10n.categoryMenuDelete,
@@ -245,7 +241,7 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
           ],
           if (isModified) ...[
             const AppDivider(),
-            _MenuTile(
+            AdhkarMenuTile(
               key: const ValueKey('reader_menu_restore'),
               icon: AppIcons.refresh,
               label: context.l10n.categoryMenuRestore,
@@ -258,21 +254,18 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
   }
 
   Future<void> _confirmDelete(BuildContext context, ReaderCubit cubit) async {
-    final confirmed = await _confirm(
+    final confirmed = await AppDialog.showConfirm(
       context,
       title: context.l10n.categoryDeleteTitle,
       message: context.l10n.categoryDeleteMessage,
       confirmLabel: context.l10n.delete,
+      isDestructive: true,
     );
     if (!confirmed || !context.mounted) return;
     final result = await cubit.deleteCustomCategory();
     if (!context.mounted) return;
     if (result is FailureResult<void>) {
-      AppToast.show(
-        context,
-        result.failure.message(context.l10n),
-        type: AppToastType.error,
-      );
+      AppToast.showError(context, result.failure);
       return;
     }
     await widget.onCategoryDeleted?.call();
@@ -281,7 +274,7 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
   }
 
   Future<void> _confirmRestore(BuildContext context, ReaderCubit cubit) async {
-    final confirmed = await _confirm(
+    final confirmed = await AppDialog.showConfirm(
       context,
       title: context.l10n.categoryRestoreTitle,
       message: context.l10n.categoryRestoreMessage,
@@ -291,131 +284,33 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
     final result = await cubit.restoreBuiltInCategory();
     if (!context.mounted) return;
     if (result is FailureResult<void>) {
-      AppToast.show(
-        context,
-        result.failure.message(context.l10n),
-        type: AppToastType.error,
-      );
+      AppToast.showError(context, result.failure);
     }
-  }
-
-  Future<bool> _confirm(
-    BuildContext context, {
-    required String title,
-    required String message,
-    required String confirmLabel,
-  }) async {
-    final result = await AppDialog.show(
-      context,
-      title: title,
-      content: Text(message, style: AppTextStyles.font14W500Secondary(context)),
-      outlineLabel: context.l10n.cancel,
-      onOutlinePressed: () => context.pop(false),
-      primaryLabel: confirmLabel,
-      onPrimaryPressed: () => context.pop(true),
-      closeTooltip: context.l10n.cancel,
-    );
-    return result ?? false;
   }
 
   Future<void> _openSettingsSheet(BuildContext context) async {
     final cubit = context.read<ReaderCubit>();
     final state = cubit.state;
     if (state is! ReaderLoaded) return;
-    await AppBottomSheet.show<void>(
+    await AdhkarSettingsSheet.show(
       context,
-      title: context.l10n.adhkarSettingsTitle,
-      closeTooltip: context.l10n.adhkarBack,
-      body: AdhkarSettingsSheet(
-        settings: state.settings,
-        onChanged: (settings) => _saveSettings(context, cubit, settings),
-      ),
+      settings: state.settings,
+      onSave: cubit.updateSettings,
     );
-  }
-
-  Future<bool> _saveSettings(
-    BuildContext context,
-    ReaderCubit cubit,
-    ReadingSettings settings,
-  ) async {
-    final result = await cubit.updateSettings(settings);
-    if (result is FailureResult<void>) {
-      if (context.mounted) {
-        AppToast.show(
-          context,
-          result.failure.message(context.l10n),
-          type: AppToastType.error,
-        );
-      }
-      return false;
-    }
-    return true;
   }
 
   Future<bool> _confirmExit(BuildContext context) async {
     final state = context.read<ReaderCubit>().state;
     if (state is! ReaderLoaded || !state.needsExitConfirmation) return true;
-    final result = await AppDialog.show(
+    return AppDialog.showConfirm(
       context,
       title: context.l10n.adhkarExitTitle,
-      content: Text(
-        context.l10n.adhkarExitMessage,
-        style: AppTextStyles.font14W500Secondary(context),
-      ),
-      outlineLabel: context.l10n.adhkarExitCancel,
-      onOutlinePressed: () => context.pop(false),
-      primaryLabel: context.l10n.adhkarExitConfirm,
-      onPrimaryPressed: () => context.pop(true),
+      message: context.l10n.adhkarExitMessage,
+      confirmLabel: context.l10n.adhkarExitConfirm,
       closeTooltip: context.l10n.adhkarExitCancel,
     );
-    return result ?? false;
   }
 }
 
 /// Actions offered by the reader options menu.
 enum _MenuAction { settings, reminder, edit, delete, restore }
-
-class _MenuTile extends StatelessWidget {
-  const _MenuTile({
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-    this.isDanger = false,
-    super.key,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onPressed;
-  final bool isDanger;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = isDanger
-        ? context.colors.errorText
-        : context.colors.iconBrand;
-    return AppPressable(
-      onPressed: onPressed,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.symmetric(
-          horizontal: AppSpacing.s8,
-          vertical: AppSpacing.s12,
-        ),
-        child: Row(
-          children: [
-            Icon(icon, size: AppSpacing.icon20, color: color),
-            const AppGap.horizontal(AppSpacing.s12),
-            Expanded(
-              child: Text(
-                label,
-                style: AppTextStyles.font14W700Primary(
-                  context,
-                ).copyWith(color: isDanger ? context.colors.errorText : null),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}

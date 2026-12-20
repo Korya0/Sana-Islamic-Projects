@@ -7,6 +7,7 @@ import 'package:sana/features/adhkar/domain/constants/tasbeeh_notification.dart'
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_reminder_settings.dart';
 import 'package:sana/features/adhkar/domain/repositories/tasbeeh_reminder_repository.dart';
 import 'package:sana/features/adhkar/domain/services/tasbeeh_reminder_schedule.dart';
+import 'package:sana/features/adhkar/presentation/cubits/shared/notification_permission_flags.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh_reminder/tasbeeh_reminder_state.dart';
 
 /// Text and channel the view supplies to the reminder scheduler (l10n stays
@@ -39,16 +40,14 @@ class TasbeehReminderCubit extends Cubit<TasbeehReminderState> {
     try {
       await _notifications.ensureInitialized();
       final settings = await _repository.read();
-      final permission = await _notifications.areEnabled();
-      final exact = await _notifications.canScheduleExactAlarms();
-      final battery = await _notifications.isBatteryOptimizationExempt();
+      final flags = await fetchNotificationPermissionFlags(_notifications);
       if (isClosed) return;
       emit(
         TasbeehReminderReady(
           settings: settings,
-          permissionGranted: permission,
-          exactAlarmsAvailable: exact,
-          batteryExempt: battery,
+          permissionGranted: flags.permissionGranted,
+          exactAlarmsAvailable: flags.exactAlarmsAvailable,
+          batteryExempt: flags.batteryExempt,
         ),
       );
     } on Object {
@@ -68,15 +67,13 @@ class TasbeehReminderCubit extends Cubit<TasbeehReminderState> {
     final current = state;
     if (current is! TasbeehReminderReady) return;
     try {
-      final permission = await _notifications.areEnabled();
-      final exact = await _notifications.canScheduleExactAlarms();
-      final battery = await _notifications.isBatteryOptimizationExempt();
+      final flags = await fetchNotificationPermissionFlags(_notifications);
       if (isClosed) return;
       emit(
         current.copyWith(
-          permissionGranted: permission,
-          exactAlarmsAvailable: exact,
-          batteryExempt: battery,
+          permissionGranted: flags.permissionGranted,
+          exactAlarmsAvailable: flags.exactAlarmsAvailable,
+          batteryExempt: flags.batteryExempt,
         ),
       );
     } on Object {
@@ -90,15 +87,16 @@ class TasbeehReminderCubit extends Cubit<TasbeehReminderState> {
     final current = state;
     if (current is! TasbeehReminderReady) return;
     try {
-      final wasRequested = current.permissionRequested;
-      final granted = await _notifications.requestPermission();
+      final outcome = await requestNotificationPermission(
+        _notifications,
+        wasRequested: current.permissionRequested,
+      );
       if (isClosed) return;
       emit(
         current.copyWith(
-          permissionGranted: granted,
+          permissionGranted: outcome.granted,
           permissionRequested: true,
-          // A second refusal means the system will not ask again.
-          permissionFinalDenial: !granted && wasRequested,
+          permissionFinalDenial: outcome.finalDenial,
         ),
       );
     } on Object {
@@ -129,8 +127,7 @@ class TasbeehReminderCubit extends Cubit<TasbeehReminderState> {
     final current = state;
     if (current is! TasbeehReminderReady) return;
     try {
-      await _notifications.requestBatteryOptimizationExemption();
-      final exempt = await _notifications.isBatteryOptimizationExempt();
+      final exempt = await requestBatteryExemptionAndCheck(_notifications);
       if (isClosed) return;
       emit(current.copyWith(batteryExempt: exempt));
     } on Object {
@@ -186,35 +183,24 @@ class TasbeehReminderCubit extends Cubit<TasbeehReminderState> {
 
   /// Called when the tasbih screen opens: auto-enables after permission is
   /// granted (unless manually turned off) and re-arms the follow-up window.
-  Future<void> syncOnOpen(TasbeehReminderContent content) async {
-    final current = state;
-    if (current is! TasbeehReminderReady) return;
-    if (!current.permissionGranted) {
-      await _cancelAll();
-      return;
-    }
-    if (!current.settings.manualOff &&
-        !current.settings.enabled &&
-        current.permissionGranted) {
-      await setEnabled(true, content);
-      return;
-    }
-    if (current.settings.enabled) await _reschedule(current.settings, content);
-  }
+  Future<void> syncOnOpen(TasbeehReminderContent content) =>
+      _syncWithContent(content);
 
   /// Called on app resume: refreshes the flags and re-evaluates the follow-up
   /// (opening the app after the first reminder cancels that day's follow-up).
   Future<void> onResume(TasbeehReminderContent content) async {
     await refreshPermissionFlags();
+    await _syncWithContent(content);
+  }
+
+  Future<void> _syncWithContent(TasbeehReminderContent content) async {
     final current = state;
     if (current is! TasbeehReminderReady) return;
     if (!current.permissionGranted) {
       await _cancelAll();
       return;
     }
-    if (!current.settings.manualOff &&
-        !current.settings.enabled &&
-        current.permissionGranted) {
+    if (!current.settings.manualOff && !current.settings.enabled) {
       await setEnabled(true, content);
       return;
     }

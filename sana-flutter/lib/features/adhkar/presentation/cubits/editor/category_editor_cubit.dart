@@ -7,6 +7,7 @@ import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
 import 'package:sana/features/adhkar/domain/entities/custom_azkar_data.dart';
 import 'package:sana/features/adhkar/domain/repositories/adhkar_repository.dart';
 import 'package:sana/features/adhkar/domain/repositories/custom_azkar_repository.dart';
+import 'package:sana/features/adhkar/domain/utils/next_positive_id.dart';
 import 'package:sana/features/adhkar/domain/validators/custom_azkar_validators.dart';
 import 'package:sana/features/adhkar/domain/validators/tasbeeh_validators.dart';
 import 'package:sana/features/adhkar/presentation/cubits/editor/category_editor_state.dart';
@@ -54,7 +55,7 @@ class CategoryEditorCubit extends Cubit<CategoryEditorState> {
     final categories = categoriesResult.value;
     _custom = custom;
     if (categoryKey == null) {
-      _existingNames = [for (final category in categories) category.title];
+      _existingNames = _namesExcluding(categories, null);
       _loadedName = '';
       _loadedItems = const [];
       emit(
@@ -68,19 +69,13 @@ class CategoryEditorCubit extends Cubit<CategoryEditorState> {
       );
       return;
     }
-    CustomCategory? customCategory;
-    for (final entry in custom.customCategories) {
-      if (entry.category.key == categoryKey) customCategory = entry;
-    }
+    final customCategory = custom.customCategoryFor(categoryKey);
     if (customCategory != null) {
       final items = [
         for (final item in customCategory.items)
           EditorItem(item: item, isOriginal: false),
       ];
-      _existingNames = [
-        for (final category in categories)
-          if (category.key != categoryKey) category.title,
-      ];
+      _existingNames = _namesExcluding(categories, categoryKey);
       _loadedName = customCategory.category.title;
       _loadedItems = [for (final entry in items) entry.item];
       emit(
@@ -105,14 +100,8 @@ class CategoryEditorCubit extends Cubit<CategoryEditorState> {
       );
       return;
     }
-    var title = '';
-    for (final category in categories) {
-      if (category.key == categoryKey) title = category.title;
-    }
-    _existingNames = [
-      for (final category in categories)
-        if (category.key != categoryKey) category.title,
-    ];
+    final title = categories.titleForKey(categoryKey) ?? '';
+    _existingNames = _namesExcluding(categories, categoryKey);
     final edit = custom.builtInEditFor(categoryKey);
     final addedIds = {
       for (final item in edit?.addedItems ?? const <AzkarItem>[]) item.id,
@@ -135,6 +124,16 @@ class CategoryEditorCubit extends Cubit<CategoryEditorState> {
     );
   }
 
+  /// Every category title except [excludingKey] (all titles when null),
+  /// for duplicate-name validation against the other categories.
+  List<String> _namesExcluding(
+    List<AzkarCategory> categories,
+    String? excludingKey,
+  ) => [
+    for (final category in categories)
+      if (category.key != excludingKey) category.title,
+  ];
+
   void updateName(String name) {
     final current = state;
     if (current is! CategoryEditorReady || !current.nameEditable) return;
@@ -144,10 +143,9 @@ class CategoryEditorCubit extends Cubit<CategoryEditorState> {
   void addItem(AzkarItem draft) {
     final current = state;
     if (current is! CategoryEditorReady) return;
-    var nextId = 1;
-    for (final entry in current.items) {
-      if (entry.item.id >= nextId) nextId = entry.item.id + 1;
-    }
+    final nextId = nextPositiveId([
+      for (final entry in current.items) entry.item.id,
+    ]);
     final item = AzkarItem(
       id: nextId,
       text: draft.text,
@@ -258,7 +256,7 @@ class CategoryEditorCubit extends Cubit<CategoryEditorState> {
       title: current.name,
       cardTitle: current.name,
     );
-    final data = CustomAzkarData(
+    final data = _custom.copyWith(
       customCategories: [
         ..._custom.customCategories,
         CustomCategory(
@@ -266,14 +264,13 @@ class CategoryEditorCubit extends Cubit<CategoryEditorState> {
           items: [for (final entry in current.items) entry.item],
         ),
       ],
-      builtInEdits: _custom.builtInEdits,
     );
     return _write(data);
   }
 
   Future<Result<void>> _saveCustom(CategoryEditorReady current) {
     final key = current.categoryKey;
-    final data = CustomAzkarData(
+    final data = _custom.copyWith(
       customCategories: [
         for (final entry in _custom.customCategories)
           if (entry.category.key == key)
@@ -288,7 +285,6 @@ class CategoryEditorCubit extends Cubit<CategoryEditorState> {
           else
             entry,
       ],
-      builtInEdits: _custom.builtInEdits,
     );
     return _write(data);
   }
@@ -322,8 +318,7 @@ class CategoryEditorCubit extends Cubit<CategoryEditorState> {
       // The full draft order is stored, so reorder alone is a saved change.
       orderedIds: [for (final entry in current.items) entry.item.id],
     );
-    final data = CustomAzkarData(
-      customCategories: _custom.customCategories,
+    final data = _custom.copyWith(
       builtInEdits: {..._custom.builtInEdits, key: edit},
     );
     return _write(data);
@@ -337,13 +332,8 @@ class CategoryEditorCubit extends Cubit<CategoryEditorState> {
       return const Success<void>(null);
     }
     emit(current.copyWith(isSaving: true, canSave: false));
-    final data = CustomAzkarData(
-      customCategories: [
-        for (final entry in _custom.customCategories)
-          if (entry.category.key != current.categoryKey) entry,
-      ],
-      builtInEdits: _custom.builtInEdits,
-    );
+    final key = current.categoryKey;
+    final data = key == null ? _custom : _custom.withoutCustomCategory(key);
     final result = await _write(data);
     if (isClosed) return result;
     if (result is FailureResult<void>) {
@@ -363,13 +353,7 @@ class CategoryEditorCubit extends Cubit<CategoryEditorState> {
     }
     final key = current.categoryKey;
     emit(current.copyWith(isSaving: true, canSave: false));
-    final data = CustomAzkarData(
-      customCategories: _custom.customCategories,
-      builtInEdits: {
-        for (final entry in _custom.builtInEdits.entries)
-          if (entry.key != key) entry.key: entry.value,
-      },
-    );
+    final data = key == null ? _custom : _custom.withoutBuiltInEdit(key);
     final result = await _write(data);
     if (isClosed) return result;
     if (result is FailureResult<void>) {

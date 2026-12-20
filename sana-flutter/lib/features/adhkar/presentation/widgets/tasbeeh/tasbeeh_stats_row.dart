@@ -2,11 +2,31 @@ import 'package:flutter/material.dart';
 
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
-import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
+import 'package:sana/core/widgets/app_card.dart';
 import 'package:sana/core/widgets/app_number_text.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_progress.dart';
+import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_vertical_divider.dart';
+
+/// The compact stats card shared by the tasbeeh screen and the home section:
+/// today, best day, and streak in one thin outlined card.
+class TasbeehStatsCard extends StatelessWidget {
+  const TasbeehStatsCard({required this.progress, super.key});
+
+  final TasbeehProgress progress;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: AppSpacing.s4,
+        vertical: AppSpacing.s4,
+      ),
+      child: TasbeehStatsRow(progress: progress),
+    );
+  }
+}
 
 /// Today, best day, and streak above the tasbeeh card (spec Part 2).
 /// Each value stays compact on screen while screen readers get the full
@@ -29,7 +49,10 @@ class TasbeehStatsRow extends StatelessWidget {
             label: context.l10n.tasbeehStatsToday,
           ),
         ),
-        const _StatDivider(),
+        const AdhkarVerticalDivider(
+          height: AppSpacing.s24,
+          padding: EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.s4),
+        ),
         Flexible(
           child: _StatCell(
             key: const ValueKey('tasbeeh_stat_best'),
@@ -37,7 +60,10 @@ class TasbeehStatsRow extends StatelessWidget {
             label: context.l10n.tasbeehStatsBestDay,
           ),
         ),
-        const _StatDivider(),
+        const AdhkarVerticalDivider(
+          height: AppSpacing.s24,
+          padding: EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.s4),
+        ),
         Flexible(
           child: _StatCell(
             key: const ValueKey('tasbeeh_stat_streak'),
@@ -79,22 +105,6 @@ class _StatCell extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _StatDivider extends StatelessWidget {
-  const _StatDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.s4),
-      child: SizedBox(
-        width: AppSpacing.bw1,
-        height: AppSpacing.s24,
-        child: ColoredBox(color: context.colors.dividerColor),
-      ),
     );
   }
 }

@@ -4,6 +4,7 @@ import 'package:integration_test/integration_test.dart';
 
 import 'package:sana/app.dart';
 import 'package:sana/core/app_initializer.dart';
+import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/features/names_of_allah/presentation/widgets/detail/name_detail_hero_card.dart';
 import 'package:sana/features/names_of_allah/presentation/widgets/detail/name_detail_related_names.dart';
@@ -22,6 +23,8 @@ void main() {
     await tester.tap(find.text('أسماء الله الحسنى'));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byIcon(AppIcons.search));
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'الأول');
     await tester.pumpAndSettle();
     expect(find.byType(NameOfAllahGridCard), findsOneWidget);
@@ -30,11 +33,15 @@ void main() {
     await tester.pumpAndSettle();
 
     // Sequential navigation: Previous is disabled on the first name.
-    final previous = tester.widget<OutlinedButton>(find.byType(OutlinedButton));
-    expect(previous.onPressed, isNull);
-    await tester.tap(find.text('التالي'));
+    expect(
+      tester
+          .widget<AppPressable>(find.byKey(const ValueKey('names_previous')))
+          .onPressed,
+      isNull,
+    );
+    await tester.tap(find.byKey(const ValueKey('names_next')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('السابق'));
+    await tester.tap(find.byKey(const ValueKey('names_previous')));
     await tester.pumpAndSettle();
 
     // Related name chip opens that name.

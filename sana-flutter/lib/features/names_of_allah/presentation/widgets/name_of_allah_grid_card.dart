@@ -42,20 +42,10 @@ class NameOfAllahGridCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    children: [
-                      Text(
-                        '${item.id}',
-                        style: AppTextStyles.font12W700Brand(context),
-                      ),
-                      const AppGap.horizontal(AppSpacing.s8),
-                      Expanded(
-                        child: AppMarqueeText(
-                          text: item.nameArabic,
-                          style: AppTextStyles.font16W700Primary(context),
-                        ),
-                      ),
-                    ],
+                  AppMarqueeText(
+                    text: item.nameArabic,
+                    textAlign: TextAlign.start,
+                    style: AppTextStyles.font16W700Primary(context),
                   ),
                   const AppGap(AppSpacing.s4),
                   Expanded(
@@ -67,6 +57,24 @@ class NameOfAllahGridCard extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+            ),
+          ),
+        ),
+        // The order number as a faint corner watermark, never a badge that
+        // pushes the name off the start edge.
+        PositionedDirectional(
+          end: AppSpacing.s8,
+          bottom: AppSpacing.s4,
+          child: IgnorePointer(
+            child: ExcludeSemantics(
+              child: Text(
+                '${item.id}',
+                style: AppTextStyles.font48W800Primary(context).copyWith(
+                  color: context.colors.primary.withValues(
+                    alpha: AppConstants.opacity12,
+                  ),
+                ),
               ),
             ),
           ),

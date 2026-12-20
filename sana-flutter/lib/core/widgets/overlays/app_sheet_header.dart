@@ -6,8 +6,8 @@ import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/animations/app_circle_progress.dart';
-import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/core/widgets/controls/app_icon_button.dart';
+import 'package:sana/core/widgets/controls/app_text_button.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 
 class AppSheetHeader extends StatelessWidget {
@@ -20,6 +20,7 @@ class AppSheetHeader extends StatelessWidget {
     this.isSaveEnabled = false,
     this.isSaving = false,
     this.closeTooltip,
+    this.saveKey,
   });
 
   final String title;
@@ -29,6 +30,7 @@ class AppSheetHeader extends StatelessWidget {
   final bool isSaveEnabled;
   final bool isSaving;
   final String? closeTooltip;
+  final Key? saveKey;
 
   @override
   Widget build(BuildContext context) {
@@ -50,23 +52,18 @@ class AppSheetHeader extends StatelessWidget {
           ),
         ),
         if (onSave != null && saveText != null)
-          AppPressable(
-            onPressed: !isSaveEnabled || isSaving ? null : onSave,
-            child: isSaving
-                ? AppCircleProgress(
-                    size: AppSpacing.s16,
-                    color: context.colors.textBrand,
-                  )
-                : Text(
-                    saveText!,
-                    style: AppTextStyles.withOverrides(
-                      AppTextStyles.font14W700Brand(context),
-                      color: !isSaveEnabled
-                          ? context.colors.textDisabled
-                          : context.colors.textBrand,
-                    ),
-                  ),
-          ),
+          if (isSaving)
+            AppCircleProgress(
+              size: AppSpacing.s16,
+              color: context.colors.textBrand,
+            )
+          else
+            AppTextButton(
+              label: saveText!,
+              buttonKey: saveKey,
+              textStyle: AppTextStyles.font14W700Brand(context),
+              onPressed: isSaveEnabled ? onSave : null,
+            ),
       ],
     );
   }

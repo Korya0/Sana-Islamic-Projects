@@ -279,7 +279,12 @@ void main() {
     customRepository.writeFailure = const UnknownFailure();
 
     await tester.tap(find.byKey(const ValueKey('category_editor_save')));
-    await tester.pumpAndSettle();
+    // Not pumpAndSettle: the header's underline sweep keeps scheduling
+    // frames past the toast's auto-close, which would hide it before the
+    // assertion.
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(milliseconds: 150));
+    }
 
     expect(find.text('حدث خطأ غير متوقع'), findsOneWidget);
     expect(savedCalls, 0);
@@ -298,7 +303,8 @@ void main() {
 
     expect(find.text('تجاهل التعديلات؟'), findsOneWidget);
 
-    await tester.tap(find.text('استمرار'));
+    // The header X is the only way to stay now that the cancel button is gone.
+    await tester.tap(find.byTooltip('استمرار'));
     await tester.pumpAndSettle();
     expect(backCalls, 0);
 

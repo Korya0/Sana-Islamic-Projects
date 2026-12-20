@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
+import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
+import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_gap.dart';
-import 'package:sana/core/widgets/controls/app_button.dart';
+import 'package:sana/core/widgets/controls/app_text_button.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_dot_ring.dart';
 
@@ -39,10 +41,20 @@ class TasbeehSavedCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.font16W700Primary(context),
               ),
-              const AppGap(AppSpacing.s8),
-              AppButton(
-                label: context.l10n.tasbeehContinue,
-                onPressed: onContinuePressed,
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: AppTextButton(
+                  label: context.l10n.tasbeehContinue,
+                  buttonKey: const ValueKey('tasbeeh_continue'),
+                  textStyle: AppTextStyles.font14W700Brand(context),
+                  color: context.colors.textBrand,
+                  // At the text's end, pointing outward (developer's
+                  // correction after seeing it point inward).
+                  trailingIcon: Directionality.of(context) == TextDirection.rtl
+                      ? AppIcons.chevronEnd
+                      : AppIcons.chevronStart,
+                  onPressed: onContinuePressed,
+                ),
               ),
             ],
           ),

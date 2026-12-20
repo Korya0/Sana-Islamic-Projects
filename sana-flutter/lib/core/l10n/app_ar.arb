@@ -129,7 +129,6 @@
   "zikrFormCreateTitle": "إضافة ذكر",
   "zikrFormEditTitle": "تعديل الذكر",
   "zikrFormTextLabel": "نص الذكر",
-  "zikrFormVirtueLabel": "فضل الذكر (اختياري)",
   "zikrFormTargetLabel": "عدد المرات (اختياري)",
   "categoryMenuEdit": "تعديل القسم",
   "categoryMenuDelete": "حذف القسم",
@@ -143,6 +142,7 @@
   "adhkarHapticsLabel": "الاهتزاز عند العدّ",
   "adhkarVolumeCountingLabel": "العدّ بأزرار الصوت",
   "adhkarVolumeCountingUnsupported": "العدّ بأزرار الصوت متاح على أندرويد فقط",
+  "adhkarCountCooldownLabel": "مهلة بين العدّات",
   "adhkarFontSizeLabel": "حجم الخط",
   "adhkarFontSample": "أ",
   "adhkarFontPreview": "سبحان الله وبحمده، سبحان الله العظيم",
@@ -227,7 +227,5 @@
   "namesOfAllahQuranEvidenceLabel": "الأدلة من القرآن الكريم",
   "namesOfAllahHadithEvidenceLabel": "الأدلة من السنة النبوية",
   "namesOfAllahScholarlyStatementsLabel": "أقوال العلماء",
-  "namesOfAllahRelatedNamesLabel": "أسماء مرتبطة",
-  "namesOfAllahPrevious": "السابق",
-  "namesOfAllahNext": "التالي"
+  "namesOfAllahRelatedNamesLabel": "أسماء مرتبطة"
 }

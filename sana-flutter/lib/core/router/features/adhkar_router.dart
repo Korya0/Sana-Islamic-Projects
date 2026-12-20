@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import 'package:sana/core/di/service_locator.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
-import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
@@ -15,8 +14,6 @@ import 'package:sana/core/widgets/overlays/app_toast.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_notification.dart';
 import 'package:sana/features/adhkar/domain/constants/tasbeeh_notification.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
-import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
-import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
 import 'package:sana/features/adhkar/domain/repositories/custom_azkar_repository.dart';
 import 'package:sana/features/adhkar/domain/repositories/tasbeeh_reminder_repository.dart';
@@ -34,15 +31,14 @@ import 'package:sana/features/adhkar/presentation/cubits/settings/reading_settin
 import 'package:sana/features/adhkar/presentation/cubits/settings/reading_settings_state.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh_reminder/tasbeeh_reminder_cubit.dart';
-import 'package:sana/features/adhkar/presentation/cubits/tasbeeh_reminder/tasbeeh_reminder_state.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_state.dart';
 import 'package:sana/features/adhkar/presentation/views/adhkar_reader_view.dart';
 import 'package:sana/features/adhkar/presentation/views/category_editor_view.dart';
 import 'package:sana/features/adhkar/presentation/views/tasbeeh_view.dart';
-import 'package:sana/features/adhkar/presentation/views/zikr_form_view.dart';
 import 'package:sana/features/adhkar/presentation/widgets/adhkar_home_section/adhkar_category_actions_sheet.dart';
 import 'package:sana/features/adhkar/presentation/widgets/adhkar_home_section/adhkar_home_options_sheet.dart';
 import 'package:sana/features/adhkar/presentation/widgets/adhkar_home_section/adhkar_home_section.dart';
+import 'package:sana/features/adhkar/presentation/widgets/editor/zikr_form_sheet.dart';
 import 'package:sana/features/adhkar/presentation/widgets/settings/adhkar_settings_sheet.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_form_sheet.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_home_section.dart';
@@ -59,8 +55,6 @@ abstract final class AdhkarRoutes {
   static const String tasbeehPath = '/tasbeeh';
   static const String editorName = 'adhkarEditor';
   static const String editorPath = '/editor/:categoryKey';
-  static const String zikrFormName = 'adhkarZikrForm';
-  static const String zikrFormPath = '/zikr-form';
 
   /// Path segment that opens the editor in create mode.
   static const String newCategorySegment = 'new';
@@ -71,13 +65,6 @@ abstract final class AdhkarRoutes {
   static String editor(String? categoryKey) =>
       '/editor/${categoryKey ?? newCategorySegment}';
 }
-
-/// Arguments the zikr form route receives through `extra`.
-typedef ZikrFormArgs = ({
-  AzkarItem? initialItem,
-  bool isOriginal,
-  List<String> existingTexts,
-});
 
 List<RouteBase> adhkarRouteList() => [
   GoRoute(
@@ -130,23 +117,6 @@ List<RouteBase> adhkarRouteList() => [
             );
           },
         ),
-      );
-    },
-  ),
-  GoRoute(
-    name: AdhkarRoutes.zikrFormName,
-    path: AdhkarRoutes.zikrFormPath,
-    // The form needs its args from `extra`; a bare deep link is sent home
-    // instead of crashing on the cast.
-    redirect: (context, state) => state.extra is ZikrFormArgs ? null : '/',
-    builder: (context, state) {
-      final args = state.extra as ZikrFormArgs;
-      return ZikrFormView(
-        initialItem: args.initialItem,
-        isOriginal: args.isOriginal,
-        existingTexts: args.existingTexts,
-        onSaved: (item) => context.pop(item),
-        onBackPressed: () => context.pop(),
       );
     },
   ),
@@ -264,6 +234,29 @@ Future<void> _deleteCategoryReminders(String categoryKey) async {
   }
 }
 
+/// Pushes [path], then runs [reload] on return (guarded by mount), so home
+/// and session state always show the latest saved content (spec Part 5).
+Future<void> _pushAndReload(
+  BuildContext context,
+  String path,
+  Future<void> Function() reload,
+) async {
+  await context.push(path);
+  if (!context.mounted) return;
+  await reload();
+}
+
+/// Texts of [items] except the excluded ones, for duplicate validation in
+/// the zikr and tasbeeh forms.
+List<String> _textsOf<T>(
+  List<T> items,
+  String Function(T item) textOf,
+  bool Function(T item) isExcluded,
+) => [
+  for (final item in items)
+    if (!isExcluded(item)) textOf(item),
+];
+
 /// Opens the reader's category editor, then refreshes the live session with
 /// the saved content and flags (spec Part 3 line 91).
 Future<void> _openReaderEditor(
@@ -271,9 +264,9 @@ Future<void> _openReaderEditor(
   ReaderCubit cubit,
   String categoryKey,
 ) async {
-  await context.push(AdhkarRoutes.editor(categoryKey));
-  if (!context.mounted || cubit.isClosed) return;
-  await cubit.refreshCategory();
+  await _pushAndReload(context, AdhkarRoutes.editor(categoryKey), () async {
+    if (!cubit.isClosed) await cubit.refreshCategory();
+  });
 }
 
 /// Opens the full-screen zikr form and applies its result to the draft.
@@ -284,18 +277,17 @@ Future<void> _openZikrForm(
 }) async {
   final state = cubit.state;
   final siblingTexts = state is CategoryEditorReady
-      ? [
-          for (final each in state.items)
-            if (each.item.id != entry?.item.id) each.item.text,
-        ]
+      ? _textsOf(
+          state.items,
+          (each) => each.item.text,
+          (each) => each.item.id == entry?.item.id,
+        )
       : const <String>[];
-  final saved = await context.push<AzkarItem>(
-    AdhkarRoutes.zikrFormPath,
-    extra: (
-      initialItem: entry?.item,
-      isOriginal: entry?.isOriginal ?? false,
-      existingTexts: siblingTexts,
-    ),
+  final saved = await ZikrFormSheet.show(
+    context,
+    initialItem: entry?.item,
+    isOriginal: entry?.isOriginal ?? false,
+    existingTexts: siblingTexts,
   );
   if (saved == null || !context.mounted) return;
   if (entry == null) {
@@ -351,52 +343,12 @@ Future<void> _openTasbeehReminder(
     if (!context.mounted) return;
     await reminderCubit.syncOnOpen(tasbeehReminderContent(context));
     if (!context.mounted) return;
-    await cubit.pushVolumeCover();
-    try {
-      await reminderCubit.refreshPermissionFlags();
-      if (!context.mounted) return;
-      var state = reminderCubit.state;
-      if (state is TasbeehReminderReady && !state.permissionGranted) {
-        await showTasbeehReminderPermissionSheet(context, reminderCubit);
-        if (!context.mounted) return;
-        await reminderCubit.refreshPermissionFlags();
-        state = reminderCubit.state;
-        if (state is! TasbeehReminderReady || !state.permissionGranted) {
-          return;
-        }
-      }
-      if (!context.mounted) return;
-      final saveEnabled = ValueNotifier<bool>(false);
-      final sectionKey = GlobalKey<TasbeehReminderSectionState>();
-      await AppBottomSheet.show<void>(
-        context,
-        title: context.l10n.tasbeehReminderLabel,
-        closeTooltip: context.l10n.adhkarBack,
-        saveText: context.l10n.save,
-        saveEnabled: saveEnabled,
-        onSave: () => unawaited(_saveTasbeehReminder(context, sectionKey)),
-        body: TasbeehReminderSection(
-          key: sectionKey,
-          cubit: reminderCubit,
-          saveEnabled: saveEnabled,
-        ),
-      );
-    } finally {
-      if (!cubit.isClosed) await cubit.popVolumeCover();
-    }
+    await cubit.withVolumeCovered(
+      () => showTasbeehReminderSheet(context, reminderCubit),
+    );
   } finally {
     await reminderCubit.close();
   }
-}
-
-Future<void> _saveTasbeehReminder(
-  BuildContext context,
-  GlobalKey<TasbeehReminderSectionState> sectionKey,
-) async {
-  final section = sectionKey.currentState;
-  if (section == null) return;
-  final saved = await section.save();
-  if (saved && context.mounted) context.pop();
 }
 
 /// Opens the shared reading settings from the tasbeeh home options, saving
@@ -407,47 +359,21 @@ Future<void> _openTasbeehSettings(
 ) async {
   final state = cubit.state;
   if (state is! TasbeehLoaded) return;
-  await cubit.pushVolumeCover();
-  try {
-    if (!context.mounted) return;
-    await AppBottomSheet.show<void>(
+  await cubit.withVolumeCovered(
+    () => AdhkarSettingsSheet.show(
       context,
-      title: context.l10n.adhkarSettingsTitle,
-      closeTooltip: context.l10n.adhkarBack,
-      body: AdhkarSettingsSheet(
-        settings: state.settings,
-        onChanged: (settings) => _saveTasbeehSettings(context, cubit, settings),
-      ),
-    );
-  } finally {
-    if (!cubit.isClosed) await cubit.popVolumeCover();
-  }
-}
-
-Future<bool> _saveTasbeehSettings(
-  BuildContext context,
-  TasbeehCubit cubit,
-  ReadingSettings settings,
-) async {
-  final result = await cubit.updateSettings(settings);
-  if (result is FailureResult<void>) {
-    if (context.mounted) {
-      AppToast.show(
-        context,
-        result.failure.message(context.l10n),
-        type: AppToastType.error,
-      );
-    }
-    return false;
-  }
-  return true;
+      settings: state.settings,
+      onSave: cubit.updateSettings,
+    ),
+  );
 }
 
 /// Opens the tasbeeh screen, then re-reads the saved state on return (spec
 /// Part 5: a screen shows the latest saved state).
 Future<void> _openTasbeeh(BuildContext context, TasbeehCubit cubit) async {
-  await context.push(AdhkarRoutes.tasbeehPath);
-  if (!cubit.isClosed) await cubit.load();
+  await _pushAndReload(context, AdhkarRoutes.tasbeehPath, () async {
+    if (!cubit.isClosed) await cubit.load();
+  });
 }
 
 /// Saves a home preset (reporting a persistence failure instead of opening
@@ -460,11 +386,7 @@ Future<void> _addPresetAndOpen(
   final result = await cubit.addPreset(text);
   if (!context.mounted) return;
   if (result is FailureResult<void>) {
-    AppToast.show(
-      context,
-      result.failure.message(context.l10n),
-      type: AppToastType.error,
-    );
+    AppToast.showError(context, result.failure);
     return;
   }
   await _openTasbeeh(context, cubit);
@@ -510,10 +432,8 @@ Future<void> _showCategoryActions(
     context,
     categoryTitle: category.title,
     isFavorite: state.isFavorite(category.key),
-    isCustom: custom.customCategories.any(
-      (entry) => entry.category.key == category.key,
-    ),
-    isBuiltInModified: custom.builtInEditFor(category.key) != null,
+    isCustom: custom.hasCustomCategory(category.key),
+    isBuiltInModified: custom.isBuiltInModified(category.key),
   );
   if (action == null || !context.mounted) return;
   switch (action) {
@@ -523,8 +443,11 @@ Future<void> _showCategoryActions(
     case AdhkarCategoryAction.reminder:
       await _openReminder(context, category.key, category.title);
     case AdhkarCategoryAction.edit:
-      await context.push(AdhkarRoutes.editor(category.key));
-      if (context.mounted) await cubit.load();
+      await _pushAndReload(
+        context,
+        AdhkarRoutes.editor(category.key),
+        cubit.load,
+      );
     case AdhkarCategoryAction.delete:
       await _deleteCategory(context, cubit, category);
     case AdhkarCategoryAction.restore:
@@ -539,7 +462,7 @@ Future<void> _toggleFavorite(
 ) async {
   final result = await cubit.toggleFavorite(categoryKey);
   if (result is FailureResult<void> && context.mounted) {
-    _showActionError(context, result.failure.message(context.l10n));
+    AppToast.showError(context, result.failure);
   }
 }
 
@@ -548,17 +471,18 @@ Future<void> _deleteCategory(
   CategoriesCubit cubit,
   AzkarCategory category,
 ) async {
-  final confirmed = await _confirmCategoryAction(
+  final confirmed = await AppDialog.showConfirm(
     context,
     title: context.l10n.categoryDeleteTitle,
     message: context.l10n.categoryDeleteMessage,
     confirmLabel: context.l10n.delete,
+    isDestructive: true,
   );
   if (!confirmed || !context.mounted) return;
   final result = await cubit.deleteCustomCategory(category.key);
   if (!context.mounted) return;
   if (result is FailureResult<void>) {
-    _showActionError(context, result.failure.message(context.l10n));
+    AppToast.showError(context, result.failure);
     return;
   }
   await _deleteCategoryReminders(category.key);
@@ -569,7 +493,7 @@ Future<void> _restoreCategory(
   CategoriesCubit cubit,
   AzkarCategory category,
 ) async {
-  final confirmed = await _confirmCategoryAction(
+  final confirmed = await AppDialog.showConfirm(
     context,
     title: context.l10n.categoryRestoreTitle,
     message: context.l10n.categoryRestoreMessage,
@@ -578,43 +502,24 @@ Future<void> _restoreCategory(
   if (!confirmed || !context.mounted) return;
   final result = await cubit.restoreBuiltInCategory(category.key);
   if (result is FailureResult<void> && context.mounted) {
-    _showActionError(context, result.failure.message(context.l10n));
+    AppToast.showError(context, result.failure);
   }
 }
 
-Future<bool> _confirmCategoryAction(
-  BuildContext context, {
-  required String title,
-  required String message,
-  required String confirmLabel,
-}) async {
-  final result = await AppDialog.show(
-    context,
-    title: title,
-    content: Text(message, style: AppTextStyles.font14W500Secondary(context)),
-    outlineLabel: context.l10n.cancel,
-    onOutlinePressed: () => Navigator.pop(context, false),
-    primaryLabel: confirmLabel,
-    onPrimaryPressed: () => Navigator.pop(context, true),
-    closeTooltip: context.l10n.cancel,
-  );
-  return result ?? false;
-}
-
-void _showActionError(BuildContext context, String message) {
-  AppToast.show(context, message, type: AppToastType.error);
-}
-
 Future<void> _openReader(BuildContext context, String categoryKey) async {
-  await context.push(AdhkarRoutes.reader(categoryKey));
-  if (!context.mounted) return;
-  await context.read<CategoriesCubit>().load();
+  await _pushAndReload(
+    context,
+    AdhkarRoutes.reader(categoryKey),
+    () => context.read<CategoriesCubit>().load(),
+  );
 }
 
 Future<void> _openCategoryCreator(BuildContext context) async {
-  await context.push(AdhkarRoutes.editor(null));
-  if (!context.mounted) return;
-  await context.read<CategoriesCubit>().load();
+  await _pushAndReload(
+    context,
+    AdhkarRoutes.editor(null),
+    () => context.read<CategoriesCubit>().load(),
+  );
 }
 
 Future<void> _showReadingSettings(BuildContext context) async {
@@ -625,39 +530,15 @@ Future<void> _showReadingSettings(BuildContext context) async {
   if (!context.mounted) return;
   final state = cubit.state;
   if (state is! ReadingSettingsLoaded) return;
-  await AppBottomSheet.show<void>(
+  await AdhkarSettingsSheet.show(
     context,
-    title: context.l10n.adhkarSettingsTitle,
-    closeTooltip: context.l10n.adhkarBack,
-    body: AdhkarSettingsSheet(
-      settings: state.settings,
-      onChanged: (settings) => _saveReadingSettings(context, cubit, settings),
-    ),
+    settings: state.settings,
+    onSave: cubit.update,
   );
 }
 
-Future<bool> _saveReadingSettings(
-  BuildContext context,
-  ReadingSettingsCubit cubit,
-  ReadingSettings settings,
-) async {
-  final result = await cubit.update(settings);
-  if (result is FailureResult<void>) {
-    if (context.mounted) {
-      AppToast.show(
-        context,
-        result.failure.message(context.l10n),
-        type: AppToastType.error,
-      );
-    }
-    return false;
-  }
-  return true;
-}
-
 Future<void> _showTasbeehItems(BuildContext context, TasbeehCubit cubit) async {
-  await cubit.pushVolumeCover();
-  try {
+  await cubit.withVolumeCovered(() async {
     if (!context.mounted) return;
     await AppBottomSheet.show<void>(
       context,
@@ -684,9 +565,7 @@ Future<void> _showTasbeehItems(BuildContext context, TasbeehCubit cubit) async {
         ),
       ),
     );
-  } finally {
-    if (!cubit.isClosed) await cubit.popVolumeCover();
-  }
+  });
 }
 
 Future<void> _selectItem(
@@ -697,11 +576,7 @@ Future<void> _selectItem(
   final result = await cubit.select(item.id);
   if (!context.mounted) return;
   if (result is FailureResult<void>) {
-    AppToast.show(
-      context,
-      result.failure.message(context.l10n),
-      type: AppToastType.error,
-    );
+    AppToast.showError(context, result.failure);
     return;
   }
   context.pop();
@@ -714,13 +589,13 @@ Future<void> _showTasbeehForm(
 }) async {
   final state = cubit.state;
   final existingTexts = state is TasbeehLoaded
-      ? [
-          for (final each in state.items)
-            if (each.id != item?.id) each.text,
-        ]
+      ? _textsOf(
+          state.items,
+          (each) => each.text,
+          (each) => each.id == item?.id,
+        )
       : const <String>[];
-  await cubit.pushVolumeCover();
-  try {
+  await cubit.withVolumeCovered(() async {
     if (!context.mounted) return;
     await TasbeehFormSheet.show(
       context,
@@ -737,21 +612,13 @@ Future<void> _showTasbeehForm(
                 targetCount: () => target,
               );
         if (result is FailureResult<void>) {
-          if (context.mounted) {
-            AppToast.show(
-              context,
-              result.failure.message(context.l10n),
-              type: AppToastType.error,
-            );
-          }
+          if (context.mounted) AppToast.showError(context, result.failure);
           return false;
         }
         return true;
       },
     );
-  } finally {
-    if (!cubit.isClosed) await cubit.popVolumeCover();
-  }
+  });
 }
 
 Future<void> _confirmDeleteTasbeeh(
@@ -759,33 +626,20 @@ Future<void> _confirmDeleteTasbeeh(
   TasbeehCubit cubit,
   TasbeehItem item,
 ) async {
-  await cubit.pushVolumeCover();
-  try {
+  await cubit.withVolumeCovered(() async {
     if (!context.mounted) return;
-    final confirmed = await AppDialog.show(
+    final confirmed = await AppDialog.showConfirm(
       context,
       title: context.l10n.tasbeehDeleteTitle,
-      content: Text(
-        context.l10n.tasbeehDeleteMessage,
-        style: AppTextStyles.font14W500Secondary(context),
-      ),
-      outlineLabel: context.l10n.cancel,
-      onOutlinePressed: () => context.pop(false),
-      primaryLabel: context.l10n.delete,
-      onPrimaryPressed: () => context.pop(true),
-      closeTooltip: context.l10n.cancel,
+      message: context.l10n.tasbeehDeleteMessage,
+      confirmLabel: context.l10n.delete,
+      isDestructive: true,
     );
-    if ((confirmed ?? false) && !cubit.isClosed) {
+    if (confirmed && !cubit.isClosed) {
       final result = await cubit.deleteItem(item.id);
       if (result is FailureResult<void> && context.mounted) {
-        AppToast.show(
-          context,
-          result.failure.message(context.l10n),
-          type: AppToastType.error,
-        );
+        AppToast.showError(context, result.failure);
       }
     }
-  } finally {
-    if (!cubit.isClosed) await cubit.popVolumeCover();
-  }
+  });
 }

@@ -18,6 +18,10 @@ abstract final class AppIcons {
   static const IconData more = SolarIconsBold.menuDots;
   // Mirrored automatically under RTL (matchTextDirection).
   static const IconData back = Icons.arrow_back_ios_new_rounded;
+  // Plain chevrons for inline prev/next labels; draw them with
+  // matchTextDirection so RTL points toward the start/end edge.
+  static const IconData chevronStart = Icons.chevron_left;
+  static const IconData chevronEnd = Icons.chevron_right;
   static const IconData arrowForward = SolarIconsBold.altArrowLeft;
   static const IconData check = Icons.check_rounded;
   static const IconData checkCircle = SolarIconsBold.checkCircle;

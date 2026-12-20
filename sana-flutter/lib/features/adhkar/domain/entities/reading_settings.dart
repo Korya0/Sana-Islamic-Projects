@@ -8,6 +8,7 @@ class ReadingSettings {
     required this.fontSizeStep,
     required this.hapticsEnabled,
     required this.volumeCountingEnabled,
+    this.countCooldownEnabled = true,
   }) : assert(
          fontSizeStep >= ReadingSettingsLimits.fontSizeStepMin &&
              fontSizeStep <= ReadingSettingsLimits.fontSizeStepMax,
@@ -17,7 +18,8 @@ class ReadingSettings {
   const ReadingSettings.defaults()
     : fontSizeStep = ReadingSettingsLimits.fontSizeStepDefault,
       hapticsEnabled = true,
-      volumeCountingEnabled = false;
+      volumeCountingEnabled = false,
+      countCooldownEnabled = true;
 
   /// Reader font-size preset index, within the [AppSpacing] step range.
   final int fontSizeStep;
@@ -28,14 +30,20 @@ class ReadingSettings {
   /// and that choice is kept across restarts.
   final bool volumeCountingEnabled;
 
+  /// Adaptive anti-spam gap between counts, scaled by the dhikr's letters.
+  /// The simple shared minimum applies either way.
+  final bool countCooldownEnabled;
+
   ReadingSettings copyWith({
     int? fontSizeStep,
     bool? hapticsEnabled,
     bool? volumeCountingEnabled,
+    bool? countCooldownEnabled,
   }) => ReadingSettings(
     fontSizeStep: fontSizeStep ?? this.fontSizeStep,
     hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
     volumeCountingEnabled: volumeCountingEnabled ?? this.volumeCountingEnabled,
+    countCooldownEnabled: countCooldownEnabled ?? this.countCooldownEnabled,
   );
 
   @override
@@ -44,14 +52,19 @@ class ReadingSettings {
       other is ReadingSettings &&
           other.fontSizeStep == fontSizeStep &&
           other.hapticsEnabled == hapticsEnabled &&
-          other.volumeCountingEnabled == volumeCountingEnabled;
+          other.volumeCountingEnabled == volumeCountingEnabled &&
+          other.countCooldownEnabled == countCooldownEnabled;
 
   @override
-  int get hashCode =>
-      Object.hash(fontSizeStep, hapticsEnabled, volumeCountingEnabled);
+  int get hashCode => Object.hash(
+    fontSizeStep,
+    hapticsEnabled,
+    volumeCountingEnabled,
+    countCooldownEnabled,
+  );
 
   @override
   String toString() =>
       'ReadingSettings(step: $fontSizeStep, haptics: $hapticsEnabled, '
-      'volume: $volumeCountingEnabled)';
+      'volume: $volumeCountingEnabled, cooldown: $countCooldownEnabled)';
 }

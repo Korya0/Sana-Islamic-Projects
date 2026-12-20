@@ -1,4 +1,5 @@
 import 'package:sana/features/adhkar/data/constants/custom_azkar_keys.dart';
+import 'package:sana/features/adhkar/data/models/json_parse_helpers.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
@@ -57,16 +58,8 @@ class CustomAzkarDataModel extends CustomAzkarData {
     },
   };
 
-  static List<CustomCategory> _parseCustomCategories(Object? raw) {
-    if (raw is! List) return const [];
-    final categories = <CustomCategory>[];
-    for (final entry in raw) {
-      if (entry is! Map) continue;
-      final category = _parseCustomCategory(entry.cast<String, dynamic>());
-      if (category != null) categories.add(category);
-    }
-    return categories;
-  }
+  static List<CustomCategory> _parseCustomCategories(Object? raw) =>
+      parseObjectList(raw, _parseCustomCategory);
 
   static CustomCategory? _parseCustomCategory(Map<String, dynamic> json) {
     final key = json[CustomAzkarKeys.categoryKeyField];
@@ -108,50 +101,31 @@ class CustomAzkarDataModel extends CustomAzkarData {
     final overrides = <int, int>{};
     for (final entry in raw.entries) {
       final id = int.tryParse('${entry.key}');
-      final value = entry.value;
-      if (id == null || value is! num) continue;
-      final target = value.toInt();
-      if (target < 1) continue;
-      overrides[id] = target > AdhkarLimits.countCap
-          ? AdhkarLimits.countCap
-          : target;
+      final target = intOrNull(entry.value);
+      if (id == null || target == null || target < 1) continue;
+      overrides[id] = target.clamp(1, AdhkarLimits.countCap);
     }
     return overrides;
   }
 
-  static List<int>? _parseOrderedIds(Object? raw) {
-    if (raw is! List) return null;
-    return [
-      for (final entry in raw)
-        if (entry is num) entry.toInt(),
-    ];
-  }
+  static List<int>? _parseOrderedIds(Object? raw) => intListOrNull(raw);
 
   // Entries without a positive id or any text are unusable, so they are
   // skipped on read (same rule as the saved tasbeeh items).
-  static List<AzkarItem> _parseItems(Object? raw) {
-    if (raw is! List) return const [];
-    return [
-      for (final entry in raw)
-        if (entry is Map) _parseItem(entry.cast<String, dynamic>()),
-    ].where((item) => item.id > 0 && item.text.trim().isNotEmpty).toList();
-  }
+  static List<AzkarItem> _parseItems(Object? raw) => parseObjectList(
+    raw,
+    _parseItem,
+  ).where((item) => isUsableItem(item.id, item.text)).toList();
 
   static AzkarItem _parseItem(Map<String, dynamic> json) {
-    final id = json[CustomAzkarKeys.idField];
-    final text = json[CustomAzkarKeys.textField];
-    final description = json[CustomAzkarKeys.descriptionField];
-    final target = json[CustomAzkarKeys.targetCountField];
-    final parsedTarget = target is num ? target.toInt() : 1;
     return AzkarItem(
-      id: id is num ? id.toInt() : 0,
-      text: text is String ? text : '',
-      description: description is String ? description : null,
-      targetCount: parsedTarget < 1
-          ? 1
-          : (parsedTarget > AdhkarLimits.countCap
-                ? AdhkarLimits.countCap
-                : parsedTarget),
+      id: intOrDefault(json[CustomAzkarKeys.idField], 0),
+      text: stringOrEmpty(json[CustomAzkarKeys.textField]),
+      description: stringOrNull(json[CustomAzkarKeys.descriptionField]),
+      targetCount: intOrDefault(
+        json[CustomAzkarKeys.targetCountField],
+        1,
+      ).clamp(1, AdhkarLimits.countCap),
     );
   }
 

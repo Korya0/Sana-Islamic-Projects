@@ -55,6 +55,9 @@ Files, folders, packages: `snake_case`. Types: `PascalCase`. Members, variables,
 - Test doubles: shared fakes `Fake<Type>` in `test/helpers/`; file-local `_Fake<Type>`.
 - Widget `ValueKey`: `snake_case` `<owner>_<part>` (e.g. `'tasbeeh_counting'`).
 
+## Reuse
+- Search `core/` and the feature for an existing widget, helper, extension, or validator before writing a new one (grep the concept or a close name). The second copy of a widget, opener, validator, or parsing guard is extracted into one shared piece, even when the copies are private or differ only by a flag or a color.
+
 ## Constants and keys
 - Meaningful literals are constants in every layer, not only widgets. JSON field names, platform channel names/methods/payloads, and asset-path prefixes live in the feature's `data/constants/*_keys.dart`; storage keys stay in core `StorageKeys`; numeric ranges, defaults, steps, and limits live in `AppSpacing`/`AppConstants` under feature-prefixed descriptive names. Before writing a literal, grep the feature and core for an existing constant. Log/error messages and test fixtures are exempt.
 

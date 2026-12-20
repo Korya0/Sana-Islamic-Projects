@@ -69,7 +69,7 @@ void main() {
 
     expect(find.text('الذي ليس قبله شيء'), findsOneWidget);
 
-    await tester.tap(find.text('التالي'));
+    await tester.tap(find.byKey(const ValueKey('names_next')));
     await tester.pumpAndSettle();
 
     expect(find.text('الذي ليس بعده شيء'), findsOneWidget);

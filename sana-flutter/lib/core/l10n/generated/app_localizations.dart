@@ -670,12 +670,6 @@ abstract class AppLocalizations {
   /// **'نص الذكر'**
   String get zikrFormTextLabel;
 
-  /// No description provided for @zikrFormVirtueLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'فضل الذكر (اختياري)'**
-  String get zikrFormVirtueLabel;
-
   /// No description provided for @zikrFormTargetLabel.
   ///
   /// In ar, this message translates to:
@@ -753,6 +747,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'العدّ بأزرار الصوت متاح على أندرويد فقط'**
   String get adhkarVolumeCountingUnsupported;
+
+  /// No description provided for @adhkarCountCooldownLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مهلة بين العدّات'**
+  String get adhkarCountCooldownLabel;
 
   /// No description provided for @adhkarFontSizeLabel.
   ///
@@ -1203,18 +1203,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أسماء مرتبطة'**
   String get namesOfAllahRelatedNamesLabel;
-
-  /// No description provided for @namesOfAllahPrevious.
-  ///
-  /// In ar, this message translates to:
-  /// **'السابق'**
-  String get namesOfAllahPrevious;
-
-  /// No description provided for @namesOfAllahNext.
-  ///
-  /// In ar, this message translates to:
-  /// **'التالي'**
-  String get namesOfAllahNext;
 }
 
 class _AppLocalizationsDelegate

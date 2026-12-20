@@ -22,6 +22,7 @@ class AppTextField extends StatelessWidget {
     this.inputFormatters,
     this.maxLines,
     this.minLines,
+    this.autofocus = false,
   });
 
   final TextEditingController? controller;
@@ -42,6 +43,7 @@ class AppTextField extends StatelessWidget {
   final List<TextInputFormatter>? inputFormatters;
   final int? maxLines;
   final int? minLines;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
@@ -52,6 +54,7 @@ class AppTextField extends StatelessWidget {
     );
     return TextFormField(
       controller: controller,
+      autofocus: autofocus,
       obscureText: obscureText,
       enabled: enabled,
       keyboardType: keyboardType,

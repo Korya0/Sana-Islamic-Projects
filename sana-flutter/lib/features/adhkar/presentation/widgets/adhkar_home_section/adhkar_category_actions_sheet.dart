@@ -1,14 +1,10 @@
 import 'package:flutter/material.dart';
 
-import 'package:sana/core/theme/app_spacing.dart';
-import 'package:sana/core/theme/app_theme.dart';
-import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_divider.dart';
-import 'package:sana/core/widgets/app_gap.dart';
-import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
+import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_menu_tile.dart';
 
 /// Actions chosen from the home category sheet.
 enum AdhkarCategoryAction { pin, unpin, reminder, edit, delete, restore }
@@ -52,7 +48,7 @@ class AdhkarCategoryActionsSheet extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _ActionTile(
+        AdhkarMenuTile(
           key: const ValueKey('adhkar_favorite_action'),
           icon: AppIcons.bookmark,
           label: isFavorite
@@ -64,7 +60,7 @@ class AdhkarCategoryActionsSheet extends StatelessWidget {
           ),
         ),
         const AppDivider(),
-        _ActionTile(
+        AdhkarMenuTile(
           key: const ValueKey('adhkar_reminder_action'),
           icon: AppIcons.clock,
           label: context.l10n.reminderSheetTitle,
@@ -72,7 +68,7 @@ class AdhkarCategoryActionsSheet extends StatelessWidget {
               Navigator.pop(context, AdhkarCategoryAction.reminder),
         ),
         const AppDivider(),
-        _ActionTile(
+        AdhkarMenuTile(
           key: const ValueKey('adhkar_edit_action'),
           icon: AppIcons.edit,
           label: context.l10n.categoryMenuEdit,
@@ -80,7 +76,7 @@ class AdhkarCategoryActionsSheet extends StatelessWidget {
         ),
         if (isCustom) ...[
           const AppDivider(),
-          _ActionTile(
+          AdhkarMenuTile(
             key: const ValueKey('adhkar_delete_action'),
             icon: AppIcons.delete,
             label: context.l10n.categoryMenuDelete,
@@ -90,7 +86,7 @@ class AdhkarCategoryActionsSheet extends StatelessWidget {
           ),
         ] else if (isBuiltInModified) ...[
           const AppDivider(),
-          _ActionTile(
+          AdhkarMenuTile(
             key: const ValueKey('adhkar_restore_action'),
             icon: AppIcons.refresh,
             label: context.l10n.categoryMenuRestore,
@@ -99,51 +95,6 @@ class AdhkarCategoryActionsSheet extends StatelessWidget {
           ),
         ],
       ],
-    );
-  }
-}
-
-class _ActionTile extends StatelessWidget {
-  const _ActionTile({
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-    this.isDanger = false,
-    super.key,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onPressed;
-  final bool isDanger;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = isDanger
-        ? context.colors.errorText
-        : context.colors.iconBrand;
-    return AppPressable(
-      onPressed: onPressed,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.symmetric(
-          horizontal: AppSpacing.s8,
-          vertical: AppSpacing.s12,
-        ),
-        child: Row(
-          children: [
-            Icon(icon, size: AppSpacing.icon20, color: color),
-            const AppGap.horizontal(AppSpacing.s12),
-            Expanded(
-              child: Text(
-                label,
-                style: AppTextStyles.font14W700Primary(
-                  context,
-                ).copyWith(color: isDanger ? context.colors.errorText : null),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

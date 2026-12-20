@@ -4,7 +4,8 @@ import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
-import 'package:sana/core/widgets/controls/app_pressable.dart';
+import 'package:sana/core/widgets/controls/app_text_button.dart';
+import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_bordered_container.dart';
 
 /// The three name-only tasbeeh preset chips, shared by the home section and
 /// the tasbeeh screen. The salawat comes first (spec Part 4). Chips size to
@@ -22,6 +23,7 @@ class TasbeehPresetChips extends StatelessWidget {
       context.l10n.tasbeehPresetAlhamdulillah,
     ];
     return Wrap(
+      alignment: WrapAlignment.center,
       spacing: AppSpacing.s8,
       runSpacing: AppSpacing.s8,
       children: [
@@ -40,25 +42,19 @@ class _PresetChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppPressable(
+    return AppTextButton(
+      label: text,
       onPressed: onTap,
-      child: Container(
+      textStyle: AppTextStyles.font14W700Primary(context),
+      color: context.colors.primary,
+      // The border hugs the text + underline; the 48 tap floor stays outside.
+      decorator: (content) => AdhkarBorderedContainer(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.s8,
-          vertical: AppSpacing.s8,
+          vertical: AppSpacing.s4,
         ),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppRadius.r12),
-          border: Border.all(
-            width: AppSpacing.bw1,
-            color: context.colors.dividerColor,
-          ),
-        ),
-        child: Text(
-          text,
-          textAlign: TextAlign.center,
-          style: AppTextStyles.font14W700Primary(context),
-        ),
+        borderRadius: AppRadius.r12,
+        child: content,
       ),
     );
   }

@@ -47,7 +47,10 @@ class QiblaEntity {
     return AngleUtils.shortestTurn(direction - phoneHeading!);
   }
 
-  int get remainingDegrees => angleDifference.abs().round();
+  int get remainingDegrees => switch (phoneHeading) {
+    final heading? => AngleUtils.angularDistance(direction, heading).round(),
+    null => 0,
+  };
 
   bool get isNotFlat => tilt > QiblaTolerances.tiltDegrees;
 
@@ -55,7 +58,8 @@ class QiblaEntity {
       phoneHeading != null &&
       !isNotFlat &&
       !isLowAccuracy &&
-      angleDifference.abs() <= QiblaTolerances.facingDegrees;
+      AngleUtils.angularDistance(direction, phoneHeading!) <=
+          QiblaTolerances.facingDegrees;
 
   static const Object _unset = Object();
 

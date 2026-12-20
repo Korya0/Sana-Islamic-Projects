@@ -2,6 +2,9 @@ import 'package:flutter/foundation.dart';
 
 import 'package:sana/features/names_of_allah/data/constants/names_of_allah_keys.dart';
 
+String _readString(Map<String, dynamic> json, String key) =>
+    (json[key] as String? ?? '').trim();
+
 /// A Quranic verse or Hadith evidence entry attached to a Name of Allah.
 @immutable
 final class NameEvidenceModel {
@@ -9,8 +12,8 @@ final class NameEvidenceModel {
 
   factory NameEvidenceModel.fromJson(Map<String, dynamic> json) {
     return NameEvidenceModel(
-      text: (json[NamesOfAllahKeys.text] as String? ?? '').trim(),
-      source: (json[NamesOfAllahKeys.source] as String? ?? '').trim(),
+      text: _readString(json, NamesOfAllahKeys.text),
+      source: _readString(json, NamesOfAllahKeys.source),
     );
   }
 
@@ -46,10 +49,10 @@ final class NameOfAllahModel {
   factory NameOfAllahModel.fromJson(Map<String, dynamic> json) {
     return NameOfAllahModel(
       id: json[NamesOfAllahKeys.id] as int,
-      name: (json[NamesOfAllahKeys.name] as String? ?? '').trim(),
-      nameArabic: (json[NamesOfAllahKeys.nameArabic] as String? ?? '').trim(),
-      meaning: (json[NamesOfAllahKeys.meaning] as String? ?? '').trim(),
-      explanation: (json[NamesOfAllahKeys.explanation] as String? ?? '').trim(),
+      name: _readString(json, NamesOfAllahKeys.name),
+      nameArabic: _readString(json, NamesOfAllahKeys.nameArabic),
+      meaning: _readString(json, NamesOfAllahKeys.meaning),
+      explanation: _readString(json, NamesOfAllahKeys.explanation),
       quranEvidence: _parseEvidenceList(json[NamesOfAllahKeys.quranEvidence]),
       hadithEvidence: _parseEvidenceList(json[NamesOfAllahKeys.hadithEvidence]),
       scholarlyStatements: _parseStringList(

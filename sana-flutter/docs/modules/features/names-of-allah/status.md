@@ -18,6 +18,9 @@
   - Integration test added and passing on a real device: `flutter test integration_test/names_of_allah_test.dart` (home -> grid -> search -> detail -> prev/next -> related name)
   - Gate 4 re-review (fresh context): **Approve with suggestions**, no Must findings. Quick suggestions fixed too: not-found back falls back to Home instead of a dead end, stronger integration assertions, `replaceNamed` future handled, diacritics range widened. Left intentionally: the skeleton still composes a detail-specific tree instead of boning the real widgets, `_buildLoaded` is long, and the 99-name asset test still uses `rootBundle`.
   - Spec closed by the developer on 2026-12-19: all requirements `[x]` except the deferred screenshots; the device/manual checks and the bundled JSON content were confirmed. Gate 6 docs closed (feature README + modules index).
+  - 2026-12-20 dedupe: `NameDetailSectionCard` + `_DividedEntries` shared by the detail sections; `NameDetailSkeleton` now bones the real widgets via `AppSkeleton`; `_DetailStateScaffold` and `AppStateContent.error` dedupe the detail/list state scaffolds
+  - 2026-12-20 dedupe: shared router cubit scope, `_readString` model parser, and centralized test fakes/samples; no behavior change (error states use the shared `AppStateContent.error` factory with the same feature labels)
+  - 2026-12-20 UI pass (developer): search opens from the app bar (back exits the search only), the number is a faint bottom-corner watermark with a start-aligned name, and the shared prev/next text bar (promoted to `core/widgets/app_prev_next_bar.dart`) sits under the app bar; the bottom button bar was deleted
 - **Next:**
   - Developer captures the deferred screenshots under `screenshots/names_of_allah/`
   - Production confirmation at release time

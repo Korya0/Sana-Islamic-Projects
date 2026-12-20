@@ -11,7 +11,6 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/controls/app_back_button.dart';
 import 'package:sana/features/adhkar/presentation/views/adhkar_reader_view.dart';
 import 'package:sana/features/adhkar/presentation/views/category_editor_view.dart';
-import 'package:sana/features/adhkar/presentation/views/zikr_form_view.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -30,7 +29,7 @@ void main() {
   Future<void> addZikr(WidgetTester tester, String text, String target) async {
     await tester.tap(find.byKey(const ValueKey('category_editor_add_item')));
     await tester.pumpAndSettle();
-    expect(find.byType(ZikrFormView), findsOneWidget);
+    expect(find.byKey(const ValueKey('zikr_form_text_field')), findsOneWidget);
     await tester.enterText(
       find.byKey(const ValueKey('zikr_form_text_field')),
       text,
@@ -42,7 +41,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('zikr_form_save')));
     await tester.pumpAndSettle();
-    expect(find.byType(ZikrFormView), findsNothing);
+    expect(find.byKey(const ValueKey('zikr_form_text_field')), findsNothing);
     expect(find.byType(CategoryEditorView), findsOneWidget);
   }
 
@@ -133,7 +132,10 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('editor_item_edit')).first);
       await tester.pumpAndSettle();
-      expect(find.byType(ZikrFormView), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('zikr_form_target_field')),
+        findsOneWidget,
+      );
       await tester.enterText(
         find.byKey(const ValueKey('zikr_form_target_field')),
         '5',

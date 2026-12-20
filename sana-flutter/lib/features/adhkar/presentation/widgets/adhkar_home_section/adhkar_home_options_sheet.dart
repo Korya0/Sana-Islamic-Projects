@@ -1,14 +1,10 @@
 import 'package:flutter/material.dart';
 
-import 'package:sana/core/theme/app_spacing.dart';
-import 'package:sana/core/theme/app_theme.dart';
-import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_divider.dart';
-import 'package:sana/core/widgets/app_gap.dart';
-import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
+import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_menu_tile.dart';
 
 /// Actions chosen from the adhkar home options sheet.
 enum AdhkarHomeOptionsAction { settings, addCategory }
@@ -33,7 +29,7 @@ class AdhkarHomeOptionsSheet extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _ActionTile(
+        AdhkarMenuTile(
           key: const ValueKey('adhkar_options_settings'),
           icon: AppIcons.settings,
           label: context.l10n.adhkarSettingsTitle,
@@ -41,7 +37,7 @@ class AdhkarHomeOptionsSheet extends StatelessWidget {
               Navigator.pop(context, AdhkarHomeOptionsAction.settings),
         ),
         const AppDivider(),
-        _ActionTile(
+        AdhkarMenuTile(
           key: const ValueKey('adhkar_options_add_category'),
           icon: AppIcons.add,
           label: context.l10n.adhkarAddCategory,
@@ -49,48 +45,6 @@ class AdhkarHomeOptionsSheet extends StatelessWidget {
               Navigator.pop(context, AdhkarHomeOptionsAction.addCategory),
         ),
       ],
-    );
-  }
-}
-
-class _ActionTile extends StatelessWidget {
-  const _ActionTile({
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-    super.key,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppPressable(
-      onPressed: onPressed,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.symmetric(
-          horizontal: AppSpacing.s8,
-          vertical: AppSpacing.s12,
-        ),
-        child: Row(
-          children: [
-            Icon(
-              icon,
-              size: AppSpacing.icon20,
-              color: context.colors.iconBrand,
-            ),
-            const AppGap.horizontal(AppSpacing.s12),
-            Expanded(
-              child: Text(
-                label,
-                style: AppTextStyles.font14W700Primary(context),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

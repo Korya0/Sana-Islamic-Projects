@@ -1,5 +1,6 @@
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_reminder_settings.dart';
+import 'package:sana/features/adhkar/presentation/cubits/shared/notification_permission_flags.dart';
 
 /// State of the tasbih daily reminder (spec Part 5).
 sealed class TasbeehReminderState {
@@ -30,6 +31,13 @@ final class TasbeehReminderReady extends TasbeehReminderState {
   final bool batteryExempt;
   final bool isSaving;
   final Failure? failure;
+
+  /// The three platform permission flags as one record.
+  NotificationPermissionFlags get permissionFlags => (
+    permissionGranted: permissionGranted,
+    exactAlarmsAvailable: exactAlarmsAvailable,
+    batteryExempt: batteryExempt,
+  );
 
   /// The notification permission is the only hard precondition; exact alarms
   /// and battery are shown as guidance.

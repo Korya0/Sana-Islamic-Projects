@@ -47,9 +47,8 @@ final class AdhkarRepositoryImpl implements AdhkarRepository {
       final custom = await _customRepository.read();
       // A custom category owns its items entirely; only it can use a key
       // without a bundled asset file.
-      for (final entry in custom.customCategories) {
-        if (entry.category.key == categoryKey) return Success(entry.items);
-      }
+      final customCategory = custom.customCategoryFor(categoryKey);
+      if (customCategory != null) return Success(customCategory.items);
       final bundled = await _dataSource.loadItems(categoryKey);
       final edit = custom.builtInEditFor(categoryKey);
       return Success(edit == null ? bundled : _applyEdit(bundled, edit));

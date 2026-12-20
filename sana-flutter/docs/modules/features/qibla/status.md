@@ -1,6 +1,6 @@
 # Status: Qibla
 
-> **Updated:** 2026-12-18
+> **Updated:** 2026-12-20
 > **Branch:** qibla (merged into develop)
 
 ## Phases
@@ -17,6 +17,8 @@
 - Fix (2026-12-18): resuming from the background keeps the compass running (no loading reset, no location re-request that surfaces the system dialog), shows the location-unavailable screen when location was turned off, and re-shows the custom permission screen when permission is lost; bloc change logs print state transitions only, so sensor updates no longer flood the console.
 - Fix (2026-12-18): a denied permission request lands on the denied guidance with the open-settings button and is no longer bounced back to the permission rationale by the resume re-check.
 - Closing (2026-12-18): resume reattaches both the compass and location streams without recomputing the qibla; core location registrations moved to `service_locator.dart`; missing tests added (compass heading math, watch reconnect, guidance states, a11y tap targets, compact 2.0x screen); help dialog removal recorded in the spec/backlog; feature closed and merged into `develop`.
+- Refactor (2026-12-20): dedupe pass over the Qibla feature internals (shared test fake, compass layout, angle utils, stream-error guards, settings/tone helpers).
+- Refactor (2026-12-20): removed the empty `LocationModel` in favor of `QiblaLocation`; no behavior change; `flutter analyze` clean and the Qibla test suite passing.
 
 ## In progress
 -

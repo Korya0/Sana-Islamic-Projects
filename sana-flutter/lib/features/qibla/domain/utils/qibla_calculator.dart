@@ -6,9 +6,6 @@ import 'package:sana/features/qibla/domain/constants/qibla_tolerances.dart';
 abstract final class QiblaCalculator {
   QiblaCalculator._();
 
-  static const double _degToRad = math.pi / 180.0;
-  static const double _radToDeg = 180.0 / math.pi;
-
   /// Computes the Qibla bearing in degrees clockwise from North `[0, 360)`
   /// from [latitude] and [longitude] toward the Kaaba using spherical
   /// trigonometry.
@@ -16,10 +13,10 @@ abstract final class QiblaCalculator {
     required double latitude,
     required double longitude,
   }) {
-    final userLat = latitude * _degToRad;
-    final userLon = longitude * _degToRad;
-    final kaabaLat = QiblaTolerances.kaabaLatitude * _degToRad;
-    final kaabaLon = QiblaTolerances.kaabaLongitude * _degToRad;
+    final userLat = latitude * AngleUtils.degToRad;
+    final userLon = longitude * AngleUtils.degToRad;
+    final kaabaLat = QiblaTolerances.kaabaLatitude * AngleUtils.degToRad;
+    final kaabaLon = QiblaTolerances.kaabaLongitude * AngleUtils.degToRad;
 
     final deltaLon = kaabaLon - userLon;
     final y = math.sin(deltaLon);
@@ -27,6 +24,6 @@ abstract final class QiblaCalculator {
         math.cos(userLat) * math.tan(kaabaLat) -
         math.sin(userLat) * math.cos(deltaLon);
 
-    return AngleUtils.normalize(math.atan2(y, x) * _radToDeg);
+    return AngleUtils.normalize(math.atan2(y, x) * AngleUtils.radToDeg);
   }
 }

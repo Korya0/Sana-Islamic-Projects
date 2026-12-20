@@ -4,14 +4,18 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/error/result.dart';
 import 'package:sana/core/theme/app_spacing.dart';
-import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/app_gap.dart';
+import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
+import 'package:sana/core/widgets/overlays/app_toast.dart';
 import 'package:sana/features/adhkar/domain/constants/reading_settings_limits.dart';
 import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
+import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_bordered_container.dart';
+import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_switch_row.dart';
 
 /// Shared reading settings (spec Parts 1 and 5), reused by the home and the
 /// reader: haptics and volume-button counting, then font-size controls with
@@ -29,6 +33,31 @@ class AdhkarSettingsSheet extends StatefulWidget {
 
   final ReadingSettings settings;
   final Future<bool> Function(ReadingSettings settings) onChanged;
+
+  /// Opens the settings sheet, saving each change through [onSave] and
+  /// toasting any failure (the sheet reverts the control on `false`).
+  static Future<void> show(
+    BuildContext context, {
+    required ReadingSettings settings,
+    required Future<Result<void>> Function(ReadingSettings settings) onSave,
+  }) {
+    return AppBottomSheet.show<void>(
+      context,
+      title: context.l10n.adhkarSettingsTitle,
+      closeTooltip: context.l10n.adhkarBack,
+      body: AdhkarSettingsSheet(
+        settings: settings,
+        onChanged: (changed) async {
+          final result = await onSave(changed);
+          if (result is FailureResult<void>) {
+            if (context.mounted) AppToast.showError(context, result.failure);
+            return false;
+          }
+          return true;
+        },
+      ),
+    );
+  }
 
   @override
   State<AdhkarSettingsSheet> createState() => _AdhkarSettingsSheetState();
@@ -54,16 +83,16 @@ class _AdhkarSettingsSheetState extends State<AdhkarSettingsSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        _ToggleRow(
-          toggleKey: const ValueKey('adhkar_haptics_toggle'),
+        AdhkarSwitchRow(
+          switchKey: const ValueKey('adhkar_haptics_toggle'),
           label: context.l10n.adhkarHapticsLabel,
           value: _settings.hapticsEnabled,
           onChanged: (value) =>
               unawaited(_apply(_settings.copyWith(hapticsEnabled: value))),
         ),
         const AppGap(AppSpacing.s8),
-        _ToggleRow(
-          toggleKey: const ValueKey('adhkar_volume_toggle'),
+        AdhkarSwitchRow(
+          switchKey: const ValueKey('adhkar_volume_toggle'),
           label: context.l10n.adhkarVolumeCountingLabel,
           value: _settings.volumeCountingEnabled,
           onChanged: _canCountWithVolume
@@ -79,9 +108,18 @@ class _AdhkarSettingsSheetState extends State<AdhkarSettingsSheet> {
             style: AppTextStyles.font12W500Secondary(context),
           ),
         ],
-        const AppGap(AppSpacing.s16),
+        const AppGap(AppSpacing.s8),
+        AdhkarSwitchRow(
+          switchKey: const ValueKey('adhkar_count_cooldown_toggle'),
+          label: context.l10n.adhkarCountCooldownLabel,
+          value: _settings.countCooldownEnabled,
+          onChanged: (value) => unawaited(
+            _apply(_settings.copyWith(countCooldownEnabled: value)),
+          ),
+        ),
+        const AppGap(AppSpacing.s12),
         const AppDivider(),
-        const AppGap(AppSpacing.s16),
+        const AppGap(AppSpacing.s12),
         Text(
           context.l10n.adhkarFontSizeLabel,
           style: AppTextStyles.font14W700Primary(context),
@@ -113,12 +151,12 @@ class _AdhkarSettingsSheetState extends State<AdhkarSettingsSheet> {
             ),
             Text(
               context.l10n.adhkarFontSample,
-              style: AppTextStyles.font20W700Primary(context),
+              style: AppTextStyles.font16W700Primary(context),
             ),
           ],
         ),
         const AppGap(AppSpacing.s8),
-        Container(
+        AdhkarBorderedContainer(
           key: const ValueKey('adhkar_font_preview'),
           // Reserved for the largest step over three lines: the text renders
           // at its real size with room to spare (no scale-down, no clipping)
@@ -132,13 +170,7 @@ class _AdhkarSettingsSheetState extends State<AdhkarSettingsSheet> {
           ),
           alignment: Alignment.center,
           padding: const EdgeInsets.all(AppSpacing.s8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.r12),
-            border: Border.all(
-              width: AppSpacing.bw1,
-              color: context.colors.dividerColor,
-            ),
-          ),
+          borderRadius: AppRadius.r12,
           child: Text(
             context.l10n.adhkarFontPreview,
             textAlign: TextAlign.center,
@@ -148,32 +180,6 @@ class _AdhkarSettingsSheetState extends State<AdhkarSettingsSheet> {
             ),
           ),
         ),
-      ],
-    );
-  }
-}
-
-class _ToggleRow extends StatelessWidget {
-  const _ToggleRow({
-    required this.toggleKey,
-    required this.label,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final Key toggleKey;
-  final String label;
-  final bool value;
-  final ValueChanged<bool>? onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: Text(label, style: AppTextStyles.font14W700Primary(context)),
-        ),
-        Switch.adaptive(key: toggleKey, value: value, onChanged: onChanged),
       ],
     );
   }

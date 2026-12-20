@@ -2,6 +2,7 @@ import 'package:sana/core/error/failure.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_weekdays.dart';
 import 'package:sana/features/adhkar/domain/entities/reminder_data.dart';
 import 'package:sana/features/adhkar/domain/validators/reminders_validators.dart';
+import 'package:sana/features/adhkar/presentation/cubits/shared/notification_permission_flags.dart';
 
 /// One editable schedule row in the reminder sheet (one per variant: the
 /// single row, or morning and evening for the combined category).
@@ -89,6 +90,13 @@ final class ReminderReady extends ReminderState {
 
   /// Last failed action, shown inside the sheet.
   final Failure? failure;
+
+  /// The three platform permission flags as one record.
+  NotificationPermissionFlags get permissionFlags => (
+    permissionGranted: permissionGranted,
+    exactAlarmsAvailable: exactAlarmsAvailable,
+    batteryExempt: batteryExempt,
+  );
 
   ReminderDraft draftFor(ReminderVariant? variant) =>
       drafts.firstWhere((draft) => draft.variant == variant);

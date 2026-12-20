@@ -19,6 +19,7 @@ abstract final class AppBottomSheet {
     ValueListenable<bool>? saveEnabled,
     bool isSaving = false,
     String? closeTooltip,
+    Key? saveKey,
     bool isDismissible = true,
     bool enableDrag = true,
     VoidCallback? onClose,
@@ -31,6 +32,7 @@ abstract final class AppBottomSheet {
       isSaveEnabled: enabled,
       isSaving: isSaving,
       closeTooltip: closeTooltip,
+      saveKey: saveKey,
     );
 
     return showModalBottomSheet<T>(

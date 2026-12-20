@@ -618,6 +618,14 @@
   developer-reported); the Part 8 bundled-text box is marked.
 
 ## In progress
+- UI pass on `refactor` (2026-12-20, developer feedback): count cooldown (always-on
+  minimum plus a letter-scaled switch, default on), the underline-sweep animation on
+  the preset chips / continue action / sheet save / pick-time actions, the stats card
+  reused on Home, the «اختر ذكر» hint removed, the zikr form turned into a bottom
+  sheet without the virtue field and with an optional target, the dotted reader strip
+  removed, prev/next labels previewing the dhikr, delete icons in the error color,
+  cancel buttons dropped from confirmation dialogs, the card-colored app bar, and the
+  settings sheet compaction. `flutter analyze` clean, 707/707 tests.
 - Home header options on `refactor` (2026-12-20, developer feedback): the tasbeeh
   home header "＋ إنشاء سبحة" action became a three-dot icon opening the shared
   tasbeeh options sheet (reminder, settings, list, create — the same sheet the
@@ -626,9 +634,18 @@
   directly. Analyze clean, 698/698 tests.
 - Duplication audit inventoried 2026-12-20 (developer-requested, `refactor` branch): the
   dialog/sheet findings plus a deeper pass over widgets, openers/dispatch, cubits, and
-  data/domain are recorded in `docs/backlog.md` ("From adhkar duplication audit") for one
-  combined fix pass; no deduplication code changed yet. Legitimate parallels (skeletons,
-  scheduling algorithms, strict bundled models) are listed there as do-not-unify.
+  data/domain were recorded in `docs/backlog.md` ("From adhkar duplication audit") and
+  then implemented in one pass the same day (screen shell excluded by the developer):
+  core `AppDialog.showConfirm`/`showDiscardConfirm`/`AppToast.showError`, shared
+  `AdhkarMenuTile`/`AppPrevNextBar` (promoted to core)/`AdhkarSwitchRow`/`AdhkarReminderTimeRow`/
+  `AdhkarVerticalDivider`/`AdhkarBorderedContainer`, `AdhkarSettingsSheet.show` and
+  `showTasbeehReminderSheet` openers, `withVolumeCovered` on both counter cubits,
+  shared notification-permission flags, `CustomAzkarData` entity helpers, generic
+  `JsonSingleValueStore` for the six single-key repositories, shared JSON parse
+  helpers, the unified Arabic field rule, and the shared dhikr form validation
+  getters (`dhikr_form_validation.dart`, used by the zikr form and the tasbeeh
+  sheet). Legitimate parallels (skeletons,
+  scheduling algorithms, strict bundled models) were left separate.
 - Integration phase (2026-12-18): P5 is closed (developer device check passed; Part 1
   lines 26-27 marked) and P6 (help dialog) was cancelled by the developer. Verified:
   format check clean, analyze clean, 456/456 unit/widget tests, and 10/10 device

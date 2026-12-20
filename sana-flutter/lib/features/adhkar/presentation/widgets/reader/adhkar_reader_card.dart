@@ -25,11 +25,19 @@ class AdhkarReaderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final trimmedVirtue = virtue?.trim();
     return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.s12),
+      // No outer padding: the scroll viewport must reach the card border so
+      // long text clips there, not 12 px before it. The inset moves inside
+      // the scroll as content padding.
+      padding: EdgeInsets.zero,
       child: LayoutBuilder(
         builder: (context, constraints) => SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpacing.s12),
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            constraints: BoxConstraints(
+              minHeight: constraints.maxHeight > AppSpacing.s24
+                  ? constraints.maxHeight - AppSpacing.s24
+                  : 0,
+            ),
             child: Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,

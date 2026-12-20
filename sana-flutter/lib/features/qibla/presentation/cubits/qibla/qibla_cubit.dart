@@ -206,14 +206,8 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
           ),
         );
       },
-      onError: (Object error, StackTrace stackTrace) {
-        if (error is Failure) return;
-        _logger.error(
-          'QiblaCubit: compass stream failed',
-          error: error,
-          stackTrace: stackTrace,
-        );
-      },
+      onError: (Object error, StackTrace stackTrace) =>
+          _handleStreamError('compass', error, stackTrace),
     );
   }
 
@@ -247,33 +241,34 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
           _isRecalculating = false;
         }
       },
-      onError: (Object error, StackTrace stackTrace) {
-        if (error is Failure) return;
-        _logger.error(
-          'QiblaCubit: location stream failed',
-          error: error,
-          stackTrace: stackTrace,
-        );
-      },
+      onError: (Object error, StackTrace stackTrace) =>
+          _handleStreamError('location', error, stackTrace),
     );
   }
 
-  Future<void> openAppSettings() async {
-    if (isClosed) return;
-    final result = await repository.openAppSettings();
-    if (result case FailureResult(:final failure)) {
-      _logger.error('QiblaCubit: openAppSettings failed', error: failure.code);
-    }
+  void _handleStreamError(String source, Object error, StackTrace stackTrace) {
+    if (error is Failure) return;
+    _logger.error(
+      'QiblaCubit: $source stream failed',
+      error: error,
+      stackTrace: stackTrace,
+    );
   }
 
-  Future<void> openLocationSettings() async {
+  Future<void> openAppSettings() =>
+      _openSettings(repository.openAppSettings, 'openAppSettings');
+
+  Future<void> openLocationSettings() =>
+      _openSettings(repository.openLocationSettings, 'openLocationSettings');
+
+  Future<void> _openSettings(
+    Future<Result<void>> Function() action,
+    String label,
+  ) async {
     if (isClosed) return;
-    final result = await repository.openLocationSettings();
+    final result = await action();
     if (result case FailureResult(:final failure)) {
-      _logger.error(
-        'QiblaCubit: openLocationSettings failed',
-        error: failure.code,
-      );
+      _logger.error('QiblaCubit: $label failed', error: failure.code);
     }
   }
 

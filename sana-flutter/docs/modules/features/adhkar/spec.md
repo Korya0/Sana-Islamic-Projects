@@ -29,7 +29,7 @@ Let users browse and read azkar with a simple counter, create and manage their o
 ### Reading screen
 
 - [x] Choosing a category opens the reading screen with one focused zikr card at a time; the screen itself never scrolls, while long zikr content scrolls inside its card.
-- [x] An animated dotted strip above the card fills by completed azkar, and a centered label states how many azkar have been read out of the total.
+- [x] An animated dotted strip above the card fills by completed azkar, and a centered label states how many azkar have been read out of the total. **Amended 2026-12-20 (developer):** the dotted strip was removed (plain label like the tasbeeh screen) and the previous/next labels preview the first words of the dhikr they open.
 - [x] Previous/next controls navigate between azkar; completing a repetition cross-fades to the first incomplete zikr card, and reaching the end returns to the first incomplete zikr when any remain.
 - [ ] **Amended 2026-12-19 (tasbih spec Part 1):** when the user goes back to a zikr whose target is already complete and taps its counter, the count keeps increasing above the target instead of being blocked; the automatic move to the next incomplete zikr on completion stays.
 - [ ] Each card centers the zikr text, separates any virtue section with a divider, aligns virtue text to the reading direction, and keeps copy in a compact outlined chip at the card's top side.
@@ -54,7 +54,7 @@ Let users browse and read azkar with a simple counter, create and manage their o
 ### Home card and screen
 
 - [ ] A full-width tasbeeh card appears above the azkar categories on the home screen.
-- [ ] When no tasbeeh items are saved, the home card and the tasbeeh screen share the same initial card: title "السبحة", hint "اختر ذكر", three preset chips ~~(سبحان الله، أستغفر الله، الحمد لله — each with 33 beneath it)~~ → **amended 2026-12-19 (tasbih spec Part 4):** chips show the name only with no 33 beneath: «اللهم صلِّ على محمد»، «أستغفر الله»، «الحمد لله», and each preset is created free (no target); plus an "إنشاء سبحة" header action that opens the custom-tasbeeh form. **Amended 2026-12-20 (developer feedback, `refactor` branch):** the home header action is now a three-dot icon opening the tasbeeh options sheet (reminder, settings, list, create) shared with the tasbeeh screen; create opens from that sheet.
+- [ ] When no tasbeeh items are saved, the home card and the tasbeeh screen share the same initial card: title "السبحة", hint "اختر ذكر" (**removed 2026-12-20, developer: the chips follow the title directly**), three preset chips ~~(سبحان الله، أستغفر الله، الحمد لله — each with 33 beneath it)~~ → **amended 2026-12-19 (tasbih spec Part 4):** chips show the name only with no 33 beneath: «اللهم صلِّ على محمد»، «أستغفر الله»، «الحمد لله», and each preset is created free (no target); plus an "إنشاء سبحة" header action that opens the custom-tasbeeh form. **Amended 2026-12-20 (developer feedback, `refactor` branch):** the home header action is now a three-dot icon opening the tasbeeh options sheet (reminder, settings, list, create) shared with the tasbeeh screen; create opens from that sheet.
 - [ ] While saved items are loading, the tasbeeh screen does not briefly flash the empty preset state; the loaded state is shown once loading completes.
 - [ ] The saved-tasbeeh home card shows the zikr on up to two lines with a 33-dot ring gauge and the count inside it, plus one "متابعة التسبيح" action; the card shows no remaining-count line.
 - [ ] The tasbeeh screen reuses the reading-card layout, does not scroll itself (long text scrolls inside the card), and its app-bar three-dot action opens the shared inline settings (font size, haptics, volume-button counting).
@@ -62,7 +62,7 @@ Let users browse and read azkar with a simple counter, create and manage their o
 
 ### Counter behavior
 
-- [ ] Tapping the circular counter increases the count; the circular counter displays the remaining count when a target exists and shows completion at the target.
+- [ ] Tapping the circular counter increases the count; the circular counter displays the remaining count when a target exists and shows completion at the target. **Amended 2026-12-20 (developer):** accepted counts keep a minimum gap (anti-spam); a settings switch scales the gap by the dhikr's Arabic letters with a max and min.
 - [ ] After reaching a target, the next tap starts a new counting cycle at one.
 - [ ] The user can count freely without a target; free counting stops at ~~9999~~ **999,999,999** and target counts accept at most ~~four~~ **nine** digits (**amended 2026-12-19, tasbih spec Part 1**).
 - [ ] The counter, decrement (minus one), and full reset controls appear together in one outlined pill beside the counting hint; decrement ~~and reset~~ needs no confirmation and opens no menu or dialog **— amended 2026-12-19 (tasbih spec Part 3): reset now asks for confirmation in both the adhkar reading counter and the tasbeeh counter; decrement stays immediate**.
@@ -83,7 +83,7 @@ Let users browse and read azkar with a simple counter, create and manage their o
 > Part 3 approved by the developer on 2026-12-16 (Gate 1, partial — remaining Parts pending presentation).
 
 - [x] The user can create a custom azkar category with a name and one or more azkar items, each with text and a target count; required fields are validated before saving.
-- [x] Adding or editing a zikr opens a dedicated full-screen form (text, optional virtue, target count) and returns to the category editor without losing its draft.
+- [x] Adding or editing a zikr opens a dedicated full-screen form (text, optional virtue, target count) and returns to the category editor without losing its draft. **Amended 2026-12-20 (developer):** the form is now a bottom sheet (like the tasbeeh form), the virtue field was removed (an existing virtue is kept), and an empty target counts freely up to the shared cap.
 - [x] The user can add, edit, and remove azkar items within a custom or edited category before saving, subject to the category's editing constraints, and can reorder items by dragging from the edit screen.
 - [x] A saved custom azkar category appears in the azkar categories and is still there after closing and reopening the app.
 - [x] The user can edit a custom azkar category, including its name, its azkar items, and each item's target count.

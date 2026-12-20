@@ -56,6 +56,6 @@ Stages 2 to 5 run per phase. A small single-area feature is one phase (see `phas
 - Agents drift into inventing structure. Copy the shape of an existing feature in the project before creating folders.
 - States are the usual miss: loading, empty, error with retry, offline. The spec lists them; build them in the same task as the view, not later.
 - `isClosed` after every `await` in a Cubit, `context.mounted` after every `await` with a context.
-- A "while I am here" cleanup is a separate change. Note it in `status.md`, do not do it.
+- A "while I am here" cleanup is a separate change. Note it in `status.md`, do not do it. Exception: a second copy this task itself introduced (a private widget, opener, or helper duplicated in the diff) is unified before the task ends.
 - A failing test is information. Fix the cause; if the test is wrong, say why and change it deliberately.
 - Long tasks: update `status.md` mid-way, so a fresh session or another tool can resume.

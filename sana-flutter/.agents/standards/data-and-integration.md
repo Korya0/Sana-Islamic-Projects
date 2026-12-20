@@ -27,6 +27,7 @@ Legend: `[DECIDE]` = choose per project (record in `project.md`). `[VERIFY]` = c
 ## Local storage [DECIDE]
 - Small settings/flags: `shared_preferences`. Structured/queryable data: a SQL or key-value DB (e.g. `drift`, `sqflite`) [VERIFY the package is maintained]. Secrets: `flutter_secure_storage`. One per need.
 - Access only through a data source/repository. All keys in `StorageKeys`. Versioned schema with migrations; persisted lists/objects carry a schema version. When renaming a persisted key, read the new key with read-only fallback to the old key and write the new key only. Timestamps in UTC. Large reads/writes off the UI thread.
+- A repository that only wraps one stored JSON value shares one generic read/decode/write/encode store; do not copy the try-catch-log skeleton per type.
 
 ## Offline and caching
 Each data type declares its strategy in the spec: cache-first, network-first, or stale-while-revalidate, plus freshness limit and what the UI shows offline. No strategy declared = ask. Offline is a UI state (see `ui.md`).
@@ -38,6 +39,7 @@ WebSockets/streams wrapped in a service exposing a typed `Stream<T>`; reconnect 
 Access only through services. Crashlytics and analytics initialized once in `AppInitializer`, off in debug. FCM: handle foreground/background/terminated; request permission just-in-time.
 
 ## Notifications, background work, permissions
+- For local notifications, scheduled reminders, exact alarms, and battery exemption, follow the `notifications` skill.
 - Request a permission when needed, with a short rationale first. Handle denied and permanently-denied (offer to open settings). Declare permissions in the Android manifest and iOS `Info.plist` strings.
 - Android 13+ needs a runtime notification permission; exact alarms are restricted on newer Android; battery optimization can delay background work; iOS caps pending local notifications and does not run arbitrary background timers. [VERIFY exact limits at implementation time and record them in the spec]
 - Prefer platform schedulers over polling timers. Batch work to save battery.

@@ -40,7 +40,7 @@ Official guidance: the domain layer is optional because "not all applications or
 
 ## State: Cubit / Bloc
 - Cubit by default. Bloc only when events need transformers (debounce, concurrency) or event traceability.
-- State: `sealed class <Feature>State`; variants are `final class` in the same file, named for the real condition (`Initial`, `Loading`, `Loaded`, `Empty`, `Failed`...). Explicit states, not scattered booleans. Exception: an app-wide cubit whose whole state is one persisted framework enum (e.g. `ThemeCubit` over `ThemeMode`) uses `Cubit<ThemeMode>` directly — no sealed hierarchy needed.
+- State: `sealed class <Feature>State`; variants are `final class` in the same file, named for the real condition (`Initial`, `Loading`, `Loaded`, `Empty`, `Failed`...). Explicit states, not scattered booleans. When variants share fields, group them under a `sealed` intermediate state class, never `abstract base`: a base class can be extended outside the library, so views lose exhaustive switches and need a fallback branch. Exception: an app-wide cubit whose whole state is one persisted framework enum (e.g. `ThemeCubit` over `ThemeMode`) uses `Cubit<ThemeMode>` directly — no sealed hierarchy needed.
 - Layout: `presentation/cubits/<name>/<name>_cubit.dart` + `<name>_state.dart`. Cubits and Blocs share the folder.
 - After any `await`, check `isClosed` before `emit`.
 - Optimistic update rollback reads the latest `state` and reverts only the affected part, never a snapshot. `Loading` and `Error` states keep last known data when useful. Nullable `copyWith` fields use `T? Function()?` so explicit set-to-null works.

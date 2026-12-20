@@ -45,7 +45,10 @@ Format: item — verdict — reason — date — source feature/spec.
 - Six-language switcher (`C-12`) — Out — Arabic only for v1 — 2026-12-19 — tasbih discovery
 - Space keyboard shortcut (`C-13`) — Out — developer: volume buttons already exist in the app; Android only — 2026-12-19 — tasbih discovery
 
-## From adhkar duplication audit (2026-12-20, `refactor` branch — fix in one pass)
+## From adhkar duplication audit (2026-12-20, `refactor` branch — implemented in one pass)
+
+> Implemented 2026-12-20 on `refactor` (developer-requested; the screen-shell item was
+> excluded by the developer). The bullets below are the record of what was unified.
 
 - Shared adhkar menu/action tile (4 private copies) + prev/next bar (2) + home section-header ⋯ trailing via core `AppIconButton` (2 hand-rolled) + reminder time row (2) + reminder remove row (same file ×2) + switch row (2) + vertical divider (3) — Later — identical/near-identical widget copies across sheets and views — 2026-12-20 — adhkar duplication audit
 - `AppDialog.showConfirm` + discard-changes helper in core overlays (confirm/discard `AppDialog.show` rewritten per place; discard dialog in 4–6 places) — Later — same two-button wiring repeated — 2026-12-20 — adhkar duplication audit

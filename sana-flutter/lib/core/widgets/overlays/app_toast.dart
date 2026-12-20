@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:toastification/toastification.dart';
 
 import 'package:sana/core/constants/app_durations.dart';
+import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/colors/app_colors_common.dart';
+import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 
 enum AppToastType { success, error, info }
@@ -43,5 +45,10 @@ abstract final class AppToast {
       dragToClose: true,
       dismissDirection: DismissDirection.horizontal,
     );
+  }
+
+  /// Shows [failure]'s localized message as an error toast.
+  static void showError(BuildContext context, Failure failure) {
+    show(context, failure.message(context.l10n), type: AppToastType.error);
   }
 }

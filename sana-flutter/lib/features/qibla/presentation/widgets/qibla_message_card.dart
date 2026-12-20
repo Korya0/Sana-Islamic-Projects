@@ -117,13 +117,6 @@ class _QiblaMessageCardState extends State<QiblaMessageCard> {
     });
   }
 
-  Color _resolveBarColor(BuildContext context, QiblaGuidanceTone tone) =>
-      switch (tone) {
-        QiblaGuidanceTone.success => context.colors.iconBrand,
-        QiblaGuidanceTone.error => context.colors.errorText,
-        QiblaGuidanceTone.normal => context.colors.iconDisabled,
-      };
-
   @override
   void dispose() {
     _pendingTextTimer?.cancel();
@@ -132,7 +125,7 @@ class _QiblaMessageCardState extends State<QiblaMessageCard> {
 
   @override
   Widget build(BuildContext context) {
-    final barColor = _resolveBarColor(context, widget.tone);
+    final barColor = widget.tone.accent(context.colors);
 
     return SizedBox(
       width: double.infinity,
@@ -258,6 +251,7 @@ class _LeadingSlot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final childKey = ValueKey((tone, transitionEpoch));
+    final accentColor = tone.accent(context.colors);
 
     return SizedBox(
       width: AppSpacing.w72,
@@ -277,7 +271,7 @@ class _LeadingSlot extends StatelessWidget {
                 child: Icon(
                   AppIcons.checkCircle,
                   size: AppSpacing.icon40,
-                  color: context.colors.iconBrand,
+                  color: accentColor,
                 ),
               ),
             ),
@@ -285,7 +279,7 @@ class _LeadingSlot extends StatelessWidget {
               AppIcons.error,
               key: childKey,
               size: AppSpacing.icon40,
-              color: context.colors.errorText,
+              color: accentColor,
             ),
             QiblaGuidanceTone.normal =>
               remainingDegrees == null
@@ -293,7 +287,7 @@ class _LeadingSlot extends StatelessWidget {
                       AppIcons.compass,
                       key: childKey,
                       size: AppSpacing.icon40,
-                      color: context.colors.iconDisabled,
+                      color: accentColor,
                     )
                   : Directionality(
                       key: childKey,

@@ -2,12 +2,13 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sana/core/utils/angle_utils.dart';
 import 'package:sana/features/qibla/data/data_sources/compass_local_data_source_impl.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
 MagnetometerEvent _magnetometerForHeading(double degrees) {
-  final radians = degrees * math.pi / 180;
+  final radians = degrees * AngleUtils.degToRad;
   return MagnetometerEvent(
     -math.sin(radians) * 40,
     math.cos(radians) * 40,

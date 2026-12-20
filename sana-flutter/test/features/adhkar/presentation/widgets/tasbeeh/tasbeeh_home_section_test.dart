@@ -67,7 +67,7 @@ void main() {
     await pumpCard(tester);
 
     expect(find.text('السبحة'), findsOneWidget);
-    expect(find.text('اختر ذكر'), findsOneWidget);
+    expect(find.text('اختر ذكر'), findsNothing);
     expect(find.text('اللهم صلِّ على محمد'), findsOneWidget);
     expect(find.text('أستغفر الله'), findsOneWidget);
     expect(find.text('الحمد لله'), findsOneWidget);

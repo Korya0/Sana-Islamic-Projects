@@ -1,4 +1,5 @@
 import 'package:sana/features/adhkar/data/constants/reminder_keys.dart';
+import 'package:sana/features/adhkar/data/models/json_parse_helpers.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_weekdays.dart';
 import 'package:sana/features/adhkar/domain/entities/reminder_data.dart';
 import 'package:sana/features/adhkar/domain/validators/reminders_validators.dart';
@@ -22,16 +23,9 @@ abstract final class ReminderModel {
   };
 
   static RemindersData fromJson(Map<String, Object?> json) {
-    final records = <ReminderRecord>[];
-    final rawRecords = json[ReminderKeys.recordsField];
-    if (rawRecords is List) {
-      for (final entry in rawRecords) {
-        final record = _record(entry);
-        if (record != null) records.add(record);
-      }
-    }
+    final records = parseObjectList(json[ReminderKeys.recordsField], _record);
     var nextId =
-        _positiveInt(json[ReminderKeys.nextNotificationIdField]) ??
+        positiveStrictIntOrNull(json[ReminderKeys.nextNotificationIdField]) ??
         RemindersData.firstNotificationId;
     final maxId = records.fold<int>(
       0,
@@ -41,16 +35,15 @@ abstract final class ReminderModel {
     return RemindersData(records: records, nextNotificationId: nextId);
   }
 
-  static ReminderRecord? _record(Object? entry) {
-    if (entry is! Map) return null;
+  static ReminderRecord? _record(Map<String, dynamic> entry) {
     final categoryKey = entry[ReminderKeys.categoryKeyField];
-    final notificationId = _positiveInt(
+    final notificationId = positiveStrictIntOrNull(
       entry[ReminderKeys.notificationIdField],
     );
-    final minutes = entry[ReminderKeys.minutesOfDayField];
+    final minutes = strictIntOrNull(entry[ReminderKeys.minutesOfDayField]);
     if (categoryKey is! String || categoryKey.isEmpty) return null;
     if (notificationId == null) return null;
-    if (minutes is! int || !RemindersValidators.isValidTime(minutes)) {
+    if (minutes == null || !RemindersValidators.isValidTime(minutes)) {
       return null;
     }
     final rawWeekdays = entry[ReminderKeys.weekdaysField];
@@ -70,7 +63,4 @@ abstract final class ReminderModel {
       variant: variant,
     );
   }
-
-  static int? _positiveInt(Object? value) =>
-      value is int && value > 0 ? value : null;
 }

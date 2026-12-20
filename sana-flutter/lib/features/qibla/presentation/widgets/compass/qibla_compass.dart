@@ -27,7 +27,7 @@ class QiblaCompassDial extends StatefulWidget {
 
 class _QiblaCompassDialState extends State<QiblaCompassDial> {
   double _animatedHeading = AppConstants.p0;
-  double _previousAbsOffset = QiblaUiConstants.halfTurn;
+  double _previousAbsOffset = AngleUtils.halfCircle;
   bool _isApproaching = true;
 
   @override
@@ -60,7 +60,7 @@ class _QiblaCompassDialState extends State<QiblaCompassDial> {
   }
 
   double _computeAbsOffset(double qiblaDirection, double heading) =>
-      AngleUtils.shortestTurn(qiblaDirection - heading).abs();
+      AngleUtils.angularDistance(qiblaDirection, heading);
 
   @override
   Widget build(BuildContext context) {

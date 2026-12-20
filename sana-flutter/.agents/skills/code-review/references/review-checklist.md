@@ -8,6 +8,7 @@ Use during Passes 1, 3, and 4 of `code-review`.
 - [ ] `Result<T>` with sealed `Failure` handled cleanly; no swallowed exceptions; `AppLogger` uses `report: true` for unexpected errors and suppresses console logs in release.
 - [ ] Nullable `copyWith` fields use `T? Function()?`; `Loading`/`Error` states preserve existing data; optimistic rollback reads latest `state`.
 - [ ] Naming & keys: `FooView` (not `FooScreen`), `ValueKey` in `snake_case`, renamed persisted keys have read fallbacks.
+- [ ] No second copy in the diff: repeated private widget classes, overlay openers, validators, or JSON guards are unified (grep the diff for repeated class names and `AppBottomSheet.show`/`AppDialog.show` bodies) or justified in the review.
 
 ## UI, L10n, A11y & Resources
 - [ ] Value-named const tokens, `AppIcons`, `AppPressable` for taps, `AppToast` (no `SnackBar`), `AppScrollBehavior` / root `unfocus`, directional geometry (`Start`/`End`).

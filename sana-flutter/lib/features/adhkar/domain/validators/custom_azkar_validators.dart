@@ -9,18 +9,20 @@ abstract final class CustomAzkarValidators {
   static bool validName(
     String name, {
     Iterable<String> existingNames = const [],
-  }) =>
-      ArabicText.hasLetters(name) &&
-      ArabicText.normalize(name).length <= AdhkarLimits.customCategoryNameMax &&
-      !ArabicText.isDuplicate(name, existingNames);
+  }) => ArabicText.isValidField(
+    name,
+    maxLength: AdhkarLimits.customCategoryNameMax,
+    existing: existingNames,
+  );
 
   /// True when the zikr text has enough Arabic letters, fits the text cap,
   /// and duplicates no sibling item.
   static bool validZikrText(
     String text, {
     Iterable<String> siblingTexts = const [],
-  }) =>
-      ArabicText.hasLetters(text) &&
-      ArabicText.normalize(text).length <= AdhkarLimits.tasbeehTextMax &&
-      !ArabicText.isDuplicate(text, siblingTexts);
+  }) => ArabicText.isValidField(
+    text,
+    maxLength: AdhkarLimits.tasbeehTextMax,
+    existing: siblingTexts,
+  );
 }

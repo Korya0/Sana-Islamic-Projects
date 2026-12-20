@@ -18,10 +18,10 @@ Provide an offline, authentic Arabic experience for browsing, searching, and ref
 - [x] Tapping the Names of Allah entry card navigates to the Names of Allah grid screen.
 
 ### Names grid & search
-- [x] On opening the Names of Allah screen, the user sees a unified app bar matching the shared app-bar style and a search field.
+- [x] On opening the Names of Allah screen, the user sees a unified app bar matching the shared app-bar style and a search field. **Amended 2026-12-20 (developer):** the search field lives in the app bar behind a search icon; back inside search returns to the normal bar instead of leaving the screen.
 - [x] While the bundled data is loading, the user sees a loading skeleton.
 - [x] If loading the bundled data fails, the user sees an error message with a Retry button.
-- [x] Once loaded, the user sees all 99 Names of Allah in a grid layout where each card displays the name number (1–99), the diacritized Arabic name, and its short meaning.
+- [x] Once loaded, the user sees all 99 Names of Allah in a grid layout where each card displays the name number (1–99), the diacritized Arabic name, and its short meaning. **Amended 2026-12-20 (developer):** the name is start-aligned and the number is a large faint watermark in the card's bottom corner instead of a badge beside the name; the loading skeleton still bones the real card.
 - [x] Long text inside a grid card scrolls inside the card (matching the Home Adhkar card behavior) without overflowing or moving the card itself.
 - [x] Typing in the search field filters the grid instantly by Arabic name (ignoring diacritics) or short meaning.
 - [x] The search field accepts Arabic letters (and spaces) only, rejecting digits, English letters, and symbols via the shared validator/input rules.
@@ -41,7 +41,7 @@ Provide an offline, authentic Arabic experience for browsing, searching, and ref
 - [x] Book metadata (book title, chapter, page number, and Shamela URL) is never displayed anywhere in the UI.
 
 ### Sequential navigation
-- [x] At the bottom of the Name Detail screen, the user sees Previous and Next controls to move sequentially between names (1 through 99) without returning to the grid.
+- [x] At the bottom of the Name Detail screen, the user sees Previous and Next controls to move sequentially between names (1 through 99) without returning to the grid. **Amended 2026-12-20 (developer):** the controls moved directly under the app bar as the shared text prev/next bar (already used by Adhkar and Tasbih), each label previewing the name it opens; the bottom bar was removed.
 - [x] On the first name (1), the Previous control is disabled; on the last name (99), the Next control is disabled.
 
 ---

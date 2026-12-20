@@ -2,15 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/theme/app_spacing.dart';
-import 'package:sana/core/theme/app_theme.dart';
-import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
+import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_bordered_container.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_button.dart';
+import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_vertical_divider.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_tap.dart';
 
 /// Counter bar shared by the reading and tasbeeh screens (spec Parts 1/2):
@@ -55,18 +54,15 @@ class AdhkarCounterBar extends StatelessWidget {
   /// Spec Part 3: reset always confirms first; X/outside/cancel keep the
   /// counter unchanged.
   Future<void> _confirmReset(BuildContext context) async {
-    final confirmed = await AppDialog.show(
+    final confirmed = await AppDialog.showConfirm(
       context,
       title: context.l10n.adhkarResetCounterTitle,
-      content: Text(
-        resetMessage,
-        style: AppTextStyles.font14W500Secondary(context),
-      ),
-      primaryLabel: context.l10n.adhkarResetCounterConfirm,
-      onPrimaryPressed: () => context.pop(true),
+      message: resetMessage,
+      confirmLabel: context.l10n.adhkarResetCounterConfirm,
       closeTooltip: context.l10n.close,
+      isDestructive: true,
     );
-    if (confirmed == true && context.mounted) onReset();
+    if (confirmed && context.mounted) onReset();
   }
 
   @override
@@ -82,18 +78,12 @@ class AdhkarCounterBar extends StatelessWidget {
           onPressed: canIncrement ? onIncrement : null,
         ),
         const Spacer(),
-        Container(
+        AdhkarBorderedContainer(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.s8,
             vertical: AppSpacing.s4,
           ),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.r24),
-            border: Border.all(
-              width: AppSpacing.bw1,
-              color: context.colors.dividerColor,
-            ),
-          ),
+          borderRadius: AppRadius.r24,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -114,15 +104,9 @@ class AdhkarCounterBar extends StatelessWidget {
               if (actions.isNotEmpty) ...[
                 // Separates counting from the screen's own actions without
                 // touching the pill's border.
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.s4,
-                  ),
-                  child: SizedBox(
-                    width: AppSpacing.bw1,
-                    height: AppSpacing.icon24,
-                    child: ColoredBox(color: context.colors.dividerColor),
-                  ),
+                const AdhkarVerticalDivider(
+                  height: AppSpacing.icon24,
+                  padding: EdgeInsets.symmetric(horizontal: AppSpacing.s4),
                 ),
                 ...actions,
               ],

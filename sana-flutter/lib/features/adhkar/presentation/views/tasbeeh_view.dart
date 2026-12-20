@@ -9,20 +9,17 @@ import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
-import 'package:sana/core/widgets/app_card.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_skeleton.dart';
-import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
-import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_progress.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
+import 'package:sana/features/adhkar/presentation/utils/dhikr_preview.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_state.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh_reminder/tasbeeh_reminder_cubit.dart';
-import 'package:sana/features/adhkar/presentation/cubits/tasbeeh_reminder/tasbeeh_reminder_state.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_bar.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_button.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_screen_header.dart';
@@ -33,12 +30,6 @@ import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_option
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_preset_chips.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_reminder_section.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_stats_row.dart';
-
-/// Compact padding for the stats card in the tasbih header.
-const EdgeInsetsGeometry _compactCardPadding = EdgeInsetsDirectional.symmetric(
-  horizontal: AppSpacing.s4,
-  vertical: AppSpacing.s4,
-);
 
 /// Tasbeeh screen (spec Part 2): the shared header, compact daily stats, the
 /// focused reading card, and the shared counter bar with edit/delete. The
@@ -130,30 +121,34 @@ class _TasbeehViewState extends State<TasbeehView> {
       },
       builder: (context, state) {
         return Scaffold(
-          body: SafeArea(
-            child: Padding(
-              padding: EdgeInsetsDirectional.only(
-                start: context.screenPaddingX,
-                end: context.screenPaddingX,
-                bottom: context.screenBottom,
+          body: Column(
+            children: [
+              AdhkarScreenHeader(
+                title: context.l10n.tasbeehTitle,
+                onBackPressed: () => context.popOrHome(),
+                onOptionsPressed: () => unawaited(_openMenu(context)),
               ),
-              child: Column(
-                children: [
-                  AdhkarScreenHeader(
-                    title: context.l10n.tasbeehTitle,
-                    onBackPressed: () => context.popOrHome(),
-                    onOptionsPressed: () => unawaited(_openMenu(context)),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    start: context.screenPaddingX,
+                    end: context.screenPaddingX,
+                    bottom: context.screenBottom,
                   ),
-                  const AppGap(AppSpacing.s8),
-                  Expanded(
-                    child: switch (state) {
-                      TasbeehLoading() => const _TasbeehSkeleton(),
-                      TasbeehLoaded loaded => _buildLoaded(context, loaded),
-                    },
+                  child: Column(
+                    children: [
+                      const AppGap(AppSpacing.s8),
+                      Expanded(
+                        child: switch (state) {
+                          TasbeehLoading() => const _TasbeehSkeleton(),
+                          TasbeehLoaded loaded => _buildLoaded(context, loaded),
+                        },
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         );
       },
@@ -163,19 +158,12 @@ class _TasbeehViewState extends State<TasbeehView> {
   Widget _buildLoaded(BuildContext context, TasbeehLoaded state) {
     final selected = state.selected;
     final progress = state.progress;
+    final statsCard = TasbeehStatsCard(progress: progress);
     if (selected == null) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppCard(
-            padding: _compactCardPadding,
-            child: TasbeehStatsRow(progress: progress),
-          ),
-          const AppGap(AppSpacing.s12),
-          Text(
-            context.l10n.tasbeehChooseZikr,
-            style: AppTextStyles.font12W500Secondary(context),
-          ),
+          statsCard,
           const AppGap(AppSpacing.s12),
           TasbeehPresetChips(
             onPresetSelected: (text) => unawaited(_addPreset(context, text)),
@@ -189,16 +177,17 @@ class _TasbeehViewState extends State<TasbeehView> {
     }
     return Column(
       children: [
-        AppCard(
-          padding: _compactCardPadding,
-          child: TasbeehStatsRow(progress: progress),
-        ),
+        statsCard,
         const AppGap(AppSpacing.s8),
         TasbeehItemsNav(
           currentIndex: index,
           total: state.items.length,
           onPrevious: () => _selectIndex(context, state, index - 1),
           onNext: () => _selectIndex(context, state, index + 1),
+          previousText: index > 0 ? state.items[index - 1].text : null,
+          nextText: index < state.items.length - 1
+              ? state.items[index + 1].text
+              : null,
         ),
         const AppGap(AppSpacing.s8),
         Expanded(
@@ -236,6 +225,7 @@ class _TasbeehViewState extends State<TasbeehView> {
               icon: AppIcons.delete,
               label: context.l10n.delete,
               size: AppSpacing.icon20,
+              isDanger: true,
               onPressed: () => widget.onDeletePressed(selected),
             ),
           ],
@@ -252,37 +242,26 @@ class _TasbeehViewState extends State<TasbeehView> {
   Future<void> _selectItem(BuildContext context, int id) async {
     final result = await context.read<TasbeehCubit>().select(id);
     if (result is FailureResult<void> && context.mounted) {
-      AppToast.show(
-        context,
-        result.failure.message(context.l10n),
-        type: AppToastType.error,
-      );
+      AppToast.showError(context, result.failure);
     }
   }
 
   Future<void> _addPreset(BuildContext context, String text) async {
     final result = await context.read<TasbeehCubit>().addPreset(text);
     if (result is FailureResult<void> && context.mounted) {
-      AppToast.show(
-        context,
-        result.failure.message(context.l10n),
-        type: AppToastType.error,
-      );
+      AppToast.showError(context, result.failure);
     }
   }
 
   Future<void> _openMenu(BuildContext context) async {
     final cubit = context.read<TasbeehCubit>();
-    await cubit.pushVolumeCover();
-    if (!context.mounted) {
-      if (!cubit.isClosed) await cubit.popVolumeCover();
-      return;
-    }
-    final action = await TasbeehOptionsSheet.show(
-      context,
-      isEnabled: cubit.state is TasbeehLoaded,
-    );
-    if (!cubit.isClosed) await cubit.popVolumeCover();
+    TasbeehOptionsAction? action;
+    await cubit.withVolumeCovered(() async {
+      action = await TasbeehOptionsSheet.show(
+        context,
+        isEnabled: cubit.state is TasbeehLoaded,
+      );
+    });
     if (!context.mounted) return;
     switch (action) {
       case TasbeehOptionsAction.reminder:
@@ -301,89 +280,22 @@ class _TasbeehViewState extends State<TasbeehView> {
   Future<void> _openTasbeehReminder(BuildContext context) async {
     await _reminderReady;
     if (!context.mounted || _reminderCubit.isClosed) return;
-    await _cubit.pushVolumeCover();
-    try {
-      await _reminderCubit.refreshPermissionFlags();
-      if (!context.mounted) return;
-      var state = _reminderCubit.state;
-      if (state is TasbeehReminderReady && !state.permissionGranted) {
-        await showTasbeehReminderPermissionSheet(context, _reminderCubit);
-        if (!context.mounted) return;
-        await _reminderCubit.refreshPermissionFlags();
-        state = _reminderCubit.state;
-        if (state is! TasbeehReminderReady || !state.permissionGranted) {
-          return;
-        }
-      }
-      if (!context.mounted) return;
-      final saveEnabled = ValueNotifier<bool>(false);
-      final sectionKey = GlobalKey<TasbeehReminderSectionState>();
-      await AppBottomSheet.show<void>(
-        context,
-        title: context.l10n.tasbeehReminderLabel,
-        closeTooltip: context.l10n.adhkarBack,
-        saveText: context.l10n.save,
-        saveEnabled: saveEnabled,
-        onSave: () => unawaited(_saveReminder(context, sectionKey)),
-        body: TasbeehReminderSection(
-          key: sectionKey,
-          cubit: _reminderCubit,
-          saveEnabled: saveEnabled,
-        ),
-      );
-    } finally {
-      if (!_cubit.isClosed) await _cubit.popVolumeCover();
-    }
-  }
-
-  Future<void> _saveReminder(
-    BuildContext context,
-    GlobalKey<TasbeehReminderSectionState> sectionKey,
-  ) async {
-    final section = sectionKey.currentState;
-    if (section == null) return;
-    final saved = await section.save();
-    if (saved && context.mounted) context.pop();
+    await _cubit.withVolumeCovered(
+      () => showTasbeehReminderSheet(context, _reminderCubit),
+    );
   }
 
   Future<void> _openSettings(BuildContext context) async {
     final cubit = context.read<TasbeehCubit>();
     final state = cubit.state;
     if (state is! TasbeehLoaded) return;
-    await cubit.pushVolumeCover();
-    if (!context.mounted) {
-      if (!cubit.isClosed) await cubit.popVolumeCover();
-      return;
-    }
-    await AppBottomSheet.show<void>(
-      context,
-      title: context.l10n.adhkarSettingsTitle,
-      closeTooltip: context.l10n.adhkarBack,
-      body: AdhkarSettingsSheet(
+    await cubit.withVolumeCovered(
+      () => AdhkarSettingsSheet.show(
+        context,
         settings: state.settings,
-        onChanged: (settings) => _saveSettings(context, cubit, settings),
+        onSave: cubit.updateSettings,
       ),
     );
-    if (!cubit.isClosed) await cubit.popVolumeCover();
-  }
-
-  Future<bool> _saveSettings(
-    BuildContext context,
-    TasbeehCubit cubit,
-    ReadingSettings settings,
-  ) async {
-    final result = await cubit.updateSettings(settings);
-    if (result is FailureResult<void>) {
-      if (context.mounted) {
-        AppToast.show(
-          context,
-          result.failure.message(context.l10n),
-          type: AppToastType.error,
-        );
-      }
-      return false;
-    }
-    return true;
   }
 
   /// Shows the per-item congratulation once per target completion. Volume
@@ -392,18 +304,15 @@ class _TasbeehViewState extends State<TasbeehView> {
     if (_itemGoalDialogOpen || _cubit.isClosed || itemId == null) return;
     _itemGoalDialogOpen = true;
     final state = _cubit.state;
-    var zikr = '';
-    if (state is TasbeehLoaded) {
-      for (final item in state.items) {
-        if (item.id == itemId) zikr = item.text;
-      }
-    }
+    final zikr = state is TasbeehLoaded
+        ? state.items.itemById(itemId)?.text ?? ''
+        : '';
     var dialogOpen = true;
     final dialog = AppDialog.show(
       context,
       title: context.l10n.tasbeehItemGoalTitle,
       content: Text(
-        context.l10n.tasbeehItemGoalMessage(zikr),
+        context.l10n.tasbeehItemGoalMessage(dhikrPreview(zikr)),
         style: AppTextStyles.font14W500Secondary(context),
       ),
       primaryLabel: context.l10n.tasbeehNewRound,
@@ -427,13 +336,7 @@ class _TasbeehViewState extends State<TasbeehView> {
     try {
       final result = await _cubit.startItemRound(itemId);
       if (result is FailureResult<void>) {
-        if (context.mounted) {
-          AppToast.show(
-            context,
-            result.failure.message(context.l10n),
-            type: AppToastType.error,
-          );
-        }
+        if (context.mounted) AppToast.showError(context, result.failure);
         return;
       }
       // The header X may have closed the dialog while the write was in
@@ -465,10 +368,7 @@ class _TasbeehSkeleton extends StatelessWidget {
     return AppSkeleton(
       child: Column(
         children: [
-          AppCard(
-            padding: _compactCardPadding,
-            child: const TasbeehStatsRow(progress: _bonesProgress),
-          ),
+          const TasbeehStatsCard(progress: _bonesProgress),
           const AppGap(AppSpacing.s8),
           TasbeehItemsNav(
             currentIndex: _bonesNavIndex,
@@ -501,6 +401,7 @@ class _TasbeehSkeleton extends StatelessWidget {
                 icon: AppIcons.delete,
                 label: context.l10n.delete,
                 size: AppSpacing.icon20,
+                isDanger: true,
                 onPressed: () {},
               ),
             ],

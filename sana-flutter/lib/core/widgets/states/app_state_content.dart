@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
+import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/animations/app_entrance_sequence.dart';
 import 'package:sana/core/widgets/animations/app_fade_slide.dart';
@@ -27,6 +28,29 @@ class AppStateContent extends StatelessWidget {
     this.fillHeight,
     this.iconColor,
   }) : assert((buttonLabel == null) == (onPressed == null));
+
+  /// Inline error state with retry: the danger icon, [title] (the shared
+  /// error title by default), an optional [message], and the retry action
+  /// ([retryLabel] by default).
+  factory AppStateContent.error(
+    BuildContext context, {
+    required VoidCallback onRetry,
+    String? message,
+    String? title,
+    String? retryLabel,
+    Key? key,
+  }) {
+    return AppStateContent(
+      key: key,
+      icon: AppIcons.error,
+      iconColor: context.colors.errorText,
+      title: title ?? context.l10n.stateErrorTitle,
+      message: message,
+      buttonLabel: retryLabel ?? context.l10n.stateRetry,
+      onPressed: onRetry,
+      variant: AppStateVariant.inline,
+    );
+  }
 
   final IconData icon;
   final String title;

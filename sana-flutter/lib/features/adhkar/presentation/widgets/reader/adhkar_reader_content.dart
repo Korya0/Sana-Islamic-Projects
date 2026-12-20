@@ -49,12 +49,16 @@ class AdhkarReaderContent extends StatelessWidget {
           completed: state.completedItems,
           total: state.totalItems,
           canGoPrevious: state.currentIndex > 0,
-          canGoNext:
-              state.currentIndex < state.items.length - 1 ||
-              (state.firstIncompleteIndex != -1 &&
-                  state.firstIncompleteIndex != state.currentIndex),
+          canGoNext: _nextIndex(state) != null,
           onPrevious: cubit.previous,
           onNext: cubit.next,
+          previousText: state.currentIndex > 0
+              ? state.items[state.currentIndex - 1].text
+              : null,
+          nextText: switch (_nextIndex(state)) {
+            final int index => state.items[index].text,
+            null => null,
+          },
         ),
         const AppGap(AppSpacing.s12),
         Expanded(
@@ -98,6 +102,18 @@ class AdhkarReaderContent extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  /// Where the next action lands (the cubit's rule): the following item, or
+  /// the first incomplete one when at the end; null when next does nothing.
+  int? _nextIndex(ReaderLoaded state) {
+    final next = state.currentIndex + 1;
+    if (next < state.items.length) return next;
+    final firstIncomplete = state.firstIncompleteIndex;
+    if (firstIncomplete == -1 || firstIncomplete == state.currentIndex) {
+      return null;
+    }
+    return firstIncomplete;
   }
 
   Future<void> _copy(BuildContext context, AzkarItem item) async {

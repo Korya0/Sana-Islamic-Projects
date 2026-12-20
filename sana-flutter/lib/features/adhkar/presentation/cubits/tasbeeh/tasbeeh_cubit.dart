@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart' show MissingPluginException;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:sana/core/error/failure.dart';
@@ -11,8 +10,10 @@ import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_progress.dart';
 import 'package:sana/features/adhkar/domain/repositories/adhkar_settings_repository.dart';
 import 'package:sana/features/adhkar/domain/repositories/tasbeeh_repository.dart';
+import 'package:sana/features/adhkar/domain/services/count_cooldown.dart';
 import 'package:sana/features/adhkar/domain/services/volume_buttons_service.dart';
 import 'package:sana/features/adhkar/domain/services/volume_direction.dart';
+import 'package:sana/features/adhkar/domain/utils/next_positive_id.dart';
 import 'package:sana/features/adhkar/domain/validators/tasbeeh_validators.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_state.dart';
 import 'package:sana/features/adhkar/presentation/utils/adhkar_haptics.dart';
@@ -36,6 +37,7 @@ class TasbeehCubit extends Cubit<TasbeehState> {
     DateTime Function()? now,
     this._hapticFeedback,
     VolumeButtonsService? volumeButtons,
+    this._countCooldown,
   }) : _now = now ?? DateTime.now,
        _volumeButtons = volumeButtons,
        super(const TasbeehLoading()) {
@@ -50,6 +52,7 @@ class TasbeehCubit extends Cubit<TasbeehState> {
 
   final AdhkarHapticFeedback? _hapticFeedback;
   final VolumeButtonsService? _volumeButtons;
+  final CountCooldown? _countCooldown;
   StreamSubscription<VolumeDirection>? _volumeSubscription;
 
   ReadingSettings _settings = const ReadingSettings.defaults();
@@ -129,12 +132,19 @@ class TasbeehCubit extends Cubit<TasbeehState> {
     );
   }
 
-  TasbeehItem? _itemById(List<TasbeehItem> items, int? id) {
-    if (id == null) return null;
-    for (final item in items) {
-      if (item.id == id) return item;
+  TasbeehItem? _itemById(List<TasbeehItem> items, int? id) =>
+      id == null ? null : items.itemById(id);
+
+  /// Emits the day-rolled items/progress when the roll actually changed
+  /// anything, so a same-day tap emits nothing extra.
+  void _emitRolledOver(
+    TasbeehLoaded current,
+    ({List<TasbeehItem> items, TasbeehProgress progress}) rolled,
+  ) {
+    if (rolled.progress != current.progress ||
+        !identical(rolled.items, current.items)) {
+      emit(current.copyWith(items: rolled.items, progress: rolled.progress));
     }
-    return null;
   }
 
   /// Persists [settings] and applies them to the live screen. On failure the
@@ -173,6 +183,17 @@ class TasbeehCubit extends Cubit<TasbeehState> {
     await _syncVolumeInterception();
   }
 
+  /// Runs [body] with volume counting paused, resuming it afterwards even
+  /// when [body] throws.
+  Future<void> withVolumeCovered(Future<void> Function() body) async {
+    await pushVolumeCover();
+    try {
+      await body();
+    } finally {
+      if (!isClosed) await popVolumeCover();
+    }
+  }
+
   /// Re-sends the current interception state: the native side drops it when
   /// the app is backgrounded, so the view calls this on resume.
   Future<void> resyncVolumeInterception() async {
@@ -187,11 +208,7 @@ class TasbeehCubit extends Cubit<TasbeehState> {
         _counterScreenVisible &&
         _volumeCoverCount == 0 &&
         current.settings.volumeCountingEnabled;
-    try {
-      await _volumeButtons?.setEnabled(enabled);
-    } on MissingPluginException {
-      // Platform without the native bridge (non-Android).
-    }
+    await _volumeButtons?.setEnabled(enabled);
   }
 
   void _onVolumeDirection(VolumeDirection direction) {
@@ -234,19 +251,24 @@ class TasbeehCubit extends Cubit<TasbeehState> {
     final rolled = _rollDay(current.items, current.progress, now);
     final item = _itemById(rolled.items, current.selectedId);
     if (item == null) {
-      if (rolled.progress != current.progress ||
-          !identical(rolled.items, current.items)) {
-        emit(current.copyWith(items: rolled.items, progress: rolled.progress));
-      }
+      _emitRolledOver(current, rolled);
       return;
     }
     final counted = item.counted();
     if (counted == item) {
-      if (rolled.progress != current.progress ||
-          !identical(rolled.items, current.items)) {
-        emit(current.copyWith(items: rolled.items, progress: rolled.progress));
-      }
+      _emitRolledOver(current, rolled);
       return;
+    }
+    final cooldown = _countCooldown;
+    if (cooldown != null) {
+      if (!cooldown.canCount(
+        item.text,
+        adaptive: current.settings.countCooldownEnabled,
+        now: now,
+      )) {
+        return;
+      }
+      cooldown.markCounted(now);
     }
     _haptic(AdhkarHapticKind.count);
     if (counted.isAtTarget) _haptic(AdhkarHapticKind.completion);
@@ -266,18 +288,12 @@ class TasbeehCubit extends Cubit<TasbeehState> {
     final rolled = _rollDay(current.items, current.progress, now);
     final item = _itemById(rolled.items, current.selectedId);
     if (item == null) {
-      if (rolled.progress != current.progress ||
-          !identical(rolled.items, current.items)) {
-        emit(current.copyWith(items: rolled.items, progress: rolled.progress));
-      }
+      _emitRolledOver(current, rolled);
       return;
     }
     final decremented = item.decremented();
     if (decremented == item) {
-      if (rolled.progress != current.progress ||
-          !identical(rolled.items, current.items)) {
-        emit(current.copyWith(items: rolled.items, progress: rolled.progress));
-      }
+      _emitRolledOver(current, rolled);
       return;
     }
     _haptic(AdhkarHapticKind.count);
@@ -307,10 +323,7 @@ class TasbeehCubit extends Cubit<TasbeehState> {
     if (current is! TasbeehLoaded) {
       return const FailureResult<void>(UnknownFailure());
     }
-    TasbeehItem? previous;
-    for (final item in current.items) {
-      if (item.id == id) previous = item;
-    }
+    final previous = current.items.itemById(id);
     if (previous == null || previous.count == 0) {
       return const Success<void>(null);
     }
@@ -327,10 +340,7 @@ class TasbeehCubit extends Cubit<TasbeehState> {
         latest.copyWith(
           items: [
             for (final item in latest.items)
-              if (item.id == id)
-                item.copyWith(count: previous!.count)
-              else
-                item,
+              if (item.id == id) item.copyWith(count: previous.count) else item,
           ],
         ),
       ),
@@ -358,10 +368,7 @@ class TasbeehCubit extends Cubit<TasbeehState> {
         );
       }
     }
-    var nextId = 1;
-    for (final item in current.items) {
-      if (item.id >= nextId) nextId = item.id + 1;
-    }
+    final nextId = nextPositiveId([for (final item in current.items) item.id]);
     final item = TasbeehItem(id: nextId, text: text, targetCount: targetCount);
     emit(
       current.copyWith(
@@ -399,10 +406,7 @@ class TasbeehCubit extends Cubit<TasbeehState> {
     if (current is! TasbeehLoaded) {
       return const FailureResult<void>(UnknownFailure());
     }
-    TasbeehItem? previousItem;
-    for (final item in current.items) {
-      if (item.id == id) previousItem = item;
-    }
+    final previousItem = current.items.itemById(id);
     emit(
       current.copyWith(
         items: [
@@ -443,14 +447,10 @@ class TasbeehCubit extends Cubit<TasbeehState> {
     if (current is! TasbeehLoaded) {
       return const FailureResult<void>(UnknownFailure());
     }
-    TasbeehItem? deleted;
-    var deletedIndex = -1;
-    for (var i = 0; i < current.items.length; i++) {
-      if (current.items[i].id == id) {
-        deleted = current.items[i];
-        deletedIndex = i;
-      }
-    }
+    final deletedIndex = current.items.indexWhere((item) => item.id == id);
+    final TasbeehItem? deleted = deletedIndex == -1
+        ? null
+        : current.items[deletedIndex];
     final items = [
       for (final item in current.items)
         if (item.id != id) item,
@@ -616,11 +616,7 @@ class TasbeehCubit extends Cubit<TasbeehState> {
     // storage) never races a still-pending persistence.
     final pump = _pumpFuture;
     if (pump != null) await pump;
-    try {
-      await _volumeButtons?.setEnabled(false);
-    } on MissingPluginException {
-      // Platform without the native bridge (non-Android).
-    }
+    await _volumeButtons?.setEnabled(false);
     return super.close();
   }
 }

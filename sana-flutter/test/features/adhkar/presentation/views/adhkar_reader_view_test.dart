@@ -533,7 +533,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('إنهاء القراءة؟'), findsOneWidget);
 
-    await tester.tap(find.text('استمرار'));
+    // The header X is the only way to stay now that the cancel button is gone.
+    await tester.tap(find.byTooltip('استمرار'));
     await tester.pumpAndSettle();
     expect(find.byType(AdhkarReaderView), findsOneWidget);
 

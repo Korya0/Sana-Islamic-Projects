@@ -12,16 +12,14 @@ import 'package:sana/features/adhkar/domain/constants/tasbeeh_notification.dart'
 /// * After the follow-up window: arm tomorrow's +2h follow-up when it is still
 ///   the same day.
 DateTime? nextTasbeehFollowUp(DateTime now, int minutesOfDay) {
-  final hour = minutesOfDay ~/ AppConstants.minutesPerHour;
-  final minute = minutesOfDay % AppConstants.minutesPerHour;
-  final mainToday = DateTime(now.year, now.month, now.day, hour, minute);
+  final mainToday = _mainAt(now, minutesOfDay);
   final followToday = _sameDayFollowUp(mainToday);
   if (now.isBefore(mainToday)) return followToday;
   if (!now.isBefore(
     mainToday.add(const Duration(hours: TasbeehNotification.followUpHours)),
   )) {
     return _sameDayFollowUp(
-      DateTime(now.year, now.month, now.day + 1, hour, minute),
+      _mainAt(DateTime(now.year, now.month, now.day + 1), minutesOfDay),
     );
   }
   return null;
@@ -30,14 +28,21 @@ DateTime? nextTasbeehFollowUp(DateTime now, int minutesOfDay) {
 /// Whether [now] is after today's main reminder but before its follow-up:
 /// exactly the window where opening the app must cancel that day's follow-up.
 bool isTasbeehFollowUpWindow(DateTime now, int minutesOfDay) {
-  final hour = minutesOfDay ~/ AppConstants.minutesPerHour;
-  final minute = minutesOfDay % AppConstants.minutesPerHour;
-  final main = DateTime(now.year, now.month, now.day, hour, minute);
+  final main = _mainAt(now, minutesOfDay);
   final follow = main.add(
     const Duration(hours: TasbeehNotification.followUpHours),
   );
   return !now.isBefore(main) && now.isBefore(follow);
 }
+
+/// The main reminder time on [day]'s date for [minutesOfDay].
+DateTime _mainAt(DateTime day, int minutesOfDay) => DateTime(
+  day.year,
+  day.month,
+  day.day,
+  minutesOfDay ~/ AppConstants.minutesPerHour,
+  minutesOfDay % AppConstants.minutesPerHour,
+);
 
 /// [main] plus the follow-up delay, or null when it crosses into another day
 /// (spec Part 5 line 80 skips a follow-up outside the same day).
