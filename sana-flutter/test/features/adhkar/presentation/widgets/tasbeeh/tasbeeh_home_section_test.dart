@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/app_skeleton.dart';
 import 'package:sana/features/adhkar/domain/entities/saved_tasbeeh.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
@@ -17,13 +18,13 @@ import '../../../../../helpers/pump_app.dart';
 void main() {
   late FakeTasbeehRepository repository;
   late List<String> presetSelections;
-  late int createCalls;
+  late int optionsCalls;
   late int continueCalls;
 
   setUp(() {
     repository = FakeTasbeehRepository();
     presetSelections = [];
-    createCalls = 0;
+    optionsCalls = 0;
     continueCalls = 0;
   });
 
@@ -45,7 +46,7 @@ void main() {
         value: cubit,
         child: TasbeehHomeSection(
           onPresetSelected: presetSelections.add,
-          onCreatePressed: () => createCalls++,
+          onOptionsPressed: () => optionsCalls++,
           onContinuePressed: () => continueCalls++,
         ),
       ),
@@ -73,18 +74,22 @@ void main() {
     expect(find.text('33'), findsNothing);
   });
 
-  testWidgets('preset taps are reported and create action fires', (
+  testWidgets('preset taps are reported and the options action fires', (
     tester,
   ) async {
     await pumpCard(tester);
 
+    // The header carries the three-dot options action, not a create button.
+    expect(find.text('إنشاء سبحة'), findsNothing);
+    expect(find.byIcon(AppIcons.more), findsOneWidget);
+
     await tester.tap(find.text('اللهم صلِّ على محمد'));
     await tester.pump();
-    await tester.tap(find.text('إنشاء سبحة'));
+    await tester.tap(find.byIcon(AppIcons.more));
     await tester.pump();
 
     expect(presetSelections, ['اللهم صلِّ على محمد']);
-    expect(createCalls, 1);
+    expect(optionsCalls, 1);
   });
 
   testWidgets('saved state shows the zikr, gauge, and continue action', (
@@ -203,7 +208,7 @@ void main() {
                 .copyWith(textScaler: const TextScaler.linear(2)),
             child: TasbeehHomeSection(
               onPresetSelected: presetSelections.add,
-              onCreatePressed: () => createCalls++,
+              onOptionsPressed: () => optionsCalls++,
               onContinuePressed: () => continueCalls++,
             ),
           ),

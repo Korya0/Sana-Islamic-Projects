@@ -6,15 +6,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/theme/app_spacing.dart';
-import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_card.dart';
-import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_skeleton.dart';
-import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
@@ -32,6 +29,7 @@ import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_screen_h
 import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_card.dart';
 import 'package:sana/features/adhkar/presentation/widgets/settings/adhkar_settings_sheet.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_items_nav.dart';
+import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_options_sheet.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_preset_chips.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_reminder_section.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_stats_row.dart';
@@ -280,69 +278,24 @@ class _TasbeehViewState extends State<TasbeehView> {
       if (!cubit.isClosed) await cubit.popVolumeCover();
       return;
     }
-    final action = await _showMenu(
+    final action = await TasbeehOptionsSheet.show(
       context,
       isEnabled: cubit.state is TasbeehLoaded,
     );
     if (!cubit.isClosed) await cubit.popVolumeCover();
     if (!context.mounted) return;
     switch (action) {
-      case _TasbeehMenuAction.reminder:
+      case TasbeehOptionsAction.reminder:
         await _openTasbeehReminder(context);
-      case _TasbeehMenuAction.settings:
+      case TasbeehOptionsAction.settings:
         await _openSettings(context);
-      case _TasbeehMenuAction.list:
+      case TasbeehOptionsAction.list:
         widget.onListPressed();
-      case _TasbeehMenuAction.create:
+      case TasbeehOptionsAction.create:
         widget.onCreatePressed();
       case null:
         break;
     }
-  }
-
-  Future<_TasbeehMenuAction?> _showMenu(
-    BuildContext context, {
-    required bool isEnabled,
-  }) {
-    VoidCallback? action(_TasbeehMenuAction value) =>
-        isEnabled ? () => context.pop(value) : null;
-    return AppBottomSheet.show<_TasbeehMenuAction>(
-      context,
-      title: context.l10n.adhkarOptions,
-      closeTooltip: context.l10n.adhkarBack,
-      body: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _MenuTile(
-            key: const ValueKey('tasbeeh_menu_reminder'),
-            icon: AppIcons.clock,
-            label: context.l10n.reminderSheetTitle,
-            onPressed: action(_TasbeehMenuAction.reminder),
-          ),
-          const AppDivider(),
-          _MenuTile(
-            key: const ValueKey('tasbeeh_menu_settings'),
-            icon: AppIcons.settings,
-            label: context.l10n.adhkarSettingsTitle,
-            onPressed: action(_TasbeehMenuAction.settings),
-          ),
-          const AppDivider(),
-          _MenuTile(
-            key: const ValueKey('tasbeeh_menu_list'),
-            icon: AppIcons.listCheck,
-            label: context.l10n.tasbeehList,
-            onPressed: action(_TasbeehMenuAction.list),
-          ),
-          const AppDivider(),
-          _MenuTile(
-            key: const ValueKey('tasbeeh_menu_create'),
-            icon: AppIcons.add,
-            label: context.l10n.tasbeehCreate,
-            onPressed: action(_TasbeehMenuAction.create),
-          ),
-        ],
-      ),
-    );
   }
 
   Future<void> _openTasbeehReminder(BuildContext context) async {
@@ -489,57 +442,6 @@ class _TasbeehViewState extends State<TasbeehView> {
     } finally {
       _startingItemRound = false;
     }
-  }
-}
-
-/// Actions offered by the tasbeeh options menu.
-enum _TasbeehMenuAction { reminder, settings, list, create }
-
-class _MenuTile extends StatelessWidget {
-  const _MenuTile({
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-    super.key,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final enabled = onPressed != null;
-    return AppPressable(
-      onPressed: onPressed,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.symmetric(
-          horizontal: AppSpacing.s8,
-          vertical: AppSpacing.s12,
-        ),
-        child: Row(
-          children: [
-            Icon(
-              icon,
-              size: AppSpacing.icon20,
-              color: enabled
-                  ? context.colors.iconBrand
-                  : context.colors.iconDisabled,
-            ),
-            const AppGap.horizontal(AppSpacing.s12),
-            Expanded(
-              child: Text(
-                label,
-                style: AppTextStyles.withOverrides(
-                  AppTextStyles.font14W700Primary(context),
-                  color: enabled ? null : context.colors.textDisabled,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }
 

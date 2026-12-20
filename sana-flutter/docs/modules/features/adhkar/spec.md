@@ -19,7 +19,7 @@ Let users browse and read azkar with a simple counter, create and manage their o
 
 - [x] The home screen shows azkar categories in a responsive grid, each with an icon and a name.
 - [ ] Category cards use a plain icon above a centered two-line title, and the grid fades in over 200 ms (skipped under reduce motion); loading uses a skeleton.
-- [ ] The home screen has no app bar; the azkar section header carries the options action, and the options sheet is the entry to custom-azkar management and the shared reading settings.
+- [ ] The home screen has no app bar; the azkar section header carries the options action, and the options sheet is the entry to custom-azkar management and the shared reading settings. **Amended 2026-12-20 (developer feedback, `refactor` branch):** the header three-dot opens an options bottom sheet styled like the reader menu (settings, add category) instead of opening the settings sheet directly.
 - [ ] Custom azkar categories appear before built-in categories in the grid.
 - [ ] Creating a custom azkar category is done from the custom azkar management screen, including its empty state and its in-list create action when items exist.
 - [ ] A dedicated screen lists saved custom or modified azkar categories, shows an empty state when there are none, and provides add/edit entry points.
@@ -54,7 +54,7 @@ Let users browse and read azkar with a simple counter, create and manage their o
 ### Home card and screen
 
 - [ ] A full-width tasbeeh card appears above the azkar categories on the home screen.
-- [ ] When no tasbeeh items are saved, the home card and the tasbeeh screen share the same initial card: title "السبحة", hint "اختر ذكر", three preset chips ~~(سبحان الله، أستغفر الله، الحمد لله — each with 33 beneath it)~~ → **amended 2026-12-19 (tasbih spec Part 4):** chips show the name only with no 33 beneath: «اللهم صلِّ على محمد»، «أستغفر الله»، «الحمد لله», and each preset is created free (no target); plus an "إنشاء سبحة" header action that opens the custom-tasbeeh form.
+- [ ] When no tasbeeh items are saved, the home card and the tasbeeh screen share the same initial card: title "السبحة", hint "اختر ذكر", three preset chips ~~(سبحان الله، أستغفر الله، الحمد لله — each with 33 beneath it)~~ → **amended 2026-12-19 (tasbih spec Part 4):** chips show the name only with no 33 beneath: «اللهم صلِّ على محمد»، «أستغفر الله»، «الحمد لله», and each preset is created free (no target); plus an "إنشاء سبحة" header action that opens the custom-tasbeeh form. **Amended 2026-12-20 (developer feedback, `refactor` branch):** the home header action is now a three-dot icon opening the tasbeeh options sheet (reminder, settings, list, create) shared with the tasbeeh screen; create opens from that sheet.
 - [ ] While saved items are loading, the tasbeeh screen does not briefly flash the empty preset state; the loaded state is shown once loading completes.
 - [ ] The saved-tasbeeh home card shows the zikr on up to two lines with a 33-dot ring gauge and the count inside it, plus one "متابعة التسبيح" action; the card shows no remaining-count line.
 - [ ] The tasbeeh screen reuses the reading-card layout, does not scroll itself (long text scrolls inside the card), and its app-bar three-dot action opens the shared inline settings (font size, haptics, volume-button counting).

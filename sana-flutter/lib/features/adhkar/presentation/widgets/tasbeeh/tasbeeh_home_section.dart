@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
@@ -19,18 +20,18 @@ import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_preset
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_saved_card.dart';
 
 /// Tasbeeh section for the main home (spec Part 2): the section header with
-/// the create action, then the presets or the saved gauge card - always
+/// the options action, then the presets or the saved gauge card - always
 /// directly on the screen, never wrapped in an outer card.
 class TasbeehHomeSection extends StatefulWidget {
   const TasbeehHomeSection({
     required this.onPresetSelected,
-    required this.onCreatePressed,
+    required this.onOptionsPressed,
     required this.onContinuePressed,
     super.key,
   });
 
   final ValueChanged<String> onPresetSelected;
-  final VoidCallback onCreatePressed;
+  final VoidCallback onOptionsPressed;
   final VoidCallback onContinuePressed;
 
   @override
@@ -77,23 +78,20 @@ class _TasbeehHomeSectionState extends State<TasbeehHomeSection> {
           children: [
             AppSectionHeader(
               title: context.l10n.tasbeehTitle,
-              trailingMaxWidth: null,
-              trailing: AppPressable(
-                onPressed: widget.onCreatePressed,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      AppIcons.add,
-                      size: AppSpacing.icon16,
+              trailing: Semantics(
+                label: context.l10n.adhkarOptions,
+                button: true,
+                child: AppPressable(
+                  onPressed: widget.onOptionsPressed,
+                  child: SizedBox(
+                    width: AppConstants.tap48,
+                    height: AppConstants.tap48,
+                    child: Icon(
+                      AppIcons.more,
+                      size: AppSpacing.icon24,
                       color: context.colors.iconBrand,
                     ),
-                    const AppGap.horizontal(AppSpacing.s4),
-                    Text(
-                      context.l10n.tasbeehCreate,
-                      style: AppTextStyles.font12W700Brand(context),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),

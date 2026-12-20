@@ -34,17 +34,21 @@ import 'package:sana/features/adhkar/presentation/cubits/settings/reading_settin
 import 'package:sana/features/adhkar/presentation/cubits/settings/reading_settings_state.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh_reminder/tasbeeh_reminder_cubit.dart';
+import 'package:sana/features/adhkar/presentation/cubits/tasbeeh_reminder/tasbeeh_reminder_state.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_state.dart';
 import 'package:sana/features/adhkar/presentation/views/adhkar_reader_view.dart';
 import 'package:sana/features/adhkar/presentation/views/category_editor_view.dart';
 import 'package:sana/features/adhkar/presentation/views/tasbeeh_view.dart';
 import 'package:sana/features/adhkar/presentation/views/zikr_form_view.dart';
 import 'package:sana/features/adhkar/presentation/widgets/adhkar_home_section/adhkar_category_actions_sheet.dart';
+import 'package:sana/features/adhkar/presentation/widgets/adhkar_home_section/adhkar_home_options_sheet.dart';
 import 'package:sana/features/adhkar/presentation/widgets/adhkar_home_section/adhkar_home_section.dart';
 import 'package:sana/features/adhkar/presentation/widgets/settings/adhkar_settings_sheet.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_form_sheet.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_home_section.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_items_sheet.dart';
+import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_options_sheet.dart';
+import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_reminder_section.dart';
 
 /// Adhkar route fragments and the home section compositions, so the rest of
 /// the app touches adhkar through this one file.
@@ -307,9 +311,136 @@ Widget buildTasbeehHomeSection(BuildContext context) {
   return TasbeehHomeSection(
     onPresetSelected: (text) =>
         unawaited(_addPresetAndOpen(context, cubit, text)),
-    onCreatePressed: () => unawaited(_showTasbeehForm(context, cubit)),
+    onOptionsPressed: () => unawaited(_showTasbeehHomeOptions(context, cubit)),
     onContinuePressed: () => unawaited(_openTasbeeh(context, cubit)),
   );
+}
+
+/// The tasbeeh options sheet for the home header: the same menu as the
+/// tasbeeh screen (reminder, settings, list, create) performed from home.
+Future<void> _showTasbeehHomeOptions(
+  BuildContext context,
+  TasbeehCubit cubit,
+) async {
+  final action = await TasbeehOptionsSheet.show(
+    context,
+    isEnabled: cubit.state is TasbeehLoaded,
+  );
+  if (action == null || !context.mounted) return;
+  switch (action) {
+    case TasbeehOptionsAction.reminder:
+      await _openTasbeehReminder(context, cubit);
+    case TasbeehOptionsAction.settings:
+      await _openTasbeehSettings(context, cubit);
+    case TasbeehOptionsAction.list:
+      await _showTasbeehItems(context, cubit);
+    case TasbeehOptionsAction.create:
+      await _showTasbeehForm(context, cubit);
+  }
+}
+
+/// Opens the tasbeeh reminder sheet from home: the same permission guidance
+/// and draft-save sheet the tasbeeh screen shows.
+Future<void> _openTasbeehReminder(
+  BuildContext context,
+  TasbeehCubit cubit,
+) async {
+  final reminderCubit = getIt<TasbeehReminderCubit>();
+  try {
+    await reminderCubit.load();
+    if (!context.mounted) return;
+    await reminderCubit.syncOnOpen(tasbeehReminderContent(context));
+    if (!context.mounted) return;
+    await cubit.pushVolumeCover();
+    try {
+      await reminderCubit.refreshPermissionFlags();
+      if (!context.mounted) return;
+      var state = reminderCubit.state;
+      if (state is TasbeehReminderReady && !state.permissionGranted) {
+        await showTasbeehReminderPermissionSheet(context, reminderCubit);
+        if (!context.mounted) return;
+        await reminderCubit.refreshPermissionFlags();
+        state = reminderCubit.state;
+        if (state is! TasbeehReminderReady || !state.permissionGranted) {
+          return;
+        }
+      }
+      if (!context.mounted) return;
+      final saveEnabled = ValueNotifier<bool>(false);
+      final sectionKey = GlobalKey<TasbeehReminderSectionState>();
+      await AppBottomSheet.show<void>(
+        context,
+        title: context.l10n.tasbeehReminderLabel,
+        closeTooltip: context.l10n.adhkarBack,
+        saveText: context.l10n.save,
+        saveEnabled: saveEnabled,
+        onSave: () => unawaited(_saveTasbeehReminder(context, sectionKey)),
+        body: TasbeehReminderSection(
+          key: sectionKey,
+          cubit: reminderCubit,
+          saveEnabled: saveEnabled,
+        ),
+      );
+    } finally {
+      if (!cubit.isClosed) await cubit.popVolumeCover();
+    }
+  } finally {
+    await reminderCubit.close();
+  }
+}
+
+Future<void> _saveTasbeehReminder(
+  BuildContext context,
+  GlobalKey<TasbeehReminderSectionState> sectionKey,
+) async {
+  final section = sectionKey.currentState;
+  if (section == null) return;
+  final saved = await section.save();
+  if (saved && context.mounted) context.pop();
+}
+
+/// Opens the shared reading settings from the tasbeeh home options, saving
+/// through the tasbeeh cubit like the tasbeeh screen does.
+Future<void> _openTasbeehSettings(
+  BuildContext context,
+  TasbeehCubit cubit,
+) async {
+  final state = cubit.state;
+  if (state is! TasbeehLoaded) return;
+  await cubit.pushVolumeCover();
+  try {
+    if (!context.mounted) return;
+    await AppBottomSheet.show<void>(
+      context,
+      title: context.l10n.adhkarSettingsTitle,
+      closeTooltip: context.l10n.adhkarBack,
+      body: AdhkarSettingsSheet(
+        settings: state.settings,
+        onChanged: (settings) => _saveTasbeehSettings(context, cubit, settings),
+      ),
+    );
+  } finally {
+    if (!cubit.isClosed) await cubit.popVolumeCover();
+  }
+}
+
+Future<bool> _saveTasbeehSettings(
+  BuildContext context,
+  TasbeehCubit cubit,
+  ReadingSettings settings,
+) async {
+  final result = await cubit.updateSettings(settings);
+  if (result is FailureResult<void>) {
+    if (context.mounted) {
+      AppToast.show(
+        context,
+        result.failure.message(context.l10n),
+        type: AppToastType.error,
+      );
+    }
+    return false;
+  }
+  return true;
 }
 
 /// Opens the tasbeeh screen, then re-reads the saved state on return (spec
@@ -347,8 +478,22 @@ Widget buildAdhkarHomeSection(BuildContext context) => AdhkarHomeSection(
   onCategoryLongPress: (category) =>
       unawaited(_showCategoryActions(context, category)),
   onAddCategoryTap: () => unawaited(_openCategoryCreator(context)),
-  onOptionsPressed: () => unawaited(_showReadingSettings(context)),
+  onOptionsPressed: () => unawaited(_showAdhkarHomeOptions(context)),
 );
+
+/// The adhkar home options sheet: like the reader menu, it opens the
+/// shared reading settings or the add-category entry instead of opening
+/// the settings sheet directly.
+Future<void> _showAdhkarHomeOptions(BuildContext context) async {
+  final action = await AdhkarHomeOptionsSheet.show(context);
+  if (action == null || !context.mounted) return;
+  switch (action) {
+    case AdhkarHomeOptionsAction.settings:
+      await _showReadingSettings(context);
+    case AdhkarHomeOptionsAction.addCategory:
+      await _openCategoryCreator(context);
+  }
+}
 
 /// Category actions for a home card (spec Part 1 lines 26-27): the same
 /// set as the reader menu, performed from the home grid.

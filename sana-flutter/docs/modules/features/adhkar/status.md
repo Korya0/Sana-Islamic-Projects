@@ -618,6 +618,17 @@
   developer-reported); the Part 8 bundled-text box is marked.
 
 ## In progress
+- Home header options on `refactor` (2026-12-20, developer feedback): the tasbeeh
+  home header "＋ إنشاء سبحة" action became a three-dot icon opening the shared
+  tasbeeh options sheet (reminder, settings, list, create — the same sheet the
+  tasbeeh screen header opens), and the adhkar home header three-dot now opens
+  an options sheet (settings, add category) instead of the settings sheet
+  directly. Analyze clean, 698/698 tests.
+- Duplication audit inventoried 2026-12-20 (developer-requested, `refactor` branch): the
+  dialog/sheet findings plus a deeper pass over widgets, openers/dispatch, cubits, and
+  data/domain are recorded in `docs/backlog.md` ("From adhkar duplication audit") for one
+  combined fix pass; no deduplication code changed yet. Legitimate parallels (skeletons,
+  scheduling algorithms, strict bundled models) are listed there as do-not-unify.
 - Integration phase (2026-12-18): P5 is closed (developer device check passed; Part 1
   lines 26-27 marked) and P6 (help dialog) was cancelled by the developer. Verified:
   format check clean, analyze clean, 456/456 unit/widget tests, and 10/10 device
