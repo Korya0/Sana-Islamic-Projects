@@ -92,7 +92,7 @@ class _NavButton extends StatelessWidget {
     );
     // Chevron direction per the developer's correction: previous points
     // toward the end edge, next toward the start edge.
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final isRtl = context.directionality == TextDirection.rtl;
     final pointsToStart = !isLeading;
     final icon = (pointsToStart == isRtl)
         ? AppIcons.chevronEnd

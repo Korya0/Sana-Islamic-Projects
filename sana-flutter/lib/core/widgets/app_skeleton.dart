@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import 'package:sana/core/theme/app_theme.dart';
-import 'package:sana/core/widgets/animations/app_shimmer_theme.dart';
+import 'package:sana/core/utils/extensions/context_extensions.dart';
 
 /// The app's single skeleton entry point (see ui.md): bones the real
 /// [child] widget tree with a shimmer while keeping its exact layout.
@@ -16,17 +16,14 @@ class AppSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shimmer =
-        Theme.of(context).extension<AppShimmerTheme>() ??
-        AppShimmerTheme.defaults;
+    final shimmer = context.shimmer;
     final colors = context.colors;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Skeletonizer(
-      effect: MediaQuery.disableAnimationsOf(context)
+      effect: context.shouldReduceMotion
           ? SolidColorEffect(color: colors.textDisabled)
           : ShimmerEffect(
               baseColor: colors.textDisabled,
-              highlightColor: isDark ? colors.surfaceSelected : shimmer.color,
+              highlightColor: shimmer.color,
               duration: shimmer.duration,
             ),
       child: child,

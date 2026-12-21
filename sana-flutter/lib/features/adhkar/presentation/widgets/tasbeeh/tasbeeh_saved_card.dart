@@ -65,7 +65,7 @@ class TasbeehSavedCard extends StatelessWidget {
                         // At the text's end, pointing outward (developer's
                         // correction after seeing it point inward).
                         Icon(
-                          Directionality.of(context) == TextDirection.rtl
+                          context.directionality == TextDirection.rtl
                               ? AppIcons.chevronEnd
                               : AppIcons.chevronStart,
                           size: AppSpacing.icon16,

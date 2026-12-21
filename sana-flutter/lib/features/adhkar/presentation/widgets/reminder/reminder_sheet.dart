@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/utils/time/minutes_of_day.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/core/theme/app_spacing.dart';
@@ -316,15 +316,12 @@ class _TimeRow extends StatelessWidget {
       initialTime: time == null
           ? TimeOfDay.now()
           : TimeOfDay(
-              hour: time ~/ AppConstants.minutesPerHour,
-              minute: time % AppConstants.minutesPerHour,
+              hour: MinutesOfDay.hour(time),
+              minute: MinutesOfDay.minute(time),
             ),
     );
     if (picked == null) return;
-    cubit.setTime(
-      draft.variant,
-      picked.hour * AppConstants.minutesPerHour + picked.minute,
-    );
+    cubit.setTime(draft.variant, MinutesOfDay.of(picked.hour, picked.minute));
   }
 
   @override
@@ -334,8 +331,8 @@ class _TimeRow extends StatelessWidget {
       valueText: time == null
           ? context.l10n.reminderNoTime
           : TimeOfDay(
-              hour: time ~/ AppConstants.minutesPerHour,
-              minute: time % AppConstants.minutesPerHour,
+              hour: MinutesOfDay.hour(time),
+              minute: MinutesOfDay.minute(time),
             ).format(context),
       onPickPressed: () => unawaited(_pickTime(context)),
       pickKey: ValueKey(

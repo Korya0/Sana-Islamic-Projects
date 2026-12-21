@@ -29,10 +29,16 @@ abstract final class AppTheme {
       error: colors.errorText,
       surface: colors.secondaryScaffoldBackgroundColor,
     );
+    // The shimmer glow is mode-dependent; resolve it here so widgets never
+    // branch on brightness for a color.
+    final resolvedShimmer = brightness == Brightness.dark
+        ? shimmer.copyWith(color: colors.surfaceSelected)
+        : shimmer;
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
       colorScheme: scheme,
+      splashFactory: NoSplash.splashFactory,
       scaffoldBackgroundColor: colors.scaffoldBackgroundColor,
       fontFamily: AppFontsFamily.ui,
       appBarTheme: AppBarTheme(
@@ -44,7 +50,7 @@ abstract final class AppTheme {
       ),
       extensions: [
         colors,
-        shimmer,
+        resolvedShimmer,
         brightness == Brightness.dark
             ? AppAssetTheme.dark
             : AppAssetTheme.light,
@@ -69,4 +75,6 @@ extension AppThemeContextX on BuildContext {
   AppColors get colors => Theme.of(this).extension<AppColors>()!;
 
   AppAssetTheme get assets => Theme.of(this).extension<AppAssetTheme>()!;
+
+  AppShimmerTheme get shimmer => Theme.of(this).extension<AppShimmerTheme>()!;
 }

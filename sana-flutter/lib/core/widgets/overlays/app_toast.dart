@@ -5,7 +5,6 @@ import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
-import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 
@@ -30,9 +29,9 @@ abstract final class AppToast {
       autoCloseDuration: AppDurations.s2,
       backgroundColor: context.colors.secondaryScaffoldBackgroundColor,
       primaryColor: switch (type) {
-        AppToastType.success => AppColorsCommon.successColor,
+        AppToastType.success => context.colors.successColor,
         AppToastType.error => context.colors.errorText,
-        AppToastType.info => AppColorsCommon.infoColor,
+        AppToastType.info => context.colors.infoColor,
       },
       padding: const EdgeInsetsDirectional.symmetric(
         horizontal: AppSpacing.s12,

@@ -160,7 +160,7 @@ class _AppUnderlineSweepState extends State<AppUnderlineSweep>
               painter: _UnderlinePainter(
                 progress: _progress,
                 color: widget.color ?? context.colors.primary,
-                isRtl: Directionality.of(context) == TextDirection.rtl,
+                isRtl: context.directionality == TextDirection.rtl,
               ),
             ),
           ),

@@ -16,6 +16,7 @@ import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_state.dart';
 import 'package:sana/features/adhkar/presentation/utils/adhkar_copy_text.dart';
+import 'package:sana/features/adhkar/presentation/utils/reading_font_sizes.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_bar.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_button.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_card.dart';
@@ -41,8 +42,7 @@ class AdhkarReaderContent extends StatelessWidget {
       );
     }
     final cubit = context.read<ReaderCubit>();
-    final fontSize =
-        AppSpacing.adhkarReadingFontSizes[state.settings.fontSizeStep];
+    final fontSize = ReadingFontSizes.scale[state.settings.fontSizeStep];
     return Column(
       children: [
         AdhkarReaderProgressBar(

@@ -14,6 +14,7 @@ import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
 import 'package:sana/features/adhkar/domain/constants/reading_settings_limits.dart';
 import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
+import 'package:sana/features/adhkar/presentation/utils/reading_font_sizes.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_bordered_container.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_switch_row.dart';
 
@@ -176,7 +177,7 @@ class _AdhkarSettingsSheetState extends State<AdhkarSettingsSheet> {
             textAlign: TextAlign.center,
             style: AppTextStyles.fontReadingW700Primary(
               context,
-              AppSpacing.adhkarReadingFontSizes[_settings.fontSizeStep],
+              ReadingFontSizes.scale[_settings.fontSizeStep],
             ),
           ),
         ),

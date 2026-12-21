@@ -2,8 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
+import 'package:sana/features/adhkar/presentation/utils/reading_font_sizes.dart';
 import 'package:sana/features/adhkar/presentation/widgets/settings/adhkar_settings_sheet.dart';
 
 import '../../../../../helpers/pump_app.dart';
@@ -59,7 +59,7 @@ void main() {
 
     expect(hapticsSwitch(tester).value, isFalse);
     expect(volumeSwitch(tester).value, isFalse);
-    expect(previewFontSize(tester), AppSpacing.adhkarReadingFontSizes[0]);
+    expect(previewFontSize(tester), ReadingFontSizes.scale[0]);
   });
 
   testWidgets('toggling haptics reports the change', (tester) async {
@@ -106,7 +106,7 @@ void main() {
       slider.onChanged!(4);
       await tester.pumpAndSettle();
 
-      expect(previewFontSize(tester), AppSpacing.adhkarReadingFontSizes[4]);
+      expect(previewFontSize(tester), ReadingFontSizes.scale[4]);
       expect(changes, isEmpty);
 
       slider.onChangeEnd!(4);
@@ -138,6 +138,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.getSize(preview), before);
-    expect(previewFontSize(tester), AppSpacing.adhkarReadingFontSizes[4]);
+    expect(previewFontSize(tester), ReadingFontSizes.scale[4]);
   });
 }

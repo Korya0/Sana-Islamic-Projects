@@ -1,4 +1,4 @@
-import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/utils/time/minutes_of_day.dart';
 import 'package:sana/features/adhkar/domain/constants/tasbeeh_notification.dart';
 
 /// When the next tasbih follow-up should be armed, or null when it must stay
@@ -40,8 +40,8 @@ DateTime _mainAt(DateTime day, int minutesOfDay) => DateTime(
   day.year,
   day.month,
   day.day,
-  minutesOfDay ~/ AppConstants.minutesPerHour,
-  minutesOfDay % AppConstants.minutesPerHour,
+  MinutesOfDay.hour(minutesOfDay),
+  MinutesOfDay.minute(minutesOfDay),
 );
 
 /// [main] plus the follow-up delay, or null when it crosses into another day

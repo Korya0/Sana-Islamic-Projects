@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/utils/time/minutes_of_day.dart';
 import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/core/theme/app_spacing.dart';
@@ -202,12 +202,12 @@ class TasbeehReminderSectionState extends State<TasbeehReminderSection> {
     final picked = await showTimePicker(
       context: context,
       initialTime: TimeOfDay(
-        hour: minutes ~/ AppConstants.minutesPerHour,
-        minute: minutes % AppConstants.minutesPerHour,
+        hour: MinutesOfDay.hour(minutes),
+        minute: MinutesOfDay.minute(minutes),
       ),
     );
     if (picked == null || !context.mounted) return;
-    final value = picked.hour * AppConstants.minutesPerHour + picked.minute;
+    final value = MinutesOfDay.of(picked.hour, picked.minute);
     if (_isDraftMode) {
       setState(() => _draftMinutes = value);
       _refreshSave();
@@ -271,8 +271,8 @@ class TasbeehReminderSectionState extends State<TasbeehReminderSection> {
             const AppGap(AppSpacing.s8),
             AdhkarReminderTimeRow(
               valueText: TimeOfDay(
-                hour: time ~/ AppConstants.minutesPerHour,
-                minute: time % AppConstants.minutesPerHour,
+                hour: MinutesOfDay.hour(time),
+                minute: MinutesOfDay.minute(time),
               ).format(context),
               onPickPressed: disabled
                   ? null

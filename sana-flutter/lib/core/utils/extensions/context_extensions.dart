@@ -32,8 +32,7 @@ extension AppBuildContextX on BuildContext {
 
   double get keyboardHeight => MediaQuery.viewInsetsOf(this).bottom;
 
-  double get maxSheetHeight =>
-      MediaQuery.sizeOf(this).height * AppConstants.sheet90;
+  double get maxSheetHeight => screenHeight * AppConstants.sheet90;
 
   TextDirection get directionality => Directionality.of(this);
 

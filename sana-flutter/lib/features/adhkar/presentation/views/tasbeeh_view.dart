@@ -18,6 +18,7 @@ import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_progress.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
 import 'package:sana/features/adhkar/presentation/utils/dhikr_preview.dart';
+import 'package:sana/features/adhkar/presentation/utils/reading_font_sizes.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_state.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh_reminder/tasbeeh_reminder_cubit.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_bar.dart';
@@ -193,8 +194,7 @@ class _TasbeehViewState extends State<TasbeehView> {
         Expanded(
           child: AdhkarReaderCard(
             text: selected.text,
-            fontSize:
-                AppSpacing.adhkarReadingFontSizes[state.settings.fontSizeStep],
+            fontSize: ReadingFontSizes.scale[state.settings.fontSizeStep],
           ),
         ),
         const AppGap(AppSpacing.s12),

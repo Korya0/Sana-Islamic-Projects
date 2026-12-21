@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/theme/app_spacing.dart';
+import 'package:sana/core/utils/extensions/context_extensions.dart';
 
 // Only tap target in features. Press feedback is a fade (the element
 // dims while pressed, like the app buttons' pressed state) — no ink
@@ -72,7 +73,7 @@ class _AppPressableState extends State<AppPressable> {
                 opacity: _pressed
                     ? AppConstants.pressOpacity06
                     : AppConstants.p1,
-                duration: MediaQuery.disableAnimationsOf(context)
+                duration: context.shouldReduceMotion
                     ? Duration.zero
                     : AppDurations.ms100,
                 child: widget.child,
