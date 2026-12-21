@@ -113,7 +113,13 @@ void main() {
 
   test('count cooldown blocks rapid taps until the gap passes', () async {
     var clock = DateTime(2026, 12, 20, 12);
-    final cubit = makeCubit(countCooldown: CountCooldown(), now: () => clock);
+    final cubit = makeCubit(
+      initialSettings: const ReadingSettings.defaults().copyWith(
+        countCooldownEnabled: true,
+      ),
+      countCooldown: CountCooldown(),
+      now: () => clock,
+    );
     addTearDown(cubit.close);
     await load(cubit);
 

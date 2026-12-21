@@ -8,7 +8,7 @@ class ReadingSettings {
     required this.fontSizeStep,
     required this.hapticsEnabled,
     required this.volumeCountingEnabled,
-    this.countCooldownEnabled = true,
+    this.countCooldownEnabled = false,
   }) : assert(
          fontSizeStep >= ReadingSettingsLimits.fontSizeStepMin &&
              fontSizeStep <= ReadingSettingsLimits.fontSizeStepMax,
@@ -19,7 +19,7 @@ class ReadingSettings {
     : fontSizeStep = ReadingSettingsLimits.fontSizeStepDefault,
       hapticsEnabled = true,
       volumeCountingEnabled = false,
-      countCooldownEnabled = true;
+      countCooldownEnabled = false;
 
   /// Reader font-size preset index, within the [AppSpacing] step range.
   final int fontSizeStep;
@@ -31,7 +31,8 @@ class ReadingSettings {
   final bool volumeCountingEnabled;
 
   /// Adaptive anti-spam gap between counts, scaled by the dhikr's letters.
-  /// The simple shared minimum applies either way.
+  /// Off by default; the simple shared minimum applies until the user turns
+  /// it on.
   final bool countCooldownEnabled;
 
   ReadingSettings copyWith({

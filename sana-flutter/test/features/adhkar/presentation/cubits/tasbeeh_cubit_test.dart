@@ -61,7 +61,15 @@ void main() {
   group('count cooldown', () {
     test('rapid taps count once until the gap passes', () async {
       var clock = DateTime(2026, 12, 20, 12);
-      final cubit = makeCubit(countCooldown: CountCooldown(), now: () => clock);
+      final cubit = makeCubit(
+        settingsRepository: FakeAdhkarSettingsRepository(
+          initialSettings: const ReadingSettings.defaults().copyWith(
+            countCooldownEnabled: true,
+          ),
+        ),
+        countCooldown: CountCooldown(),
+        now: () => clock,
+      );
       addTearDown(cubit.close);
       await loaded(cubit);
 
