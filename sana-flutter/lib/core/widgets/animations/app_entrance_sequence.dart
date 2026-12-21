@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_curves.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 
@@ -86,10 +87,10 @@ class _AppEntranceSequenceState extends State<AppEntranceSequence>
     final complete = kAlwaysCompleteAnimation;
     return AppEntranceAnimations(
       header: animated
-          ? _window(0, headerMs, Curves.easeOut, totalMs)
+          ? _window(0, headerMs, AppCurves.easeOut, totalMs)
           : complete,
       icon: animated
-          ? _window(0, headerMs, Curves.easeOutBack, totalMs)
+          ? _window(0, headerMs, AppCurves.easeOutBack, totalMs)
           : complete,
       steps: [
         for (var i = 0; i < widget.stepCount; i++)
@@ -97,7 +98,7 @@ class _AppEntranceSequenceState extends State<AppEntranceSequence>
               ? _window(
                   stepStartMs + i * stepStaggerMs,
                   stepStartMs + i * stepStaggerMs + stepDurationMs,
-                  Curves.easeOut,
+                  AppCurves.easeOut,
                   totalMs,
                 )
               : complete,
@@ -106,12 +107,12 @@ class _AppEntranceSequenceState extends State<AppEntranceSequence>
           ? _window(
               stepsEnd,
               stepsEnd + buttonDurationMs,
-              Curves.easeOut,
+              AppCurves.easeOut,
               totalMs,
             )
           : complete,
       inline: widget.inline
-          ? _window(0, inlineDurationMs, Curves.easeOut, totalMs)
+          ? _window(0, inlineDurationMs, AppCurves.easeOut, totalMs)
           : complete,
     );
   }

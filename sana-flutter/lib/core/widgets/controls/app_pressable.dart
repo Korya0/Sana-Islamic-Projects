@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_durations.dart';
+import 'package:sana/core/theme/app_spacing.dart';
 
 // Only tap target in features. Press feedback is a fade (the element
 // dims while pressed, like the app buttons' pressed state) — no ink
@@ -58,17 +59,19 @@ class _AppPressableState extends State<AppPressable> {
         // visual child stays centered at its own size.
         child: ConstrainedBox(
           constraints: const BoxConstraints(
-            minWidth: AppConstants.tap48,
-            minHeight: AppConstants.tap48,
+            minWidth: AppSpacing.tap48,
+            minHeight: AppSpacing.tap48,
           ),
           child: Center(
-            widthFactor: 1,
-            heightFactor: 1,
+            widthFactor: AppConstants.p1,
+            heightFactor: AppConstants.p1,
             child: Semantics(
               button: true,
               enabled: _enabled,
               child: AnimatedOpacity(
-                opacity: _pressed ? AppConstants.pressOpacity06 : 1,
+                opacity: _pressed
+                    ? AppConstants.pressOpacity06
+                    : AppConstants.p1,
                 duration: MediaQuery.disableAnimationsOf(context)
                     ? Duration.zero
                     : AppDurations.ms100,

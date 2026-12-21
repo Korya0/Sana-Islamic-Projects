@@ -50,7 +50,13 @@ class _AppUnderlineSweepState extends State<AppUnderlineSweep>
     duration: AppDurations.ms1600,
   )..addStatusListener(_handleStatus);
   late final math.Random _random = math.Random(widget.seed);
-  double _pauseFraction = 0.15;
+
+  // Pause tuning between sweeps, as a fraction of the cycle.
+  static const double _pauseStart = 0.15;
+  static const double _pauseMin = 0.05;
+  static const double _pauseSpan = 0.2;
+
+  double _pauseFraction = _pauseStart;
   bool _reduceMotion = false;
   bool _needsStart = true;
   Timer? _pauseTimer;
@@ -97,7 +103,7 @@ class _AppUnderlineSweepState extends State<AppUnderlineSweep>
     _controller.forward(from: 0);
   }
 
-  double _nextPause() => 0.05 + _random.nextDouble() * 0.2;
+  double _nextPause() => _pauseMin + _random.nextDouble() * _pauseSpan;
 
   void _handleStatus(AnimationStatus status) {
     if (status != AnimationStatus.completed) return;

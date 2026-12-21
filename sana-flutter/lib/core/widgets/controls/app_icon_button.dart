@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
 
@@ -39,7 +38,7 @@ class AppIconButton extends StatelessWidget {
         child: AppPressable(
           onPressed: onPressed,
           child: SizedBox.square(
-            dimension: AppConstants.tap48,
+            dimension: AppSpacing.tap48,
             child: Align(
               alignment: alignment,
               child: Icon(icon, size: size, color: color),

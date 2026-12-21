@@ -48,7 +48,7 @@ final class LocalNotificationService implements NotificationService {
   ) {
     final hour = minutesOfDay ~/ AppConstants.minutesPerHour;
     final minute = minutesOfDay % AppConstants.minutesPerHour;
-    for (var i = 0; i <= 7; i++) {
+    for (var i = 0; i <= DateTime.daysPerWeek; i++) {
       final candidate = tz.TZDateTime(
         now.location,
         now.year,
@@ -66,7 +66,7 @@ final class LocalNotificationService implements NotificationService {
       now.location,
       now.year,
       now.month,
-      now.day + 7,
+      now.day + DateTime.daysPerWeek,
       hour,
       minute,
     );

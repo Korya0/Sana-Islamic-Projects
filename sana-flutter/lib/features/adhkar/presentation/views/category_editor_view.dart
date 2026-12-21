@@ -246,6 +246,9 @@ class _CategoryEditorViewState extends State<CategoryEditorView> {
 class _EditorSkeleton extends StatelessWidget {
   const _EditorSkeleton();
 
+  // Fake rows for the loading bones only.
+  static const int _items = 2;
+
   @override
   Widget build(BuildContext context) {
     final sample = context.l10n.adhkarFontPreview;
@@ -255,7 +258,7 @@ class _EditorSkeleton extends StatelessWidget {
         children: [
           AppTextField(labelText: context.l10n.categoryEditorNameLabel),
           const AppGap(AppSpacing.s12),
-          for (var index = 0; index < 2; index++) ...[
+          for (var index = 0; index < _items; index++) ...[
             if (index > 0) const AppGap(AppSpacing.s8),
             EditorItemTile(
               entry: EditorItem(

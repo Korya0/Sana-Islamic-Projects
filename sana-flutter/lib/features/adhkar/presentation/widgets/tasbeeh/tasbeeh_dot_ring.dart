@@ -85,13 +85,16 @@ class _DotRingPainter extends CustomPainter {
   final Color filledColor;
   final Color emptyColor;
 
+  // Share of each angular slot the dot fills.
+  static const double _dotSlotFraction = 0.3;
+
   @override
   void paint(Canvas canvas, Size size) {
     final center = size.center(Offset.zero);
     final radius = size.shortestSide / 2;
     final dotRadius = math.max(
       AppSpacing.bw1,
-      2 * math.pi * radius / total * 0.3,
+      2 * math.pi * radius / total * _dotSlotFraction,
     );
     final paint = Paint();
     for (var i = 0; i < total; i++) {

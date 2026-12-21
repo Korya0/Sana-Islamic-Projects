@@ -41,6 +41,9 @@ abstract final class AppSpacing {
   static const double bw2 = 2;
   static const double bw4 = 4;
 
+  // Minimum touch target (accessibility), a dimension like the rest
+  static const double tap48 = 48;
+
   // Adhkar reading font size per settings step (index = step)
   static const List<double> adhkarReadingFontSizes = [f16, f20, f24, f28, f32];
 }

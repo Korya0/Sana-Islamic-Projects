@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/colors/app_colors_common.dart';
@@ -65,7 +64,7 @@ class AppButton extends StatelessWidget {
           backgroundColor: colors.actionPrimary,
           foregroundColor: colors.textOnPrimary,
           shape: shape,
-          minimumSize: const Size(AppConstants.tap48, AppConstants.tap48),
+          minimumSize: const Size(AppSpacing.tap48, AppSpacing.tap48),
         ),
         child: child,
       ),
@@ -76,7 +75,7 @@ class AppButton extends StatelessWidget {
           foregroundColor: colors.textBrand,
           side: BorderSide(color: colors.borderBrand),
           shape: shape,
-          minimumSize: const Size(AppConstants.tap48, AppConstants.tap48),
+          minimumSize: const Size(AppSpacing.tap48, AppSpacing.tap48),
         ),
         child: child,
       ),
@@ -90,7 +89,7 @@ class AppButton extends StatelessWidget {
           backgroundColor: AppColorsCommon.errorColor,
           foregroundColor: AppColorsCommon.white,
           shape: shape,
-          minimumSize: const Size(AppConstants.tap48, AppConstants.tap48),
+          minimumSize: const Size(AppSpacing.tap48, AppSpacing.tap48),
         ),
         child: child,
       ),
@@ -100,7 +99,7 @@ class AppButton extends StatelessWidget {
           disabledForegroundColor: colors.textDisabled,
           foregroundColor: colors.textBrand,
           shape: shape,
-          minimumSize: const Size(AppConstants.tap48, AppConstants.tap48),
+          minimumSize: const Size(AppSpacing.tap48, AppSpacing.tap48),
         ),
         child: child,
       ),
