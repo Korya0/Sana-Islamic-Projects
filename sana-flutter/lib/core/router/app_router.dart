@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:sana/core/di/service_locator.dart';
+import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/core/router/features/adhkar_router.dart';
 import 'package:sana/core/router/features/names_of_allah_router.dart';
 import 'package:sana/core/router/features/qibla_router.dart';
@@ -16,11 +17,6 @@ import 'package:sana/features/adhkar/presentation/cubits/categories/categories_c
 import 'package:sana/features/adhkar/presentation/cubits/settings/reading_settings_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
 import 'package:sana/features/home/presentation/views/home_view.dart';
-
-abstract final class AppRoutes {
-  static const home = '/';
-  static const homeName = 'home';
-}
 
 final GoRouter appRouter = createAppRouter();
 

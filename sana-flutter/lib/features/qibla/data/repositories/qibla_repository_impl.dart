@@ -63,11 +63,11 @@ class QiblaRepositoryImpl implements QiblaRepository {
 
   @override
   Stream<Result<CompassSensorData>> getCompassStream() =>
-      _guard(compassDataSource.onCompassChanged(), 'compass');
+      _guard(compassDataSource.onCompassChanged());
 
   @override
   Stream<Result<QiblaLocation>> getLocationStream() =>
-      _guard(locationDataSource.onLocationChanged(), 'location');
+      _guard(locationDataSource.onLocationChanged());
 
   @override
   Future<Result<void>> openAppSettings() => locationService.openAppSettings();
@@ -76,13 +76,10 @@ class QiblaRepositoryImpl implements QiblaRepository {
   Future<Result<void>> openLocationSettings() =>
       locationService.openLocationSettings();
 
-  /// Maps [source] values to [Success] and logs stream errors without
-  /// terminating the stream.
-  Stream<Result<T>> _guard<T>(Stream<T> source, String label) => source
-      .map<Result<T>>(Success.new)
-      .handleError((Object error, StackTrace stackTrace) {
-        _logError('$label stream failed', error, stackTrace);
-      });
+  /// Maps [source] values to [Success]; stream errors flow to the listener's
+  /// `onError` (which logs them) instead of being swallowed mid-stream.
+  Stream<Result<T>> _guard<T>(Stream<T> source) =>
+      source.map<Result<T>>(Success.new);
 
   void _logError(String operation, Object error, StackTrace stackTrace) {
     _logger.error(

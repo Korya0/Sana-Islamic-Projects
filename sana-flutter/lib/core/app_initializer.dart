@@ -11,7 +11,7 @@ import 'package:sana/core/l10n/generated/app_localizations.dart';
 import 'package:sana/core/utils/logging/app_bloc_observer.dart';
 import 'package:sana/core/utils/logging/app_logger.dart';
 import 'package:sana/core/router/app_navigation_extensions.dart';
-import 'package:sana/core/router/app_router.dart';
+import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/states/app_state_content.dart';
