@@ -1,8 +1,6 @@
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:get_it/get_it.dart';
 
-import 'package:sana/core/services/notifications/local_notification_service.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
 
 import 'package:sana/core/services/storage/local_storage.dart';
@@ -124,9 +122,6 @@ void setupAdhkarDependencies(GetIt getIt) {
         repository: getIt<TasbeehReminderRepository>(),
         notifications: getIt<NotificationService>(),
       ),
-    )
-    ..registerLazySingleton<NotificationService>(
-      () => LocalNotificationService(FlutterLocalNotificationsPlugin()),
     )
     ..registerLazySingleton<RemindersRepository>(
       () => RemindersRepositoryImpl(

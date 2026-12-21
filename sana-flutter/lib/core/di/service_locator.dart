@@ -1,3 +1,4 @@
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
@@ -10,6 +11,8 @@ import 'package:sana/core/services/location/geolocator_location_platform.dart';
 import 'package:sana/core/services/location/location_platform.dart';
 import 'package:sana/core/services/location/location_service.dart';
 import 'package:sana/core/services/location/location_service_impl.dart';
+import 'package:sana/core/services/notifications/local_notification_service.dart';
+import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/core/services/storage/hive_local_storage.dart';
 import 'package:sana/core/services/storage/local_storage.dart';
 import 'package:sana/core/services/storage/storage_keys.dart';
@@ -45,6 +48,9 @@ Future<void> initDependencies() async {
         logger: getIt<AppLogger>(),
         platform: getIt<LocationPlatform>(),
       ),
+    )
+    ..registerLazySingleton<NotificationService>(
+      () => LocalNotificationService(FlutterLocalNotificationsPlugin()),
     );
   getIt.registerFactory<ThemeCubit>(() => ThemeCubit(getIt<LocalStorage>()));
   setupAdhkarDependencies(getIt);
