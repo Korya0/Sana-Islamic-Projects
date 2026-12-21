@@ -40,6 +40,9 @@ class ReaderCubit extends Cubit<ReaderState> {
        super(initialState) {
     _volumeSubscription = volumeButtons?.events.listen(_onVolumeDirection);
     _playingSubscription = _audioPlayer.playingStream.listen(_onPlayingChanged);
+    _playlistIndexSubscription = _audioPlayer.currentIndexStream.listen(
+      _onPlaylistIndexChanged,
+    );
     _completedSubscription = _audioPlayer.completedStream.listen(
       _onPlaybackCompleted,
     );
@@ -55,6 +58,7 @@ class ReaderCubit extends Cubit<ReaderState> {
   final DateTime Function() _now;
   StreamSubscription<VolumeDirection>? _volumeSubscription;
   StreamSubscription<bool>? _playingSubscription;
+  StreamSubscription<int>? _playlistIndexSubscription;
   StreamSubscription<bool>? _completedSubscription;
 
   /// Whether the counter is actually visible (no sheet or dialog over it).
@@ -70,6 +74,10 @@ class ReaderCubit extends Cubit<ReaderState> {
   /// Whether the audio playlist for this session is loaded, so toggling
   /// resumes it instead of restarting from the current card.
   bool _hasPlaylist = false;
+
+  /// Item ids parallel to the loaded playlist's sources, so the player's
+  /// current index resolves to the card that is actually playing.
+  List<int> _playlistItemIds = const [];
 
   Future<void> load(String categoryKey) async {
     emit(const ReaderLoading());
@@ -273,59 +281,157 @@ class ReaderCubit extends Cubit<ReaderState> {
     await _syncVolumeInterception();
   }
 
-  void increment() {
+  /// One tap on the card at [index]: counts it (respecting the cooldown)
+  /// and focuses it, moving on to the first incomplete item when it
+  /// completes. [reveal] also asks the list to scroll to it (the volume-up
+  /// jump); a plain tap never moves the list.
+  void incrementAt(int index, {bool reveal = false}) {
     final current = state;
     if (isClosed || current is! ReaderLoaded) return;
-    _incrementAt(current, current.currentIndex);
-  }
-
-  void decrement() {
-    final current = state;
-    if (isClosed || current is! ReaderLoaded) return;
-    _decrementAt(current, current.currentIndex);
-  }
-
-  void resetCurrent() {
-    final current = state;
-    if (isClosed || current is! ReaderLoaded || current.items.isEmpty) {
-      return;
+    if (index < 0 || index >= current.items.length) return;
+    final count = current.counts[index];
+    if (count >= AdhkarLimits.countCap) return;
+    final item = current.items[index];
+    final cooldown = _countCooldown;
+    if (cooldown != null) {
+      final now = _now();
+      if (!cooldown.canCount(
+        item.text,
+        adaptive: current.settings.countCooldownEnabled,
+        now: now,
+      )) {
+        return;
+      }
+      cooldown.markCounted(now);
     }
-    if (current.counts[current.currentIndex] == 0) return;
-    final counts = [...current.counts]..[current.currentIndex] = 0;
+    final wasIncomplete = count < item.targetCount;
+
+    final counts = [...current.counts]..[index] = count + 1;
     _hapticCount(current.settings);
-    emit(current.copyWith(counts: counts));
+
+    var currentIndex = index;
+    var focusSignal = current.focusSignal;
+    if (reveal) focusSignal++;
+    var completionSignal = current.completionSignal;
+    // Only the tap that reaches the target completes the item and moves on;
+    // later taps on a completed item keep counting above its target.
+    if (wasIncomplete && counts[index] >= item.targetCount) {
+      _hapticCompletion(current.settings);
+      final firstIncomplete = current.firstIncompleteIndexIn(counts);
+      if (firstIncomplete == -1) {
+        completionSignal++;
+      } else {
+        currentIndex = firstIncomplete;
+        focusSignal++;
+      }
+    }
+    emit(
+      current.copyWith(
+        counts: counts,
+        currentIndex: currentIndex,
+        focusSignal: focusSignal,
+        completionSignal: completionSignal,
+      ),
+    );
+  }
+
+  /// One decrement on the card at [index], floored at zero; focuses it.
+  void decrementAt(int index) {
+    final current = state;
+    if (isClosed || current is! ReaderLoaded) return;
+    if (index < 0 || index >= current.items.length) return;
+    if (current.counts[index] == 0) return;
+    final counts = [...current.counts];
+    counts[index]--;
+    _hapticCount(current.settings);
+    emit(
+      current.copyWith(
+        counts: counts,
+        currentIndex: index,
+        focusSignal: index == current.currentIndex
+            ? current.focusSignal
+            : current.focusSignal + 1,
+      ),
+    );
+  }
+
+  /// Clears the counter of the card at [index] after the view confirmed it.
+  void resetAt(int index) {
+    final current = state;
+    if (isClosed || current is! ReaderLoaded) return;
+    if (index < 0 || index >= current.items.length) return;
+    if (current.counts[index] == 0) return;
+    final counts = [...current.counts]..[index] = 0;
+    _hapticCount(current.settings);
+    emit(
+      current.copyWith(
+        counts: counts,
+        currentIndex: index,
+        focusSignal: index == current.currentIndex
+            ? current.focusSignal
+            : current.focusSignal + 1,
+      ),
+    );
   }
 
   void next() => _navigate(1);
 
   void previous() => _navigate(-1);
 
-  /// Play/pause for the bundled audio (spec Part 6): starts the playlist at
-  /// the current card, resumes a paused one, or pauses while playing.
+  /// Play/pause for the bundled audio (spec Part 6) of the current card.
   Future<void> togglePlayback() async {
     final current = state;
-    if (isClosed || current is! ReaderLoaded || current.items.isEmpty) return;
-    if (current.isPlaying) {
+    if (current is! ReaderLoaded) return;
+    final item = current.currentItem;
+    if (item == null) return;
+    await togglePlaybackForItem(item.id);
+  }
+
+  /// Play/pause for one item's recording: starts a playlist at [itemId],
+  /// pauses the active item, or resumes it. Another item always starts its
+  /// own playlist, never the paused one of a different card.
+  Future<void> togglePlaybackForItem(int itemId) async {
+    final current = state;
+    if (isClosed || current is! ReaderLoaded) return;
+    final index = current.items.indexWhere((item) => item.id == itemId);
+    if (index < 0 || current.items[index].audioAsset == null) return;
+    final isActive = current.playingItemId == itemId;
+    if (isActive && current.isPlaying) {
       await _audioPlayer.pause();
       return;
     }
-    if (_hasPlaylist) {
+    if (isActive && _hasPlaylist) {
       await _audioPlayer.resume();
       return;
     }
     final paths = <String>[];
+    final ids = <int>[];
     var startIndex = -1;
-    for (var i = 0; i < current.items.length; i++) {
-      final asset = current.items[i].audioAsset;
+    for (final item in current.items) {
+      final asset = item.audioAsset;
       if (asset == null) continue;
-      if (i >= current.currentIndex && startIndex < 0) {
-        startIndex = paths.length;
-      }
+      if (item.id == itemId) startIndex = paths.length;
       paths.add(asset);
+      ids.add(item.id);
     }
     if (paths.isEmpty || startIndex < 0) return;
+    await _stopAudio();
+    if (isClosed) return;
     _hasPlaylist = true;
+    _playlistItemIds = ids;
     await _audioPlayer.playItems(paths, startIndex: startIndex);
+  }
+
+  void _onPlaylistIndexChanged(int index) {
+    if (!_hasPlaylist || index < 0 || index >= _playlistItemIds.length) return;
+    final current = state;
+    final itemId = _playlistItemIds[index];
+    if (isClosed ||
+        current is! ReaderLoaded ||
+        current.playingItemId == itemId) {
+      return;
+    }
+    emit(current.copyWith(playingItemId: () => itemId));
   }
 
   void _onPlayingChanged(bool isPlaying) {
@@ -340,9 +446,11 @@ class ReaderCubit extends Cubit<ReaderState> {
     // The playlist ended: a later play must start over from the card
     // instead of resuming a finished playlist.
     _hasPlaylist = false;
+    _playlistItemIds = const [];
     final current = state;
-    if (isClosed || current is! ReaderLoaded || !current.isPlaying) return;
-    emit(current.copyWith(isPlaying: false));
+    if (isClosed || current is! ReaderLoaded) return;
+    if (!current.isPlaying && current.playingItemId == null) return;
+    emit(current.copyWith(isPlaying: false, playingItemId: () => null));
   }
 
   void _navigate(int delta) {
@@ -375,66 +483,13 @@ class ReaderCubit extends Cubit<ReaderState> {
     switch (direction) {
       case VolumeDirection.up:
         final firstIncomplete = current.firstIncompleteIndex;
-        _incrementAt(
-          current,
+        incrementAt(
           firstIncomplete == -1 ? current.currentIndex : firstIncomplete,
+          reveal: true,
         );
       case VolumeDirection.down:
-        _decrementAt(current, current.currentIndex);
+        decrementAt(current.currentIndex);
     }
-  }
-
-  void _incrementAt(ReaderLoaded current, int index) {
-    if (index < 0 || index >= current.items.length) return;
-    final count = current.counts[index];
-    if (count >= AdhkarLimits.countCap) return;
-    final item = current.items[index];
-    final cooldown = _countCooldown;
-    if (cooldown != null) {
-      final now = _now();
-      if (!cooldown.canCount(
-        item.text,
-        adaptive: current.settings.countCooldownEnabled,
-        now: now,
-      )) {
-        return;
-      }
-      cooldown.markCounted(now);
-    }
-    final wasIncomplete = count < item.targetCount;
-
-    final counts = [...current.counts]..[index] = count + 1;
-    _hapticCount(current.settings);
-
-    var currentIndex = current.currentIndex;
-    var completionSignal = current.completionSignal;
-    // Only the tap that reaches the target completes the item and moves on;
-    // later taps on a completed item keep counting above its target.
-    if (wasIncomplete && counts[index] >= item.targetCount) {
-      _hapticCompletion(current.settings);
-      final firstIncomplete = current.firstIncompleteIndexIn(counts);
-      if (firstIncomplete == -1) {
-        completionSignal++;
-      } else {
-        currentIndex = firstIncomplete;
-      }
-    }
-    emit(
-      current.copyWith(
-        counts: counts,
-        currentIndex: currentIndex,
-        completionSignal: completionSignal,
-      ),
-    );
-  }
-
-  void _decrementAt(ReaderLoaded current, int index) {
-    if (index < 0 || index >= current.items.length) return;
-    if (current.counts[index] == 0) return;
-    final counts = [...current.counts];
-    counts[index]--;
-    _hapticCount(current.settings);
-    emit(current.copyWith(counts: counts));
   }
 
   void _hapticCount(ReadingSettings settings) => unawaited(
@@ -453,8 +508,15 @@ class ReaderCubit extends Cubit<ReaderState> {
     ),
   );
 
-  Future<void> _stopAudio() async {
+  Future<void> _stopAudio({bool notify = true}) async {
     _hasPlaylist = false;
+    _playlistItemIds = const [];
+    if (notify && !isClosed) {
+      final current = state;
+      if (current is ReaderLoaded && current.playingItemId != null) {
+        emit(current.copyWith(playingItemId: () => null));
+      }
+    }
     try {
       await _audioPlayer.stop();
     } on Object {
@@ -468,9 +530,10 @@ class ReaderCubit extends Cubit<ReaderState> {
   Future<void> close() async {
     await _volumeSubscription?.cancel();
     await _playingSubscription?.cancel();
+    await _playlistIndexSubscription?.cancel();
     await _completedSubscription?.cancel();
     await _volumeButtons?.setEnabled(false);
-    await _stopAudio();
+    await _stopAudio(notify: false);
     return super.close();
   }
 }

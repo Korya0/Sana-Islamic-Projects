@@ -5,17 +5,34 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
-import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
-import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_bordered_container.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_button.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_tap.dart';
 
+/// One extra action in an [AdhkarCounterBar] (copy, audio, edit, delete...).
+/// The bar builds its button, so every action in the row shares one size and
+/// one glyph alignment.
+class AdhkarCounterAction {
+  const AdhkarCounterAction({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.isDanger = false,
+    this.key,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onPressed;
+  final bool isDanger;
+  final Key? key;
+}
+
 /// Counter bar shared by the reading and tasbeeh screens (spec Parts 1/2):
-/// the free circular counter at the start side and one outlined pill with
-/// decrement, reset, and the screen's extra actions. Reset asks for
-/// confirmation first (spec Part 3); decrement stays immediate.
+/// the free circular counter at the start side and one row of decrement,
+/// reset, and the screen's extra actions. Reset asks for confirmation first
+/// (spec Part 3); decrement stays immediate.
 class AdhkarCounterBar extends StatelessWidget {
   const AdhkarCounterBar({
     required this.count,
@@ -47,9 +64,9 @@ class AdhkarCounterBar extends StatelessWidget {
   /// because a tap at the target restarts the cycle.
   final bool? incrementEnabled;
 
-  /// Extra 48x48 actions shown after a divider inside the pill (copy,
-  /// audio, edit, delete...).
-  final List<Widget> actions;
+  /// Extra actions shown next to the counter controls (copy, audio, edit,
+  /// delete...).
+  final List<AdhkarCounterAction> actions;
 
   /// Spec Part 3: reset always confirms first; X/outside/cancel keep the
   /// counter unchanged.
@@ -78,40 +95,37 @@ class AdhkarCounterBar extends StatelessWidget {
           onPressed: canIncrement ? onIncrement : null,
         ),
         const Spacer(),
-        AdhkarBorderedContainer(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.s8,
-            vertical: AppSpacing.s4,
-          ),
-          borderRadius: AppRadius.r24,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AdhkarCounterButton(
+              key: const ValueKey('adhkar_decrement'),
+              icon: AppIcons.minus,
+              label: context.l10n.adhkarDecrementOne,
+              size: AppSpacing.icon20,
+              iconAlignment: AlignmentDirectional.centerEnd,
+              onPressed: canAdjust ? onDecrement : null,
+            ),
+            AdhkarCounterButton(
+              key: const ValueKey('adhkar_reset'),
+              icon: AppIcons.refresh,
+              label: context.l10n.adhkarResetCounter,
+              size: AppSpacing.icon20,
+              iconAlignment: AlignmentDirectional.centerEnd,
+              onPressed: canAdjust
+                  ? () => unawaited(_confirmReset(context))
+                  : null,
+            ),
+            for (final action in actions)
               AdhkarCounterButton(
-                key: const ValueKey('adhkar_decrement'),
-                icon: AppIcons.minus,
-                label: context.l10n.adhkarDecrementOne,
-                onPressed: canAdjust ? onDecrement : null,
+                key: action.key,
+                icon: action.icon,
+                label: action.label,
+                isDanger: action.isDanger,
+                iconAlignment: AlignmentDirectional.centerEnd,
+                onPressed: action.onPressed,
               ),
-              AdhkarCounterButton(
-                key: const ValueKey('adhkar_reset'),
-                icon: AppIcons.refresh,
-                label: context.l10n.adhkarResetCounter,
-                onPressed: canAdjust
-                    ? () => unawaited(_confirmReset(context))
-                    : null,
-              ),
-              if (actions.isNotEmpty) ...[
-                // Separates counting from the screen's own actions without
-                // touching the pill's border.
-                const AppVerticalDivider(
-                  height: AppSpacing.icon24,
-                  padding: EdgeInsets.symmetric(horizontal: AppSpacing.s4),
-                ),
-                ...actions,
-              ],
-            ],
-          ),
+          ],
         ),
       ],
     );

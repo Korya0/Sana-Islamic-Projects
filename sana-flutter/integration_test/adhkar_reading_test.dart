@@ -17,6 +17,8 @@ import 'package:sana/features/adhkar/presentation/views/adhkar_reader_view.dart'
 final class _FakeAudioPlayer implements AdhkarAudioPlayer {
   final StreamController<bool> _playingController =
       StreamController<bool>.broadcast();
+  final StreamController<int> _currentIndexController =
+      StreamController<int>.broadcast();
 
   int pauseCalls = 0;
   int stopCalls = 0;
@@ -25,6 +27,7 @@ final class _FakeAudioPlayer implements AdhkarAudioPlayer {
   @override
   Future<void> playItems(List<String> assetPaths, {int startIndex = 0}) async {
     playCalls.add((paths: assetPaths, startIndex: startIndex));
+    _currentIndexController.add(startIndex);
     _playingController.add(true);
   }
 
@@ -47,11 +50,15 @@ final class _FakeAudioPlayer implements AdhkarAudioPlayer {
   Stream<bool> get playingStream => _playingController.stream;
 
   @override
+  Stream<int> get currentIndexStream => _currentIndexController.stream;
+
+  @override
   Stream<bool> get completedStream => Stream<bool>.empty();
 
   @override
   Future<void> dispose() async {
     await _playingController.close();
+    await _currentIndexController.close();
   }
 }
 

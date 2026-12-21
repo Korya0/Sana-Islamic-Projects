@@ -40,6 +40,10 @@ final class JustAudioAdhkarPlayerImpl implements AdhkarAudioPlayer {
   Stream<bool> get playingStream => _player.playingStream;
 
   @override
+  Stream<int> get currentIndexStream =>
+      _player.currentIndexStream.where((index) => index != null).cast<int>();
+
+  @override
   Stream<bool> get completedStream => _player.processingStateStream
       .map((state) => state == ProcessingState.completed)
       .distinct();

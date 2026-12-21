@@ -29,11 +29,13 @@ Let users browse and read azkar with a simple counter, create and manage their o
 ### Reading screen
 
 - [x] Choosing a category opens the reading screen with one focused zikr card at a time; the screen itself never scrolls, while long zikr content scrolls inside its card.
-- [x] An animated dotted strip above the card fills by completed azkar, and a centered label states how many azkar have been read out of the total. **Amended 2026-12-20 (developer):** the dotted strip was removed (plain label like the tasbeeh screen) and the previous/next labels preview the first words of the dhikr they open.
+- [ ] **Amended 2026-12-21 (developer):** choosing a category opens the reading screen as one scrolling list of every zikr card; there is no previous/next header, and each card carries its own counter and actions.
+- [x] An animated dotted strip above the card fills by completed azkar, and a centered label states how many azkar have been read out of the total. **Amended 2026-12-20 (developer):** the dotted strip was removed (plain label like the tasbeeh screen) and the previous/next labels preview the first words of the dhikr they open. **Amended 2026-12-21 (developer):** the plain progress label is removed too; the list and the per-card completion state carry the progress.
 - [x] Previous/next controls navigate between azkar; completing a repetition cross-fades to the first incomplete zikr card, and reaching the end returns to the first incomplete zikr when any remain.
+- [ ] **Amended 2026-12-21 (developer):** completing a zikr scrolls the list directly to the next incomplete zikr so the user never has to find it.
 - [ ] **Amended 2026-12-19 (tasbih spec Part 1):** when the user goes back to a zikr whose target is already complete and taps its counter, the count keeps increasing above the target instead of being blocked; the automatic move to the next incomplete zikr on completion stays.
-- [ ] Each card centers the zikr text, separates any virtue section with a divider, aligns virtue text to the reading direction, and keeps copy in a compact outlined chip at the card's top side.
-- [ ] The circular counter and the decrement/reset controls sit together in one outlined pill beside the inline counting hint; copy, reset, and counter controls are equally sized where they appear together.
+- [ ] Each card centers the zikr text, separates any virtue section with a divider, aligns virtue text to the reading direction, and keeps copy in a compact outlined chip at the card's top side. **Amended 2026-12-21 (developer):** the copy, reset, counter, and audio controls sit together in the card's counter footer; the text and virtue stay centered/start-aligned as before.
+- [ ] The circular counter and the decrement/reset controls sit together in one outlined pill beside the inline counting hint; copy, reset, and counter controls are equally sized where they appear together. **Amended 2026-12-21 (developer):** the counter pill, the copy action, and the audio action live inside every zikr card, and the whole card except its buttons counts.
 - [x] Reading counters are kept only for the current session and are not saved between app restarts.
 - [ ] One three-dot action opens a sheet with the shared inline settings plus contextual actions for the current category (edit, restore original built-in content, delete a custom category), with icons beside restore and delete.
 - [x] Trying to exit reading with started but incomplete progress shows an exit confirmation; without started incomplete progress, exit proceeds without confirmation.
@@ -57,8 +59,8 @@ Let users browse and read azkar with a simple counter, create and manage their o
 - [ ] When no tasbeeh items are saved, the home card and the tasbeeh screen share the same initial card: title "السبحة", hint "اختر ذكر" (**removed 2026-12-20, developer: the chips follow the title directly**), three preset chips ~~(سبحان الله، أستغفر الله، الحمد لله — each with 33 beneath it)~~ → **amended 2026-12-19 (tasbih spec Part 4):** chips show the name only with no 33 beneath: «اللهم صلِّ على محمد»، «أستغفر الله»، «الحمد لله», and each preset is created free (no target); plus an "إنشاء سبحة" header action that opens the custom-tasbeeh form. **Amended 2026-12-20 (developer feedback, `refactor` branch):** the home header action is now a three-dot icon opening the tasbeeh options sheet (reminder, settings, list, create) shared with the tasbeeh screen; create opens from that sheet.
 - [ ] While saved items are loading, the tasbeeh screen does not briefly flash the empty preset state; the loaded state is shown once loading completes.
 - [ ] The saved-tasbeeh home card shows the zikr on up to two lines with a 33-dot ring gauge and the count inside it, plus one "متابعة التسبيح" action; the card shows no remaining-count line.
-- [ ] The tasbeeh screen reuses the reading-card layout, does not scroll itself (long text scrolls inside the card), and its app-bar three-dot action opens the shared inline settings (font size, haptics, volume-button counting).
-- [ ] Below the app bar, the "قائمة السبح" action opens a sheet listing saved tasbeeh items, and "إنشاء سبحة" opens the create form.
+- [ ] The tasbeeh screen reuses the reading-card layout, does not scroll itself (long text scrolls inside the card), and its app-bar three-dot action opens the shared inline settings (font size, haptics, volume-button counting). **Amended 2026-12-21 (developer):** the tasbeeh screen becomes a scrolling list exactly like the reader (one card per saved tasbeeh item, each with its own counter and actions); the tasbeeh statistics card stays above the list.
+- [ ] Below the app bar, the "قائمة السبح" action opens a sheet listing saved tasbeeh items, and "إنشاء سبحة" opens the create form. **Amended 2026-12-21 (developer):** the saved items are the screen's own list; both actions stay in the options menu (the sheet also serves the home card).
 
 ### Counter behavior
 
@@ -66,14 +68,14 @@ Let users browse and read azkar with a simple counter, create and manage their o
 - [ ] After reaching a target, the next tap starts a new counting cycle at one.
 - [ ] The user can count freely without a target; free counting stops at ~~9999~~ **999,999,999** and target counts accept at most ~~four~~ **nine** digits (**amended 2026-12-19, tasbih spec Part 1**).
 - [ ] The counter, decrement (minus one), and full reset controls appear together in one outlined pill beside the counting hint; decrement ~~and reset~~ needs no confirmation and opens no menu or dialog **— amended 2026-12-19 (tasbih spec Part 3): reset now asks for confirmation in both the adhkar reading counter and the tasbeeh counter; decrement stays immediate**.
-- [ ] The zikr text and counter are centered together in the reading area, long text scrolls within that area, and edit/delete appear as icon-only actions inside the card.
+- [ ] The zikr text and counter are centered together in the reading area, long text scrolls within that area, and edit/delete appear as icon-only actions inside the card. **Amended 2026-12-21 (developer):** every saved tasbeeh is its own card in the scrolling list, each with its own counter, reset, edit, and delete; the text grows with the list instead of scrolling inside the card.
 - [ ] Each tasbeeh item keeps its own independent counter, and counts and targets are still there after closing and reopening the app.
 - [ ] In free mode the home gauge display wraps to zero at 1000 while the ring follows the wrapped value.
 
 ### Managing tasbeeh items
 
 - [ ] The user can create a custom tasbeeh item (text field labeled "نص السبحة", at most 500 characters, repeated whitespace collapsed to single spaces), edit it including its target, and delete it after a confirmation message.
-- [ ] The tasbeeh item sheet allows editing or deleting a shown saved item, and selecting an item switches the counter in place.
+- [ ] The tasbeeh item sheet allows editing or deleting a shown saved item, and selecting an item switches the counter in place. **Amended 2026-12-21 (developer):** tapping a card counts it and makes it the selected item (the one the volume buttons and the home card follow); the sheet stays as a management shortcut.
 - [ ] Tasbeeh wording uses "سبحة/سبح" everywhere ("قائمة السبح", "إنشاء سبحة").
 
 ---
@@ -147,7 +149,7 @@ Let users browse and read azkar with a simple counter, create and manage their o
 
 - [x] In the bundled morning/evening and after-prayer categories, each zikr item with audio shows a play/pause control that plays that item's own bundled recording; playback needs no network.
 - [x] Categories without audio (sleep, waking up, mosque, clothes, prayer supplications) show no audio control and work exactly as before.
-- [x] When an item's audio finishes, playback automatically continues with the next item's audio (where present) in the same category; manually navigating to another card (previous/next) stops playback, as does leaving the reading screen.
+- [x] When an item's audio finishes, playback automatically continues with the next item's audio (where present) in the same category; manually navigating to another card (previous/next) stops playback, as does leaving the reading screen. **Amended 2026-12-21 (developer):** auto-continue stays, but starting playback on another card stops the previous playlist and starts from that card; the card whose audio is actually playing shows the pause control, and playback continues until stopped or another card starts.
 - [x] Audio playback is independent of counting: counting, decrement, reset, and completion work the same with or without audio playing.
 
 ---

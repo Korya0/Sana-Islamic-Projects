@@ -11,7 +11,8 @@ class AdhkarCounterButton extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onPressed,
-    this.size = AppSpacing.icon24,
+    this.size = AppSpacing.icon16,
+    this.iconAlignment = Alignment.center,
     this.isDanger = false,
     super.key,
   });
@@ -20,6 +21,10 @@ class AdhkarCounterButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
   final double size;
+
+  /// Where the glyph sits in the 48 target: edge actions align to the card's
+  /// inner padding without shrinking the target.
+  final AlignmentGeometry iconAlignment;
 
   /// Destructive actions (delete) render in the error color.
   final bool isDanger;
@@ -32,14 +37,17 @@ class AdhkarCounterButton extends StatelessWidget {
         onPressed: onPressed,
         child: SizedBox.square(
           dimension: AppSpacing.tap48,
-          child: Icon(
-            icon,
-            size: size,
-            color: onPressed == null
-                ? context.colors.iconDisabled
-                : isDanger
-                ? context.colors.errorText
-                : context.colors.iconNeutral,
+          child: Align(
+            alignment: iconAlignment,
+            child: Icon(
+              icon,
+              size: size,
+              color: onPressed == null
+                  ? context.colors.iconDisabled
+                  : isDanger
+                  ? context.colors.errorText
+                  : context.colors.iconNeutral,
+            ),
           ),
         ),
       ),

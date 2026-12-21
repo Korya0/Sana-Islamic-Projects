@@ -117,12 +117,12 @@ void main() {
     addTearDown(cubit.close);
     await load(cubit);
 
-    cubit.increment();
-    cubit.increment();
+    cubit.incrementAt((cubit.state as ReaderLoaded).currentIndex);
+    cubit.incrementAt((cubit.state as ReaderLoaded).currentIndex);
     expect((cubit.state as ReaderLoaded).counts.first, 1);
 
     clock = clock.add(const Duration(milliseconds: 260));
-    cubit.increment();
+    cubit.incrementAt((cubit.state as ReaderLoaded).currentIndex);
     expect((cubit.state as ReaderLoaded).counts.first, 2);
   });
 
@@ -173,7 +173,7 @@ void main() {
     addTearDown(cubit.close);
     await load(cubit);
 
-    cubit.increment();
+    cubit.incrementAt((cubit.state as ReaderLoaded).currentIndex);
     await flush();
 
     final state = cubit.state as ReaderLoaded;
@@ -188,8 +188,8 @@ void main() {
     addTearDown(cubit.close);
     await load(cubit);
 
-    cubit.increment();
-    cubit.increment();
+    cubit.incrementAt((cubit.state as ReaderLoaded).currentIndex);
+    cubit.incrementAt((cubit.state as ReaderLoaded).currentIndex);
     await flush();
 
     final state = cubit.state as ReaderLoaded;
@@ -201,6 +201,36 @@ void main() {
     expect(audio.stopCalls, 1); // only the stop issued by load()
   });
 
+  test('counting a card focuses it without moving the list', () async {
+    final cubit = makeCubit();
+    addTearDown(cubit.close);
+    await load(cubit);
+    final before = (cubit.state as ReaderLoaded).focusSignal;
+
+    cubit.incrementAt(2);
+    await flush();
+
+    final state = cubit.state as ReaderLoaded;
+    expect(state.counts, [0, 0, 1]);
+    expect(state.currentIndex, 2);
+    expect(state.focusSignal, before);
+  });
+
+  test('completing an item bumps the focus signal', () async {
+    final cubit = makeCubit();
+    addTearDown(cubit.close);
+    await load(cubit);
+    final before = (cubit.state as ReaderLoaded).focusSignal;
+
+    cubit.incrementAt(0);
+    cubit.incrementAt(0);
+    await flush();
+
+    final state = cubit.state as ReaderLoaded;
+    expect(state.currentIndex, 1);
+    expect(state.focusSignal, greaterThan(before));
+  });
+
   test('completing everything signals completion exactly once', () async {
     final cubit = makeCubit(
       items: const [AzkarItem(id: 1, text: 'أول', targetCount: 1)],
@@ -208,9 +238,9 @@ void main() {
     addTearDown(cubit.close);
     await load(cubit);
 
-    cubit.increment();
+    cubit.incrementAt((cubit.state as ReaderLoaded).currentIndex);
     await flush();
-    cubit.increment();
+    cubit.incrementAt((cubit.state as ReaderLoaded).currentIndex);
     await flush();
 
     final state = cubit.state as ReaderLoaded;
@@ -225,10 +255,14 @@ void main() {
     addTearDown(cubit.close);
     await load(cubit);
 
-    cubit.decrement(); // already zero: stays zero
-    cubit.increment();
-    cubit.decrement();
-    cubit.decrement(); // floors at zero again
+    cubit.decrementAt(
+      (cubit.state as ReaderLoaded).currentIndex,
+    ); // already zero: stays zero
+    cubit.incrementAt((cubit.state as ReaderLoaded).currentIndex);
+    cubit.decrementAt((cubit.state as ReaderLoaded).currentIndex);
+    cubit.decrementAt(
+      (cubit.state as ReaderLoaded).currentIndex,
+    ); // floors at zero again
 
     final state = cubit.state as ReaderLoaded;
     expect(state.counts, [0, 0, 0]);
@@ -260,12 +294,12 @@ void main() {
 
     final below = seeded(AdhkarLimits.countCap - 1);
     addTearDown(below.close);
-    below.increment();
+    below.incrementAt((below.state as ReaderLoaded).currentIndex);
     await flush();
     expect((below.state as ReaderLoaded).counts.single, AdhkarLimits.countCap);
     expect(hapticKinds, [AdhkarHapticKind.count]);
 
-    below.increment();
+    below.incrementAt((below.state as ReaderLoaded).currentIndex);
     await flush();
     expect((below.state as ReaderLoaded).counts.single, AdhkarLimits.countCap);
     expect(hapticKinds, [AdhkarHapticKind.count]);
@@ -276,11 +310,13 @@ void main() {
     addTearDown(cubit.close);
     await load(cubit);
 
-    cubit.increment();
-    cubit.increment(); // completes item 1 (target 2), moves to item 2
+    cubit.incrementAt((cubit.state as ReaderLoaded).currentIndex);
+    cubit.incrementAt(
+      (cubit.state as ReaderLoaded).currentIndex,
+    ); // completes item 1 (target 2), moves to item 2
     await flush();
     cubit.previous(); // back to the completed item 1
-    cubit.increment();
+    cubit.incrementAt((cubit.state as ReaderLoaded).currentIndex);
     await flush();
 
     var state = cubit.state as ReaderLoaded;
@@ -288,7 +324,7 @@ void main() {
     expect(state.currentIndex, 0);
     expect(state.completionSignal, 0);
 
-    cubit.increment();
+    cubit.incrementAt((cubit.state as ReaderLoaded).currentIndex);
     await flush();
     state = cubit.state as ReaderLoaded;
     expect(state.counts, [4, 0, 0]);
@@ -307,7 +343,9 @@ void main() {
     addTearDown(cubit.close);
     await load(cubit);
 
-    cubit.increment(); // completes the only item, signal 1
+    cubit.incrementAt(
+      (cubit.state as ReaderLoaded).currentIndex,
+    ); // completes the only item, signal 1
     await flush();
     volume.controller.add(VolumeDirection.up);
     await flush();
@@ -325,8 +363,10 @@ void main() {
     addTearDown(cubit.close);
     await load(cubit);
 
-    cubit.increment(); // completes: signal 1
-    cubit.decrement();
+    cubit.incrementAt(
+      (cubit.state as ReaderLoaded).currentIndex,
+    ); // completes: signal 1
+    cubit.decrementAt((cubit.state as ReaderLoaded).currentIndex);
 
     final state = cubit.state as ReaderLoaded;
     expect(state.counts.single, 0);
@@ -344,12 +384,12 @@ void main() {
     addTearDown(cubit.close);
     await load(cubit);
 
-    cubit.increment();
-    cubit.increment();
+    cubit.incrementAt((cubit.state as ReaderLoaded).currentIndex);
+    cubit.incrementAt((cubit.state as ReaderLoaded).currentIndex);
     cubit.next();
-    cubit.increment();
-    cubit.increment();
-    cubit.resetCurrent();
+    cubit.incrementAt((cubit.state as ReaderLoaded).currentIndex);
+    cubit.incrementAt((cubit.state as ReaderLoaded).currentIndex);
+    cubit.resetAt((cubit.state as ReaderLoaded).currentIndex);
 
     final state = cubit.state as ReaderLoaded;
     expect(state.counts, [2, 0, 0]);
@@ -390,8 +430,10 @@ void main() {
     addTearDown(cubit.close);
     await load(cubit);
 
-    cubit.increment();
-    cubit.increment(); // completes item 1, lands on item 2
+    cubit.incrementAt((cubit.state as ReaderLoaded).currentIndex);
+    cubit.incrementAt(
+      (cubit.state as ReaderLoaded).currentIndex,
+    ); // completes item 1, lands on item 2
     cubit.previous(); // manual: back to completed item 1
     volume.controller.add(VolumeDirection.up);
     await flush();
@@ -401,12 +443,26 @@ void main() {
     expect(state.currentIndex, 2);
   });
 
+  test('volume up focuses the counted card', () async {
+    final cubit = makeCubit(initialSettings: _countingSettings);
+    addTearDown(cubit.close);
+    await load(cubit);
+
+    cubit.incrementAt(2); // the user is on another card
+    volume.controller.add(VolumeDirection.up);
+    await flush();
+
+    final state = cubit.state as ReaderLoaded;
+    expect(state.counts[0], 1); // volume-up counts the first incomplete
+    expect(state.currentIndex, 0); // and the list is told to scroll there
+  });
+
   test('volume down decrements the current item, floored at zero', () async {
     final cubit = makeCubit(initialSettings: _countingSettings);
     addTearDown(cubit.close);
     await load(cubit);
 
-    cubit.increment();
+    cubit.incrementAt((cubit.state as ReaderLoaded).currentIndex);
     volume.controller.add(VolumeDirection.down);
     await flush();
     volume.controller.add(VolumeDirection.down);
@@ -443,7 +499,7 @@ void main() {
     addTearDown(cubit.close);
     await load(cubit);
 
-    cubit.increment();
+    cubit.incrementAt((cubit.state as ReaderLoaded).currentIndex);
     await flush();
 
     expect((cubit.state as ReaderLoaded).counts, [1, 0, 0]);
@@ -531,9 +587,8 @@ void main() {
       final cubit = makeCubit(items: audioItems);
       addTearDown(cubit.close);
       await load(cubit);
-      cubit.next(); // silent item: playback starts at the next audio one
 
-      await cubit.togglePlayback();
+      await cubit.togglePlaybackForItem(3);
 
       expect(audio.playCalls, hasLength(1));
       expect(audio.playCalls.single.paths, [
@@ -543,17 +598,19 @@ void main() {
       expect(audio.playCalls.single.startIndex, 1);
     });
 
-    test('togglePlayback pauses while audio is playing', () async {
+    test('toggling the active item pauses while audio is playing', () async {
       final cubit = makeCubit(items: audioItems);
       addTearDown(cubit.close);
       await load(cubit);
+      await cubit.togglePlaybackForItem(1);
+      audio.emitCurrentIndex(0);
       audio.emitPlaying(true);
       await flush();
 
-      await cubit.togglePlayback();
+      await cubit.togglePlaybackForItem(1);
 
       expect(audio.pauseCalls, 1);
-      expect(audio.playCalls, isEmpty);
+      expect(audio.playCalls, hasLength(1));
     });
 
     test(
@@ -563,61 +620,69 @@ void main() {
         addTearDown(cubit.close);
         await load(cubit);
 
-        await cubit.togglePlayback(); // starts the playlist
+        await cubit.togglePlaybackForItem(1); // starts the playlist
+        audio.emitCurrentIndex(0);
         audio.emitPlaying(true);
         await flush();
-        await cubit.togglePlayback(); // pause
+        await cubit.togglePlaybackForItem(1); // pause
         audio.emitPlaying(false);
         await flush();
-        await cubit.togglePlayback(); // resume
+        await cubit.togglePlaybackForItem(1); // resume
 
         expect(audio.playCalls, hasLength(1));
         expect(audio.resumeCalls, 1);
       },
     );
 
-    test('manual navigation restarts playback from the new card', () async {
+    test('playing another item after a pause starts that item', () async {
       final cubit = makeCubit(items: audioItems);
       addTearDown(cubit.close);
       await load(cubit);
 
-      await cubit.togglePlayback();
-      cubit.next();
-      await cubit.togglePlayback();
+      await cubit.togglePlaybackForItem(1);
+      audio.emitCurrentIndex(0);
+      audio.emitPlaying(true);
+      await flush();
+      await cubit.togglePlaybackForItem(1); // pause
+      audio.emitPlaying(false);
+      await flush();
+      await cubit.togglePlaybackForItem(3); // another card
 
+      expect(audio.resumeCalls, 0);
       expect(audio.playCalls, hasLength(2));
       expect(audio.playCalls.last.startIndex, 1);
     });
 
-    test('manual navigation clears the playing state', () async {
+    test('the playlist index marks the active card', () async {
       final cubit = makeCubit(items: audioItems);
       addTearDown(cubit.close);
       await load(cubit);
-      audio.emitPlaying(true);
-      await flush();
-      expect((cubit.state as ReaderLoaded).isPlaying, isTrue);
+      await cubit.togglePlaybackForItem(1);
 
-      cubit.next();
+      audio.emitCurrentIndex(0);
       await flush();
+      expect((cubit.state as ReaderLoaded).playingItemId, 1);
 
-      expect((cubit.state as ReaderLoaded).isPlaying, isFalse);
+      audio.emitCurrentIndex(1); // auto-continue to the next audio item
+      await flush();
+      expect((cubit.state as ReaderLoaded).playingItemId, 3);
     });
 
     test('the end of the playlist frees the control to play again', () async {
       final cubit = makeCubit(items: audioItems);
       addTearDown(cubit.close);
       await load(cubit);
-      await cubit.togglePlayback();
-
+      await cubit.togglePlaybackForItem(1);
+      audio.emitCurrentIndex(0);
       audio.emitCompleted(true);
       audio.emitPlaying(false);
       await flush();
-      await cubit.togglePlayback();
+      await cubit.togglePlaybackForItem(1);
 
       expect(audio.playCalls, hasLength(2));
     });
 
-    test('togglePlayback is a no-op when no audio remains', () async {
+    test('toggling a silent item is a no-op', () async {
       final cubit = makeCubit(
         items: const [
           AzkarItem(
@@ -631,9 +696,8 @@ void main() {
       );
       addTearDown(cubit.close);
       await load(cubit);
-      cubit.next();
 
-      await cubit.togglePlayback();
+      await cubit.togglePlaybackForItem(2);
 
       expect(audio.playCalls, isEmpty);
     });
@@ -760,8 +824,10 @@ void main() {
         final cubit = makeCubit();
         addTearDown(cubit.close);
         await load(cubit);
-        cubit.increment();
-        cubit.increment(); // completes item 1 (target 2), moves to item 2
+        cubit.incrementAt((cubit.state as ReaderLoaded).currentIndex);
+        cubit.incrementAt(
+          (cubit.state as ReaderLoaded).currentIndex,
+        ); // completes item 1 (target 2), moves to item 2
         await flush();
         final stopsBefore = audio.stopCalls;
 
@@ -827,7 +893,7 @@ void main() {
       );
       addTearDown(cubit.close);
       await cubit.load('test');
-      cubit.increment();
+      cubit.incrementAt((cubit.state as ReaderLoaded).currentIndex);
       await flush();
 
       repository.itemsByKey = {

@@ -81,7 +81,6 @@ class EditorItemTile extends StatelessWidget {
             key: const ValueKey('editor_item_edit'),
             icon: AppIcons.edit,
             label: context.l10n.categoryEditorEditItem,
-            size: AppSpacing.icon20,
             onPressed: onEditPressed,
           ),
           if (!entry.isOriginal)
@@ -89,7 +88,6 @@ class EditorItemTile extends StatelessWidget {
               key: const ValueKey('editor_item_remove'),
               icon: AppIcons.delete,
               label: context.l10n.categoryEditorRemoveItem,
-              size: AppSpacing.icon20,
               isDanger: true,
               onPressed: onRemovePressed,
             ),

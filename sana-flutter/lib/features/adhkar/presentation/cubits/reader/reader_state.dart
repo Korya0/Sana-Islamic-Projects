@@ -22,7 +22,9 @@ final class ReaderLoaded extends ReaderState {
     required this.settings,
     this.categoryTitle = '',
     this.isPlaying = false,
+    this.playingItemId,
     this.completionSignal = 0,
+    this.focusSignal = 0,
     this.isCustomCategory = false,
     this.isBuiltInModified = false,
   });
@@ -43,9 +45,17 @@ final class ReaderLoaded extends ReaderState {
   /// Whether the bundled audio playlist is playing right now.
   final bool isPlaying;
 
+  /// The item whose recording is the active one in the playlist (it moves
+  /// with the automatic continuation), or null when no playlist is loaded.
+  final int? playingItemId;
+
   /// Increments by one each time normal counting completes the whole
   /// session; the view listens for it to show feedback and auto-close.
   final int completionSignal;
+
+  /// Increments whenever the list should scroll to [currentIndex] (a card
+  /// was counted or an item completed into the next incomplete one).
+  final int focusSignal;
 
   /// Whether this category is user-created (it can then be deleted).
   final bool isCustomCategory;
@@ -92,7 +102,9 @@ final class ReaderLoaded extends ReaderState {
     ReadingSettings? settings,
     String? categoryTitle,
     bool? isPlaying,
+    int? Function()? playingItemId,
     int? completionSignal,
+    int? focusSignal,
     bool? isCustomCategory,
     bool? isBuiltInModified,
   }) => ReaderLoaded(
@@ -102,7 +114,9 @@ final class ReaderLoaded extends ReaderState {
     settings: settings ?? this.settings,
     categoryTitle: categoryTitle ?? this.categoryTitle,
     isPlaying: isPlaying ?? this.isPlaying,
+    playingItemId: playingItemId == null ? this.playingItemId : playingItemId(),
     completionSignal: completionSignal ?? this.completionSignal,
+    focusSignal: focusSignal ?? this.focusSignal,
     isCustomCategory: isCustomCategory ?? this.isCustomCategory,
     isBuiltInModified: isBuiltInModified ?? this.isBuiltInModified,
   );

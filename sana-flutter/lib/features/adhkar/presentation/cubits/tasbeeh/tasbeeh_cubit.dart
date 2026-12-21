@@ -244,12 +244,18 @@ class TasbeehCubit extends Cubit<TasbeehState> {
     if (exists) emit(latest.copyWith(selectedId: () => previousId));
   }
 
-  void increment() {
+  void increment() => _incrementAt(null);
+
+  /// Counts the item with [id] and selects it, so every list card owns its
+  /// own counter.
+  void incrementAt(int id) => _incrementAt(id);
+
+  void _incrementAt(int? id) {
     final current = state;
     if (current is! TasbeehLoaded) return;
     final now = _now();
     final rolled = _rollDay(current.items, current.progress, now);
-    final item = _itemById(rolled.items, current.selectedId);
+    final item = _itemById(rolled.items, id ?? current.selectedId);
     if (item == null) {
       _emitRolledOver(current, rolled);
       return;
@@ -278,15 +284,20 @@ class TasbeehCubit extends Cubit<TasbeehState> {
       baseItems: rolled.items,
       progress: rolled.progress.counted(now),
       goalReachedItemId: counted.isAtTarget ? counted.id : null,
+      selectedId: id,
     );
   }
 
-  void decrement() {
+  void decrement() => _decrementAt(null);
+
+  void decrementAt(int id) => _decrementAt(id);
+
+  void _decrementAt(int? id) {
     final current = state;
     if (current is! TasbeehLoaded) return;
     final now = _now();
     final rolled = _rollDay(current.items, current.progress, now);
-    final item = _itemById(rolled.items, current.selectedId);
+    final item = _itemById(rolled.items, id ?? current.selectedId);
     if (item == null) {
       _emitRolledOver(current, rolled);
       return;
@@ -302,17 +313,24 @@ class TasbeehCubit extends Cubit<TasbeehState> {
       persistedBefore: item,
       baseItems: rolled.items,
       progress: rolled.progress.decremented(now),
+      selectedId: id,
     );
   }
 
-  void reset() {
-    final item = _selectedItem;
+  void reset() => _resetAt(null);
+
+  void resetAt(int id) => _resetAt(id);
+
+  void _resetAt(int? id) {
+    final current = state;
+    if (current is! TasbeehLoaded) return;
+    final item = _itemById(current.items, id ?? current.selectedId);
     if (item == null) return;
     final cleared = item.reset();
     if (cleared == item) return;
     // Spec Part 2: a manual reset clears only the item counter; today's count
     // and the stats stay as they are.
-    _replace(cleared, persistedBefore: item);
+    _replace(cleared, persistedBefore: item, selectedId: id);
   }
 
   /// Starts a fresh round for one item from its congratulation dialog: only
@@ -479,17 +497,13 @@ class TasbeehCubit extends Cubit<TasbeehState> {
     );
   }
 
-  TasbeehItem? get _selectedItem {
-    final current = state;
-    return current is TasbeehLoaded ? current.selected : null;
-  }
-
   void _replace(
     TasbeehItem item, {
     required TasbeehItem persistedBefore,
     List<TasbeehItem>? baseItems,
     TasbeehProgress? progress,
     int? goalReachedItemId,
+    int? selectedId,
   }) {
     final current = state;
     if (current is! TasbeehLoaded) return;
@@ -500,6 +514,7 @@ class TasbeehCubit extends Cubit<TasbeehState> {
           for (final each in items)
             if (each.id == item.id) item else each,
         ],
+        selectedId: selectedId == null ? null : () => selectedId,
         progress: progress,
         itemGoalReachedSignal: goalReachedItemId == null
             ? null

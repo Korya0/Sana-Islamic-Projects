@@ -41,6 +41,7 @@ void main() {
 
     test('the first count is allowed, then the gap must pass', () {
       final cooldown = CountCooldown();
+      final gap = cooldown.cooldownFor('سبحان الله', adaptive: true);
 
       expect(
         cooldown.canCount('سبحان الله', adaptive: true, now: start),
@@ -53,16 +54,12 @@ void main() {
         cooldown.canCount(
           'سبحان الله',
           adaptive: true,
-          now: start.add(const Duration(milliseconds: 300)),
+          now: start.add(gap - const Duration(milliseconds: 1)),
         ),
         isFalse,
       );
       expect(
-        cooldown.canCount(
-          'سبحان الله',
-          adaptive: true,
-          now: start.add(const Duration(milliseconds: 400)),
-        ),
+        cooldown.canCount('سبحان الله', adaptive: true, now: start.add(gap)),
         isTrue,
       );
     });

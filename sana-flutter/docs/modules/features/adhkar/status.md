@@ -1,6 +1,6 @@
 # Status: Adhkar
 
-> **Updated:** 2026-12-18
+> **Updated:** 2026-12-21
 > **Branch:** feature/azkar
 
 ## Phases
@@ -618,6 +618,13 @@
   developer-reported); the Part 8 bundled-text box is marked.
 
 ## In progress
+- Reader/tasbeeh as card lists on `refactor` (2026-12-21, developer request based on the old
+  azkar list): the reader is one `CustomScrollView` of per-zikr cards with no previous/next
+  header; each card owns its counter, decrement, reset, copy, and audio; completing a zikr
+  scrolls to the next incomplete one; volume-up counts the first incomplete and focuses it;
+  per-card audio tracks the playing item and never resumes another card's playlist; the
+  tasbeeh screen is the same list (stats card kept) with per-card counters, and its nav bar
+  is removed. Spec Parts 1, 2, and 6 amended. `flutter analyze` clean, 716/716 tests.
 - UI pass on `refactor` (2026-12-20, developer feedback): count cooldown (always-on
   minimum plus a letter-scaled switch, default on), the underline-sweep animation on
   the preset chips / continue action / sheet save / pick-time actions, the stats card

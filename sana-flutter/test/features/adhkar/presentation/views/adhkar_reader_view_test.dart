@@ -24,6 +24,8 @@ import 'package:sana/features/adhkar/domain/repositories/adhkar_repository.dart'
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_state.dart';
 import 'package:sana/features/adhkar/presentation/views/adhkar_reader_view.dart';
+import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_button.dart';
+import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_item.dart';
 
 import '../../../../helpers/fake_adhkar_audio_player.dart';
 import '../../../../helpers/pump_app.dart';
@@ -154,11 +156,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  String counterText(WidgetTester tester) {
+  String counterText(WidgetTester tester, [int card = 0]) {
     return tester
         .widget<Text>(
           find.descendant(
-            of: find.byKey(const ValueKey('adhkar_counter_tap')),
+            of: find.descendant(
+              of: find.byType(AdhkarReaderItem).at(card),
+              matching: find.byKey(const ValueKey('adhkar_counter_tap')),
+            ),
             matching: find.byType(Text),
           ),
         )
@@ -174,32 +179,34 @@ void main() {
     expect(find.byType(AppSkeleton), findsOneWidget);
   });
 
-  testWidgets('shows the zikr, virtue divider, and read progress', (
-    tester,
-  ) async {
+  testWidgets('shows every zikr with its virtue', (tester) async {
     await pumpView(tester, await loadedCubit());
 
     expect(find.text('أصبحنا وأصبح الملك لله'), findsOneWidget);
+    expect(find.text('اللهم بك أصبحنا'), findsOneWidget);
     expect(find.text('الفضل'), findsOneWidget);
     expect(find.text('من قالها حين يصبح كُفي'), findsOneWidget);
-    expect(find.byType(AppDivider), findsOneWidget);
-    expect(find.text('تم قراءة 0 من 2'), findsOneWidget);
+    expect(find.byType(AppDivider), findsWidgets);
   });
 
-  testWidgets('counting completes an item and moves to the first incomplete', (
+  testWidgets('counting an item completes it and focuses the next', (
     tester,
   ) async {
-    await pumpView(tester, await loadedCubit());
+    final cubit = await loadedCubit();
+    await pumpView(tester, cubit);
+    final firstTap = find.descendant(
+      of: find.byType(AdhkarReaderItem).first,
+      matching: find.byKey(const ValueKey('adhkar_counter_tap')),
+    );
 
-    await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+    await tester.tap(firstTap);
     await tester.pumpAndSettle();
-    expect(find.text('أصبحنا وأصبح الملك لله'), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+    await tester.tap(firstTap);
     await tester.pumpAndSettle();
 
-    expect(find.text('اللهم بك أصبحنا'), findsOneWidget);
-    expect(find.text('تم قراءة 1 من 2'), findsOneWidget);
+    final state = cubit.state as ReaderLoaded;
+    expect(state.counts, [2, 0]);
+    expect(state.currentIndex, 1);
   });
 
   testWidgets('tapping a completed item keeps counting above its target', (
@@ -207,18 +214,16 @@ void main() {
   ) async {
     final cubit = await loadedCubit();
     await pumpView(tester, cubit);
-    final tap = find.byKey(const ValueKey('adhkar_counter_tap'));
+    final tap = find.descendant(
+      of: find.byType(AdhkarReaderItem).first,
+      matching: find.byKey(const ValueKey('adhkar_counter_tap')),
+    );
 
     await tester.tap(tap);
     await tester.pumpAndSettle();
     await tester.tap(tap);
-    await tester.pumpAndSettle();
-    expect(find.text('اللهم بك أصبحنا'), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('adhkar_previous')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('adhkar_counter_done')), findsOneWidget);
-    expect(find.text('٣'), findsNothing);
 
     await tester.tap(tap);
     await tester.pumpAndSettle();
@@ -231,8 +236,6 @@ void main() {
     expect(state.counts, [4, 0]);
     expect(state.currentIndex, 0);
     expect(find.text('أصبحنا وأصبح الملك لله'), findsOneWidget);
-    expect(find.byKey(const ValueKey('adhkar_counter_done')), findsOneWidget);
-    expect(find.text('٤'), findsOneWidget);
   });
 
   testWidgets('decrement and reset adjust the current counter', (tester) async {
@@ -291,16 +294,11 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('previous and next navigate between cards', (tester) async {
+  testWidgets('there is no previous/next header', (tester) async {
     await pumpView(tester, await loadedCubit());
 
-    await tester.tap(find.byKey(const ValueKey('adhkar_next')));
-    await tester.pumpAndSettle();
-    expect(find.text('اللهم بك أصبحنا'), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('adhkar_previous')));
-    await tester.pumpAndSettle();
-    expect(find.text('أصبحنا وأصبح الملك لله'), findsOneWidget);
+    expect(find.byKey(const ValueKey('adhkar_previous')), findsNothing);
+    expect(find.byKey(const ValueKey('adhkar_next')), findsNothing);
   });
 
   testWidgets('copy chip copies the formatted zikr text', (tester) async {
@@ -320,7 +318,7 @@ void main() {
     );
 
     await pumpView(tester, await loadedCubit());
-    await tester.tap(find.byKey(const ValueKey('adhkar_copy_chip')));
+    await tester.tap(find.byKey(const ValueKey('adhkar_copy_0')));
     await tester.pumpAndSettle();
 
     final copied =
@@ -338,12 +336,12 @@ void main() {
     expect(find.text('تم النسخ'), findsNothing);
   });
 
-  testWidgets('playback chip shows for audio items and toggles playback', (
+  testWidgets('the audio action shows for audio items and toggles playback', (
     tester,
   ) async {
     await pumpView(tester, await loadedCubit());
 
-    await tester.tap(find.byKey(const ValueKey('adhkar_playback_chip')));
+    await tester.tap(find.byKey(const ValueKey('adhkar_playback_0')));
     await tester.pumpAndSettle();
     expect(audio.playCalls, hasLength(1));
     expect(audio.playCalls.single.startIndex, 0);
@@ -352,10 +350,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byIcon(AppIcons.pause), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('adhkar_next')));
-    await tester.pumpAndSettle();
     // The second item has no audio: no control.
-    expect(find.byKey(const ValueKey('adhkar_playback_chip')), findsNothing);
+    expect(find.byKey(const ValueKey('adhkar_playback_1')), findsNothing);
   });
 
   testWidgets('options opens the menu with settings and edit', (tester) async {
@@ -454,7 +450,7 @@ void main() {
     expect(custom.saved.builtInEdits, isEmpty);
   });
 
-  testWidgets('long zikr text scrolls inside the card, not the screen', (
+  testWidgets('long zikr text grows the list instead of an inner card', (
     tester,
   ) async {
     await pumpView(
@@ -466,8 +462,9 @@ void main() {
       ),
     );
 
-    expect(find.byType(Scrollable), findsOneWidget);
-    final scrollable = tester.state<ScrollableState>(find.byType(Scrollable));
+    final scrollable = tester.state<ScrollableState>(
+      find.byType(Scrollable).first,
+    );
     expect(scrollable.position.maxScrollExtent, greaterThan(0));
   });
 
@@ -526,7 +523,12 @@ void main() {
 
   testWidgets('exiting with progress asks for confirmation', (tester) async {
     await pumpPushedView(tester, await loadedCubit());
-    await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AdhkarReaderItem).first,
+        matching: find.byKey(const ValueKey('adhkar_counter_tap')),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.byType(AppBackButton));
@@ -580,6 +582,28 @@ void main() {
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
   });
 
+  testWidgets('counter action targets never overlap', (tester) async {
+    await pumpView(tester, await loadedCubit());
+
+    final rects = [
+      for (final button in tester.widgetList<AdhkarCounterButton>(
+        find.byType(AdhkarCounterButton),
+      ))
+        tester.getRect(find.byWidget(button)),
+    ];
+
+    expect(rects.length, greaterThanOrEqualTo(4));
+    for (var i = 0; i < rects.length; i++) {
+      for (var j = i + 1; j < rects.length; j++) {
+        expect(
+          rects[i].overlaps(rects[j]),
+          isFalse,
+          reason: 'action $i overlaps action $j: ${rects[i]} / ${rects[j]}',
+        );
+      }
+    }
+  });
+
   testWidgets('holds up at 200% text scale', (tester) async {
     final cubit = await loadedCubit();
     await pumpApp(
@@ -600,6 +624,29 @@ void main() {
     );
 
     expect(find.text('أصبحنا وأصبح الملك لله'), findsOneWidget);
-    expect(find.text('تم قراءة 0 من 2'), findsOneWidget);
+  });
+
+  testWidgets('completing an item scrolls to the next incomplete', (
+    tester,
+  ) async {
+    final items = [
+      for (var i = 1; i <= 12; i++)
+        AzkarItem(id: i, text: 'ذكر رقم $i ' * 6, targetCount: 1),
+    ];
+    await pumpView(tester, await loadedCubit(items: items));
+    final scrollable = tester.state<ScrollableState>(
+      find.byType(Scrollable).first,
+    );
+    expect(scrollable.position.pixels, 0);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AdhkarReaderItem).first,
+        matching: find.byKey(const ValueKey('adhkar_counter_tap')),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(scrollable.position.pixels, greaterThan(0));
   });
 }

@@ -17,6 +17,10 @@ abstract interface class AdhkarAudioPlayer {
 
   Stream<bool> get playingStream;
 
+  /// Index of the item currently playing in the loaded playlist; it moves
+  /// with the automatic continuation to the next item's recording.
+  Stream<int> get currentIndexStream;
+
   /// Emits true when the playlist reaches its end, so the caller can reset
   /// its playback session instead of resuming a finished playlist.
   Stream<bool> get completedStream;

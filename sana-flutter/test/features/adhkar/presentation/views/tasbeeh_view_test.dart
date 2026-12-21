@@ -15,6 +15,8 @@ import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_cubit.d
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_state.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh_reminder/tasbeeh_reminder_cubit.dart';
 import 'package:sana/features/adhkar/presentation/views/tasbeeh_view.dart';
+import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_bar.dart';
+import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_item_card.dart';
 
 import '../../../../helpers/fake_adhkar_settings_repository.dart';
 import '../../../../helpers/fake_notification_service.dart';
@@ -104,11 +106,9 @@ void main() {
     await pumpView(tester, load: false, settle: false);
 
     expect(find.byType(AppSkeleton), findsOneWidget);
-    // The bones mirror the loaded layout: stats, counter, and its actions.
+    // The bones mirror the loaded layout: stats and card counters.
     expect(find.byKey(const ValueKey('tasbeeh_stat_today')), findsOneWidget);
-    expect(find.byKey(const ValueKey('tasbeeh_next')), findsOneWidget);
-    expect(find.byKey(const ValueKey('tasbeeh_edit')), findsOneWidget);
-    expect(find.byKey(const ValueKey('tasbeeh_delete')), findsOneWidget);
+    expect(find.byType(AdhkarCounterBar), findsNWidgets(2));
   });
 
   testWidgets('shows the selected zikr and counts', (tester) async {
@@ -193,9 +193,9 @@ void main() {
   ) async {
     await pumpView(tester);
 
-    await tester.tap(find.byKey(const ValueKey('tasbeeh_edit')));
+    await tester.tap(find.byKey(const ValueKey('tasbeeh_edit_1')));
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('tasbeeh_delete')));
+    await tester.tap(find.byKey(const ValueKey('tasbeeh_delete_1')));
     await tester.pump();
 
     expect(edited.single.id, 1);
@@ -362,9 +362,7 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('the items nav moves between saved tasbeeh items', (
-    tester,
-  ) async {
+  testWidgets('every saved tasbeeh renders as its own card', (tester) async {
     repository = FakeTasbeehRepository(
       saved: const SavedTasbeeh(
         items: [
@@ -375,22 +373,12 @@ void main() {
         selectedId: 1,
       ),
     );
-    final cubit = await pumpView(tester);
+    await pumpView(tester);
 
-    expect(find.text('السبحة 1 من 3'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('tasbeeh_next')));
-    await tester.pumpAndSettle();
-    expect((cubit.state as TasbeehLoaded).selected?.id, 2);
+    expect(find.byType(TasbeehItemCard), findsNWidgets(3));
+    expect(find.text('ذكر أول'), findsOneWidget);
     expect(find.text('ذكر تاني'), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('tasbeeh_next')));
-    await tester.pumpAndSettle();
-    expect((cubit.state as TasbeehLoaded).selected?.id, 3);
-
-    await tester.tap(find.byKey(const ValueKey('tasbeeh_previous')));
-    await tester.pumpAndSettle();
-    expect((cubit.state as TasbeehLoaded).selected?.id, 2);
-    expect(repository.saved.selectedId, 2);
+    expect(find.text('ذكر تالت'), findsOneWidget);
   });
 
   testWidgets('the stats row shows above the tasbeeh card', (tester) async {

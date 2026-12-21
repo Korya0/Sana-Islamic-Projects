@@ -2,7 +2,7 @@
 
 > **Date:** 2026-12-16
 > **Mode:** Light (old app spec given; constraint map + gap check; new proposals allowed by developer 2026-12-16, recorded as candidates C-07… with verdicts pending)
-> **Stage:** Approved — Gate 1 passed 2026-12-16; spec.md is the source of truth, this stays as history
+> **Stage:** Approved — Gate 1 passed 2026-12-16; spec.md is the source of truth, this stays as history. Re-opened 2026-12-21 for the reader-list round (see the last section).
 
 Working document. After the spec is approved, `spec.md` is the source of truth; this stays as history.
 
@@ -139,3 +139,65 @@ Numbered, at most 5 per round, each with a recommended default.
 3. Who is the named human verifier for the bundled religious texts? Default: developer names before production.
 4. Confirm phase order P1 reading+settings → P2 tasbeeh → P3 custom → P4 reminders → help last? Default: yes.
 5. Confirm Goal wording carried from old spec ("browse/read adhkar with a counter, manage own categories, count tasbeeh locally without an account")? Default: yes.
+
+---
+
+## Round 2026-12-21: reader as a list (re-opened)
+
+> **Developer request 2026-12-21:** adopt the old app's azkar list (one scrolling list, a counter inside every card) instead of the single focused card with previous/next. The shared card components also serve the tasbeeh screen, and the developer accepted that the tasbeeh changes to match. This section records the round; `spec.md` stays the source of truth once amended.
+
+**Inputs:** developer notes 2026-12-21; reference `D:\flutter_workspace\flutter_Projects\muslim_app\lib\features\azkar\presentation\widgets\azkar_list_content.dart`, `zikr_card\zikr_item_card.dart`, `zikr_counter.dart`, `zikr_actions_row.dart`, `pages\azkar_list_view.dart`.
+
+### Constraints carried
+
+| Constraint | Rules out | Requires |
+|---|---|---|
+| Offline bundled audio, no backend | Remote audio or streaming | Per-item `audioAsset` from bundled JSON |
+| Arabic only, RTL, Android only | Platform-specific list behavior | One list layout for all shipped targets |
+| Reader counters are session-only | Persisting per-card counts | In-memory counts keyed by item id |
+| Screen padding tokens inside the scroll | Outer padding around the list | `screenPaddingX` as sliver padding, `screenBottom` after the last card |
+| No clipping before the card border | Inner scroll wrapped in padding | Cards grow in the list; the list owns the scroll |
+
+### Candidate features
+
+| ID | Feature | Category | Why | Effort | Depends on | Verdict | Reason |
+|---|---|---|---|---|---|---|---|
+| R-01 | Reader becomes a scrolling list of every zikr card (SliverList), previous/next header removed | Core | The requested shape; the list is the reading surface | M | — | Proposed In | Developer 2026-12-21 |
+| R-02 | Counter, decrement, reset (with confirmation), copy, and audio play inside each card | Core | Every action belongs to its item | M | R-01 | Proposed In | Developer 2026-12-21 |
+| R-03 | Completing a zikr scrolls directly to the next incomplete one | Expected | The developer asked for guidance instead of a blind scroll | S | R-01 | Proposed In | Developer 2026-12-21 |
+| R-04 | Audio targets the tapped card: never resumes another card's playlist; the active card is tracked | Core (bug) | Play on A, pause, play on B currently resumes A | M | R-02 | Proposed In | Developer 2026-12-21 |
+| R-05 | Keep the approved auto-continue playlist with active-card tracking | Expected | Part 6 already approved auto-continue | S | R-04 | In | Developer 2026-12-21: auto-continue stays; starting on another card stops the old playlist and starts there |
+| R-06 | Read/total progress label | Nice-to-have | The strip was the only progress text | S | R-01 | Out | Developer 2026-12-21: the progress counter is removed; the tasbeeh statistics stay |
+| R-07 | Tasbeeh follows the shared card (in-card counter) | Expected | Shares the card and counter components | M | R-02 | In | Developer 2026-12-21: the tasbeeh changes with the shared components |
+| R-08 | Whole card body taps to count (actions excluded) instead of the ring only | Expected | The old app counts on the card; easier with a list | S | R-02 | In | Developer 2026-12-21: the whole card except its buttons |
+| R-09 | A completed card stays in place, dimmed with its check, still countable above target | Expected | Matches the approved above-target rule | S | R-02 | In | Developer confirmed 2026-12-21 |
+| R-10 | Tasbeeh screen becomes a full list like the reader | Expected | Full symmetry | L | R-07 | In | Developer 2026-12-21: exactly like the reader; tasbeeh statistics stay |
+
+### Conflicts
+
+| Conflict | Alternatives (trade-offs) | Recommended | Decision |
+|---|---|---|---|
+| Approved non-scrolling reader vs a scrolling list | (a) List owns the scroll; card grows. (b) Keep the inner card scroll. | (a) | Pending developer confirmation (implied by the request) |
+| Auto-continue audio vs per-card play buttons | (a) Keep auto-continue, track the active card. (b) Play only the tapped item. | (a) | Question 4 |
+| Volume buttons count the first incomplete item | (a) Keep. (b) Count the visible card. | (a) | Keep (existing approved rule) |
+
+### Gap check
+
+| # | Finding | Class | Proposed default | Resolution |
+|---|---|---|---|---|
+| R-G1 | Tasbeeh scope when the shared card changes | Ask | Visual card + in-card counter only; keep its flow | Question 1 |
+| R-G2 | Progress label after the header removal | Ask | Drop it; the list and completion dialog communicate progress | Question 2 |
+| R-G3 | Count tap target in a card full of buttons | Ask | Card body above the action row (text + ring) | Question 3 |
+| R-G4 | What happens to audio when another card's play is tapped | Ask | Stop the old playlist and start at the tapped card | Question 4 |
+| R-G5 | Audio keeps playing while focus scrolls to the next incomplete item | Assume | Yes: the playlist is a session, the scroll is guidance | No change |
+
+### Answers (2026-12-21)
+
+1. Tasbeeh scope: **full list exactly like the reader** (R-10 In); the tasbeeh statistics stay.
+2. Progress label: **removed** (R-06 Out).
+3. Count tap target: **the whole card except its buttons** (R-08 In).
+4. Audio: **auto-continue stays**, and starting playback on another card stops the previous playlist and starts from that card; playback continues until stopped or another card starts (R-05 In).
+5. Completed card: **stays in place, dimmed with a check, still countable above the target** (R-09 In).
+
+
+

@@ -9,6 +9,8 @@ final class FakeAdhkarAudioPlayer implements AdhkarAudioPlayer {
       StreamController<bool>.broadcast();
   final StreamController<bool> _completedController =
       StreamController<bool>.broadcast();
+  final StreamController<int> _currentIndexController =
+      StreamController<int>.broadcast();
 
   int stopCalls = 0;
   int pauseCalls = 0;
@@ -19,9 +21,12 @@ final class FakeAdhkarAudioPlayer implements AdhkarAudioPlayer {
 
   void emitCompleted(bool completed) => _completedController.add(completed);
 
+  void emitCurrentIndex(int index) => _currentIndexController.add(index);
+
   @override
   Future<void> playItems(List<String> assetPaths, {int startIndex = 0}) async {
     playCalls.add((paths: assetPaths, startIndex: startIndex));
+    _currentIndexController.add(startIndex);
   }
 
   @override
@@ -37,11 +42,15 @@ final class FakeAdhkarAudioPlayer implements AdhkarAudioPlayer {
   Stream<bool> get playingStream => _playingController.stream;
 
   @override
+  Stream<int> get currentIndexStream => _currentIndexController.stream;
+
+  @override
   Stream<bool> get completedStream => _completedController.stream;
 
   @override
   Future<void> dispose() async {
     await _playingController.close();
     await _completedController.close();
+    await _currentIndexController.close();
   }
 }
