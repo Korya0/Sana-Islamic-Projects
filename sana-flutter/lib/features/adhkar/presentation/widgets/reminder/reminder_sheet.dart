@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:sana/core/utils/time/minutes_of_day.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/core/theme/app_spacing.dart';
@@ -21,6 +20,7 @@ import 'package:sana/features/adhkar/domain/constants/adhkar_weekdays.dart';
 import 'package:sana/features/adhkar/domain/entities/reminder_data.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reminder/reminder_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reminder/reminder_state.dart';
+import 'package:sana/features/adhkar/presentation/utils/pick_minutes_of_day.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_bordered_container.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_reminder_time_row.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reminder/notification_permission_content.dart';
@@ -310,18 +310,9 @@ class _TimeRow extends StatelessWidget {
   final ReminderDraft draft;
 
   Future<void> _pickTime(BuildContext context) async {
-    final time = draft.minutesOfDay;
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: time == null
-          ? TimeOfDay.now()
-          : TimeOfDay(
-              hour: MinutesOfDay.hour(time),
-              minute: MinutesOfDay.minute(time),
-            ),
-    );
+    final picked = await pickMinutesOfDay(context, initial: draft.minutesOfDay);
     if (picked == null) return;
-    cubit.setTime(draft.variant, MinutesOfDay.of(picked.hour, picked.minute));
+    cubit.setTime(draft.variant, picked);
   }
 
   @override
@@ -330,10 +321,7 @@ class _TimeRow extends StatelessWidget {
     return AdhkarReminderTimeRow(
       valueText: time == null
           ? context.l10n.reminderNoTime
-          : TimeOfDay(
-              hour: MinutesOfDay.hour(time),
-              minute: MinutesOfDay.minute(time),
-            ).format(context),
+          : formatMinutesOfDay(context, time),
       onPickPressed: () => unawaited(_pickTime(context)),
       pickKey: ValueKey(
         'reminder_pick_time_${draft.variant?.name ?? 'single'}',

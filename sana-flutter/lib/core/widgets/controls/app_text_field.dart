@@ -107,6 +107,13 @@ class AppTextField extends StatelessWidget {
             width: AppSpacing.bw1,
           ),
         ),
+        focusedErrorBorder: border.copyWith(
+          borderSide: BorderSide(
+            color: colors.errorText,
+            width: AppSpacing.bw2,
+          ),
+        ),
+        disabledBorder: border,
       ),
     );
   }

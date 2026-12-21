@@ -5,9 +5,10 @@ import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_card.dart';
+import 'package:sana/core/widgets/app_divider.dart';
+import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_number_text.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_progress.dart';
-import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_vertical_divider.dart';
 
 /// The compact stats card shared by the tasbeeh screen and the home section:
 /// today, best day, and streak in one thin outlined card.
@@ -49,7 +50,7 @@ class TasbeehStatsRow extends StatelessWidget {
             label: context.l10n.tasbeehStatsToday,
           ),
         ),
-        const AdhkarVerticalDivider(
+        const AppVerticalDivider(
           height: AppSpacing.s24,
           padding: EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.s4),
         ),
@@ -60,7 +61,7 @@ class TasbeehStatsRow extends StatelessWidget {
             label: context.l10n.tasbeehStatsBestDay,
           ),
         ),
-        const AdhkarVerticalDivider(
+        const AppVerticalDivider(
           height: AppSpacing.s24,
           padding: EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.s4),
         ),
@@ -96,7 +97,7 @@ class _StatCell extends StatelessWidget {
             style: AppTextStyles.font12W500Secondary(context),
           ),
         ),
-        const SizedBox(width: AppSpacing.s4),
+        const AppGap.horizontal(AppSpacing.s4),
         Flexible(
           child: AppNumberText(
             value,

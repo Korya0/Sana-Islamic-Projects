@@ -5,11 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
+import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_bordered_container.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_button.dart';
-import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_vertical_divider.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_tap.dart';
 
 /// Counter bar shared by the reading and tasbeeh screens (spec Parts 1/2):
@@ -104,7 +104,7 @@ class AdhkarCounterBar extends StatelessWidget {
               if (actions.isNotEmpty) ...[
                 // Separates counting from the screen's own actions without
                 // touching the pill's border.
-                const AdhkarVerticalDivider(
+                const AppVerticalDivider(
                   height: AppSpacing.icon24,
                   padding: EdgeInsets.symmetric(horizontal: AppSpacing.s4),
                 ),

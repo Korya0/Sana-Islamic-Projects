@@ -5,12 +5,12 @@ import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
+import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_marquee_text.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
 import 'package:sana/features/adhkar/presentation/utils/adhkar_category_icon.dart';
-import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_vertical_divider.dart';
 
 /// One home-grid cell: a category card, or the trailing add-category cell
 /// when [category] is null. The loading look is produced by [AppSkeleton]
@@ -100,7 +100,7 @@ class AdhkarHomeGridCell extends StatelessWidget {
             top: AppSpacing.s8,
             bottom: AppSpacing.s8,
             end: 0,
-            child: const IgnorePointer(child: AdhkarVerticalDivider()),
+            child: const IgnorePointer(child: AppVerticalDivider()),
           ),
       ],
     );

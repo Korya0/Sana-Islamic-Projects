@@ -287,37 +287,29 @@ class _StateCompact extends StatelessWidget {
           ],
           if (buttonLabel != null) ...[
             AppGap(buttonGap),
-            if (expandButton)
-              AppButton(
-                label: buttonLabel,
-                onPressed: onPressed,
-                isExpanded: true,
-              )
-            else
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Flexible(
-                      child: AppButton(
-                        label: buttonLabel,
-                        onPressed: onPressed,
-                      ),
+            Row(
+              mainAxisSize: expandButton ? MainAxisSize.max : MainAxisSize.min,
+              children: [
+                if (expandButton)
+                  Expanded(
+                    child: AppButton(label: buttonLabel, onPressed: onPressed),
+                  )
+                else
+                  Flexible(
+                    child: AppButton(label: buttonLabel, onPressed: onPressed),
+                  ),
+                if (secondaryButtonLabel != null) ...[
+                  const AppGap.horizontal(AppSpacing.s12),
+                  Flexible(
+                    child: AppButton(
+                      label: secondaryButtonLabel,
+                      variant: AppButtonVariant.text,
+                      onPressed: onSecondaryPressed,
                     ),
-                    if (secondaryButtonLabel != null) ...[
-                      const AppGap.horizontal(AppSpacing.s12),
-                      Flexible(
-                        child: AppButton(
-                          label: secondaryButtonLabel,
-                          variant: AppButtonVariant.text,
-                          onPressed: onSecondaryPressed,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
+                  ),
+                ],
+              ],
+            ),
           ],
         ],
       ),

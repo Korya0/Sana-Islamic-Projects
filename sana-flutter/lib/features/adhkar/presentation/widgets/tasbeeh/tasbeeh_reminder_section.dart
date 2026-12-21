@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:sana/core/utils/time/minutes_of_day.dart';
 import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/core/theme/app_spacing.dart';
@@ -14,6 +13,7 @@ import 'package:sana/features/adhkar/domain/constants/tasbeeh_notification.dart'
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_reminder_settings.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh_reminder/tasbeeh_reminder_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh_reminder/tasbeeh_reminder_state.dart';
+import 'package:sana/features/adhkar/presentation/utils/pick_minutes_of_day.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_reminder_time_row.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_switch_row.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reminder/notification_permission_content.dart';
@@ -199,21 +199,14 @@ class TasbeehReminderSectionState extends State<TasbeehReminderSection> {
     TasbeehReminderContent content,
   ) async {
     final minutes = _isDraftMode ? _draftMinutes : state.settings.minutesOfDay;
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay(
-        hour: MinutesOfDay.hour(minutes),
-        minute: MinutesOfDay.minute(minutes),
-      ),
-    );
+    final picked = await pickMinutesOfDay(context, initial: minutes);
     if (picked == null || !context.mounted) return;
-    final value = MinutesOfDay.of(picked.hour, picked.minute);
     if (_isDraftMode) {
-      setState(() => _draftMinutes = value);
+      setState(() => _draftMinutes = picked);
       _refreshSave();
       return;
     }
-    await widget.cubit.setTime(value, content);
+    await widget.cubit.setTime(picked, content);
   }
 
   /// Persists the draft (host Save). Returns whether it was written.
@@ -270,10 +263,7 @@ class TasbeehReminderSectionState extends State<TasbeehReminderSection> {
             ),
             const AppGap(AppSpacing.s8),
             AdhkarReminderTimeRow(
-              valueText: TimeOfDay(
-                hour: MinutesOfDay.hour(time),
-                minute: MinutesOfDay.minute(time),
-              ).format(context),
+              valueText: formatMinutesOfDay(context, time),
               onPickPressed: disabled
                   ? null
                   : () => unawaited(_pickTime(context, state, content)),

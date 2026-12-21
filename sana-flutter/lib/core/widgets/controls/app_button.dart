@@ -30,39 +30,34 @@ class AppButton extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppRadius.r16),
     );
     final isDisabled = !isLoading && onPressed == null;
+    // One color decision per variant, reused by the label, the loading
+    // indicator, and the button theme.
+    final enabledForeground = switch (variant) {
+      AppButtonVariant.primary => colors.textOnPrimary,
+      // White on the fixed error red in both themes: the dark
+      // textOnPrimary would be black on red.
+      AppButtonVariant.danger => AppColorsCommon.white,
+      AppButtonVariant.outline || AppButtonVariant.text => colors.textBrand,
+    };
     final child = isLoading
-        ? AppCircleProgress(
-            size: AppSpacing.s16,
-            color: switch (variant) {
-              AppButtonVariant.primary => colors.textOnPrimary,
-              // White on the fixed error red in both themes: the dark
-              // textOnPrimary would be black on red.
-              AppButtonVariant.danger => AppColorsCommon.white,
-              AppButtonVariant.outline ||
-              AppButtonVariant.text => colors.textBrand,
-            },
-          )
+        ? AppCircleProgress(size: AppSpacing.s16, color: enabledForeground)
         : Text(
             label,
             style: AppTextStyles.withOverrides(
               AppTextStyles.font14W700Primary(context),
-              color: isDisabled
-                  ? colors.textDisabled
-                  : variant == AppButtonVariant.primary
-                  ? colors.textOnPrimary
-                  : variant == AppButtonVariant.danger
-                  ? AppColorsCommon.white
-                  : colors.textBrand,
+              color: isDisabled ? colors.textDisabled : enabledForeground,
             ),
           );
     final button = switch (variant) {
-      AppButtonVariant.primary => ElevatedButton(
+      AppButtonVariant.primary || AppButtonVariant.danger => ElevatedButton(
         onPressed: isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
           disabledBackgroundColor: colors.surfaceDisabled,
           disabledForegroundColor: colors.textDisabled,
-          backgroundColor: colors.actionPrimary,
-          foregroundColor: colors.textOnPrimary,
+          backgroundColor: variant == AppButtonVariant.primary
+              ? colors.actionPrimary
+              : AppColorsCommon.errorColor,
+          foregroundColor: enabledForeground,
           shape: shape,
           minimumSize: const Size(AppSpacing.tap48, AppSpacing.tap48),
         ),
@@ -72,22 +67,8 @@ class AppButton extends StatelessWidget {
         onPressed: isLoading ? null : onPressed,
         style: OutlinedButton.styleFrom(
           disabledForegroundColor: colors.textDisabled,
-          foregroundColor: colors.textBrand,
+          foregroundColor: enabledForeground,
           side: BorderSide(color: colors.borderBrand),
-          shape: shape,
-          minimumSize: const Size(AppSpacing.tap48, AppSpacing.tap48),
-        ),
-        child: child,
-      ),
-      AppButtonVariant.danger => ElevatedButton(
-        onPressed: isLoading ? null : onPressed,
-        style: ElevatedButton.styleFrom(
-          disabledBackgroundColor: colors.surfaceDisabled,
-          disabledForegroundColor: colors.textDisabled,
-          // Fixed common red, not the theme error text: one readable
-          // danger look in light and dark.
-          backgroundColor: AppColorsCommon.errorColor,
-          foregroundColor: AppColorsCommon.white,
           shape: shape,
           minimumSize: const Size(AppSpacing.tap48, AppSpacing.tap48),
         ),
@@ -97,7 +78,7 @@ class AppButton extends StatelessWidget {
         onPressed: isLoading ? null : onPressed,
         style: TextButton.styleFrom(
           disabledForegroundColor: colors.textDisabled,
-          foregroundColor: colors.textBrand,
+          foregroundColor: enabledForeground,
           shape: shape,
           minimumSize: const Size(AppSpacing.tap48, AppSpacing.tap48),
         ),

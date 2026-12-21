@@ -4,6 +4,7 @@ import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
+import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_marquee_text.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
@@ -27,8 +28,6 @@ class NameOfAllahGridCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
-
     return Stack(
       children: [
         Positioned.fill(
@@ -84,22 +83,14 @@ class NameOfAllahGridCard extends StatelessWidget {
             top: AppSpacing.s8,
             bottom: AppSpacing.s8,
             end: AppConstants.p0,
-            child: VerticalDivider(
-              width: AppSpacing.bw1,
-              thickness: AppSpacing.bw1,
-              color: colors.dividerColor,
-            ),
+            child: const AppVerticalDivider(),
           ),
         if (hasBottomDivider)
           PositionedDirectional(
             start: AppSpacing.s8,
             end: AppSpacing.s8,
             bottom: AppConstants.p0,
-            child: Divider(
-              height: AppSpacing.bw1,
-              thickness: AppSpacing.bw1,
-              color: colors.dividerColor,
-            ),
+            child: const AppDivider(),
           ),
       ],
     );
