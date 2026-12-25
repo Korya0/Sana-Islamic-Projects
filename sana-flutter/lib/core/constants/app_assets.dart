@@ -4,6 +4,7 @@ abstract final class AppAssets {
   // SVGs
   static const String logoLight = 'assets/svgs/logo_light.svg';
   static const String logoDark = 'assets/svgs/logo_dark.svg';
+  static const String quranBackArrow = 'assets/svgs/quran_back_arrow.svg';
 
   // Audio
   static const String salawatNabi1 =
