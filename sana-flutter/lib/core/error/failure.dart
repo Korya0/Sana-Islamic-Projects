@@ -6,6 +6,9 @@ abstract final class FailureCodes {
   static const validation = 'validation';
   static const locationPermission = 'location_permission';
   static const locationUnavailable = 'location_unavailable';
+  static const microphonePermission = 'microphone_permission';
+  static const microphoneSettings = 'microphone_settings';
+  static const quranInit = 'quran_init';
 }
 
 sealed class Failure {
@@ -64,4 +67,34 @@ final class LocationFailure extends Failure {
 
   @override
   String message(AppLocalizations l10n) => l10n.locationUnavailableTitle;
+}
+
+final class MicrophonePermissionFailure extends Failure {
+  const MicrophonePermissionFailure();
+
+  @override
+  String get code => FailureCodes.microphonePermission;
+
+  @override
+  String message(AppLocalizations l10n) => l10n.microphonePermissionError;
+}
+
+final class MicrophoneSettingsFailure extends Failure {
+  const MicrophoneSettingsFailure();
+
+  @override
+  String get code => FailureCodes.microphoneSettings;
+
+  @override
+  String message(AppLocalizations l10n) => l10n.microphoneSettingsError;
+}
+
+final class QuranInitFailure extends Failure {
+  const QuranInitFailure();
+
+  @override
+  String get code => FailureCodes.quranInit;
+
+  @override
+  String message(AppLocalizations l10n) => l10n.quranInitError;
 }

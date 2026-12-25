@@ -2,7 +2,7 @@
 
 > **Master plan:** `plan.md`
 > **Spec lines covered:** Part 2 (initialization, error/retry, shortcut tab resolution) + Part 4 (microphone permission check, request, and open-settings logic).
-> **Approved by developer:** pending
+> **Approved by developer:** 2026-12-25
 
 ## Needs first
 - [x] P0 complete (`quran_library` vendored, `pub get`, `gen-l10n`, `analyze`, `test` all green).
