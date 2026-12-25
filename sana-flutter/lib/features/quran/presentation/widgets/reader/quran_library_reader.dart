@@ -5,7 +5,6 @@ import 'package:get/get.dart';
 import 'package:quran_library/quran_library.dart';
 
 import 'package:sana/core/constants/app_constants.dart';
-import 'package:sana/core/di/service_locator.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/microphone/microphone_permission_service.dart';
 import 'package:sana/core/theme/app_spacing.dart';
@@ -27,8 +26,13 @@ import 'package:sana/features/quran/presentation/widgets/reader/quran_top_bar_ac
 /// NOTE: Direct `get` package usage (`Obx`, `Get.isRegistered`, `Get.find`) is
 /// intentionally confined to this adapter file.
 class QuranLibraryReader extends StatefulWidget {
-  const QuranLibraryReader({super.key, this.initialShortcut});
+  const QuranLibraryReader({
+    super.key,
+    required this.microphonePermissionService,
+    this.initialShortcut,
+  });
 
+  final MicrophonePermissionService microphonePermissionService;
   final QuranLibraryShortcut? initialShortcut;
 
   @override
@@ -42,7 +46,9 @@ class _QuranLibraryReaderState extends State<QuranLibraryReader> {
   @override
   void initState() {
     super.initState();
-    AudioCtrl.instance.state.isAyahAudioControlsRequested.value = false;
+    if (Get.isRegistered<AudioCtrl>()) {
+      Get.find<AudioCtrl>().state.isAyahAudioControlsRequested.value = false;
+    }
     if (widget.initialShortcut != null) {
       // Ensure the library top bar mounts on the first frame so
       // QuranMenuController attaches and opens the shortcut immediately
@@ -54,13 +60,19 @@ class _QuranLibraryReaderState extends State<QuranLibraryReader> {
 
   @override
   void dispose() {
-    // The library controllers are global; stop the work they own so their
-    // ticker, microphone session and audio do not outlive the reader route.
-    if (AutoScrollCtrl.instance.state.isActive.value) {
-      AutoScrollCtrl.instance.stopAutoScroll();
+    // The library controllers are global; stop only already-registered work
+    // so disposal never lazily boots a service it does not need.
+    if (Get.isRegistered<AutoScrollCtrl>()) {
+      final autoScroll = Get.find<AutoScrollCtrl>();
+      if (autoScroll.state.isActive.value) {
+        autoScroll.stopAutoScroll();
+      }
     }
-    if (TasmeeCtrl.instance.state.isTasmeeMode.value) {
-      TasmeeCtrl.instance.exitTasmeeMode();
+    if (Get.isRegistered<TasmeeCtrl>()) {
+      final tasmee = Get.find<TasmeeCtrl>();
+      if (tasmee.state.isTasmeeMode.value) {
+        tasmee.exitTasmeeMode();
+      }
     }
     _stopAudio();
     _menuController.dispose();
@@ -183,8 +195,7 @@ class _QuranLibraryReaderState extends State<QuranLibraryReader> {
 
     _isTogglingTasmee = true;
     try {
-      final result = await getIt<MicrophonePermissionService>()
-          .checkPermission();
+      final result = await widget.microphonePermissionService.checkPermission();
       if (!mounted) return;
 
       switch (result) {
@@ -196,6 +207,7 @@ class _QuranLibraryReaderState extends State<QuranLibraryReader> {
             title: context.l10n.quranTasmee,
             closeTooltip: context.l10n.close,
             body: MicrophonePermissionSheet(
+              microphonePermissionService: widget.microphonePermissionService,
               initialStatus: status,
               onGranted: _activateTasmee,
             ),
@@ -210,7 +222,10 @@ class _QuranLibraryReaderState extends State<QuranLibraryReader> {
 
   void _activateTasmee() {
     if (!mounted) return;
-    TasmeeCtrl.instance.toggleTasmeeMode();
+    final tasmee = TasmeeCtrl.instance;
+    if (!tasmee.state.isTasmeeMode.value) {
+      tasmee.toggleTasmeeMode();
+    }
   }
 
   void _toggleAutoScroll() {

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import 'package:sana/core/di/service_locator.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/microphone/microphone_permission_service.dart';
 import 'package:sana/core/theme/app_theme.dart';
@@ -16,10 +15,12 @@ import 'package:sana/core/widgets/states/app_state_content.dart';
 class MicrophonePermissionSheet extends StatefulWidget {
   const MicrophonePermissionSheet({
     super.key,
+    required this.microphonePermissionService,
     required this.initialStatus,
     required this.onGranted,
   });
 
+  final MicrophonePermissionService microphonePermissionService;
   final MicrophonePermissionStatus initialStatus;
   final VoidCallback onGranted;
 
@@ -34,6 +35,7 @@ class _MicrophonePermissionSheetState extends State<MicrophonePermissionSheet>
       widget.initialStatus == MicrophonePermissionStatus.permanentlyDenied ||
       widget.initialStatus == MicrophonePermissionStatus.restricted;
   bool _isRequesting = false;
+  bool _isRechecking = false;
   bool _waitingForSettings = false;
 
   @override
@@ -88,16 +90,20 @@ class _MicrophonePermissionSheetState extends State<MicrophonePermissionSheet>
   Future<void> _requestPermission() async {
     if (_isRequesting) return;
     setState(() => _isRequesting = true);
-    final result = await getIt<MicrophonePermissionService>()
-        .requestPermission();
+    final result = await widget.microphonePermissionService.requestPermission();
     if (!mounted) return;
 
     switch (result) {
       case Success(value: MicrophonePermissionStatus.granted):
         _closeSheet();
         widget.onGranted();
-      case Success():
+      case Success(
+        value: MicrophonePermissionStatus.permanentlyDenied ||
+            MicrophonePermissionStatus.restricted,
+      ):
         setState(() => _showDeniedState = true);
+      case Success():
+        break;
       case FailureResult(:final failure):
         AppToast.showError(context, failure);
     }
@@ -115,7 +121,7 @@ class _MicrophonePermissionSheetState extends State<MicrophonePermissionSheet>
     if (_isRequesting) return;
     setState(() => _isRequesting = true);
     _waitingForSettings = true;
-    final result = await getIt<MicrophonePermissionService>().openAppSettings();
+    final result = await widget.microphonePermissionService.openAppSettings();
     if (!mounted) return;
 
     switch (result) {
@@ -130,18 +136,29 @@ class _MicrophonePermissionSheetState extends State<MicrophonePermissionSheet>
   }
 
   Future<void> _recheckPermission() async {
+    if (_isRechecking || _isRequesting) return;
+    _isRechecking = true;
     _waitingForSettings = false;
-    final result = await getIt<MicrophonePermissionService>().checkPermission();
-    if (!mounted) return;
+    try {
+      final result = await widget.microphonePermissionService.checkPermission();
+      if (!mounted) return;
 
-    switch (result) {
-      case Success(value: MicrophonePermissionStatus.granted):
-        _closeSheet();
-        widget.onGranted();
-      case Success():
-        setState(() => _showDeniedState = true);
-      case FailureResult(:final failure):
-        AppToast.showError(context, failure);
+      switch (result) {
+        case Success(value: MicrophonePermissionStatus.granted):
+          _closeSheet();
+          widget.onGranted();
+        case Success(
+          value: MicrophonePermissionStatus.permanentlyDenied ||
+              MicrophonePermissionStatus.restricted,
+        ):
+          setState(() => _showDeniedState = true);
+        case Success():
+          break;
+        case FailureResult(:final failure):
+          AppToast.showError(context, failure);
+      }
+    } finally {
+      _isRechecking = false;
     }
   }
 }

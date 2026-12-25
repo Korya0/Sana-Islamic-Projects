@@ -1,15 +1,15 @@
 # Status: Quran
 
 > **Updated:** 2026-12-25
-> **Branch:** `initialize-repo` (per `project.md`)
+> **Branch:** `quran`
 
 ## Phases
 | Phase | Status | Branch | Notes |
 |---|---|---|---|
 | P0 Foundation & Vendored Package | done | `initialize-repo` | `pub get`, `gen-l10n`, `analyze` (0 issues), `test` (714/714 passed) |
 | P1 Domain, Cubit & Microphone Service | done | `quran` | `analyze` (0 issues), P1 tests (17/17 passed) |
-| P2 Reader View, Home Section & Help Dialog | done | `quran` | `analyze` (0 issues), `test/features/quran` (17/17 passed) |
-| P3 Integration, Verification & Docs | done | `quran` | DI + router + `HomeView` wired; `analyze` (0 issues); `738/738` tests green |
+| P2 Reader View, Home Section & Reader Widgets | done | `quran` | `analyze` (0 issues), help guide removed per developer request |
+| P3 Integration, Verification & Docs | done | `quran` | DI + router + `HomeView` + `AudioServiceActivity` + code review fixes |
 
 ## Done
 - `discovery.md` completed (Stage A/B resolved with developer).
@@ -34,4 +34,4 @@
 - Project-wide decisions recorded in `docs/decisions.md` (2026-12-25).
 
 ## Resume
-Open `docs/modules/features/quran/plan.md` and confirm the phase split, then create `plan-p0.md`.
+All phases (P0–P3) and code-review fixes are complete. Next: developer manual device check (after full Android rebuild for `MainActivity.kt`), mark `[x]` on `spec.md`, commit, and merge `quran` when ready.

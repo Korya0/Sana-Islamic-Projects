@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:sana/core/l10n/generated/app_localizations.dart';
 import 'package:sana/core/router/app_routes.dart';
+import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/features/quran/presentation/quran_library_shortcut.dart';
 import 'package:sana/features/quran/presentation/widgets/quran_reading_section.dart';
@@ -22,7 +23,7 @@ void main() {
               path: '/',
               builder: (_, _) => const Scaffold(
                 body: Padding(
-                  padding: EdgeInsets.all(16),
+                  padding: EdgeInsets.all(AppSpacing.s16),
                   child: QuranReadingSection(),
                 ),
               ),

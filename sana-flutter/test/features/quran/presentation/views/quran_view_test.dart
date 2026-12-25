@@ -26,7 +26,7 @@ class _FakeMicrophonePermissionService implements MicrophonePermissionService {
       const Success(MicrophonePermissionStatus.granted);
 
   @override
-  Future<Result<bool>> openAppSettings() async => const Success(true);
+  Future<Result<void>> openAppSettings() async => const Success<void>(null);
 }
 
 class _FakeInitializeQuranUseCase extends InitializeQuranUseCase {
@@ -45,7 +45,9 @@ Widget _buildApp({required Brightness brightness}) {
     locale: const Locale('ar'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: const QuranView(),
+    home: QuranView(
+      microphonePermissionService: _FakeMicrophonePermissionService(),
+    ),
   );
 }
 

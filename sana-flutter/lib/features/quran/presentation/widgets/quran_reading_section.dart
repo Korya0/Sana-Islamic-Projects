@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:quran_library/quran_library.dart'
@@ -13,8 +11,8 @@ import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_action_toolbar.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_section_header.dart';
-import 'package:sana/core/widgets/controls/app_icon_label_button.dart';
 import 'package:sana/features/quran/presentation/quran_library_shortcut.dart';
+import 'package:sana/features/quran/presentation/widgets/reader/quran_top_bar_action.dart';
 
 /// Home quick-action strip for the Quran reader: start reading, index, and
 /// bookmarks.
@@ -36,27 +34,35 @@ class QuranReadingSection extends StatelessWidget {
           direction: Axis.horizontal,
           shouldSpreadHorizontally: true,
           items: [
-            _QuickActionItem(
+            QuranTopBarAction(
               width: AppSpacing.w72,
               icon: AppIcons.play,
+              iconSize: AppSpacing.icon20,
               label: l10n.quranStartReading,
               iconColor: iconColor,
               onPressed: () => context.push(AppRoutes.quran),
             ),
-            _QuickActionItem(
+            QuranTopBarAction(
               width: AppSpacing.w52,
-              iconWidget: QuranLibraryIcon(
-                type: QuranLibraryIconType.menu,
-                size: AppSpacing.icon20,
-                color: iconColor,
+              iconWidget: SizedBox.square(
+                dimension: AppSpacing.icon20,
+                child: Center(
+                  child: QuranLibraryIcon(
+                    type: QuranLibraryIconType.menu,
+                    size: AppSpacing.icon20,
+                    color: iconColor,
+                  ),
+                ),
               ),
               label: l10n.quranIndex,
               iconColor: iconColor,
+              iconSize: AppSpacing.icon20,
               onPressed: () => _openReader(context, QuranLibraryShortcut.tab),
             ),
-            _QuickActionItem(
+            QuranTopBarAction(
               width: AppSpacing.w52,
               icon: AppIcons.bookmark,
+              iconSize: AppSpacing.icon20,
               label: l10n.quranBookmarks,
               iconColor: iconColor,
               onPressed: () =>
@@ -70,46 +76,5 @@ class QuranReadingSection extends StatelessWidget {
 
   void _openReader(BuildContext context, QuranLibraryShortcut shortcut) {
     context.push(AppRoutes.quran, extra: shortcut);
-  }
-}
-
-class _QuickActionItem extends StatelessWidget {
-  const _QuickActionItem({
-    required this.width,
-    required this.label,
-    required this.iconColor,
-    required this.onPressed,
-    this.icon,
-    this.iconWidget,
-  }) : assert((icon == null) != (iconWidget == null));
-
-  final double width;
-  final IconData? icon;
-  final Widget? iconWidget;
-  final String label;
-  final Color iconColor;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final resolvedWidth = math.max(width, AppSpacing.tap48);
-    return ConstrainedBox(
-      constraints: BoxConstraints.tightFor(width: resolvedWidth),
-      child: AppIconLabelButton(
-        icon: icon,
-        iconWidget: iconWidget != null
-            ? SizedBox.square(
-                dimension: AppSpacing.icon20,
-                child: Center(child: iconWidget),
-              )
-            : null,
-        label: label,
-        iconColor: iconColor,
-        iconSize: AppSpacing.icon20,
-        minWidth: resolvedWidth,
-        isFilled: false,
-        onPressed: onPressed,
-      ),
-    );
   }
 }

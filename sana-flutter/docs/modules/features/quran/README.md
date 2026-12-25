@@ -1,11 +1,11 @@
 # Quran
 
 > **Last reviewed:** 2026-12-25
-> **Status:** Complete (P0–P3 verified; ready for manual review & commit)
+> **Status:** Complete (post-review fixes applied)
 
 ## Purpose & Scope
-- **Goal:** Let users open the full Quran reading experience from the top of the Home screen with shortcuts, customized reader controls (index, fonts, auto-scroll, single-ayah audio, ayah menu), tasmee with microphone permission, and clean return to Home.
-- **Out of scope:** Last-read display outside the Quran library, custom ayah-repeat control, expanding tasmee beyond the library flow, Khatmat tracking, and APK/AAB size delta measurement.
+- **Goal:** Let users open the full Quran reading experience from the top of the Home screen with shortcuts (start reading, index, bookmarks), customized reader controls (index, fonts, auto-scroll, single-ayah audio, ayah menu), tasmee with microphone permission, and clean return to Home.
+- **Out of scope:** Last-read display outside the Quran library, custom ayah-repeat control, expanding tasmee beyond the library flow, Khatmat tracking, Quran help guide dialog («الإرشادات» — removed per developer request), and APK/AAB size delta measurement.
 
 ## Local Library Maintenance
 See [`local_library_maintenance.md`](local_library_maintenance.md) for any local changes inside vendored `packages/quran_library/` (`5.0.1`).
@@ -21,7 +21,7 @@ See [`local_library_maintenance.md`](local_library_maintenance.md) for any local
 ## Structure
 - **Core services:** `lib/core/services/microphone/` (`MicrophonePlatform`, `PermissionHandlerMicrophonePlatform`, `MicrophonePermissionService`, `MicrophonePermissionServiceImpl`)
 - **Core widgets:** `lib/core/widgets/app_action_toolbar.dart`, `lib/core/widgets/controls/app_icon_label_button.dart`
-- **DI & Routing:** `lib/core/di/features/quran_di.dart`, `lib/core/router/features/quran_router.dart` (mounted first at top of `HomeView` via `app_router.dart`)
+- **DI & Routing:** `lib/core/di/features/quran_di.dart`, `lib/core/router/features/quran_router.dart` (mounted first at top of `HomeView` via `app_router.dart`; injects `MicrophonePermissionService` into `QuranView`)
 - **Domain:** `lib/features/quran/domain/use_cases/initialize_quran_use_case.dart`
 - **Presentation:**
   - `lib/features/quran/presentation/quran_library_shortcut.dart`
@@ -29,18 +29,18 @@ See [`local_library_maintenance.md`](local_library_maintenance.md) for any local
   - `lib/features/quran/presentation/views/quran_view.dart`
   - `lib/features/quran/presentation/widgets/quran_reading_section.dart`
   - `lib/features/quran/presentation/widgets/reader/` (`QuranLibraryReader` — sole file importing `get`, `QuranReaderStyles`, `QuranTopBarAction`, `MicrophonePermissionSheet`)
-  - `lib/features/quran/presentation/widgets/quran_help/` (`QuranHelpDialog` + 3 illustrated pages)
+- **Android native:** `android/app/src/main/kotlin/com/sana/muslim/app/MainActivity.kt` extends `AudioServiceActivity` (required by `audio_service` in `quran_library`).
 
-## Verification (2026-12-25)
-- `flutter analyze`: `No issues found!`
-- Full suite: `737/738` passed on first run; fixed `test/app_test.dart` (`pumpAndSettle` with marquee ticker) + compact-screen overflow in `AdhkarHomeSection` empty/failed states, re-ran `test/app_test.dart` (`1/1 passed` → **738/738 green**).
+## Decisions & Post-Spec Changes
+### D-001 (superseded 2026-12-25): Loading indicator in `QuranView`
+- **Original decision:** Render an empty scaffold while `QuranLibrary.init` runs.
+- **Update (2026-12-25):** Per developer device testing, `QuranView` now renders a centered `AppCircleProgress` during initialization instead of a blank screen, and does **not** preload Quran during app startup in `main.dart`.
 
-## Decisions
-### D-001: No app-owned loading UI for the Quran reader
-- **Decision:** While `QuranLibrary.init` runs, the Quran route renders an empty scaffold; the library's own indicator is the only one.
-- **Reason:** Avoid duplicating loading indicators (carried over from `muslim_app` UX).
-- **Date:** 2026-12-25
-- **Status:** Active
+### D-002 (2026-12-25): Quran help guide removed
+- **Decision:** Removed «الإرشادات» (`QuranHelpDialog`, illustrations, l10n keys, and Home button) per developer request.
+
+### D-003 (2026-12-25): `MainActivity` extends `AudioServiceActivity`
+- **Decision:** Updated Android `MainActivity` to inherit `AudioServiceActivity` instead of `FlutterActivity` to resolve `AudioCtrl` initialization error and support background audio controls.
 
 ## Follow-ups
 - Update Play Store Data Safety note before release (non-blocking).

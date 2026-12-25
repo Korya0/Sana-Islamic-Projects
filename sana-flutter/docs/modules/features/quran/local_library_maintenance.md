@@ -79,8 +79,11 @@ Keep these app-specific changes when merging an upstream release:
 - The app-owned index action opens the library bottom sheet via
   `QuranMenuController` (no runtime widget-tree search).
 - GetX (`Obx`, `Get.isRegistered`, `Get.find`) is used strictly inside the
-  reader adapter (`lib/features/quran/presentation/views/quran_view.dart`). All
-  app state lives in `QuranCubit`.
+  reader adapter
+  (`lib/features/quran/presentation/widgets/reader/quran_library_reader.dart`).
+  All app state lives in `QuranCubit`.
+- Host Android `MainActivity` extends `AudioServiceActivity` (required by
+  `audio_service` used by `AudioCtrl`).
 - Android permissions merged from `packages/quran_library/android/src/main/AndroidManifest.xml`:
   `RECORD_AUDIO`, `WAKE_LOCK`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`.
   `android.permission.INTERNET` is declared in the host app's `AndroidManifest.xml`.
