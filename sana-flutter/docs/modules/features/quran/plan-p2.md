@@ -2,11 +2,11 @@
 
 > **Master plan:** `plan.md`
 > **Spec lines covered:** Part 1 (6 reqs), Part 2 (9 reqs), Part 3 (6 reqs), Part 4 (UI/sheet/tasmee/disposal reqs).
-> **Approved by developer:** pending
+> **Approved by developer:** 2026-12-25
 
 ## Needs first
 - [x] P0 & P1 complete and verified.
-- [ ] Developer approval of this P2 task list (Gate 2).
+- [x] Developer approval of this P2 task list (Gate 2).
 
 ## Owns
 - `lib/core/widgets/app_action_toolbar.dart` (shared bordered toolbar + divider, adapted to `sana-flutter` tokens)

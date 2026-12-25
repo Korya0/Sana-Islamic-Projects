@@ -34,8 +34,13 @@ abstract final class AppSpacing {
   static const double h10 = 10;
   static const double h18 = 18;
   static const double h30 = 30;
+  static const double h40 = 40;
   static const double h52 = 52;
+  static const double h64 = 64;
+  static const double w52 = 52;
   static const double w72 = 72;
+  static const double w88 = 88;
+  static const double w150 = 150;
   static const double icon40 = 40;
   static const double bw1 = 1;
   static const double bw2 = 2;

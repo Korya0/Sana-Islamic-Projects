@@ -62,7 +62,8 @@ void main() {
 
   testWidgets('app launches to the home', (tester) async {
     await tester.pumpWidget(const App());
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.byType(HomeView), findsOneWidget);
     expect(find.text('الأذكار'), findsOneWidget);

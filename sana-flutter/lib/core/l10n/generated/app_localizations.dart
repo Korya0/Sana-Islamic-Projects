@@ -1210,12 +1210,6 @@ abstract class AppLocalizations {
   /// **'نسخ'**
   String get copy;
 
-  /// No description provided for @helpGuide.
-  ///
-  /// In ar, this message translates to:
-  /// **'الإرشادات'**
-  String get helpGuide;
-
   /// No description provided for @quranInitError.
   ///
   /// In ar, this message translates to:
@@ -1293,54 +1287,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الخطوط'**
   String get quranFonts;
-
-  /// No description provided for @quranHelpTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'إرشادات القراءة'**
-  String get quranHelpTitle;
-
-  /// No description provided for @quranHelpStepLongPress.
-  ///
-  /// In ar, this message translates to:
-  /// **'اضغط مطوّلًا على أي آية لعرض خيارات الصوت والتفسير والنسخ والفواصل.'**
-  String get quranHelpStepLongPress;
-
-  /// No description provided for @quranHelpStepTasmee.
-  ///
-  /// In ar, this message translates to:
-  /// **'فعّل «التسميع» لإخفاء الكلمات تدريجيًا واختبار حفظك أثناء التلاوة.'**
-  String get quranHelpStepTasmee;
-
-  /// No description provided for @quranHelpStepAutoScroll.
-  ///
-  /// In ar, this message translates to:
-  /// **'فعّل «التمرير» لتحريك الصفحة لأعلى بهدوء أثناء القراءة.'**
-  String get quranHelpStepAutoScroll;
-
-  /// No description provided for @quranHelpSampleAyahOne.
-  ///
-  /// In ar, this message translates to:
-  /// **'قُلْ هُوَ اللَّهُ أَحَدٌ'**
-  String get quranHelpSampleAyahOne;
-
-  /// No description provided for @quranHelpSampleAyahTwo.
-  ///
-  /// In ar, this message translates to:
-  /// **'اللَّهُ الصَّمَدُ'**
-  String get quranHelpSampleAyahTwo;
-
-  /// No description provided for @quranHelpSampleAyahThree.
-  ///
-  /// In ar, this message translates to:
-  /// **'لَمْ يَلِدْ وَلَمْ يُولَدْ'**
-  String get quranHelpSampleAyahThree;
-
-  /// No description provided for @quranHelpSampleAyahFour.
-  ///
-  /// In ar, this message translates to:
-  /// **'وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ'**
-  String get quranHelpSampleAyahFour;
 
   /// No description provided for @microphonePermissionTitle.
   ///

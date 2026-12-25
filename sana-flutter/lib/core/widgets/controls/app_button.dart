@@ -66,9 +66,12 @@ class AppButton extends StatelessWidget {
       AppButtonVariant.outline => OutlinedButton(
         onPressed: isLoading ? null : onPressed,
         style: OutlinedButton.styleFrom(
+          disabledBackgroundColor: colors.surfaceDisabled,
           disabledForegroundColor: colors.textDisabled,
           foregroundColor: enabledForeground,
-          side: BorderSide(color: colors.borderBrand),
+          side: BorderSide(
+            color: isDisabled ? colors.dividerColor : colors.borderBrand,
+          ),
           shape: shape,
           minimumSize: const Size(AppSpacing.tap48, AppSpacing.tap48),
         ),

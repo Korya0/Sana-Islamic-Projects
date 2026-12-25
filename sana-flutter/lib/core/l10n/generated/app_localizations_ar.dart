@@ -601,9 +601,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get copy => 'نسخ';
 
   @override
-  String get helpGuide => 'الإرشادات';
-
-  @override
   String get quranInitError => 'تعذّر تجهيز المصحف';
 
   @override
@@ -641,33 +638,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quranFonts => 'الخطوط';
-
-  @override
-  String get quranHelpTitle => 'إرشادات القراءة';
-
-  @override
-  String get quranHelpStepLongPress =>
-      'اضغط مطوّلًا على أي آية لعرض خيارات الصوت والتفسير والنسخ والفواصل.';
-
-  @override
-  String get quranHelpStepTasmee =>
-      'فعّل «التسميع» لإخفاء الكلمات تدريجيًا واختبار حفظك أثناء التلاوة.';
-
-  @override
-  String get quranHelpStepAutoScroll =>
-      'فعّل «التمرير» لتحريك الصفحة لأعلى بهدوء أثناء القراءة.';
-
-  @override
-  String get quranHelpSampleAyahOne => 'قُلْ هُوَ اللَّهُ أَحَدٌ';
-
-  @override
-  String get quranHelpSampleAyahTwo => 'اللَّهُ الصَّمَدُ';
-
-  @override
-  String get quranHelpSampleAyahThree => 'لَمْ يَلِدْ وَلَمْ يُولَدْ';
-
-  @override
-  String get quranHelpSampleAyahFour => 'وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ';
 
   @override
   String get microphonePermissionTitle => 'نحتاج إلى إذن الميكروفون';

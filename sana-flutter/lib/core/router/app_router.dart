@@ -7,6 +7,7 @@ import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/core/router/features/adhkar_router.dart';
 import 'package:sana/core/router/features/names_of_allah_router.dart';
 import 'package:sana/core/router/features/qibla_router.dart';
+import 'package:sana/core/router/features/quran_router.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
@@ -44,6 +45,8 @@ GoRouter createAppRouter() {
               sections: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  buildQuranHomeSection(context),
+                  const AppGap(AppSpacing.s16),
                   buildTasbeehHomeSection(context),
                   const AppGap(AppSpacing.s16),
                   Expanded(child: buildAdhkarHomeSection(context)),
@@ -64,6 +67,7 @@ GoRouter createAppRouter() {
       ...adhkarRouteList(),
       ...qiblaRouteList(),
       ...namesOfAllahRouteList(),
+      ...quranRouteList(),
     ],
     errorBuilder: (context, state) => Scaffold(
       body: AppStateContent(

@@ -54,6 +54,10 @@ abstract final class AppConstants {
   static const int namesGridColumns = 2;
   static const int namesSkeletonCells = 8;
 
+  // Quran feature
+  static const String arLocaleCode = 'ar';
+  static const int quranMenuTabCount = 3;
+
   // Shown only if localization is unavailable (e.g. very first frame)
   static const String errorGenericFallback = 'حدث خطأ ما';
 }

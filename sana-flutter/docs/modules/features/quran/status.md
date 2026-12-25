@@ -8,8 +8,8 @@
 |---|---|---|---|
 | P0 Foundation & Vendored Package | done | `initialize-repo` | `pub get`, `gen-l10n`, `analyze` (0 issues), `test` (714/714 passed) |
 | P1 Domain, Cubit & Microphone Service | done | `quran` | `analyze` (0 issues), P1 tests (17/17 passed) |
-| P2 Reader View, Home Section & Help Dialog | planned | `quran` | `plan-p2.md` awaiting Gate 2 approval |
-| P3 Integration, Verification & Docs | not planned | `initialize-repo` | Depends on P1, P2 |
+| P2 Reader View, Home Section & Help Dialog | done | `quran` | `analyze` (0 issues), `test/features/quran` (17/17 passed) |
+| P3 Integration, Verification & Docs | done | `quran` | DI + router + `HomeView` wired; `analyze` (0 issues); `738/738` tests green |
 
 ## Done
 - `discovery.md` completed (Stage A/B resolved with developer).
@@ -17,12 +17,14 @@
 - `spec.md` approved by developer on 2026-12-25.
 - `plan.md` created (awaiting split approval).
 - P1 complete: `QuranInitFailure`, `MicrophonePermissionFailure`, `MicrophoneSettingsFailure`, `core/services/microphone/`, `InitializeQuranUseCase`, `QuranLibraryShortcut`, `QuranState`/`QuranCubit` + 17 unit tests. Verified: `flutter analyze` (No issues found), `flutter test test/core/services/microphone test/features/quran` (17/17 passed).
+- P2 complete: `AppActionToolbar`, `AppActionToolbarDivider`, `AppIconLabelButton`, `AppIcons.microphone`/`tafsir`, `QuranHelpDialog` (3 illustrated pages), `QuranReadingSection`, `QuranView` (split into `widgets/reader/*`, constants centralized in `AppConstants`/`AppSpacing`, `get` confined to `quran_library_reader.dart`) + widget tests (Light & Dark). Verified: `flutter analyze` (No issues found), `flutter test test/features/quran` (17/17 passed).
+- P3 complete: `quran_di.dart` registered in `service_locator.dart`, `quran_router.dart` wired into `app_router.dart` (`QuranReadingSection` first at top of `HomeView`), compact-screen overflow fixed in `AdhkarHomeSection` empty/failed states, `README.md`/`plan.md`/`status.md` updated. Verified: `flutter analyze` (No issues found), full suite (`738/738` passed after fixing `app_test.dart`).
 
 ## In progress
-- Waiting for developer approval on `plan-p2.md` (Gate 2).
+- None. All phases (P0–P3) complete and verified.
 
 ## Next
-- Implement P2 tasks after `plan-p2.md` approval.
+- Developer manual device check & commit of P2 + P3 changes.
 
 ## Open questions
 - Play Store Data Safety note update before release (non-blocking).

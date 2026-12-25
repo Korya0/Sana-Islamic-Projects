@@ -17,8 +17,8 @@
 |---|---|---|---|---|---|---|
 | P0 | Foundation & Vendored Package | Part 4 (maintenance doc requirement) + shared setup for Parts 1–4 (`packages/quran_library`, `quran_back_arrow.svg`, `pubspec.yaml`, `AndroidManifest.xml`, `lib/core/l10n/app_ar.arb`, route constant) | none | none | `plan-p0.md` | done |
 | P1 | Domain, Cubit & Microphone Service | Part 2 (init/error/shortcut logic) + Part 4 (microphone permission service contract & impl) | P0 | none | `plan-p1.md` | done |
-| P2 | Reader View, Home Section & Help Dialog | Part 1 (6 reqs), Part 2 (9 reqs), Part 3 (6 reqs), Part 4 (UI/sheet/tasmee/disposal reqs) | P0, P1 | none | `plan-p2.md` | planned |
-| P3 | Integration, Verification & Docs | Part 5 (Quality assurance: router/DI wiring, Home composition, full tests, README update) | P1, P2 | none | `plan-p3.md` | not planned |
+| P2 | Reader View, Home Section & Help Dialog | Part 1 (6 reqs), Part 2 (9 reqs), Part 3 (6 reqs), Part 4 (UI/sheet/tasmee/disposal reqs) | P0, P1 | none | `plan-p2.md` | done |
+| P3 | Integration, Verification & Docs | Part 5 (Quality assurance: router/DI wiring, Home composition, full tests, README update) | P1, P2 | none | `plan-p3.md` | done |
 
 ## File ownership
 | Phase | Owns (creates and edits) |
