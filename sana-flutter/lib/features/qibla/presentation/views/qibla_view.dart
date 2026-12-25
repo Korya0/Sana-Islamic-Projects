@@ -20,9 +20,9 @@ class QiblaView extends StatelessWidget {
     final l10n = context.l10n;
 
     return Scaffold(
+      appBar: AppTopBar(title: l10n.qiblaHeader),
       body: CustomScrollView(
         slivers: [
-          AppSliverAppBar(title: l10n.qiblaHeader),
           SliverLayoutBuilder(
             builder: (context, sliverConstraints) {
               final fillHeight =

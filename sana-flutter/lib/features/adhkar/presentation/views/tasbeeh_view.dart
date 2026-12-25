@@ -122,39 +122,33 @@ class _TasbeehViewState extends State<TasbeehView> {
       },
       builder: (context, state) {
         return Scaffold(
-          body: Column(
-            children: [
-              AppTopBar(
-                title: context.l10n.tasbeehTitle,
-                backTooltip: context.l10n.adhkarBack,
-                onBackPressed: () => context.popOrHome(),
-                trailing: AppIconButton(
-                  icon: AppIcons.more,
-                  tooltip: context.l10n.adhkarOptions,
-                  color: context.colors.iconBrand,
-                  alignment: AlignmentDirectional.centerEnd,
-                  onPressed: () => unawaited(_openMenu(context)),
+          appBar: AppTopBar(
+            title: context.l10n.tasbeehTitle,
+            backTooltip: context.l10n.adhkarBack,
+            onBackPressed: () => context.popOrHome(),
+            trailing: AppIconButton(
+              icon: AppIcons.more,
+              tooltip: context.l10n.adhkarOptions,
+              color: context.colors.iconBrand,
+              alignment: AlignmentDirectional.centerEnd,
+              onPressed: () => unawaited(_openMenu(context)),
+            ),
+          ),
+          body: CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  context.screenPaddingX,
+                  AppSpacing.s8,
+                  context.screenPaddingX,
+                  context.screenBottom,
                 ),
-              ),
-              Expanded(
-                child: CustomScrollView(
-                  slivers: [
-                    SliverPadding(
-                      padding: EdgeInsetsDirectional.fromSTEB(
-                        context.screenPaddingX,
-                        AppSpacing.s8,
-                        context.screenPaddingX,
-                        context.screenBottom,
-                      ),
-                      sliver: switch (state) {
-                        TasbeehLoading() => const SliverToBoxAdapter(
-                          child: _TasbeehSkeleton(),
-                        ),
-                        TasbeehLoaded loaded => _buildLoaded(context, loaded),
-                      },
-                    ),
-                  ],
-                ),
+                sliver: switch (state) {
+                  TasbeehLoading() => const SliverToBoxAdapter(
+                    child: _TasbeehSkeleton(),
+                  ),
+                  TasbeehLoaded loaded => _buildLoaded(context, loaded),
+                },
               ),
             ],
           ),

@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/theme/app_spacing.dart';
+import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/utils/formatters/app_input_formatters.dart';
 import 'package:sana/core/utils/text/arabic_text.dart';
 import 'package:sana/core/widgets/app_gap.dart';
+import 'package:sana/core/widgets/app_header.dart';
 import 'package:sana/core/widgets/app_skeleton.dart';
 import 'package:sana/core/widgets/controls/app_text_button.dart';
 import 'package:sana/core/widgets/controls/app_text_field.dart';
@@ -18,7 +20,6 @@ import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
 import 'package:sana/features/adhkar/presentation/cubits/editor/category_editor_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/editor/category_editor_state.dart';
-import 'package:sana/features/adhkar/presentation/widgets/editor/editor_header.dart';
 import 'package:sana/features/adhkar/presentation/widgets/editor/editor_item_tile.dart';
 
 /// Full-screen category editor (spec Part 3): the name field with its red
@@ -74,41 +75,42 @@ class _CategoryEditorViewState extends State<CategoryEditorView> {
             _handleClose(context);
           },
           child: Scaffold(
-            body: Column(
-              children: [
-                EditorHeader(
-                  title: _title(context, ready),
-                  canSave: ready?.canSave ?? false,
-                  saveButtonKey: const ValueKey('category_editor_save'),
-                  onBackPressed: () => _handleClose(context),
-                  onSavePressed: () => _save(context),
-                ),
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      start: context.screenPaddingX,
-                      end: context.screenPaddingX,
-                    ),
-                    child: Column(
-                      children: [
-                        const AppGap(AppSpacing.s12),
-                        Expanded(
-                          child: switch (state) {
-                            CategoryEditorLoading() => const _EditorSkeleton(),
-                            CategoryEditorFailed(:final failure) =>
-                              AppStateContent.error(
-                                context,
-                                message: failure.message(context.l10n),
-                                onRetry: widget.onRetry,
-                              ),
-                            CategoryEditorReady() => _buildBody(context, state),
-                          },
+            appBar: AppTopBar(
+              title: _title(context, ready),
+              backTooltip: context.l10n.adhkarBack,
+              onBackPressed: () => _handleClose(context),
+              trailing: AppTextButton(
+                label: context.l10n.save,
+                buttonKey: const ValueKey('category_editor_save'),
+                textStyle: AppTextStyles.font14W700Primary(context),
+                color: context.colors.textBrand,
+                onPressed: (ready?.canSave ?? false)
+                    ? () => _save(context)
+                    : null,
+              ),
+            ),
+            body: Padding(
+              padding: EdgeInsetsDirectional.only(
+                start: context.screenPaddingX,
+                end: context.screenPaddingX,
+              ),
+              child: Column(
+                children: [
+                  const AppGap(AppSpacing.s12),
+                  Expanded(
+                    child: switch (state) {
+                      CategoryEditorLoading() => const _EditorSkeleton(),
+                      CategoryEditorFailed(:final failure) =>
+                        AppStateContent.error(
+                          context,
+                          message: failure.message(context.l10n),
+                          onRetry: widget.onRetry,
                         ),
-                      ],
-                    ),
+                      CategoryEditorReady() => _buildBody(context, state),
+                    },
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );

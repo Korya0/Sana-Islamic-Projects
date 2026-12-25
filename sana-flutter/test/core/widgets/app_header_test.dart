@@ -7,28 +7,19 @@ import '../../helpers/pump_app.dart';
 
 void main() {
   group('AppTopBar', () {
-    testWidgets('back button is labeled for screen readers', (tester) async {
-      final semantics = tester.ensureSemantics();
+    testWidgets('extends AppBar with standard height', (tester) async {
+      await pumpApp(tester, Scaffold(appBar: AppTopBar(title: 'عنوان')));
 
-      await pumpApp(tester, const Scaffold(body: AppTopBar(title: 'عنوان')));
-
-      expect(find.bySemanticsLabel('رجوع'), findsOneWidget);
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      semantics.dispose();
+      final appBarFinder = find.byType(AppTopBar);
+      expect(appBarFinder, findsOneWidget);
+      expect(tester.widget(appBarFinder), isA<AppBar>());
+      expect(tester.getSize(appBarFinder).height, kToolbarHeight);
     });
-  });
 
-  group('AppSliverAppBar', () {
     testWidgets('back button is labeled for screen readers', (tester) async {
       final semantics = tester.ensureSemantics();
 
-      await pumpApp(
-        tester,
-        const Scaffold(
-          body: CustomScrollView(slivers: [AppSliverAppBar(title: 'عنوان')]),
-        ),
-      );
+      await pumpApp(tester, Scaffold(appBar: AppTopBar(title: 'عنوان')));
 
       expect(find.bySemanticsLabel('رجوع'), findsOneWidget);
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));

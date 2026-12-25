@@ -215,27 +215,21 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
           unawaited(_handleExit(context));
         },
         child: Scaffold(
-          body: Column(
-            children: [
-              AppTopBar(
-                title: state is ReaderLoaded ? state.categoryTitle : '',
-                backTooltip: context.l10n.adhkarBack,
-                onBackPressed: () => unawaited(_handleExit(context)),
-                trailing: AppIconButton(
-                  icon: AppIcons.more,
-                  tooltip: context.l10n.adhkarOptions,
-                  color: context.colors.iconBrand,
-                  alignment: AlignmentDirectional.centerEnd,
-                  onPressed: () => unawaited(_openMenu(context)),
-                ),
-              ),
-              Expanded(
-                child: CustomScrollView(
-                  controller: _scrollController,
-                  slivers: _body(context, state),
-                ),
-              ),
-            ],
+          appBar: AppTopBar(
+            title: state is ReaderLoaded ? state.categoryTitle : '',
+            backTooltip: context.l10n.adhkarBack,
+            onBackPressed: () => unawaited(_handleExit(context)),
+            trailing: AppIconButton(
+              icon: AppIcons.more,
+              tooltip: context.l10n.adhkarOptions,
+              color: context.colors.iconBrand,
+              alignment: AlignmentDirectional.centerEnd,
+              onPressed: () => unawaited(_openMenu(context)),
+            ),
+          ),
+          body: CustomScrollView(
+            controller: _scrollController,
+            slivers: _body(context, state),
           ),
         ),
       ),

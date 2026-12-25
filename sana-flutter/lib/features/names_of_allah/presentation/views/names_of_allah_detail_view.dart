@@ -84,23 +84,26 @@ class _NamesOfAllahDetailViewState extends State<NamesOfAllahDetailView> {
     final l10n = context.l10n;
     final cubit = context.read<NamesOfAllahCubit>();
 
-    return Scaffold(
-      body: BlocBuilder<NamesOfAllahCubit, NamesOfAllahState>(
-        builder: (context, state) => switch (state) {
-          NamesOfAllahInitial() ||
-          NamesOfAllahLoading() => _DetailStateScaffold(
-            title: l10n.namesOfAllahTitle,
-            paddingTop: AppSpacing.s12,
-            child: const NameDetailSkeleton(),
+    return BlocBuilder<NamesOfAllahCubit, NamesOfAllahState>(
+      builder: (context, state) {
+        final (title, body) = switch (state) {
+          NamesOfAllahInitial() || NamesOfAllahLoading() => (
+            l10n.namesOfAllahTitle,
+            _DetailStateBody(
+              paddingTop: AppSpacing.s12,
+              child: const NameDetailSkeleton(),
+            ),
           ),
-          NamesOfAllahError() => _DetailStateScaffold(
-            title: l10n.namesOfAllahTitle,
-            child: Center(
-              child: AppStateContent.error(
-                context,
-                title: l10n.namesOfAllahLoadError,
-                retryLabel: l10n.namesOfAllahRetry,
-                onRetry: cubit.load,
+          NamesOfAllahError() => (
+            l10n.namesOfAllahTitle,
+            _DetailStateBody(
+              child: Center(
+                child: AppStateContent.error(
+                  context,
+                  title: l10n.namesOfAllahLoadError,
+                  retryLabel: l10n.namesOfAllahRetry,
+                  onRetry: cubit.load,
+                ),
               ),
             ),
           ),
@@ -108,24 +111,33 @@ class _NamesOfAllahDetailViewState extends State<NamesOfAllahDetailView> {
             context,
             allNames,
           ),
-        },
-      ),
+        };
+        return Scaffold(
+          appBar: AppTopBar(title: title, onBackPressed: _handleBack),
+          body: body,
+        );
+      },
     );
   }
 
-  Widget _buildLoaded(BuildContext context, List<NameOfAllahModel> allNames) {
+  (String, Widget) _buildLoaded(
+    BuildContext context,
+    List<NameOfAllahModel> allNames,
+  ) {
     final l10n = context.l10n;
     final currentIndex = allNames.indexWhere((e) => e.id == _currentId);
     if (currentIndex < 0) {
-      return _DetailStateScaffold(
-        title: l10n.namesOfAllahTitle,
-        child: Center(
-          child: AppStateContent(
-            icon: AppIcons.error,
-            iconColor: context.colors.errorText,
-            title: l10n.namesOfAllahNotFound,
-            buttonLabel: l10n.back,
-            onPressed: _handleBack,
+      return (
+        l10n.namesOfAllahTitle,
+        _DetailStateBody(
+          child: Center(
+            child: AppStateContent(
+              icon: AppIcons.error,
+              iconColor: context.colors.errorText,
+              title: l10n.namesOfAllahNotFound,
+              buttonLabel: l10n.back,
+              onPressed: _handleBack,
+            ),
           ),
         ),
       );
@@ -172,70 +184,70 @@ class _NamesOfAllahDetailViewState extends State<NamesOfAllahDetailView> {
         ),
     ];
 
-    return CustomScrollView(
-      controller: _scrollController,
-      slivers: [
-        AppSliverAppBar(title: item.nameArabic, onBackPressed: _handleBack),
-        SliverPadding(
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            AppSpacing.s16,
-            AppSpacing.s12,
-            AppSpacing.s16,
-            AppSpacing.s16,
-          ),
-          sliver: SliverToBoxAdapter(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AppPrevNextBar(
-                  center: const SizedBox.shrink(),
-                  onPrevious: prevItem == null
-                      ? null
-                      : () => _selectId(prevItem.id),
-                  onNext: nextItem == null
-                      ? null
-                      : () => _selectId(nextItem.id),
-                  previousLabel: prevItem?.nameArabic,
-                  nextLabel: nextItem?.nameArabic,
-                  previousKey: const ValueKey('names_previous'),
-                  nextKey: const ValueKey('names_next'),
-                ),
-                const AppGap(AppSpacing.s12),
-                AppCrossFade(
-                  duration: AppDurations.ms200,
-                  child: KeyedSubtree(
-                    key: ValueKey(item.id),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        NameDetailHeroCard(item: item),
-                        for (final section in sections) ...[
-                          const AppGap(AppSpacing.s12),
-                          section,
+    return (
+      item.nameArabic,
+      CustomScrollView(
+        controller: _scrollController,
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              AppSpacing.s16,
+              AppSpacing.s12,
+              AppSpacing.s16,
+              AppSpacing.s16,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AppPrevNextBar(
+                    center: const SizedBox.shrink(),
+                    onPrevious: prevItem == null
+                        ? null
+                        : () => _selectId(prevItem.id),
+                    onNext: nextItem == null
+                        ? null
+                        : () => _selectId(nextItem.id),
+                    previousLabel: prevItem?.nameArabic,
+                    nextLabel: nextItem?.nameArabic,
+                    previousKey: const ValueKey('names_previous'),
+                    nextKey: const ValueKey('names_next'),
+                  ),
+                  const AppGap(AppSpacing.s12),
+                  AppCrossFade(
+                    duration: AppDurations.ms200,
+                    child: KeyedSubtree(
+                      key: ValueKey(item.id),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          NameDetailHeroCard(item: item),
+                          for (final section in sections) ...[
+                            const AppGap(AppSpacing.s12),
+                            section,
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
 
-/// Shared shell for the detail screen's loading, error and not-found states:
-/// the pinned app bar over padded content that fills the remaining viewport.
-class _DetailStateScaffold extends StatelessWidget {
-  const _DetailStateScaffold({
-    required this.title,
+/// Shared body for the detail screen's loading, error and not-found states:
+/// padded content that fills the remaining viewport beneath [AppTopBar].
+class _DetailStateBody extends StatelessWidget {
+  const _DetailStateBody({
     required this.child,
     this.paddingTop = AppSpacing.s16,
   });
 
-  final String title;
   final Widget child;
   final double paddingTop;
 
@@ -243,7 +255,6 @@ class _DetailStateScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     return CustomScrollView(
       slivers: [
-        AppSliverAppBar(title: title, onBackPressed: () => context.popOrHome()),
         SliverFillRemaining(
           hasScrollBody: false,
           child: Padding(

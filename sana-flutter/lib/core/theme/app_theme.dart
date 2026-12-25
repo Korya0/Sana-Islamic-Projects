@@ -42,11 +42,13 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: colors.scaffoldBackgroundColor,
       fontFamily: AppFontsFamily.ui,
       appBarTheme: AppBarTheme(
-        backgroundColor: colors.scaffoldBackgroundColor,
+        backgroundColor: colors.secondaryScaffoldBackgroundColor,
         surfaceTintColor: AppColorsCommon.transparent,
         elevation: AppConstants.p0,
         scrolledUnderElevation: AppConstants.p0,
         centerTitle: true,
+        toolbarHeight: kToolbarHeight,
+        titleSpacing: AppConstants.p0,
       ),
       extensions: [
         colors,
