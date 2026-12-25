@@ -24,7 +24,8 @@
 - None. All phases (P0–P3) complete and verified.
 
 ## Next
-- Developer manual device check & commit of P2 + P3 changes.
+- Merge branch `quran` into the main branch (or open a PR).
+- Update Play Store Data Safety form for `RECORD_AUDIO` and `INTERNET` before releasing.
 
 ## Open questions
 - Play Store Data Safety note update before release (non-blocking).
@@ -34,4 +35,4 @@
 - Project-wide decisions recorded in `docs/decisions.md` (2026-12-25).
 
 ## Resume
-All phases (P0–P3) and code-review fixes are complete. Next: developer manual device check (after full Android rebuild for `MainActivity.kt`), mark `[x]` on `spec.md`, commit, and merge `quran` when ready.
+All phases (P0–P3), code-review fixes, and developer manual approval (`spec.md` checked off) are complete. Next: merge branch `quran` into main (or open a PR) and update Play Store Data Safety before release.

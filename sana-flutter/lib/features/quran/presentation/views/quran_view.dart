@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 import 'package:sana/core/di/service_locator.dart';
 import 'package:sana/core/services/microphone/microphone_permission_service.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
