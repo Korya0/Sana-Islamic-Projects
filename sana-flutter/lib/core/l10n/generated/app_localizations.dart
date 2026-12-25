@@ -1203,6 +1203,132 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أسماء مرتبطة'**
   String get namesOfAllahRelatedNamesLabel;
+
+  /// No description provided for @copy.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ'**
+  String get copy;
+
+  /// No description provided for @quranInitError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تجهيز المصحف'**
+  String get quranInitError;
+
+  /// No description provided for @quranStartReading.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ القراءة'**
+  String get quranStartReading;
+
+  /// No description provided for @quranReadingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراءة القرآن'**
+  String get quranReadingTitle;
+
+  /// No description provided for @quranIndex.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفهرس'**
+  String get quranIndex;
+
+  /// No description provided for @quranBookmarks.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفواصل'**
+  String get quranBookmarks;
+
+  /// No description provided for @quranAudio.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوت'**
+  String get quranAudio;
+
+  /// No description provided for @quranTafsir.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفسير'**
+  String get quranTafsir;
+
+  /// No description provided for @quranTasmeeEnabled.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسميع مفعّل'**
+  String get quranTasmeeEnabled;
+
+  /// No description provided for @quranTasmeeDisabled.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسميع معطّل'**
+  String get quranTasmeeDisabled;
+
+  /// No description provided for @quranTasmee.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسميع'**
+  String get quranTasmee;
+
+  /// No description provided for @quranAutoScrollEnabled.
+  ///
+  /// In ar, this message translates to:
+  /// **'التمرير مفعّل'**
+  String get quranAutoScrollEnabled;
+
+  /// No description provided for @quranAutoScrollDisabled.
+  ///
+  /// In ar, this message translates to:
+  /// **'التمرير معطّل'**
+  String get quranAutoScrollDisabled;
+
+  /// No description provided for @quranFonts.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوط'**
+  String get quranFonts;
+
+  /// No description provided for @microphonePermissionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نحتاج إلى إذن الميكروفون'**
+  String get microphonePermissionTitle;
+
+  /// No description provided for @microphonePermissionStep.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمح باستخدام الميكروفون لتشغيل وضع التسميع وتقييم التلاوة.'**
+  String get microphonePermissionStep;
+
+  /// No description provided for @microphoneAllow.
+  ///
+  /// In ar, this message translates to:
+  /// **'السماح بالميكروفون'**
+  String get microphoneAllow;
+
+  /// No description provided for @microphoneDeniedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم رفض إذن الميكروفون'**
+  String get microphoneDeniedTitle;
+
+  /// No description provided for @microphoneDeniedSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن «الميكروفون» واضغط عليه.'**
+  String get microphoneDeniedSearch;
+
+  /// No description provided for @microphonePermissionError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر التحقق من إذن الميكروفون أو طلبه'**
+  String get microphonePermissionError;
+
+  /// No description provided for @microphoneSettingsError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح إعدادات إذن الميكروفون'**
+  String get microphoneSettingsError;
 }
 
 class _AppLocalizationsDelegate

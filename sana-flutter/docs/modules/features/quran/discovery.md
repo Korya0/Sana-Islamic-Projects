@@ -1,198 +1,104 @@
-# Quran feature — discovery / spikes (2026-12-20)
+# Discovery: Quran
 
-Pre-implementation verification for the owner-confirmed direction in
-`requirements.md`: layout-identical Madinah mushaf rendering (604 pages, same
-words/lines/word positions) with **one bundled font**, complete Quran bundled
-offline (~few MB), no backend, no download packs for Quran content. Tasmee is
-offline-only (owner-confirmed; ~73 MB model download accepted as mandatory).
+> **Date:** 2026-12-25
+> **Mode:** Light
+> **Stage:** C Specify (all Stage B items confirmed by developer)
 
-## Spike 1 — Page-layout data formats (from `alheekmahlib/quran_library` assets)
+Working document. After the spec is approved, `spec.md` is the source of truth; this stays as history.
 
-Downloaded and decompressed the package's data assets (gzip) and inspected
-structure. Counts measured by content scan:
+## Inputs
+Source project: `D:\flutter_workspace\flutter_Projects\muslim_app`
+- Feature code: `lib/features/quran/` (`initialize_quran_use_case.dart`, `quran_cubit.dart`, `quran_state.dart`, `quran_library_shortcut.dart`, `quran_view.dart`, `quran_reading_section.dart`, `quran_help/` 5 files)
+- Router & DI: `lib/core/router/features/quran_router.dart`, `lib/core/di/features/quran_di.dart`
+- Microphone permission service: `lib/core/services/microphone/` (4 files: interface, impl, `microphone_platform.dart`, `permission_handler_microphone_platform.dart`)
+- Vendored local package: `packages/quran_library` (version `5.0.1`, upstream `https://github.com/alheekmahlib/quran_library`, ~76 MB total: 74.2 MB `assets/`, 1.64 MB `lib/`)
+- App asset: `assets/svgs/quran_back_arrow.svg`
+- Existing docs in `muslim_app`:
+  - `docs/modules/features/quran/spec.md`
+  - `docs/modules/features/quran/README.md`
+  - `docs/modules/features/quran/local_library_maintenance.md`
 
-| Asset (gz size) | Raw size | Structure / finding |
+Target project rules (`c:\Sana-Islamic-Projects\sana-flutter`):
+- `.agents/standards/project.md`, `docs/decisions.md`, `docs/backlog.md`, `docs/modules/README.md`
+- Arabic only (`ar`, RTL), `gen-l10n` from the start (no `AppStrings` — use `context.l10n`)
+- Clean Architecture feature-first, Cubit/Bloc, GetIt, single app-layer `go_router`, `View` naming
+- Screen padding tokens (`AppSpacing.s16` / `AppPadding.screenBottom`), `AppConstants` tokens for `maxLines`/`minLines`
+- Android shipped (`minSdk 24`), Web is local-only debug (gitignored, never shipped)
+- Current dependencies in `sana-flutter`: already has `just_audio: ^0.10.6`, `permission_handler: ^13.1.1`, `flutter_bloc`, `get_it`, `go_router`, `hive_flutter`, `toastification`, `solar_icons_flutter`, `flutter_islamic_icons`, `skeletonizer`, `logger`
+- Does **NOT** yet have: `quran_library`, `get`, `flutter_svg`, `record`, `sherpa_onnx`, `dio`, `connectivity_plus`, `audio_service`, `get_storage`, `arabic_justified_text`, `archive`, `flutter_scale_kit`, `html`, `just_audio_media_kit`, `path`, `path_provider`, `rxdart`, `preload_page_view`
+
+## Constraints
+| Constraint | Rules out | Requires |
 |---|---|---|
-| `qpc_v4_ayah_info.json.gz` (91,434 B) | 1.92 MB | **9,046 lines**. Each: `page_number`, `line_number`, `line_type` (`surah_name`/`basmala`/`ayah`), `first_word_id`, `last_word_id`, `is_centered`, `surah_number`. This is the complete page/line map. |
-| `qpc-hafs-word-by-word.json.gz` (1,664,258 B) | 14.78 MB | **83,668 word entries** keyed `surah:ayah:word` with proper **Unicode Uthmani text** (e.g. `بِسۡمِ`, `ٱللَّهِ`). Last entry per ayah is the ayah-number pseudo-word (e.g. `١`). Usable with AmiriQuran / UthmanicHafs single font. |
-| `qpc-v4.json.gz` (1,339,118 B) | 13.77 MB | Same 83,668 ids, but `text` is a **single private-use glyph char per word** (e.g. U+F8C1) — only renders with the 604 QPC page fonts (65.53 MB). **Not needed** for the single-font renderer. |
-| `quranV4.json.gz` (745,654 B) | 5.49 MB | AlQuranCloud-shaped: `data.surahs[].ayahs[]` with Unicode `text` + `aya_text_emlaey`, `juz`, `page`, `hizbQuarter`, `ruku`, `manzil`, `sajda`, Ayafasy audio URLs. Source for per-ayah metadata/search text if bundled. |
-| `surahs_name.json.gz` (86,940 B) | 0.49 MB | Surah metadata incl. long `surahInfo` texts. Stripped to number/name/revelation/ayah-count it is ~10 KB generated. |
-| `saadi.json.gz` (1,765,888 B) | 6.86 MB | **6,236 entries** `{sura, aya, index, PageNum, text}` — complete Tafsir As-Saadi, keyed by surah:ayah (file order is scrambled; index by `sura`+`aya`). |
+| Arabic only for v1 (`ar`, RTL) | Multi-language switcher inside the Quran feature | All host-app strings in `lib/l10n/app_ar.arb` via `gen-l10n`; RTL layout everywhere |
+| No backend for v1 | Cloud sync of bookmarks/last-read, server-hosted custom API | Reading & local bookmarks work offline; external audio/fonts/model downloads hit upstream CDNs only when the user triggers them |
+| Single app-layer GoRouter (`lib/core/router/`) | Separate feature router file exported as an independent router | Register the Quran reader route directly in the main router (matching existing `sana-flutter` pattern) |
+| Cubit/Bloc + GetIt + Clean Architecture | Using GetX for *app-level* state management | `QuranCubit`, `InitializeQuranUseCase`, `MicrophonePermissionService` wired via GetIt (GetX lives only inside `quran_library` and is touched minimally in the reader adapter) |
+| Vendored package with tracked patch log | Using hosted `quran_library` from pub.dev or silently editing package files | Copy `packages/quran_library` locally, add `path: packages/quran_library`, and create a dedicated maintenance doc in `docs/modules/features/quran/local_library_maintenance.md` logging every local patch |
+| Android shipped (`minSdk 24`); Web local-only debug | Shipping Web or iOS | Verify Android manifest permissions/services; note any Web incompatibility clearly |
+| Design tokens & shared core widgets | Hardcoded colors, raw `maxLines`, duplicated permission sheets/dialogs | Reuse `sana-flutter` theme tokens, `AppDialog`, `AppBottomSheet`, `AppSheetHeader`, `AppDivider`, `AppStateContent`, `AppToast`, `AppIconButton`, `AppCard` (promote any needed shared widget like `AppActionToolbar` / `AppIconLabelButton` / `AppActionToolbarDivider` to `core/widgets` only if needed) |
+| No new deps without owner approval & pub.dev verification | Silently adding transitive or direct packages | Owner approves `quran_library` local path dependency + its transitive deps (and `get` / `flutter_svg` if imported directly by host app) |
 
-**Renderer feasibility — confirmed viable.** The library's own renderer
-(`lib/src/quran/data/qpc_v4/qpc_v4_page_renderer.dart`) builds a page purely
-from ayah_info lines + word-id ranges, emitting surah-header / basmala / ayah
-blocks, and supports a `wordTextResolver` that substitutes Unicode word text
-(their word-by-word loader exists for exactly this). Our renderer reuses the
-same algorithm with subst: words from `word-by-word`, lines from `ayah_info`,
-one font. Per-word segments also give tasmee/highlight/search anchoring.
+## Candidate features
+| ID | Feature | Category | Why | Effort | Depends on | Verdict | Reason |
+|---|---|---|---|---|---|---|---|
+| C-01 | Vendored `packages/quran_library` (v5.0.1) with all existing local patches | Core | Provides Mushaf rendering, index, search, bookmarks, tafsir, fonts, auto-scroll, audio, tasmee | M | Owner approval on deps & size | In | Approved as-is without size measurement (2026-12-25) |
+| C-02 | New maintenance doc `docs/modules/features/quran/local_library_maintenance.md` recording every patch, upstream version, and upgrade procedure | Operational | Explicitly requested so future upstream updates can be merged safely | S | C-01 | In | Explicitly requested by developer (2026-12-25) |
+| C-03 | Home «قراءة القرآن» section with 4 actions: «ابدأ القراءة», «الفهرس», «الفواصل», «إرشادات» | Core | Matches `muslim_app` entry point on Home | S | C-01, C-04 | In | Placed first at top of `HomeView` (2026-12-25) |
+| C-04 | Quran reader route (pushed over shell, hides bottom bar if present) with `QuranCubit` + `InitializeQuranUseCase` + inline error/retry + no app-owned loading skeleton (D-001) | Core | Core reading experience & clean initialization/error handling | M | C-01 | In | Approved with UX preserved (2026-12-25) |
+| C-05 | Customized reader top bar: «رجوع» with `quran_back_arrow.svg`, «الفهرس», «الخطوط», «تسميع مفعل/معطل», «التمرير مفعل/معطل», dividers, hidden built-in menu & Tajweed buttons | Core | Exact toolbar UX from `muslim_app` using `QuranMenuController` & `QuranLibraryIcon` | M | C-01, C-04 | In | Approved with UX preserved (2026-12-25) |
+| C-06 | Shortcut entry (`QuranLibraryShortcut`: index, search, bookmarks) resolved by tab count (3-tab full bar vs 2-tab single-surah bar) | Expected | Lets Home actions open the right library menu tab reliably | S | C-04 | In | Approved with UX preserved (2026-12-25) |
+| C-07 | Index surah-number SVG tinted with app primary color & contrast-safe numeral; bookmark groups with items open expanded with RTL left-facing chevron | Expected | Visual consistency in light & dark themes | S | C-01 | In | Approved with UX preserved (2026-12-25) |
+| C-08 | Ayah selection overlay with compact Arabic labels («صوت», «تفسير», «نسخ», «الفواصل»), no caption clipping, divider before bookmark colors | Expected | Exact ayah menu UX from `muslim_app` | S | C-01 | In | Approved with UX preserved (2026-12-25) |
+| C-09 | Single-ayah audio playback where bottom audio slider appears only after ayah playback is requested and clears when deselected or leaving reader | Expected | Prevents accidental audio bar pop-up on normal taps | S | C-01, C-04 | In | Approved with UX preserved (2026-12-25) |
+| C-10 | Auto-scroll toggle in reader top bar, auto-stopped on leaving reader | Expected | Prevents background ticker outliving the route | S | C-01, C-04 | In | Approved with UX preserved (2026-12-25) |
+| C-11 | Fonts download dialog styled with `sana-flutter` theme tokens | Expected | Reuses library fonts download with consistent theming | S | C-01, C-04 | In | Approved with UX preserved (2026-12-25) |
+| C-12 | Three-page `QuranHelpDialog` (ayah long-press, tasmee, auto-scroll illustrations) opened from «إرشادات» | Expected | Exact onboarding/help flow from `muslim_app` | M | C-03 | In | Approved with UX preserved (2026-12-25) |
+| C-13 | Microphone permission layer (`core/services/microphone/`: interface, impl, platform abstraction using `permission_handler`) + permission rationale / permanently-denied bottom sheet with app-settings return recheck | Core | Required by Tasmee mode; reuses `permission_handler` already in `sana-flutter` | M | C-01, C-04 | In | Approved with permissions added (2026-12-25) |
+| C-14 | Tasmee offline-only settings & compact action captions (migrates saved server engine to local `sherpa_onnx`, auto-starts recording after download from mic action) | Core | Exact Tasmee UX from `muslim_app` | S | C-01, C-13 | In | Approved with UX preserved (2026-12-25) |
+| C-15 | Clean disposal on leaving reader (stops auto-scroll, exits tasmee, stops active audio without booting `AudioCtrl` if absent) | Core | Prevents orphaned audio/mic/ticker sessions | S | C-04, C-09, C-10, C-14 | In | Approved with UX preserved (2026-12-25) |
+| C-16 | Unit & widget tests matching `sana-flutter` conventions (use case, cubit, shortcut, microphone service, reader view, home section, no-needless-scroll) | Operational | Matches project testing standard | M | C-03..C-15 | In | Matches project testing rules (2026-12-25) |
 
-Open rendering risks (verify in first renderer milestone, not blockers):
-- Madinah lines are fully justified (kashida). Flutter justified Arabic text
-  may not stretch identically — line/page **breaks** will match exactly;
-  intra-line spacing may differ visually. Needs an on-device visual check.
-- Uthmani marks coverage in AmiriQuran (already bundled) vs UthmanicHafs_V20
-  (0.28 MB single font in the package). Decide after a render test.
-- Startup cost of parsing ~17 MB raw JSON: mitigate by generating per-juz or
-  per-page split assets at build time (scripted), loading lazily.
+## Implications
+- **App size & dependencies (`quran_library`):** Vendoring `packages/quran_library` adds **74.2 MB** of raw assets (mostly `assets/fonts/quran_fonts_qfc4/` + tafsir gzips) plus **1.64 MB** of Dart code. In addition, its `pubspec.yaml` declares direct exact dependencies on `sherpa_onnx: 1.13.8` and its native Android binaries (`arm64`, `armeabi`, `x86`, `x86_64`), `record: ^7.1.1`, `dio: ^5.11.1`, `connectivity_plus: ^7.3.1`, `audio_service: ^0.18.19`, `get: ^4.7.3`, `get_storage: ^2.1.1`, `flutter_svg: ^2.3.0`, `arabic_justified_text: ^1.0.4`, `archive: ^4.3.0`, `flutter_scale_kit: ^2.0.2`, `html: ^0.15.7`, `just_audio_media_kit: ^2.1.0`, `path: ^1.9.1`, `path_provider: ^2.1.6`, `rxdart: ^0.28.0`, `preload_page_view: ^0.2.0`. This will **significantly increase** the release AAB/per-ABI APK size compared to the current 26.3 MB `arm64-v8a` split (`unverified` exact delta until measured on a fresh release build).
+- **Android permissions & foreground service:** `packages/quran_library/android/src/main/AndroidManifest.xml` merges `RECORD_AUDIO`, `WAKE_LOCK`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, plus `AudioService` & `MediaButtonReceiver`. Also `sana-flutter`'s `android/app/src/main/AndroidManifest.xml` currently does **NOT** declare `android.permission.INTERNET`! Without `INTERNET`, downloading Quran fonts, streaming ayah audio, and downloading the offline Tasmee ONNX model will fail on release Android builds (`unverified` if any plugin adds it in debug only — must add explicitly to app manifest if online features are enabled).
+- **Version constraints compatibility:** `sana-flutter` uses `sdk: ^3.13.3` and `just_audio: ^0.10.6`, which matches `quran_library`'s `just_audio: ^0.10.6`. Both `flutter_lints: ^6.0.0` match. `quran_library` uses `get: ^4.7.3`, which the host app only imports in `quran_view.dart` (`Obx`, `Get.isRegistered`, `Get.find`).
+- **Missing core widgets / conventions in `sana-flutter`:** `muslim_app` used `AppStrings`, `AppSize`, `AppIcons`, `AppActionToolbar`, `AppActionToolbarDivider`, `AppIconLabelButton`, and `AppStateView.microphonePermission` / `microphoneDenied`. In `sana-flutter`, strings live in `lib/l10n/app_ar.arb` (`context.l10n`), spacing/sizes live in `AppSpacing` / `AppRadius`, overlays use `AppDialog` / `AppBottomSheet` / `AppSheetHeader` / `AppToast`, and states use `AppStateContent`.
+- **Single-file / anti-duplication rules:** We should keep the microphone permission sheet aligned with `sana-flutter`'s existing permission sheet pattern (from adhkar/tasbih/qibla) instead of duplicating a hand-rolled sheet layout.
+- **No `dart:io` on Web:** `quran_library` and `sherpa_onnx`/`record` target mobile primarily; local Web debug checks may require verifying compatibility (`unverified` until tested).
 
-## Spike 2 — Audio URL templates (live HEAD checks, all HTTP 200)
+## Conflicts
+| Conflict | Alternatives (trade-offs) | Recommended | Decision |
+|---|---|---|---|
+| **Missing `INTERNET` permission in `sana-flutter` manifest** vs `quran_library` audio streaming, font download, and Tasmee model download | (1) Add `INTERNET` permission to app manifest (enables streaming audio, QCF4 font download, Tasmee model download; changes Play Data Safety slightly); (2) Keep offline-only without `INTERNET` (breaks audio playback, font download, and Tasmee model download since none are bundled) | (1) Add `INTERNET` permission to `android/app/src/main/AndroidManifest.xml` | Approved (add required permissions) |
+| **GetX (`get`) and `flutter_svg` in `quran_library`** vs `sana-flutter`'s minimal dependency set & Cubit-only rule | (1) Add `get` + `flutter_svg` as direct dependencies only for the `quran_view.dart` adapter (`Obx`, `Get.isRegistered`, `Get.find`) and keep all app state in Cubit; (2) Refactor `quran_library` internally to remove GetX (massive fork diff, breaks upstream upgrades) | (1) Allow `get` strictly inside the `quran_view.dart` adapter to keep upstream merges clean | Approved (keep UX & adapt to project rules) |
+| **Tasmee / `sherpa_onnx` native binaries & `RECORD_AUDIO`** vs app size & Play Data Safety | (1) Bring full `packages/quran_library` with Tasmee & mic code as-is (matches `muslim_app` exactly, larger AAB/APK); (2) Strip `sherpa_onnx`/`record` from package (smaller binary, heavy patch maintenance, drops Tasmee) | (1) Keep full package + Tasmee + mic code (matches user request) and measure exact AAB/split delta before release | Approved as-is without size measurement |
+| **Direct `AppStrings`/`AppSize`/`AppActionToolbar` copy** vs `sana-flutter` rules (`gen-l10n`, `AppSpacing`, `core/widgets`) | (1) Adapt to `sana-flutter` conventions (`context.l10n`, `AppSpacing`, `AppConstants`, existing `core/widgets`, single `app_router.dart`); (2) Copy `muslim_app` conventions verbatim (violates project rules) | (1) Adapt strictly to `sana-flutter` rules while keeping identical visible UI and behavior | Approved |
 
-| Source | Pattern | Sample check |
-|---|---|---|
-| EveryAyah (ayah audio) | `everyayah.com/data/<ReaderFolder>/<SSSAAA>.mp3` | `MaherAlMuaiqly128kbps/002255.mp3` → 200, 669,989 B |
-| Islamic Network CDN (ayah) | `cdn.islamic.network/quran/audio/128/<reader>/<globalAyah>.mp3` | `ar.alafasy/255.mp3` → 200, 514,216 B |
-| mp3quran (surah, 158-reciter list from rn0x) | `<server>/<path>/<SSS>.mp3` | `server11.../sds/002.mp3` (Al-Baqarah, Sudais) → 200, **90,023,129 B (~90 MB)** |
-| QuranicAudio (surah) | `download.quranicaudio.com/quran/<path>/<SSS>.mp3` | Husary Al-Baqarah → 200, **115,965,992 B (~116 MB)** |
-
-Implication: ayah files are ~0.5–0.7 MB each; surah files vary hugely by
-reciter/bitrate (Al-Baqarah alone 90–116 MB in samples). Offline downloads are
-user-controlled device storage and must show per-file size before downloading.
-
-## Spike 3 — Tasmee offline engine: native size + model + license
-
-- `sherpa_onnx` Android native libraries (measured from pub.dev archives
-  v2.0.4, raw `.so` sums): **arm64-v8a 30.63 MB** (6.73 + 1.65 + 22.25),
-  **armeabi-v7a 21.20 MB**, **x86_64 34.62 MB**. Archives: 11.23 / 10.07 /
-  12.22 MB compressed. These are prebuilt binaries copied into the app split.
-- Model: Quran-Lab Zipformer v3.1, **73 MB one-time device download** (hosted
-  as release asset of `alheekmahlib/quran_audio`; path confirmed in library
-  code), never bundled. Owner accepted this size as mandatory for offline tasmee.
-- Phoneme data for matching: `ordered_quran_phonemes.json.gz` (857,908 B,
-  6,236 ayah entries with `aya_phonemes_list`) + `unit_word_map.json.gz`
-  (76,364 B) in `assets/quran_lab/` of the package.
-- **License Quran-Lab NPL-1.2 (read in full) — hard constraints:**
-  - Local use permitted; the Work/features powered by it must **never be
-    charged for** — no sale, subscription, paywall, **or advertising revenue
-    on a feature it powers** (§3). Breach terminates the license (§10).
-  - Derivatives must be distributed under NPL-1.2 (or later) with no added
-    terms; license file must be retained (§6–7. Attribution to the author is
-    explicitly **not** required (§6).
-  - Consequence for Sana: offline tasmee is permitted only while that feature
-    stays free and ad-free. Any future monetization plan touching tasmee
-    needs a different engine or a new license assessment.
-- Server tasmee (`quran-muaalem`) excluded: violates the owner's no-backend rule.
-
-## Spike 4 — Current app size baseline (fresh builds, 2026-12-20)
-
-Built from current `develop`-derived tree (branch `quran`, no feature code yet):
-
-| Artifact | Measured |
-|---|---|
-| Universal release APK | **63.57 MB** |
-| Split APK arm64-v8a | **26.28 MB** |
-| Split APK armeabi-v7a | 24.04 MB |
-| Split APK x86_64 | 27.69 MB |
-
-Note: `project.md` states ~42 MB universal / ~15 MB per ABI; measured builds
-are larger. The measured builds above are used as the baseline below. The app
-ships as AAB, so the per-device (per-ABI) delivered size is the operative
-number; split APK is its closest local proxy.
-
-## Spike 5 — Estimated final size with the Quran feature complete
-
-Bundled assets added by the feature (measured gz sizes; generated stripped
-files estimated and marked):
-
-| Component | Size |
-|---|---|
-| Page lines `qpc_v4_ayah_info.json.gz` | 0.09 MB |
-| Words `qpc-hafs-word-by-word.json.gz` (Unicode, single-font renderer) | 1.59 MB |
-| Ayah metadata/search text `quranV4.json.gz` (optional; see lean variant) | 0.71 MB |
-| Tafsir As-Saadi `saadi.json.gz` | 1.68 MB |
-| Reciters list (158, stripped Arabic+server) — generated, est. | ~0.03 MB |
-| Surah metadata (stripped, generated) — est. | ~0.01 MB |
-| **Assets subtotal (with quranV4)** | **~4.11 MB** (lean variant without quranV4: ~3.40 MB) |
-| Feature Dart code + audio_service/record compiled (est., measure after build) | ~0.8 MB |
-| Tasmee phoneme data (with tasmee) | 0.93 MB |
-| `sherpa_onnx` native `.so` (with tasmee, raw per ABI) | arm64 30.63 / armeabi 21.20 / x86_64 34.62 MB |
-
-Resulting estimated sizes (assets count in full in each split; `.so` raw =
-upper bound, store compression may deliver less):
-
-| Scenario | Universal APK | arm64 device (store delivery proxy) |
-|---|---|---|
-| Today (measured) | 63.6 MB | 26.3 MB |
-| Feature complete **without** tasmee native engine | ~68.5 MB | ~31.2 MB |
-| Feature complete **with** offline tasmee | ~156 MB (universal impractical — ship AAB only) | ~62.7 MB |
-| One-time device download (tasmee model, user-triggered) | — | +73 MB on device, not in APK |
-
-Optional user downloads (audio offline cache) are device storage chosen per
-file (see Spike 2 sizes), never part of the shipped app size.
-(**Superseded by the owner clarification directly below: audio is online-only;
-no offline audio downloads.**)
-
-## Addendum — owner clarifications (2026-12-20, later)
-
-- **Audio is online streaming only.** The owner does not allow offline audio
-  downloads (D8/D9 rejected). Spike 2 file sizes remain relevant as streaming
-  bandwidth/UX information, not storage planning. The tasmee model download
-  (~73 MB, user-triggered after install) is the sole permitted download.
-- **Tasmee engine (~30.6 MB arm64 raw `.so`) vs model (73 MB download):**
-  the engine libraries are executable native code and must ship inside the
-  app via the store (Google Play prohibits downloading executable code from
-  outside Play); only the model data is downloaded after install. Raw `.so`
-  sums are an upper bound — the delivered split contribution must be measured
-  with a real build after integration. Owner accepted the in-app engine later
-  the same day (see requirements.md); lighter fallback is system speech recognition.
-- **Page template scaling (owner suggestion, accepted as approach):** render
-  each mushaf page from a fixed design-size template (line breaks predetermined
-  by ayah_info data) scaled to the available width, with justified lines so
-  each line fills the page width like print. Remaining visual delta vs print
-  is kashida elongation vs inter-word spacing; verify visually in the first
-  renderer milestone.
-- **Baseline figures corrected in `project.md`** to the measured 63.6 MB
-  universal / 26.3 MB arm64 split (2026-12-20 builds), superseding ~42/~15 MB.
-
-## Addendum 2 — Alternatives to the sherpa engine size (owner asked 2026-12-20)
-
-Owner asked whether the tasmee feature has any other way besides shipping
-the ~30 MB (arm64 raw) sherpa_onnx engine in-app. Options assessed:
-
-| Alternative | Engine size in app | Offline? | Quranic accuracy | Verdict |
+## Platform differences
+| Topic | Android | iOS | Web / Desktop | Choice (same / degrade / specific) |
 |---|---|---|---|---|
-| sherpa_onnx (current plan) | ~30.6 MB raw arm64 `.so` (measure delivered size at integration) | Yes, fully | Purpose-built Quran-Lab model, word-level, tashkeel errors | Only option meeting all owner constraints (offline + word-level accuracy) |
-| System speech recognition (`speech_to_text` 7.5.0 exists on pub.dev) | ~0 | Not guaranteed (Android recognizer often needs Google services/network; offline packs vary by device) | Generic ASR; weak on tashkeel/recitation errors | Lighter fallback already noted; cannot promise the owner's mandatory offline guarantee |
-| Vosk (`vosk_flutter`) | Unmeasured | Yes, on-device | Generic Arabic model, not Quran-specific | Package last published 2023-04 — stale, would need a dedicated spike before any consideration |
-| Download engine after install (own hosting) | ~0 in APK | Yes after download | Same sherpa accuracy | **Not viable:** Google Play prohibits downloading executable code (`.so`) from outside Play; only Play-delivered asset packs are allowed, which is complex Flutter integration and still lands the same bytes on the device |
-| Server tasmee (`quran-muaalem`) | ~0 (thin client) | No | High (server model) | Rejected by owner: no backend |
+| Quran reading, index, search, bookmarks, tafsir | Supported | Not shipped | Local debug only (`unverified` with `quran_library` 5.0.1 + `sherpa_onnx`) | Android shipped; Web unverified |
+| Microphone permission & Tasmee ONNX (`sherpa_onnx`) | Supported via `permission_handler` + `RECORD_AUDIO` + native `.so` libs | Not shipped | Not supported / degraded (`unverified`) | Android only; hide/degrade gracefully if tested on Web |
+| Audio foreground service (`audio_service`) | Supported via `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Not shipped | Not applicable | Android only |
 
-Conclusion recorded: no alternative gives fully-offline, word-level Quranic
-tasmee without the in-app engine. The 30.6 MB figure is the raw `.so` sum —
-compression/alignment at packaging may change the delivered number, to be
-measured with a real integration build before final commitment.
+## Content, legal, privacy
+- **Quran text accuracy:** Comes verbatim from `quran_library` v5.0.1 (Medina Mushaf, Hafs an Asim). Must **never** be modified or generated by the agent. Any text/tafsir content verification remains with the developer / upstream source.
+- **License / Attribution:** Preserve `packages/quran_library/LICENSE` and `packages/quran_library/NOTICE` verbatim when vendoring.
+- **Google Play / Privacy:** Adding `RECORD_AUDIO` (for Tasmee) and `INTERNET` (for ayah audio streaming, font download, Tasmee model download) requires updating the Google Play Data Safety / app permissions declarations before release (audio is processed on-device via `sherpa_onnx`, not sent to a developer server; `unverified` against upstream `quran_library` code until confirmed in Stage B/implementation).
 
-## Spike 6 — Current app size anatomy (why 63.6 MB universal / 26.3 MB arm64)
+## Gap check
+| # | Finding | Class (Blocker / Ask / Assume / Note) | Proposed default | Resolution |
+|---|---|---|---|---|
+| 1 | `sana-flutter/android/app/src/main/AndroidManifest.xml` does not have `INTERNET` permission, required for ayah audio, font downloads, and Tasmee model download | Blocker | Add `android.permission.INTERNET` | Resolved (approved 2026-12-25) |
+| 2 | `packages/quran_library` adds `get`, `flutter_svg`, `record`, `sherpa_onnx` (1.13.8 native binaries), `dio`, `audio_service`, etc., plus 74.2 MB assets — needs owner approval per `project.md` | Ask | Approve vendoring as-is, measure release AAB/split size after integration | Resolved (approved as-is without size measurement, 2026-12-25) |
+| 3 | `muslim_app` also has `assets/svgs/quran_back_arrow.svg` and `docs/modules/features/quran/local_library_maintenance.md` | Note | Copy `quran_back_arrow.svg` and create/adapt `local_library_maintenance.md` | Resolved (approved 2026-12-25) |
+| 4 | `sana-flutter`'s `HomeView` currently receives `sections` from `app_router.dart`; exact placement of «قراءة القرآن» relative to Adhkar/Tasbih/NamesOfAllah/Qibla sections needs confirmation | Ask | Put «قراءة القرآن» as the first section at the top of Home (matching `muslim_app`) | Resolved (first section on Home, 2026-12-25) |
+| 5 | `sana-flutter` uses `AppSpacing` / `context.l10n` / `AppStateContent` instead of `AppSize` / `AppStrings` / `AppStateView` | Assume | Adapt all ported code to `sana-flutter` conventions with identical Arabic UI copy | Resolved (approved 2026-12-25) |
 
-Zip-entry analysis of the fresh release builds (compressed sizes in APK):
-
-**arm64 split APK (26.28 MB)** — the operative per-device download:
-
-| Component | Size | Share |
-|---|---|---|
-| `libflutter.so` (Flutter engine) | 11.20 MB | 43% |
-| `libapp.so` (compiled Dart code, all features + plugin Dart) | 7.69 MB | 29% |
-| Bundled audio (azkar + salawat mp3, 36 files, stored uncompressed) | 3.92 MB | 15% |
-| solar_icons_flutter font files (4 styles, package assets) | 0.70 MB | 3% |
-| `classes*.dex` (Android/Kotlin plugin code: audio, location, sensors, notifications…) | ~1.02 MB | 4% |
-| `res/` + resources (launcher icons, splash) | ~1.08 MB | 4% |
-| App fonts (Cairo + AmiriQuran, compressed) | 0.24 MB | 1% |
-| JSON data (azkar + names of Allah, compressed) | 0.06 MB | <1% |
-| NOTICES.Z, shaders, misc | ~0.15 MB | <1% |
-
-**Universal APK (63.57 MB):** the same app, but native libraries are duplicated
-per ABI — arm64 19.0 MB + armeabi-v7a 16.8 MB + x86_64 20.4 MB = 56.2 MB of
-the 63.6 MB (88%). Everything else (~7.3 MB) is identical to the split.
-
-Influencers, in order: (1) the Flutter engine itself, unavoidable per ABI;
-(2) compiled Dart code (`libapp.so`), which grows with each feature;
-(3) bundled mp3 audio stored uncompressed; (4) plugin Android code;
-(5) bundled icon-font files and launcher/splash resources. The earlier
-~42/~15 MB documentation figures predate the current feature set/engine size;
-measured builds supersede them (project.md corrected 2026-12-20).
-
-Possible reductions (not scheduled; build-config changes need owner approval):
-obfuscation with split debug info for `libapp.so`, trimming unused icon-font
-styles, re-encoding bundled azkar audio at lower bitrate, trimming
-launcher/splash densities. The engine (`libflutter.so`) cannot be reduced.
+## Questions
+1. هل نوافق على نقل `packages/quran_library` (إصدار `5.0.1`) بالكامل كما هي بتبعياتها (`sherpa_onnx: 1.13.8`, `record`, `audio_service`, `dio`, `get`, `flutter_svg`, إلخ — ~74.2 MB أصول + باينري ONNX) مع قياس حجم الـ APK/AAB بعد الدمج؟ **(الافتراضي الموصى به: نعم)**
+2. هل نضيف صلاحية `android.permission.INTERNET` في `AndroidManifest.xml` لتشغيل تحميل الخطوط وتشغيل صوت الآيات وتحميل موديل التسميع المحلي (أونلاين فقط عند طلب المستخدم، بدون باك إند خاص بنا)؟ **(الافتراضي الموصى به: نعم)**
+3. ما مكان قسم «قراءة القرآن» في الشاشة الرئيسية `HomeView` مقارنة بالأقسام الموجودة حاليًا (الأذكار، التسبيح، إلخ)؟ **(الافتراضي الموصى به: أول قسم في أعلى الشاشة الرئيسية)**
+4. هل نُبقي كل تفاصيل تجربة المستخدم من `muslim_app` كما هي (الشريط العلوي: رجوع/الفهرس/الخطوط/تسميع/تمرير تلقائي، نافذة المساعدة 3 صفحات `QuranHelpDialog`، التسميع المحلي فقط، عدم إظهار skeleton من التطبيق أثناء التهيئة D-001، قائمة الآية المختصرة) مع تكييف الكود لقواعد `sana-flutter` (`gen-l10n`, `AppSpacing`, `AppConstants`, `core/widgets`)؟ **(الافتراضي الموصى به: نعم)**
+5. هل نضع ملف توثيق تعديلات الباكدج في `docs/modules/features/quran/local_library_maintenance.md` (بنفس مكان `muslim_app`) مع تسجيل كل تعديل حالي ومستقبلي وإجراءات الترقية؟ **(الافتراضي الموصى به: نعم)**

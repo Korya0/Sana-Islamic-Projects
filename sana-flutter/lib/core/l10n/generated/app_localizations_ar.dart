@@ -596,4 +596,69 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get namesOfAllahRelatedNamesLabel => 'أسماء مرتبطة';
+
+  @override
+  String get copy => 'نسخ';
+
+  @override
+  String get quranInitError => 'تعذّر تجهيز المصحف';
+
+  @override
+  String get quranStartReading => 'ابدأ القراءة';
+
+  @override
+  String get quranReadingTitle => 'قراءة القرآن';
+
+  @override
+  String get quranIndex => 'الفهرس';
+
+  @override
+  String get quranBookmarks => 'الفواصل';
+
+  @override
+  String get quranAudio => 'صوت';
+
+  @override
+  String get quranTafsir => 'تفسير';
+
+  @override
+  String get quranTasmeeEnabled => 'التسميع مفعّل';
+
+  @override
+  String get quranTasmeeDisabled => 'التسميع معطّل';
+
+  @override
+  String get quranTasmee => 'التسميع';
+
+  @override
+  String get quranAutoScrollEnabled => 'التمرير مفعّل';
+
+  @override
+  String get quranAutoScrollDisabled => 'التمرير معطّل';
+
+  @override
+  String get quranFonts => 'الخطوط';
+
+  @override
+  String get microphonePermissionTitle => 'نحتاج إلى إذن الميكروفون';
+
+  @override
+  String get microphonePermissionStep =>
+      'اسمح باستخدام الميكروفون لتشغيل وضع التسميع وتقييم التلاوة.';
+
+  @override
+  String get microphoneAllow => 'السماح بالميكروفون';
+
+  @override
+  String get microphoneDeniedTitle => 'تم رفض إذن الميكروفون';
+
+  @override
+  String get microphoneDeniedSearch => 'ابحث عن «الميكروفون» واضغط عليه.';
+
+  @override
+  String get microphonePermissionError =>
+      'تعذّر التحقق من إذن الميكروفون أو طلبه';
+
+  @override
+  String get microphoneSettingsError => 'تعذّر فتح إعدادات إذن الميكروفون';
 }

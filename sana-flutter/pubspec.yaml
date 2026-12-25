@@ -33,6 +33,12 @@ dependencies:
   # Audio
   just_audio: ^0.10.6
 
+  # Quran (vendored local package — see docs/modules/features/quran/local_library_maintenance.md)
+  quran_library:
+    path: packages/quran_library
+  get: ^4.7.3
+  flutter_svg: ^2.3.0
+
   # Location & Sensors
   geolocator: ^14.2.0
   sensors_plus: ^7.1.1

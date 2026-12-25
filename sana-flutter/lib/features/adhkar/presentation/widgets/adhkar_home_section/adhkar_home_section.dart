@@ -71,12 +71,16 @@ class AdhkarHomeSection extends StatelessWidget {
                   children: [
                     _SectionHeader(onOptionsPressed: onOptionsPressed),
                     const AppGap(AppSpacing.s8),
-                    AppStateContent(
-                      icon: AppIcons.empty,
-                      title: context.l10n.adhkarEmptyCategories,
-                      buttonLabel: context.l10n.adhkarAddCategory,
-                      onPressed: onAddCategoryTap,
-                      variant: AppStateVariant.inline,
+                    Flexible(
+                      child: SingleChildScrollView(
+                        child: AppStateContent(
+                          icon: AppIcons.empty,
+                          title: context.l10n.adhkarEmptyCategories,
+                          buttonLabel: context.l10n.adhkarAddCategory,
+                          onPressed: onAddCategoryTap,
+                          variant: AppStateVariant.inline,
+                        ),
+                      ),
                     ),
                   ],
                 )
