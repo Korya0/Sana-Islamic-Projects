@@ -38,6 +38,8 @@ Activate **only** when the developer explicitly asks to try/tweak without tests 
 | Profiling/optimizing slowness, memory, size | skill: `performance` |
 | Release builds (APK/AAB/IPA) or store check | skill: `build-and-release` |
 | Closing feature docs, READMEs, decisions | skill: `documentation` |
+| Creating/optimizing Islamic SVG icons | skill: `islamic-app-icons` |
+| Creating/optimizing Lottie animations | skill: `lottie-maker` |
 
 ## Rules that override your defaults
 - Views are `FooView`, never `FooScreen`. No logic, HTTP, storage, raw numbers, or raw strings in widgets (use tokens/l10n).
