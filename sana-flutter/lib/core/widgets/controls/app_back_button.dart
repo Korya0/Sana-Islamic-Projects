@@ -10,12 +10,13 @@ class AppBackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The chevron mirrors automatically under RTL (matchTextDirection),
-    // and sits at the start edge so it lines up with the screen content.
+    // Mirror the Solar left arrow under RTL so it points toward the start edge
+    // while keeping alignment aligned with the screen content.
     return AppIconButton(
       icon: AppIcons.back,
       tooltip: tooltip,
       alignment: AlignmentDirectional.centerStart,
+      flipForRtl: true,
       onPressed: onPressed,
     );
   }

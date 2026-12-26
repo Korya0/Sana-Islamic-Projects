@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart'
     show HapticFeedback, MissingPluginException;
+import 'package:lottie/lottie.dart';
+import 'package:sana/core/constants/app_assets.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/theme/app_spacing.dart';
@@ -260,20 +262,13 @@ class _LeadingSlot extends StatelessWidget {
         child: AppCrossFade(
           duration: AppDurations.ms180,
           child: switch (tone) {
-            QiblaGuidanceTone.success => AppAnimatedValue(
+            QiblaGuidanceTone.success => Lottie.asset(
+              AppAssets.qiblaCheckLottie,
               key: childKey,
-              value: AppConstants.p1,
-              duration: AppDurations.ms200,
-              builder: (context, scale) => Transform.scale(
-                scale:
-                    AppConstants.iconScale85 +
-                    (AppConstants.p1 - AppConstants.iconScale85) * scale,
-                child: Icon(
-                  AppIcons.checkCircle,
-                  size: AppSpacing.icon40,
-                  color: accentColor,
-                ),
-              ),
+              width: AppSpacing.w72,
+              height: AppSpacing.h52,
+              fit: BoxFit.contain,
+              repeat: false,
             ),
             QiblaGuidanceTone.error => Icon(
               AppIcons.error,

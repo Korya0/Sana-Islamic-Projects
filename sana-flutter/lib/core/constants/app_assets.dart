@@ -5,6 +5,16 @@ abstract final class AppAssets {
   static const String logoLight = 'assets/svgs/logo_light.svg';
   static const String logoDark = 'assets/svgs/logo_dark.svg';
   static const String quranBackArrow = 'assets/svgs/quran_back_arrow.svg';
+  static const String kaaba = 'assets/svgs/kaaba.svg';
+  static const String mosque = 'assets/svgs/mosque.svg';
+  static const String teachingPrayer = 'assets/svgs/teaching_prayer.svg';
+  static const String tasbih = 'assets/svgs/tasbih.svg';
+  static const String asmaaAllah = 'assets/svgs/asmaa-allah.svg';
+  static const String prayerRug = 'assets/svgs/prayer_rug.svg';
+  static const String rolledRug = 'assets/svgs/rolled-rug.svg';
+
+  // Lottie
+  static const String qiblaCheckLottie = 'assets/lottie/check.json';
 
   // Audio
   static const String salawatNabi1 =

@@ -12,23 +12,24 @@ import 'package:sensors_plus/sensors_plus.dart';
 
 class CompassLocalDataSourceImpl implements CompassLocalDataSource {
   CompassLocalDataSourceImpl({
-    Stream<MagnetometerEvent>? magnetometerStream,
-    Stream<AccelerometerEvent>? accelerometerStream,
+    this._magnetometerStream,
+    this._accelerometerStream,
+    this._gyroscopeStream,
     AppLogger? logger,
     this.hasCompassSensorTimeout = AppDurations.ms600,
-  }) : _magnetometerStream = magnetometerStream ?? magnetometerEventStream(),
-       _accelerometerStream = accelerometerStream ?? accelerometerEventStream(),
-       _logger = logger ?? AppLogger();
+  }) : _logger = logger ?? AppLogger();
 
-  final Stream<MagnetometerEvent> _magnetometerStream;
-  final Stream<AccelerometerEvent> _accelerometerStream;
+  final Stream<MagnetometerEvent>? _magnetometerStream;
+  final Stream<AccelerometerEvent>? _accelerometerStream;
+  final Stream<GyroscopeEvent>? _gyroscopeStream;
   final AppLogger _logger;
   final Duration hasCompassSensorTimeout;
 
   @override
   Future<bool> hasCompassSensor() async {
     try {
-      await _magnetometerStream.first.timeout(hasCompassSensorTimeout);
+      final magStream = _magnetometerStream ?? magnetometerEventStream();
+      await magStream.first.timeout(hasCompassSensorTimeout);
       return true;
     } on Object catch (error, stackTrace) {
       _logger.error(
@@ -48,12 +49,50 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
     late StreamController<CompassSensorData> controller;
     StreamSubscription<AccelerometerEvent>? accSub;
     StreamSubscription<MagnetometerEvent>? magSub;
+    StreamSubscription<GyroscopeEvent>? gyroSub;
 
     double accX = 0;
     double accY = 0;
     double accZ = QiblaDataConstants.defaultGravityZ;
     double smoothedHeading = 0.0;
+    double lastTilt = 0.0;
+    bool lastIsLowAccuracy = false;
     bool hasInitialized = false;
+    bool hasGyroData = false;
+    DateTime? lastGyroTimestamp;
+
+    void emitReading() {
+      controller.add(
+        CompassSensorData(
+          heading: smoothedHeading,
+          tilt: lastTilt,
+          isLowAccuracy: lastIsLowAccuracy,
+        ),
+      );
+    }
+
+    void updateFromGyro(GyroscopeEvent gyro) {
+      final previousTimestamp = lastGyroTimestamp;
+      lastGyroTimestamp = gyro.timestamp;
+      if (!hasInitialized || previousTimestamp == null) {
+        return;
+      }
+      final dt =
+          gyro.timestamp.difference(previousTimestamp).inMicroseconds /
+          Duration.microsecondsPerSecond;
+      if (dt <= 0 || dt > QiblaDataConstants.maxGyroDeltaSeconds) {
+        return;
+      }
+      // Integrate only when the device is reasonably flat; otherwise tilt
+      // compensation on magnetometer updates drives the heading.
+      if (lastTilt >= QiblaTolerances.tiltDegrees) {
+        return;
+      }
+      hasGyroData = true;
+      final deltaDegrees = -gyro.z * dt * AngleUtils.radToDeg;
+      smoothedHeading = AngleUtils.normalize(smoothedHeading + deltaDegrees);
+      emitReading();
+    }
 
     void updateHeading(MagnetometerEvent mag) {
       final accNorm = math.sqrt(accX * accX + accY * accY + accZ * accZ);
@@ -85,34 +124,40 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
         rawHeading = _headingFrom(-by, bx);
       }
 
+      lastTilt = tilt;
+      lastIsLowAccuracy = isLowAccuracy;
+
       if (!hasInitialized) {
         smoothedHeading = rawHeading;
         hasInitialized = true;
       } else {
         final diff = AngleUtils.shortestTurn(rawHeading - smoothedHeading);
+        final correctionFactor = hasGyroData
+            ? (1.0 - QiblaDataConstants.gyroFusionAlpha)
+            : QiblaDataConstants.headingSmoothing025;
         smoothedHeading = AngleUtils.normalize(
-          smoothedHeading + diff * QiblaDataConstants.headingSmoothing025,
+          smoothedHeading + diff * correctionFactor,
         );
       }
 
-      controller.add(
-        CompassSensorData(
-          heading: smoothedHeading,
-          tilt: tilt,
-          isLowAccuracy: isLowAccuracy,
-        ),
-      );
+      emitReading();
     }
 
     controller = StreamController<CompassSensorData>(
       onListen: () {
-        accSub = _accelerometerStream.listen((event) {
+        final accStream = _accelerometerStream ?? accelerometerEventStream();
+        final gyroStream = _gyroscopeStream ?? gyroscopeEventStream();
+        final magStream = _magnetometerStream ?? magnetometerEventStream();
+
+        accSub = accStream.listen((event) {
           accX = event.x;
           accY = event.y;
           accZ = event.z;
         }, onError: (_) {});
 
-        magSub = _magnetometerStream.listen(
+        gyroSub = gyroStream.listen(updateFromGyro, onError: (_) {});
+
+        magSub = magStream.listen(
           updateHeading,
           onError: (Object error, StackTrace stackTrace) {
             if (!controller.isClosed) {
@@ -123,6 +168,7 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
       },
       onCancel: () async {
         await accSub?.cancel();
+        await gyroSub?.cancel();
         await magSub?.cancel();
       },
     );

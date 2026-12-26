@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:sana/core/constants/app_assets.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
@@ -8,6 +9,7 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_card.dart';
 import 'package:sana/core/widgets/app_gap.dart';
+import 'package:sana/core/widgets/app_svg_icon.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
 
 class NamesOfAllahHomeSection extends StatelessWidget {
@@ -31,8 +33,8 @@ class NamesOfAllahHomeSection extends StatelessWidget {
             padding: const EdgeInsets.all(AppSpacing.s16),
             child: Row(
               children: [
-                Icon(
-                  AppIcons.namesOfAllah,
+                AppSvgIcon(
+                  AppAssets.asmaaAllah,
                   size: AppSpacing.icon24,
                   color: colors.iconBrand,
                 ),

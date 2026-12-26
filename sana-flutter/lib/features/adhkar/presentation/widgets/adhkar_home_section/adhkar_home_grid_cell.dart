@@ -58,12 +58,18 @@ class AdhkarHomeGridCell extends StatelessWidget {
                 children: [
                   SizedBox(
                     height: AppSpacing.icon24,
-                    child: Icon(
-                      category == null
-                          ? AppIcons.add
-                          : adhkarCategoryIcon(category.key),
-                      size: AppSpacing.icon24,
-                      color: context.colors.iconPrimary,
+                    child: Center(
+                      child: category == null
+                          ? Icon(
+                              AppIcons.add,
+                              size: AppSpacing.icon24,
+                              color: context.colors.iconPrimary,
+                            )
+                          : adhkarCategoryIconWidget(
+                              category.key,
+                              size: AppSpacing.icon24,
+                              color: context.colors.iconPrimary,
+                            ),
                     ),
                   ),
                   const AppGap(AppSpacing.s4),

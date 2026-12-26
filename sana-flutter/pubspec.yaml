@@ -47,7 +47,7 @@ dependencies:
   # UI
   toastification: ^3.2.2
   solar_icons_flutter: ^1.0.0
-  flutter_islamic_icons: ^1.0.2
+  lottie: ^3.8.2
   skeletonizer: ^3.0.0
 
   # Logging
@@ -76,6 +76,7 @@ flutter:
   assets:
     - assets/images/
     - assets/svgs/
+    - assets/lottie/
     - assets/audio/
     - assets/audio/azkar/
     - assets/audio/salawat_nabi/

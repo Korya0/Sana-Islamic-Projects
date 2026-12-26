@@ -20,14 +20,17 @@ MagnetometerEvent _magnetometerForHeading(double degrees) {
 void main() {
   late StreamController<MagnetometerEvent> magnetometer;
   late StreamController<AccelerometerEvent> accelerometer;
+  late StreamController<GyroscopeEvent> gyroscope;
   late CompassLocalDataSourceImpl dataSource;
 
   setUp(() {
     magnetometer = StreamController<MagnetometerEvent>.broadcast();
     accelerometer = StreamController<AccelerometerEvent>.broadcast();
+    gyroscope = StreamController<GyroscopeEvent>.broadcast();
     dataSource = CompassLocalDataSourceImpl(
       magnetometerStream: magnetometer.stream,
       accelerometerStream: accelerometer.stream,
+      gyroscopeStream: gyroscope.stream,
       hasCompassSensorTimeout: const Duration(milliseconds: 20),
     );
   });
@@ -35,6 +38,7 @@ void main() {
   tearDown(() async {
     await magnetometer.close();
     await accelerometer.close();
+    await gyroscope.close();
   });
 
   Future<CompassSensorData> firstReading({
@@ -123,6 +127,48 @@ void main() {
       expect(result[0].heading, closeTo(100, 0.001));
       // 100 + shortestTurn(0 - 100) * 0.25
       expect(result[1].heading, closeTo(75, 0.001));
+    });
+
+    test('fuses gyroscope rotation when active', () async {
+      final readings = dataSource.onCompassChanged().take(3).toList();
+      final t0 = DateTime(2026);
+      final t1 = t0.add(const Duration(milliseconds: 100));
+
+      accelerometer.add(AccelerometerEvent(0, 0, 9.8, t0));
+      magnetometer.add(_magnetometerForHeading(100));
+      await Future<void>.delayed(Duration.zero);
+      // Prime the gyro timestamp, then rotate -1 rad/s around Z for 0.1s
+      // => delta heading = +0.1 rad = +5.729578 deg.
+      gyroscope.add(GyroscopeEvent(0, 0, -1.0, t0));
+      gyroscope.add(GyroscopeEvent(0, 0, -1.0, t1));
+      await Future<void>.delayed(Duration.zero);
+      // Magnetometer spike at 0 should only nudge heading by 8% (1 - 0.92).
+      magnetometer.add(_magnetometerForHeading(0));
+
+      final result = await readings;
+      final expectedAfterGyro = 100 + (0.1 * AngleUtils.radToDeg);
+      final expectedAfterMag =
+          expectedAfterGyro +
+          AngleUtils.shortestTurn(0 - expectedAfterGyro) * 0.08;
+
+      expect(result[0].heading, closeTo(100, 0.001));
+      expect(result[1].heading, closeTo(expectedAfterGyro, 0.01));
+      expect(result[2].heading, closeTo(expectedAfterMag, 0.01));
+    });
+
+    test('ignores gyroscope integration when phone is not flat', () async {
+      final readings = dataSource.onCompassChanged().take(1).toList();
+      final t0 = DateTime(2026);
+      final t1 = t0.add(const Duration(milliseconds: 100));
+
+      accelerometer.add(AccelerometerEvent(9.8, 0, 0, t0));
+      magnetometer.add(MagnetometerEvent(0, 10, 0, t0));
+      gyroscope.add(GyroscopeEvent(0, 0, -1.0, t0));
+      gyroscope.add(GyroscopeEvent(0, 0, -1.0, t1));
+
+      final result = await readings;
+
+      expect(result.single.heading, closeTo(270, 0.001));
     });
   });
 }

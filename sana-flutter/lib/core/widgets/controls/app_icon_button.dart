@@ -14,6 +14,7 @@ class AppIconButton extends StatelessWidget {
     this.color,
     this.size = AppSpacing.icon24,
     this.alignment = Alignment.center,
+    this.flipForRtl = false,
     super.key,
   });
 
@@ -24,6 +25,9 @@ class AppIconButton extends StatelessWidget {
   final Color? color;
   final double size;
 
+  /// Mirrors the glyph horizontally when the ambient directionality is RTL.
+  final bool flipForRtl;
+
   /// Where the glyph sits inside the 48x48 target. Edge controls use the
   /// start/end alignment so the icon optically lines up with the screen
   /// content while the tap area stays 48.
@@ -31,6 +35,11 @@ class AppIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final glyph = Icon(icon, size: size, color: color);
+    final mirroredGlyph =
+        flipForRtl && Directionality.of(context) == TextDirection.rtl
+        ? Transform.flip(flipX: true, child: glyph)
+        : glyph;
     final button = MergeSemantics(
       child: Semantics(
         label: semanticLabel ?? tooltip,
@@ -39,10 +48,7 @@ class AppIconButton extends StatelessWidget {
           onPressed: onPressed,
           child: SizedBox.square(
             dimension: AppSpacing.tap48,
-            child: Align(
-              alignment: alignment,
-              child: Icon(icon, size: size, color: color),
-            ),
+            child: Align(alignment: alignment, child: mirroredGlyph),
           ),
         ),
       ),

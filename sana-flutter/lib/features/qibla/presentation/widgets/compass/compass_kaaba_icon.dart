@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:sana/core/constants/app_assets.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
-import 'package:sana/core/theme/icons/app_icons.dart';
+import 'package:sana/core/widgets/app_svg_icon.dart';
 import 'package:sana/features/qibla/presentation/constants/qibla_ui_constants.dart';
 
 class CompassKaabaIcon extends StatelessWidget {
@@ -20,7 +21,11 @@ class CompassKaabaIcon extends StatelessWidget {
         border: Border.all(color: color, width: AppSpacing.bw2),
       ),
       child: Center(
-        child: Icon(AppIcons.kaaba, size: AppSpacing.icon24, color: color),
+        child: AppSvgIcon(
+          AppAssets.kaaba,
+          size: AppSpacing.icon24,
+          color: color,
+        ),
       ),
     );
   }
