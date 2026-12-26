@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
+import 'package:sana/core/constants/app_assets.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
-import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_gap.dart';
+import 'package:sana/core/widgets/app_svg_icon.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
 
 /// Previous/next text controls around a center widget, shared by the adhkar
@@ -90,17 +91,11 @@ class _NavButton extends StatelessWidget {
         color: color,
       ),
     );
-    // Chevron direction per the developer's correction: previous points
-    // toward the end edge, next toward the start edge.
-    final isRtl = context.directionality == TextDirection.rtl;
-    final pointsToStart = !isLeading;
-    final icon = (pointsToStart == isRtl)
-        ? AppIcons.chevronEnd
-        : AppIcons.chevronStart;
-    final chevron = Icon(
-      icon,
+    final chevron = AppSvgIcon(
+      AppAssets.quranBackArrow,
       size: AppSpacing.icon16,
       color: color ?? context.colors.textSecondary,
+      flipX: !isLeading,
     );
     return AppPressable(
       key: buttonKey,

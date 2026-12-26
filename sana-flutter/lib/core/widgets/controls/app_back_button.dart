@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:sana/core/theme/icons/app_icons.dart';
-import 'package:sana/core/widgets/controls/app_icon_button.dart';
+import 'package:sana/core/constants/app_assets.dart';
+import 'package:sana/core/theme/app_spacing.dart';
+import 'package:sana/core/theme/app_theme.dart';
+import 'package:sana/core/widgets/app_svg_icon.dart';
+import 'package:sana/core/widgets/controls/app_pressable.dart';
 
 class AppBackButton extends StatelessWidget {
   const AppBackButton({super.key, this.tooltip, this.onPressed});
@@ -10,14 +13,28 @@ class AppBackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Mirror the Solar left arrow under RTL so it points toward the start edge
-    // while keeping alignment aligned with the screen content.
-    return AppIconButton(
-      icon: AppIcons.back,
-      tooltip: tooltip,
-      alignment: AlignmentDirectional.centerStart,
-      flipForRtl: true,
-      onPressed: onPressed,
+    final color = IconTheme.of(context).color ?? context.colors.iconPrimary;
+    final button = MergeSemantics(
+      child: Semantics(
+        label: tooltip,
+        button: true,
+        child: AppPressable(
+          onPressed: onPressed,
+          child: SizedBox.square(
+            dimension: AppSpacing.tap48,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: AppSvgIcon(
+                AppAssets.quranBackArrow,
+                size: AppSpacing.icon24,
+                color: color,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
+    final message = tooltip;
+    return message == null ? button : Tooltip(message: message, child: button);
   }
 }

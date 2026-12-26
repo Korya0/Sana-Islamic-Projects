@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/app_skeleton.dart';
+import 'package:sana/core/widgets/controls/app_back_button.dart';
 import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
 import 'package:sana/features/adhkar/domain/entities/saved_tasbeeh.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
@@ -169,7 +170,7 @@ void main() {
   ) async {
     await pumpView(tester);
 
-    await tester.tap(find.byIcon(AppIcons.back));
+    await tester.tap(find.byType(AppBackButton));
     await tester.pumpAndSettle();
 
     expect(find.text('هوم'), findsOneWidget);

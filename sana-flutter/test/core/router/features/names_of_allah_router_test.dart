@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:sana/core/di/service_locator.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/router/features/names_of_allah_router.dart';
-import 'package:sana/core/theme/icons/app_icons.dart';
+import 'package:sana/core/widgets/controls/app_back_button.dart';
 import 'package:sana/features/names_of_allah/data/models/name_of_allah_model.dart';
 import 'package:sana/features/names_of_allah/data/repositories/names_of_allah_repository.dart';
 import 'package:sana/features/names_of_allah/presentation/cubit/names_of_allah_cubit.dart';
@@ -78,7 +78,7 @@ void main() {
 
     // Back leaves the detail screen; next/previous are the only way to move
     // between names.
-    await tester.tap(find.byIcon(AppIcons.back));
+    await tester.tap(find.byType(AppBackButton));
     await tester.pumpAndSettle();
 
     expect(find.text('هوم'), findsOneWidget);

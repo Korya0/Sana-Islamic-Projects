@@ -4,7 +4,6 @@ import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
-import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_card.dart';
 import 'package:sana/core/widgets/app_gap.dart';
@@ -60,10 +59,11 @@ class QiblaHomeSection extends StatelessWidget {
                   ),
                 ),
                 const AppGap.horizontal(AppSpacing.s8),
-                Icon(
-                  AppIcons.arrowForward,
+                AppSvgIcon(
+                  AppAssets.quranBackArrow,
                   size: AppSpacing.icon20,
                   color: colors.iconNeutral,
+                  flipX: true,
                 ),
               ],
             ),

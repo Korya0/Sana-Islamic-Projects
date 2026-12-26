@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/app_skeleton.dart';
+import 'package:sana/core/widgets/controls/app_back_button.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
@@ -319,7 +320,7 @@ void main() {
   testWidgets('a clean draft closes without asking', (tester) async {
     await pumpEditor(tester);
 
-    await tester.tap(find.byIcon(AppIcons.back));
+    await tester.tap(find.byType(AppBackButton));
     await tester.pumpAndSettle();
 
     expect(find.text('تجاهل التعديلات؟'), findsNothing);

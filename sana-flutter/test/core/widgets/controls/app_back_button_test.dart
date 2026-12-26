@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:sana/core/theme/icons/app_icons.dart';
+import 'package:sana/core/widgets/app_svg_icon.dart';
 import 'package:sana/core/widgets/controls/app_back_button.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
 
@@ -12,7 +12,7 @@ void main() {
       var taps = 0;
       await pumpApp(tester, AppBackButton(onPressed: () => taps++));
 
-      expect(find.byIcon(AppIcons.back), findsOneWidget);
+      expect(find.byType(AppSvgIcon), findsOneWidget);
       await tester.tap(find.byType(AppBackButton));
       expect(taps, 1);
     });
@@ -22,7 +22,7 @@ void main() {
 
       final button = tester.widget<AppPressable>(
         find.ancestor(
-          of: find.byIcon(AppIcons.back),
+          of: find.byType(AppSvgIcon),
           matching: find.byType(AppPressable),
         ),
       );
