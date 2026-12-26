@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart' as ph;
 import 'package:sana/core/constants/app_durations.dart';
@@ -57,22 +58,46 @@ class GeolocatorLocationPlatform implements LocationPlatform {
 
     final position =
         await (getCurrentPositionFn ?? Geolocator.getCurrentPosition)(
-          locationSettings: const LocationSettings(
-            accuracy: LocationAccuracy.high,
-            timeLimit: AppDurations.s12,
-          ),
+          locationSettings: _locationSettings(timeLimit: AppDurations.s12),
         );
     return _toFix(position);
   }
 
   @override
-  Stream<LocationFix> watchPosition() =>
-      (getPositionStream ?? Geolocator.getPositionStream)(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-          distanceFilter: LocationConstants.distanceFilter10m,
-        ),
-      ).map(_toFix);
+  Stream<LocationFix> watchPosition() async* {
+    final isEnabled = await isLocationServiceEnabled();
+    if (!isEnabled) {
+      throw const LocationFailure();
+    }
+
+    yield* (getPositionStream ?? Geolocator.getPositionStream)(
+      locationSettings: _locationSettings(
+        distanceFilter: LocationConstants.distanceFilter10m,
+      ),
+    ).map(_toFix);
+  }
+
+  // Use LocationManager on Android so Google Play Services never surfaces the
+  // "improve location accuracy" system dialog over the app's own UI states.
+  LocationSettings _locationSettings({
+    int distanceFilter = 0,
+    Duration? timeLimit,
+  }) {
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      return AndroidSettings(
+        accuracy: LocationAccuracy.high,
+        distanceFilter: distanceFilter,
+        timeLimit: timeLimit,
+        forceLocationManager: true,
+      );
+    }
+
+    return LocationSettings(
+      accuracy: LocationAccuracy.high,
+      distanceFilter: distanceFilter,
+      timeLimit: timeLimit,
+    );
+  }
 
   @override
   Future<bool> openAppSettings() => (openAppSettingsFn ?? ph.openAppSettings)();
