@@ -29,10 +29,10 @@ abstract final class AppIcons {
   static const IconData pause = SolarIconsBold.pause;
   static const IconData microphone = SolarIconsBold.microphone;
   static const IconData clock = SolarIconsBold.clockCircle;
-  static const IconData edit = SolarIconsOutline.pen;
+  static const IconData edit = SolarIconsBold.pen;
   static const IconData delete = SolarIconsBold.trashBinMinimalistic;
   static const IconData refresh = SolarIconsBold.restartCircle;
-  static const IconData copy = SolarIconsOutline.copy;
+  static const IconData copy = SolarIconsBold.copy;
   static const IconData fingerprint = Icons.fingerprint_rounded;
   static const IconData volume = SolarIconsBold.volume;
   static const IconData lock = SolarIconsBold.lockKeyhole;
