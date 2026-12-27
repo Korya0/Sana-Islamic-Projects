@@ -54,12 +54,11 @@ Quality gates: `dart format .` · `flutter analyze` (zero warnings) · `flutter 
 <summary><strong>Qibla — Feature Summary</strong></summary>
 
 - **Offline bearing calculation:** Computes the Qibla direction locally from GPS coordinates using spherical trigonometry (no network call).
-- **Sensor fusion & tilt compensation:** Combines magnetometer, accelerometer (tilt check at `25°`), and throttled gyroscope fusion (`33ms`) for a smooth, responsive dial.
+- **Sensor fusion & tilt compensation:** Combines magnetometer, accelerometer (tilt check at `25°`), and gyroscope-assisted smoothing with throttled sensor emits (`33ms`) for a smooth, responsive dial.
 - **Live Arabic guidance & haptics:** Prioritizes facing (`±3°`), low magnetic accuracy, not flat, waiting for heading, then turn right/left with remaining degrees and double-haptic feedback.
 - **Custom permission & recovery flows:** Dedicated screens for rationale, denied (with open-settings guidance), location unavailable, and unsupported devices (no magnetometer).
-- **Battery-friendly lifecycle:** Cancels sensor and location streams when backgrounded and silently reattaches them on resume without resetting to loading.
-- **Accessibility & theme:** Arabic RTL layout, light/dark token themes, semantic dial label, reduce-motion support (including Lottie check), verified up to `2.0x` text scale.
-- **Verified:** `flutter analyze` clean, `59/59` unit & widget tests passing, real-device integration test and `--profile` trace captured on `SM A226B` (Android 13).
+- **Battery-friendly lifecycle:** Delays sensor/location stream cancellation for 3 seconds after backgrounding (so quick notification-shade pull/return keeps the compass active) and reattaches streams on resume without resetting to loading when possible.
+- **Accessibility & theme:** Arabic RTL layout, light/dark token themes, semantic dial label, reduce-motion support (including Lottie check), and support for large text scaling.
 
 </details>
 
@@ -69,7 +68,7 @@ Organized per feature during documentation closing (device-captured; replace, ne
 
 ![Native splash and launcher icon, light and dark](screenshots/native/sana-showcase.png)
 
-![Qibla preview — Facing, Turn Right, and Location Permission in light and dark](screenshots/qibla/qibla-preview.png)
+![Qibla preview - Facing, Turn Right, and Location Permission in light and dark](screenshots/qibla/qibla-preview.png)
 
 Full Qibla showcase (11 states, light and dark): [Qibla README](docs/modules/features/qibla/README.md#screenshots)
 

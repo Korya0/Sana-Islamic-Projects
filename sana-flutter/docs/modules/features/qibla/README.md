@@ -20,9 +20,9 @@
 |---|---|
 | Qibla | The direction from the user's coordinates to the Kaaba, in degrees clockwise from true north. |
 | Heading | The phone's top direction from the magnetometer, fused with gyroscope rotation when flat and accelerometer data for tilt compensation. |
-| Tilt | The angle between the phone and the flat plane; above `25Â°` the user is asked to lay it flat. |
+| Tilt | The angle between the phone and the flat plane; above `25°` the user is asked to lay it flat. |
 | Low accuracy | The magnetic field strength is outside the usable range (interference), so guidance warns instead of trusting the heading. |
-| Facing | Flat, accurate, and within the `Â±3Â°` tolerance of the Qibla direction. |
+| Facing | Flat, accurate, and within the `±3°` tolerance of the Qibla direction. |
 
 ## Architecture & Flow
 ```mermaid
@@ -39,9 +39,9 @@ flowchart TD
 `QiblaView` renders one screen per state; the cubit owns permission, tracking, and resume behavior. The home never imports the feature: the app router composes the home section and wires the tap.
 
 ## State & UI
-- States: `QiblaInitial`/`QiblaLoading` (skeleton), `QiblaPermission` (rationale + "Allow location"), `QiblaDenied` (steps + "Open settings"), `QiblaFailed` (location unavailable + "Open location settings"), `QiblaUnsupported`, and `QiblaCompass` (guidance card + dial).
-- The guidance card prioritizes: facing, low accuracy, not flat, waiting for a heading, then turn right/left with the remaining degrees.
-- The active compass shows the user's distance to the Kaaba while a heading is available; distance is localized and calculated locally.
+- States: `QiblaInitial`/`QiblaLoading` (skeleton), `QiblaPermission` (rationale + "Allow location"), `QiblaDenied` (steps + "Open settings"), `QiblaFailed` (location unavailable + "Open location settings"), `QiblaUnsupported`, and `QiblaCompass` (guidance header + dial).
+- The guidance header prioritizes: facing, low accuracy, not flat, waiting for a heading, then turn right/left with the remaining degrees.
+- The active compass shows the user's distance to the Kaaba during direction-guidance states (facing / turn right / turn left). The distance is calculated locally and formatted for display.
 - Backgrounding schedules sensor/location stream cancellation after 3 seconds. A quick notification-shade pull/return cancels the timer and keeps active subscriptions attached (no freeze). If the app stays backgrounded, subscriptions are cancelled with a timeout-bounded cancel. On resume the cubit re-checks permission and the location service: a lost permission re-shows the custom permission screen, a turned-off location shows the location-unavailable screen, and otherwise streams are reattached only when needed (no loading reset, no new location request).
 
 ## Data & Storage
@@ -69,10 +69,9 @@ None: the feature keeps everything in memory (no Hive keys, no cached location b
 - **Status:** Active
 
 ## Tech Debt / Incomplete
-- `--profile --no-dds` re-measurement on `SM A226B / R9AT2059S7L` (Android 13 / API 33, synthetic 60 Hz stream) is recorded in `audit_report.md` (`7.35ms` avg build, `19.34ms` worst build, `1` vsync miss). Note that the `33ms` gyroscope throttle lives in `CompassLocalDataSourceImpl` and is only exercised on real hardware sensor streams.
+- Gyroscope updates are throttled in `CompassLocalDataSourceImpl` (33ms minimum emit interval) to reduce rebuild frequency; real-device profile measurement can be revisited if needed.
 
 ## Screenshots
-The facing, turn-right, turn-left, not-flat, and low-accuracy guidance states were refreshed from supplied `SM A226B` (Android 13 / API 33) captures in light and dark mode. Other states retain their existing captures; waiting was not part of this refresh. Individual PNGs are kept in `screenshots/qibla/`, and the Home entry card is excluded until its design is finalized:
+Guidance-state screenshots (light/dark) are stored under `screenshots/qibla/`, including permission/denied/failed/unsupported/loading/waiting and compass guidance states. The showcase image below combines selected guidance states; the Home entry card is excluded until its design is finalized:
 
 ![Qibla feature states, light and dark](../../../../screenshots/qibla/qibla-showcase.png)
-
