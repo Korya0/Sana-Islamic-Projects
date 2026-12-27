@@ -234,12 +234,7 @@ class CompassDialPainter extends CustomPainter {
       final textPainter = TextPainter(
         text: TextSpan(
           text: label,
-          style: TextStyle(
-            color: color,
-            fontSize: QiblaUiConstants.cardinalFontSize,
-            fontWeight: isNorth ? FontWeight.w700 : FontWeight.w500,
-            letterSpacing: QiblaUiConstants.cardinalLetterSpacing,
-          ),
+          style: _cardinalLabelStyle(color: color, isNorth: isNorth),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
@@ -423,6 +418,15 @@ class CompassDialPainter extends CustomPainter {
         ..strokeWidth = QiblaUiConstants.calibrationStrokeWidth
         ..strokeCap = StrokeCap.round
         ..style = PaintingStyle.stroke,
+    );
+  }
+
+  TextStyle _cardinalLabelStyle({required Color color, required bool isNorth}) {
+    return TextStyle(
+      color: color,
+      fontSize: QiblaUiConstants.cardinalFontSize,
+      fontWeight: isNorth ? FontWeight.w700 : FontWeight.w500,
+      letterSpacing: QiblaUiConstants.cardinalLetterSpacing,
     );
   }
 

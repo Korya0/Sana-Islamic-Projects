@@ -24,10 +24,10 @@ class QiblaCompassLayout extends StatelessWidget {
       Expanded(child: dial),
       if (footer != null)
         Padding(
-          padding: const EdgeInsets.only(
+          padding: const EdgeInsetsDirectional.only(
             bottom: AppSpacing.s24,
-            left: AppSpacing.s16,
-            right: AppSpacing.s16,
+            start: AppSpacing.s16,
+            end: AppSpacing.s16,
           ),
           child: footer,
         )

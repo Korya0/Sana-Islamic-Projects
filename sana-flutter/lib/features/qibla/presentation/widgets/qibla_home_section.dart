@@ -28,7 +28,12 @@ class QiblaHomeSection extends StatelessWidget {
         child: AppPressable(
           onPressed: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.s16),
+            padding: const EdgeInsetsDirectional.only(
+              start: AppSpacing.s16,
+              end: AppSpacing.s16,
+              top: AppSpacing.s16,
+              bottom: AppSpacing.s16,
+            ),
             child: Row(
               children: [
                 AppSvgIcon(

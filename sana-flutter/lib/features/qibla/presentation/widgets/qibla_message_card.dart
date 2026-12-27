@@ -140,9 +140,11 @@ class _QiblaMessageCardState extends State<QiblaMessageCard> {
   Widget build(BuildContext context) => SizedBox(
     width: double.infinity,
     child: Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.s16,
-        vertical: AppSpacing.s8,
+      padding: const EdgeInsetsDirectional.only(
+        start: AppSpacing.s16,
+        end: AppSpacing.s16,
+        top: AppSpacing.s8,
+        bottom: AppSpacing.s8,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

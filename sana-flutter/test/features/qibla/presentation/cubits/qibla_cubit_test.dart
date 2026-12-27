@@ -324,6 +324,35 @@ void main() {
       expect(cubit.state, isA<QiblaDenied>());
     },
   );
+
+  test(
+    'recheckOnResume cancels active tracking when permission becomes denied',
+    () async {
+      await cubit.initialize();
+      expect(cubit.state, isA<QiblaCompass>());
+
+      cubit.didChangeAppLifecycleState(AppLifecycleState.paused);
+      repository.permissionStatus = LocationPermissionStatus.denied;
+      await cubit.recheckOnResume();
+
+      expect(cubit.state, isA<QiblaPermission>());
+      expect(repository.compassController.hasListener, isFalse);
+      expect(repository.locationController.hasListener, isFalse);
+    },
+  );
+
+  test('recheckOnResume cancels active tracking when permission becomes permanently denied', () async {
+    await cubit.initialize();
+    expect(cubit.state, isA<QiblaCompass>());
+
+    cubit.didChangeAppLifecycleState(AppLifecycleState.paused);
+    repository.permissionStatus = LocationPermissionStatus.permanentlyDenied;
+    await cubit.recheckOnResume();
+
+    expect(cubit.state, isA<QiblaDenied>());
+    expect(repository.compassController.hasListener, isFalse);
+    expect(repository.locationController.hasListener, isFalse);
+  });
 }
 
 /// Mirrors the real compass data source: every [getCompassStream] call
