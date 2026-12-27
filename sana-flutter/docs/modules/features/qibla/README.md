@@ -1,4 +1,4 @@
-﻿# Qibla
+# Qibla
 
 > **Last reviewed:** 2026-12-27
 > **Status:** Stable
@@ -72,6 +72,6 @@ None: the feature keeps everything in memory (no Hive keys, no cached location b
 - Gyroscope updates are throttled in `CompassLocalDataSourceImpl` (33ms minimum emit interval) to reduce rebuild frequency; real-device profile measurement can be revisited if needed.
 
 ## Screenshots
-Guidance-state screenshots (light/dark) are stored under `screenshots/qibla/`, including permission/denied/failed/unsupported/loading/waiting and compass guidance states. The showcase image below combines selected guidance states; the Home entry card is excluded until its design is finalized:
+Guidance-state screenshots (light/dark) are stored under `screenshots/qibla/`, including permission/denied/failed/unsupported/loading/waiting and compass guidance states. The waiting-for-heading and loading-skeleton captures were refreshed on 2026-12-28. The showcase image below combines selected guidance states; the Home entry card is excluded until its design is finalized:
 
 ![Qibla feature states, light and dark](../../../../screenshots/qibla/qibla-showcase.png)
