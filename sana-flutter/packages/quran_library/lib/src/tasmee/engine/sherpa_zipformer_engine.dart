@@ -235,8 +235,7 @@ class SherpaZipformerEngine implements LiveCapableRecitationEngine {
       int wordIdx,
       TasmeeErrorKind kind,
       TasmeeWordMistake? mistake,
-    )?
-    onWordDone,
+    )? onWordDone,
     void Function()? onRangeComplete,
     int? suraIdx,
     int? ayaIdx,
@@ -251,11 +250,10 @@ class SherpaZipformerEngine implements LiveCapableRecitationEngine {
     _lastLiveWordIdx = -1;
     _liveRef =
         (suraIdx != null && ayaIdx != null && (_reference?.isLoaded ?? false))
-        ? _reference!.getReference(suraIdx: suraIdx, ayaIdx: ayaIdx)
-        : null;
-    _liveRange = (range != null && (_reference?.isLoaded ?? false))
-        ? range
-        : null;
+            ? _reference!.getReference(suraIdx: suraIdx, ayaIdx: ayaIdx)
+            : null;
+    _liveRange =
+        (range != null && (_reference?.isLoaded ?? false)) ? range : null;
     _rangeTracker = _liveRange == null
         ? null
         : RangeLiveTracker(
@@ -320,9 +318,8 @@ class SherpaZipformerEngine implements LiveCapableRecitationEngine {
 
     final lex = _lexicon!;
     // الرموز مُرشَّحة أصلًا في _frameFromResult لِضمان وجودها بالمعجم.
-    final predUnits = frame.units
-        .map((s) => lex.bySymbol[s]!)
-        .toList(growable: false);
+    final predUnits =
+        frame.units.map((s) => lex.bySymbol[s]!).toList(growable: false);
     final ops = alignUnits(ref.units, predUnits);
     final lastIdx = lastMatchedRefIdx(ops);
     final wordIdx = lastIdx < 0 ? -1 : ref.unitWordIdx[lastIdx];
@@ -340,9 +337,8 @@ class SherpaZipformerEngine implements LiveCapableRecitationEngine {
     final tracker = _rangeTracker;
     if (tracker == null) return;
     final lex = _lexicon!;
-    final predUnits = frame.units
-        .map((s) => lex.bySymbol[s]!)
-        .toList(growable: false);
+    final predUnits =
+        frame.units.map((s) => lex.bySymbol[s]!).toList(growable: false);
     tracker.onUnits(predUnits);
   }
 
@@ -420,9 +416,8 @@ class SherpaZipformerEngine implements LiveCapableRecitationEngine {
   }) async {
     final lex = _lexicon!;
     final predictedPhonemes = frame.units.join(' ');
-    final predUnits = frame.units
-        .map((s) => lex.bySymbol[s]!)
-        .toList(growable: false);
+    final predUnits =
+        frame.units.map((s) => lex.bySymbol[s]!).toList(growable: false);
 
     // وضع النطاق (صفحة كاملة) — أولوية على الآية المفردة. الجلسات الحيّة
     // تُقيَّم على نافذة المقطع المتلو فعلًا من المتتبّع (لا الصفحة كلها —
@@ -564,9 +559,8 @@ class SherpaZipformerEngine implements LiveCapableRecitationEngine {
           uthmaniPos: [v.refIdx, v.refIdx + 1],
           phPos: [v.predIdx, v.predIdx + 1],
           expectedPh: refUnits[v.refIdx].symbol,
-          predictedPh: v.predIdx < predUnits.length
-              ? predUnits[v.predIdx].symbol
-              : null,
+          predictedPh:
+              v.predIdx < predUnits.length ? predUnits[v.predIdx].symbol : null,
           expectedLen: v.goldenHarakat,
           predictedLen: v.actualHarakat.round(),
           wordText: wordAt(v.refIdx),

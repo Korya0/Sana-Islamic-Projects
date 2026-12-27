@@ -20,18 +20,18 @@ class QuranLibraryIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SvgPicture.asset(
-    assetPath ??
-        switch (type) {
-          QuranLibraryIconType.menu => AssetsPath.assets.buttomSheet,
-          QuranLibraryIconType.autoScroll => AssetsPath.assets.arrowDown,
-          QuranLibraryIconType.fonts => AssetsPath.assets.options,
-        },
-    height: size,
-    colorFilter: ColorFilter.mode(
-      color ?? Theme.of(context).colorScheme.primary,
-      BlendMode.srcIn,
-    ),
-  );
+        assetPath ??
+            switch (type) {
+              QuranLibraryIconType.menu => AssetsPath.assets.buttomSheet,
+              QuranLibraryIconType.autoScroll => AssetsPath.assets.arrowDown,
+              QuranLibraryIconType.fonts => AssetsPath.assets.options,
+            },
+        height: size,
+        colorFilter: ColorFilter.mode(
+          color ?? Theme.of(context).colorScheme.primary,
+          BlendMode.srcIn,
+        ),
+      );
 }
 
 class _QuranTopBar extends StatelessWidget {

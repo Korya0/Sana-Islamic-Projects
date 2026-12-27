@@ -871,8 +871,7 @@ class _ControlWidget extends StatelessWidget {
               audioState.isAyahAudioControlsRequested.value ||
                   audioState.isAudioPreparing.value;
           final shouldShowAudioSlider = isShowAudioSlider! &&
-              (!isShowAudioSliderOnlyAfterAyahPlayback ||
-                  hasAyahAudioSession);
+              (!isShowAudioSliderOnlyAfterAyahPlayback || hasAyahAudioSession);
           // وضع التسميع: يُستبدل شريط الصوت بشريط التسميع وتُخفى بقية
           // عناصر التحكم (زر الدخول/الخروج في الشريط العلوي يبقى).
           final isTasmee = TasmeeCtrl.instance.state.isTasmeeMode.value;

@@ -160,9 +160,7 @@ class _SurahsList extends StatelessWidget {
                       Text(
                         '${index + 1}'.convertNumbersAccordingToLang(
                             languageCode: languageCode),
-                        style: QuranLibrary()
-                            .cairoStyle
-                            .copyWith(
+                        style: QuranLibrary().cairoStyle.copyWith(
                               fontSize: 16,
                               color: style.surahNumberTextColor ?? textColor,
                             ),

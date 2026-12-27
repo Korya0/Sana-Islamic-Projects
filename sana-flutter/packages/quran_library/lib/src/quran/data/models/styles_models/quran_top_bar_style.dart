@@ -1,4 +1,4 @@
- part of '/quran.dart';
+part of '/quran.dart';
 
 /// Style configuration for Quran Top Bar (previously DefaultDrawer)
 /// Allows customizing colors, texts, spacings, and icons

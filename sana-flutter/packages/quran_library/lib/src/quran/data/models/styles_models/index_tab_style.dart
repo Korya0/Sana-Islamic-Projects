@@ -128,8 +128,7 @@ class IndexTabStyle {
       hizbItemAltBgAlpha: hizbItemAltBgAlpha ?? this.hizbItemAltBgAlpha,
       surahNumberDecorationColor:
           surahNumberDecorationColor ?? this.surahNumberDecorationColor,
-      surahNumberTextColor:
-          surahNumberTextColor ?? this.surahNumberTextColor,
+      surahNumberTextColor: surahNumberTextColor ?? this.surahNumberTextColor,
     );
   }
 }

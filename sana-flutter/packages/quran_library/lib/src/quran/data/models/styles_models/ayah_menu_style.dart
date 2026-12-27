@@ -248,8 +248,7 @@ class AyahMenuStyle {
       playButtonLabel: playButtonLabel ?? this.playButtonLabel,
       tafsirButtonLabel: tafsirButtonLabel ?? this.tafsirButtonLabel,
       copyButtonLabel: copyButtonLabel ?? this.copyButtonLabel,
-      bookmarksGroupLabel:
-          bookmarksGroupLabel ?? this.bookmarksGroupLabel,
+      bookmarksGroupLabel: bookmarksGroupLabel ?? this.bookmarksGroupLabel,
       actionLabelFontSize: actionLabelFontSize ?? this.actionLabelFontSize,
       actionLabelColor: actionLabelColor ?? this.actionLabelColor,
       customMenuItems: customMenuItems ?? this.customMenuItems,

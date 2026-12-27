@@ -22,26 +22,23 @@ void main() {
     speedAccuracy: 0,
   );
 
-  test(
-    'getCurrentPosition uses AndroidSettings with forceLocationManager on Android',
-    () async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.android;
-      LocationSettings? captured;
+  test('getCurrentPosition uses AndroidSettings with forceLocationManager on Android', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    LocationSettings? captured;
 
-      final platform = GeolocatorLocationPlatform(
-        isLocationServiceEnabledCheck: () async => true,
-        getCurrentPositionFn: ({locationSettings}) async {
-          captured = locationSettings;
-          return samplePosition;
-        },
-      );
+    final platform = GeolocatorLocationPlatform(
+      isLocationServiceEnabledCheck: () async => true,
+      getCurrentPositionFn: ({locationSettings}) async {
+        captured = locationSettings;
+        return samplePosition;
+      },
+    );
 
-      await platform.getCurrentPosition();
+    await platform.getCurrentPosition();
 
-      expect(captured, isA<AndroidSettings>());
-      expect((captured! as AndroidSettings).forceLocationManager, isTrue);
-    },
-  );
+    expect(captured, isA<AndroidSettings>());
+    expect((captured! as AndroidSettings).forceLocationManager, isTrue);
+  });
 
   test(
     'watchPosition uses AndroidSettings with forceLocationManager on Android',

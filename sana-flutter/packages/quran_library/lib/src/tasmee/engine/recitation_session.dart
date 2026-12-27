@@ -38,8 +38,8 @@ class RecitationSession {
     this.ayaIdx,
     this.range,
     this.referenceText,
-  }) : _engine = engine,
-       _recorder = recorder;
+  })  : _engine = engine,
+        _recorder = recorder;
 
   /// إعدادات المصحف (Hafs افتراضياً).
   /// Moshaf config (Hafs by default).
@@ -166,26 +166,26 @@ class RecitationSession {
     _amplitudeSub = _recorder!
         .onAmplitudeChanged(const Duration(milliseconds: 100))
         .listen((amp) {
-          // عهدة البادئة: صدى نطق الكلمة من السماعة (شيت المصحّح) ليس كلام
-          // المستخدم — لا يُعلّم spoke ولا يُحدّث آخر كلام.
-          if (ignoreInitial != null &&
-              DateTime.now().difference(startedAt) < ignoreInitial) {
-            return;
-          }
-          // كلام البشر عادة > ‎-35dB‏ والسكوت حول ‎-45dB‏ فأدنى.
-          final heard = amp.current > -35;
-          if (heard) {
-            spoke = true;
-            lastVoiceAt = DateTime.now();
-            return;
-          }
-          if (spoke &&
-              lastVoiceAt != null &&
-              DateTime.now().difference(lastVoiceAt!) >= stopAfterSilence &&
-              state.value == RecitationState.recording) {
-            stop();
-          }
-        });
+      // عهدة البادئة: صدى نطق الكلمة من السماعة (شيت المصحّح) ليس كلام
+      // المستخدم — لا يُعلّم spoke ولا يُحدّث آخر كلام.
+      if (ignoreInitial != null &&
+          DateTime.now().difference(startedAt) < ignoreInitial) {
+        return;
+      }
+      // كلام البشر عادة > ‎-35dB‏ والسكوت حول ‎-45dB‏ فأدنى.
+      final heard = amp.current > -35;
+      if (heard) {
+        spoke = true;
+        lastVoiceAt = DateTime.now();
+        return;
+      }
+      if (spoke &&
+          lastVoiceAt != null &&
+          DateTime.now().difference(lastVoiceAt!) >= stopAfterSilence &&
+          state.value == RecitationState.recording) {
+        stop();
+      }
+    });
   }
 
   /// أوقف التسجيل ومرّر الصوت لِلمحرّك لِلتصحيح.
@@ -314,8 +314,7 @@ class RecitationSession {
     int wordIdx,
     TasmeeErrorKind kind,
     TasmeeWordMistake? mistake,
-  )?
-  onWordDone;
+  )? onWordDone;
 
   /// يُستدعى عند اكتمال كل كلمات النطاق (إتمام الصفحة).
   ///
