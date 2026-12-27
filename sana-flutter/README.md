@@ -69,12 +69,9 @@ Organized per feature during documentation closing (developer-captured; replace,
 
 ![Native splash and launcher icon, light and dark](screenshots/native/sana-showcase.png)
 
-<details>
-<summary><strong>Qibla — Light &amp; Dark Showcase (11 states)</strong></summary>
+![Qibla preview — Facing, Turn Right, and Location Permission in light and dark](screenshots/qibla/qibla-preview.png)
 
-![Qibla feature states, light and dark](screenshots/qibla/qibla-showcase.png)
-
-</details>
+Full Qibla showcase (11 states, light and dark): [Qibla README](docs/modules/features/qibla/README.md#screenshots)
 
 | Feature | Light | Dark |
 |---|---|---|
