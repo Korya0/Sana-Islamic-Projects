@@ -6,13 +6,13 @@ import 'package:sana/core/widgets/app_gap.dart';
 /// dial centered in the remaining space, and an optional quiet footer slot.
 class QiblaCompassLayout extends StatelessWidget {
   const QiblaCompassLayout({
-    required this.messageCard,
+    required this.guidanceHeader,
     required this.dial,
     this.footer,
     super.key,
   });
 
-  final Widget messageCard;
+  final Widget guidanceHeader;
   final Widget dial;
   final Widget? footer;
 
@@ -20,7 +20,7 @@ class QiblaCompassLayout extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     children: [
       const AppGap(AppSpacing.s16),
-      messageCard,
+      guidanceHeader,
       Expanded(child: dial),
       if (footer != null)
         Padding(

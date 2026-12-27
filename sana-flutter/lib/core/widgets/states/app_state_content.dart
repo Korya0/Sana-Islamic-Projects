@@ -227,7 +227,12 @@ class _StateScreenBody extends StatelessWidget {
     );
     final height = fillHeight;
     if (height == null) return content;
-    return SizedBox(height: height, child: content);
+    return SingleChildScrollView(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: height),
+        child: IntrinsicHeight(child: content),
+      ),
+    );
   }
 }
 

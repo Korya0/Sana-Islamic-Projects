@@ -4,9 +4,9 @@ import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/utils/formatters/app_number_formatter.dart';
 import 'package:sana/features/qibla/domain/utils/qibla_calculator.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
-import 'package:sana/features/qibla/presentation/widgets/compass/qibla_compass.dart';
+import 'package:sana/features/qibla/presentation/widgets/compass/qibla_compass_dial.dart';
 import 'package:sana/features/qibla/presentation/widgets/qibla_compass_layout.dart';
-import 'package:sana/features/qibla/presentation/widgets/qibla_message_card.dart';
+import 'package:sana/features/qibla/presentation/widgets/qibla_guidance_header.dart';
 
 class QiblaCompassContent extends StatelessWidget {
   const QiblaCompassContent({required this.state, super.key});
@@ -25,7 +25,7 @@ class QiblaCompassContent extends StatelessWidget {
     ).round();
 
     return QiblaCompassLayout(
-      messageCard: QiblaMessageCard(
+      guidanceHeader: QiblaGuidanceHeader(
         title: title,
         subtitle: subtitle,
         tone: state.guidanceTone,

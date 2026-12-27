@@ -79,10 +79,6 @@ class _QiblaCompassDialState extends State<QiblaCompassDial> {
 
   @override
   Widget build(BuildContext context) {
-    const diameter = QiblaUiConstants.dialDiameter;
-    const radius = QiblaUiConstants.dialDiameter * AppConstants.half50;
-    const ringR = radius * QiblaUiConstants.ringRadiusRatio;
-
     final effectiveKind = _resolveGuidanceKind();
     final showKaabaBadge =
         effectiveKind == QiblaGuidanceKind.facing ||
@@ -100,62 +96,71 @@ class _QiblaCompassDialState extends State<QiblaCompassDial> {
     final backgroundColor = context.colors.scaffoldBackgroundColor;
     final cardinalTextColor = context.colors.textPrimary;
 
+    const diameter = QiblaUiConstants.dialDiameter;
+    const radius = diameter * AppConstants.half50;
+    const ringR = radius * QiblaUiConstants.ringRadiusRatio;
+
     return Center(
-      child: SizedBox(
-        width: diameter,
-        height: diameter,
-        child: AppAnimatedValue(
-          value: targetApproach,
-          duration: AppDurations.ms150,
-          builder: (context, approachFactor) => AppAnimatedValue(
-            value: targetHeading,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: SizedBox(
+          width: diameter,
+          height: diameter,
+          child: AppAnimatedValue(
+            value: targetApproach,
             duration: AppDurations.ms150,
-            builder: (context, animatedVal) {
-              final normalizedHeading = AngleUtils.normalize(animatedVal);
-              final needleOffsetRad =
-                  AngleUtils.shortestTurn(qiblaDirection - normalizedHeading) *
-                  AngleUtils.degToRad;
+            builder: (context, approachFactor) => AppAnimatedValue(
+              value: targetHeading,
+              duration: AppDurations.ms150,
+              builder: (context, animatedVal) {
+                final normalizedHeading = AngleUtils.normalize(animatedVal);
+                final needleOffsetRad =
+                    AngleUtils.shortestTurn(
+                      qiblaDirection - normalizedHeading,
+                    ) *
+                    AngleUtils.degToRad;
 
-              final badgeCenterX = radius + ringR * math.sin(needleOffsetRad);
-              final badgeCenterY = radius - ringR * math.cos(needleOffsetRad);
+                final badgeCenterX = radius + ringR * math.sin(needleOffsetRad);
+                final badgeCenterY = radius - ringR * math.cos(needleOffsetRad);
 
-              return Stack(
-                alignment: Alignment.center,
-                clipBehavior: Clip.none,
-                children: [
-                  Semantics(
-                    label: context.l10n.qiblaCompassSemantics,
-                    container: true,
-                    child: ExcludeSemantics(
-                      child: RepaintBoundary(
-                        child: CustomPaint(
-                          size: const Size(diameter, diameter),
-                          painter: CompassDialPainter(
-                            heading: normalizedHeading,
-                            qiblaDirection: qiblaDirection,
-                            guidanceKind: effectiveKind,
-                            approachFactor: approachFactor,
-                            activeColor: activeColor,
-                            neutralColor: neutralColor,
-                            backgroundColor: backgroundColor,
-                            cardinalTextColor: cardinalTextColor,
+                return Stack(
+                  alignment: Alignment.center,
+                  clipBehavior: Clip.none,
+                  children: [
+                    Semantics(
+                      label: context.l10n.qiblaCompassSemantics,
+                      container: true,
+                      child: ExcludeSemantics(
+                        child: RepaintBoundary(
+                          child: CustomPaint(
+                            size: const Size(diameter, diameter),
+                            painter: CompassDialPainter(
+                              heading: normalizedHeading,
+                              qiblaDirection: qiblaDirection,
+                              guidanceKind: effectiveKind,
+                              approachFactor: approachFactor,
+                              activeColor: activeColor,
+                              neutralColor: neutralColor,
+                              backgroundColor: backgroundColor,
+                              cardinalTextColor: cardinalTextColor,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  if (showKaabaBadge)
-                    Positioned(
-                      left: badgeCenterX - QiblaUiConstants.kaabaBadgeRadius,
-                      top: badgeCenterY - QiblaUiConstants.kaabaBadgeRadius,
-                      child: CompassKaabaIcon(
-                        isHighlighted:
-                            effectiveKind == QiblaGuidanceKind.facing,
+                    if (showKaabaBadge)
+                      Positioned(
+                        left: badgeCenterX - QiblaUiConstants.kaabaBadgeRadius,
+                        top: badgeCenterY - QiblaUiConstants.kaabaBadgeRadius,
+                        child: CompassKaabaIcon(
+                          isHighlighted:
+                              effectiveKind == QiblaGuidanceKind.facing,
+                        ),
                       ),
-                    ),
-                ],
-              );
-            },
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),

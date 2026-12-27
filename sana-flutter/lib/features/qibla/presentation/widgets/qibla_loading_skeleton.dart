@@ -3,9 +3,9 @@ import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_skeleton.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
-import 'package:sana/features/qibla/presentation/widgets/compass/qibla_compass.dart';
+import 'package:sana/features/qibla/presentation/widgets/compass/qibla_compass_dial.dart';
 import 'package:sana/features/qibla/presentation/widgets/qibla_compass_layout.dart';
-import 'package:sana/features/qibla/presentation/widgets/qibla_message_card.dart';
+import 'package:sana/features/qibla/presentation/widgets/qibla_guidance_header.dart';
 
 class QiblaLoadingSkeleton extends StatelessWidget {
   const QiblaLoadingSkeleton({super.key});
@@ -19,7 +19,7 @@ class QiblaLoadingSkeleton extends StatelessWidget {
     return ExcludeSemantics(
       child: AppSkeleton(
         child: QiblaCompassLayout(
-          messageCard: QiblaMessageCard(
+          guidanceHeader: QiblaGuidanceHeader(
             title: title,
             subtitle: subtitle,
             tone: QiblaGuidanceTone.normal,

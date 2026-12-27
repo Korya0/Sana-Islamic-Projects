@@ -8,12 +8,12 @@ import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_cubit.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
 import 'package:sana/features/qibla/presentation/views/qibla_view.dart';
-import 'package:sana/features/qibla/presentation/widgets/compass/qibla_compass.dart';
+import 'package:sana/features/qibla/presentation/widgets/compass/qibla_compass_dial.dart';
 import 'package:sana/features/qibla/presentation/widgets/qibla_compass_content.dart';
 import 'package:sana/features/qibla/presentation/widgets/qibla_compass_layout.dart';
 import 'package:sana/features/qibla/presentation/widgets/qibla_home_section.dart';
 import 'package:sana/features/qibla/presentation/widgets/qibla_loading_skeleton.dart';
-import 'package:sana/features/qibla/presentation/widgets/qibla_message_card.dart';
+import 'package:sana/features/qibla/presentation/widgets/qibla_guidance_header.dart';
 
 import '../../../../helpers/fake_qibla_repository.dart';
 import '../../../../helpers/pump_app.dart';
@@ -47,12 +47,12 @@ void main() {
   });
 
   testWidgets(
-    'QiblaMessageCard displays title, subtitle, and degrees when normal',
+    'QiblaGuidanceHeader displays title, subtitle, and degrees when normal',
     (tester) async {
       await pumpApp(
         tester,
         const Scaffold(
-          body: QiblaMessageCard(
+          body: QiblaGuidanceHeader(
             title: 'استدر نحو اليمين',
             subtitle: 'واصل الدوران ببطء حتى تواجه القبلة.',
             tone: QiblaGuidanceTone.normal,
@@ -76,7 +76,7 @@ void main() {
       await pumpApp(
         tester,
         const Scaffold(
-          body: QiblaMessageCard(
+          body: QiblaGuidanceHeader(
             title: 'أنت تواجه القبلة',
             subtitle: 'أبقِ الهاتف ثابتًا.',
             tone: QiblaGuidanceTone.success,
@@ -104,7 +104,7 @@ void main() {
       await pumpApp(
         tester,
         Scaffold(
-          body: QiblaMessageCard(
+          body: QiblaGuidanceHeader(
             title: 'استدر',
             subtitle: 'واصل الدوران',
             tone: QiblaGuidanceTone.normal,
@@ -118,24 +118,25 @@ void main() {
     });
   }
 
-  testWidgets('QiblaMessageCard hides degrees when remainingDegrees is null', (
-    tester,
-  ) async {
-    await pumpApp(
-      tester,
-      const Scaffold(
-        body: QiblaMessageCard(
-          title: 'بانتظار قراءة البوصلة',
-          subtitle: 'حرّك الهاتف برفق حتى تبدأ البوصلة بالقراءة.',
-          tone: QiblaGuidanceTone.normal,
-          remainingDegrees: null,
+  testWidgets(
+    'QiblaGuidanceHeader hides degrees when remainingDegrees is null',
+    (tester) async {
+      await pumpApp(
+        tester,
+        const Scaffold(
+          body: QiblaGuidanceHeader(
+            title: 'بانتظار قراءة البوصلة',
+            subtitle: 'حرّك الهاتف برفق حتى تبدأ البوصلة بالقراءة.',
+            tone: QiblaGuidanceTone.normal,
+            remainingDegrees: null,
+          ),
         ),
-      ),
-    );
+      );
 
-    expect(find.text('بانتظار قراءة البوصلة'), findsOneWidget);
-    expect(find.textContaining('°'), findsNothing);
-  });
+      expect(find.text('بانتظار قراءة البوصلة'), findsOneWidget);
+      expect(find.textContaining('°'), findsNothing);
+    },
+  );
 
   testWidgets('QiblaCompassDial renders dial and semantic label', (
     tester,

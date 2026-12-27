@@ -16,13 +16,13 @@ import 'package:sana/core/widgets/animations/app_cross_fade.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
 
-/// Cardless floating guidance header displayed directly above the Qibla dial.
+/// Floating guidance header displayed directly above the Qibla dial.
 ///
 /// Keeps the existing double-haptic transition cues, 300 ms text throttle,
 /// reduced-motion respect, and LTR numeric directionality while dropping the
 /// legacy bordered card and side accent bar.
-class QiblaMessageCard extends StatefulWidget {
-  const QiblaMessageCard({
+class QiblaGuidanceHeader extends StatefulWidget {
+  const QiblaGuidanceHeader({
     required this.title,
     required this.subtitle,
     required this.tone,
@@ -36,17 +36,17 @@ class QiblaMessageCard extends StatefulWidget {
   final QiblaGuidanceTone tone;
 
   /// Null while no compass heading is available; the header then shows a
-  /// neutral compass icon instead of a misleading `0°`.
+  /// neutral compass icon instead of a misleading `0Â°`.
   final int? remainingDegrees;
 
   /// Optional explicit guidance kind for state-specific icons and turn arrows.
   final QiblaGuidanceKind? guidanceKind;
 
   @override
-  State<QiblaMessageCard> createState() => _QiblaMessageCardState();
+  State<QiblaGuidanceHeader> createState() => _QiblaGuidanceHeaderState();
 }
 
-class _QiblaMessageCardState extends State<QiblaMessageCard> {
+class _QiblaGuidanceHeaderState extends State<QiblaGuidanceHeader> {
   late String _displayedTitle;
   late String _displayedSubtitle;
   late QiblaGuidanceTone _displayedTone;
@@ -64,7 +64,7 @@ class _QiblaMessageCardState extends State<QiblaMessageCard> {
   }
 
   @override
-  void didUpdateWidget(QiblaMessageCard oldWidget) {
+  void didUpdateWidget(QiblaGuidanceHeader oldWidget) {
     super.didUpdateWidget(oldWidget);
 
     if (oldWidget.tone != widget.tone &&
