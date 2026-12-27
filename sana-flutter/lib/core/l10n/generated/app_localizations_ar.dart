@@ -556,6 +556,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String qiblaDistanceLabel(String distance) {
+    return '$distance كم';
+  }
+
+  @override
   String get namesOfAllahTitle => 'أسماء الله الحسنى';
 
   @override

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_durations.dart';
@@ -6,6 +8,7 @@ import 'package:sana/core/utils/angle_utils.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/animations/app_animated_value.dart';
 import 'package:sana/features/qibla/presentation/constants/qibla_ui_constants.dart';
+import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
 import 'package:sana/features/qibla/presentation/widgets/compass/compass_dial_painter.dart';
 import 'package:sana/features/qibla/presentation/widgets/compass/compass_kaaba_icon.dart';
 
@@ -14,12 +17,14 @@ class QiblaCompassDial extends StatefulWidget {
     required this.direction,
     required this.phoneHeading,
     required this.isFacing,
+    this.guidanceKind,
     super.key,
   });
 
   final double direction;
   final double? phoneHeading;
   final bool isFacing;
+  final QiblaGuidanceKind? guidanceKind;
 
   @override
   State<QiblaCompassDial> createState() => _QiblaCompassDialState();
@@ -62,21 +67,38 @@ class _QiblaCompassDialState extends State<QiblaCompassDial> {
   double _computeAbsOffset(double qiblaDirection, double heading) =>
       AngleUtils.angularDistance(qiblaDirection, heading);
 
+  QiblaGuidanceKind _resolveGuidanceKind() {
+    if (widget.guidanceKind != null) return widget.guidanceKind!;
+    if (widget.isFacing) return QiblaGuidanceKind.facing;
+    if (widget.phoneHeading == null) return QiblaGuidanceKind.waitingForHeading;
+    return AngleUtils.shortestTurn(widget.direction - widget.phoneHeading!) >
+            AppConstants.p0
+        ? QiblaGuidanceKind.turnRight
+        : QiblaGuidanceKind.turnLeft;
+  }
+
   @override
   Widget build(BuildContext context) {
     const diameter = QiblaUiConstants.dialDiameter;
-    const radius = QiblaUiConstants.dialDiameter / 2;
+    const radius = QiblaUiConstants.dialDiameter * AppConstants.half50;
+    const ringR = radius * QiblaUiConstants.ringRadiusRatio;
+
+    final effectiveKind = _resolveGuidanceKind();
+    final showKaabaBadge =
+        effectiveKind == QiblaGuidanceKind.facing ||
+        effectiveKind == QiblaGuidanceKind.turnRight ||
+        effectiveKind == QiblaGuidanceKind.turnLeft;
 
     final targetHeading = _animatedHeading;
     final qiblaDirection = widget.direction;
-    final isFacing = widget.isFacing;
-    final targetApproach = (isFacing || _isApproaching)
+    final targetApproach = (widget.isFacing || _isApproaching)
         ? AppConstants.p1
         : AppConstants.p0;
 
     final activeColor = context.colors.iconBrand;
     final neutralColor = context.colors.iconNeutral;
     final backgroundColor = context.colors.scaffoldBackgroundColor;
+    final cardinalTextColor = context.colors.textPrimary;
 
     return Center(
       child: SizedBox(
@@ -90,6 +112,12 @@ class _QiblaCompassDialState extends State<QiblaCompassDial> {
             duration: AppDurations.ms150,
             builder: (context, animatedVal) {
               final normalizedHeading = AngleUtils.normalize(animatedVal);
+              final needleOffsetRad =
+                  AngleUtils.shortestTurn(qiblaDirection - normalizedHeading) *
+                  AngleUtils.degToRad;
+
+              final badgeCenterX = radius + ringR * math.sin(needleOffsetRad);
+              final badgeCenterY = radius - ringR * math.cos(needleOffsetRad);
 
               return Stack(
                 alignment: Alignment.center,
@@ -105,22 +133,26 @@ class _QiblaCompassDialState extends State<QiblaCompassDial> {
                           painter: CompassDialPainter(
                             heading: normalizedHeading,
                             qiblaDirection: qiblaDirection,
-                            isFacing: isFacing,
+                            guidanceKind: effectiveKind,
                             approachFactor: approachFactor,
                             activeColor: activeColor,
                             neutralColor: neutralColor,
                             backgroundColor: backgroundColor,
+                            cardinalTextColor: cardinalTextColor,
                           ),
                         ),
                       ),
                     ),
                   ),
-                  Positioned(
-                    top:
-                        radius * (1 - QiblaUiConstants.ringRadiusRatio) -
-                        QiblaUiConstants.kaabaBadgeRadius,
-                    child: const CompassKaabaIcon(),
-                  ),
+                  if (showKaabaBadge)
+                    Positioned(
+                      left: badgeCenterX - QiblaUiConstants.kaabaBadgeRadius,
+                      top: badgeCenterY - QiblaUiConstants.kaabaBadgeRadius,
+                      child: CompassKaabaIcon(
+                        isHighlighted:
+                            effectiveKind == QiblaGuidanceKind.facing,
+                      ),
+                    ),
                 ],
               );
             },

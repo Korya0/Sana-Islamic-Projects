@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/utils/angle_utils.dart';
+import 'package:sana/features/qibla/domain/constants/qibla_geography_constants.dart';
 import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
 import 'package:sana/features/qibla/domain/utils/qibla_calculator.dart';
 
@@ -25,6 +26,22 @@ void main() {
         longitude: 31.2357,
       );
       expect(bearing, inInclusiveRange(134.0, 138.0));
+    });
+
+    test('Cairo is about 1,287 km from the Kaaba', () {
+      final distance = QiblaCalculator.calculateDistanceKm(
+        latitude: 30.0444,
+        longitude: 31.2357,
+      );
+      expect(distance, inInclusiveRange(1285.0, 1290.0));
+    });
+
+    test('distance from the Kaaba to itself is zero', () {
+      final distance = QiblaCalculator.calculateDistanceKm(
+        latitude: QiblaGeographyConstants.kaabaLatitude,
+        longitude: QiblaGeographyConstants.kaabaLongitude,
+      );
+      expect(distance, 0.0);
     });
 
     test('New York bearing is roughly northeast (~58 deg)', () {

@@ -1120,6 +1120,12 @@ abstract class AppLocalizations {
   /// **'{degrees}°'**
   String qiblaDegreesLabel(int degrees);
 
+  /// No description provided for @qiblaDistanceLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'{distance} كم'**
+  String qiblaDistanceLabel(String distance);
+
   /// No description provided for @namesOfAllahTitle.
   ///
   /// In ar, this message translates to:

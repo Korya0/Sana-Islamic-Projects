@@ -6,8 +6,4 @@ abstract final class QiblaTolerances {
 
   /// The phone counts as flat below this tilt angle.
   static const double tiltDegrees = 25.0;
-
-  /// Kaaba coordinates (Masjid al-Haram, Makkah).
-  static const double kaabaLatitude = 21.422487;
-  static const double kaabaLongitude = 39.826206;
 }

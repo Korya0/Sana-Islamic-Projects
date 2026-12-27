@@ -45,6 +45,7 @@ abstract final class AppIcons {
 
   // Qibla & Location
   static const IconData compass = SolarIconsBold.compass;
+  static const IconData screenRotation = Icons.screen_rotation_rounded;
   static const IconData location = SolarIconsBold.mapPoint;
   static const IconData locationOff = SolarIconsBold.mapPointRemove;
   static const IconData gpsNotFixed = SolarIconsBold.gps;

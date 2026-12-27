@@ -43,6 +43,7 @@ abstract final class AppSpacing {
   static const double w150 = 150;
   static const double icon40 = 40;
   static const double bw1 = 1;
+  static const double bw1_5 = 1.5;
   static const double bw2 = 2;
   static const double bw4 = 4;
 

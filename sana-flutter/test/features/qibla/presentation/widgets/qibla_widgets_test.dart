@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/services/location/location_service.dart';
+import 'package:sana/core/theme/app_colors.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_cubit.dart';
@@ -9,6 +10,7 @@ import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
 import 'package:sana/features/qibla/presentation/views/qibla_view.dart';
 import 'package:sana/features/qibla/presentation/widgets/compass/qibla_compass.dart';
 import 'package:sana/features/qibla/presentation/widgets/qibla_compass_content.dart';
+import 'package:sana/features/qibla/presentation/widgets/qibla_compass_layout.dart';
 import 'package:sana/features/qibla/presentation/widgets/qibla_home_section.dart';
 import 'package:sana/features/qibla/presentation/widgets/qibla_loading_skeleton.dart';
 import 'package:sana/features/qibla/presentation/widgets/qibla_message_card.dart';
@@ -63,6 +65,58 @@ void main() {
       expect(find.text('24°'), findsOneWidget);
     },
   );
+
+  for (final (brightness, expectedColor) in [
+    (Brightness.light, AppColors.light.primary),
+    (Brightness.dark, AppColors.dark.primary),
+  ]) {
+    testWidgets('Qibla success Lottie uses the $brightness primary color', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        const Scaffold(
+          body: QiblaMessageCard(
+            title: 'أنت تواجه القبلة',
+            subtitle: 'أبقِ الهاتف ثابتًا.',
+            tone: QiblaGuidanceTone.success,
+            remainingDegrees: 0,
+          ),
+        ),
+        brightness: brightness,
+      );
+
+      final colorFiltered = tester.widget<ColorFiltered>(
+        find.byType(ColorFiltered),
+      );
+      expect(
+        colorFiltered.colorFilter,
+        ColorFilter.mode(expectedColor, BlendMode.srcIn),
+      );
+    });
+  }
+
+  for (final (kind, arrow) in [
+    (QiblaGuidanceKind.turnRight, Icons.arrow_forward_rounded),
+    (QiblaGuidanceKind.turnLeft, Icons.arrow_back_rounded),
+  ]) {
+    testWidgets('Qibla turn title has no arrow for $kind', (tester) async {
+      await pumpApp(
+        tester,
+        Scaffold(
+          body: QiblaMessageCard(
+            title: 'استدر',
+            subtitle: 'واصل الدوران',
+            tone: QiblaGuidanceTone.normal,
+            remainingDegrees: 24,
+            guidanceKind: kind,
+          ),
+        ),
+      );
+
+      expect(find.byIcon(arrow), findsNothing);
+    });
+  }
 
   testWidgets('QiblaMessageCard hides degrees when remainingDegrees is null', (
     tester,
@@ -134,6 +188,36 @@ void main() {
       expect(find.text(message), findsOneWidget);
     });
   }
+
+  for (final (guidance, state) in [
+    ('phone not flat', _compassState(phoneHeading: 136, tilt: 40)),
+    ('low accuracy', _compassState(phoneHeading: 136, isLowAccuracy: true)),
+  ]) {
+    testWidgets('QiblaCompassContent omits footer for $guidance', (
+      tester,
+    ) async {
+      await pumpApp(tester, Scaffold(body: QiblaCompassContent(state: state)));
+
+      final layout = tester.widget<QiblaCompassLayout>(
+        find.byType(QiblaCompassLayout),
+      );
+      expect(layout.footer, isNull);
+      expect(find.textContaining('كم'), findsNothing);
+    });
+  }
+
+  testWidgets('QiblaCompassContent keeps the distance footer while guiding', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      Scaffold(
+        body: QiblaCompassContent(state: _compassState(phoneHeading: 100)),
+      ),
+    );
+
+    expect(find.textContaining('كم'), findsOneWidget);
+  });
 
   testWidgets('QiblaHomeSection renders title/subtitle and calls onTap', (
     tester,

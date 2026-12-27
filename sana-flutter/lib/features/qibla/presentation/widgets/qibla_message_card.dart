@@ -12,19 +12,22 @@ import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
-import 'package:sana/core/widgets/animations/app_animated_value.dart';
 import 'package:sana/core/widgets/animations/app_cross_fade.dart';
-import 'package:sana/core/widgets/app_card.dart';
 import 'package:sana/core/widgets/app_gap.dart';
-import 'package:sana/features/qibla/presentation/constants/qibla_ui_constants.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
 
+/// Cardless floating guidance header displayed directly above the Qibla dial.
+///
+/// Keeps the existing double-haptic transition cues, 300 ms text throttle,
+/// reduced-motion respect, and LTR numeric directionality while dropping the
+/// legacy bordered card and side accent bar.
 class QiblaMessageCard extends StatefulWidget {
   const QiblaMessageCard({
     required this.title,
     required this.subtitle,
     required this.tone,
     required this.remainingDegrees,
+    this.guidanceKind,
     super.key,
   });
 
@@ -32,9 +35,12 @@ class QiblaMessageCard extends StatefulWidget {
   final String subtitle;
   final QiblaGuidanceTone tone;
 
-  /// Null while no compass heading is available; the card then shows a
-  /// neutral icon instead of a misleading `0°`.
+  /// Null while no compass heading is available; the header then shows a
+  /// neutral compass icon instead of a misleading `0°`.
   final int? remainingDegrees;
+
+  /// Optional explicit guidance kind for state-specific icons and turn arrows.
+  final QiblaGuidanceKind? guidanceKind;
 
   @override
   State<QiblaMessageCard> createState() => _QiblaMessageCardState();
@@ -46,7 +52,7 @@ class _QiblaMessageCardState extends State<QiblaMessageCard> {
   late QiblaGuidanceTone _displayedTone;
   int _leadingEpoch = 0;
   int _textEpoch = 0;
-  DateTime _lastTextChangeTime = DateTime.fromMillisecondsSinceEpoch(0);
+  DateTime? _lastTextChangeTime;
   Timer? _pendingTextTimer;
 
   @override
@@ -67,7 +73,8 @@ class _QiblaMessageCardState extends State<QiblaMessageCard> {
       unawaited(_playDoubleHaptic());
     }
 
-    if (oldWidget.tone != widget.tone) {
+    if (oldWidget.tone != widget.tone ||
+        oldWidget.guidanceKind != widget.guidanceKind) {
       _leadingEpoch++;
     }
 
@@ -91,8 +98,11 @@ class _QiblaMessageCardState extends State<QiblaMessageCard> {
 
   void _scheduleTextUpdate() {
     final now = DateTime.now();
-    final elapsed = now.difference(_lastTextChangeTime);
+    final lastTextChangeTime = _lastTextChangeTime;
     const throttle = AppDurations.ms300;
+    final elapsed = lastTextChangeTime == null
+        ? throttle
+        : now.difference(lastTextChangeTime);
 
     if (elapsed >= throttle) {
       _pendingTextTimer?.cancel();
@@ -127,155 +137,80 @@ class _QiblaMessageCardState extends State<QiblaMessageCard> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final barColor = widget.tone.accent(context.colors);
-
-    return SizedBox(
-      width: double.infinity,
-      child: AppCard(
-        padding: EdgeInsets.zero,
-        child: Stack(
-          children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(
-                AppSpacing.s24,
-                AppSpacing.s16,
-                AppSpacing.s16,
-                AppSpacing.s16,
-              ),
-              child: Row(
-                children: [
-                  _LeadingSlot(
-                    tone: widget.tone,
-                    remainingDegrees: widget.remainingDegrees,
-                    transitionEpoch: _leadingEpoch,
-                  ),
-                  const AppGap.horizontal(AppSpacing.s12),
-                  Expanded(
-                    child: _MessageText(
-                      title: _displayedTitle,
-                      subtitle: _displayedSubtitle,
-                      tone: _displayedTone,
-                      transitionEpoch: _textEpoch,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            PositionedDirectional(
-              top: AppConstants.p0,
-              bottom: AppConstants.p0,
-              start: AppConstants.p0,
-              width: QiblaUiConstants.messageCardBarWidth,
-              child: _FillingBar(color: barColor),
-            ),
-          ],
-        ),
+  Widget build(BuildContext context) => SizedBox(
+    width: double.infinity,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.s16,
+        vertical: AppSpacing.s8,
       ),
-    );
-  }
-}
-
-class _FillingBar extends StatefulWidget {
-  const _FillingBar({required this.color});
-
-  final Color color;
-
-  @override
-  State<_FillingBar> createState() => _FillingBarState();
-}
-
-class _FillingBarState extends State<_FillingBar> {
-  late Color _from;
-  int _transitionEpoch = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _from = widget.color;
-  }
-
-  @override
-  void didUpdateWidget(_FillingBar oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.color != widget.color) {
-      _from = oldWidget.color;
-      _transitionEpoch++;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => AppAnimatedValue(
-    key: ValueKey(_transitionEpoch),
-    value: AppConstants.p1,
-    duration: AppDurations.ms400,
-    builder: (context, progress) => CustomPaint(
-      size: const Size(AppSpacing.s4, double.infinity),
-      painter: _BarPainter(from: _from, to: widget.color, progress: progress),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _LeadingSlot(
+            tone: widget.tone,
+            guidanceKind: widget.guidanceKind,
+            remainingDegrees: widget.remainingDegrees,
+            transitionEpoch: _leadingEpoch,
+          ),
+          const AppGap(AppSpacing.s8),
+          _MessageText(
+            title: _displayedTitle,
+            subtitle: _displayedSubtitle,
+            tone: _displayedTone,
+            transitionEpoch: _textEpoch,
+          ),
+        ],
+      ),
     ),
   );
-}
-
-class _BarPainter extends CustomPainter {
-  _BarPainter({required this.from, required this.to, required this.progress});
-
-  final Color from;
-  final Color to;
-  final double progress;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = from);
-    final filled = size.height * progress;
-    canvas.drawRect(
-      Rect.fromLTWH(0, size.height - filled, size.width, filled),
-      Paint()..color = to,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _BarPainter oldDelegate) =>
-      oldDelegate.from != from ||
-      oldDelegate.to != to ||
-      oldDelegate.progress != progress;
 }
 
 class _LeadingSlot extends StatelessWidget {
   const _LeadingSlot({
     required this.tone,
+    required this.guidanceKind,
     required this.remainingDegrees,
     required this.transitionEpoch,
   });
 
   final QiblaGuidanceTone tone;
+  final QiblaGuidanceKind? guidanceKind;
   final int? remainingDegrees;
   final int transitionEpoch;
 
   @override
   Widget build(BuildContext context) {
-    final childKey = ValueKey((tone, transitionEpoch));
+    final childKey = ValueKey((tone, guidanceKind, transitionEpoch));
     final accentColor = tone.accent(context.colors);
 
     return SizedBox(
-      width: AppSpacing.w72,
       height: AppSpacing.h52,
       child: Center(
         child: AppCrossFade(
           duration: AppDurations.ms180,
           child: switch (tone) {
-            QiblaGuidanceTone.success => Lottie.asset(
-              AppAssets.qiblaCheckLottie,
-              key: childKey,
-              width: AppSpacing.w72,
-              height: AppSpacing.h52,
-              fit: BoxFit.contain,
-              repeat: false,
-              animate: !context.shouldReduceMotion,
+            QiblaGuidanceTone.success => ColorFiltered(
+              colorFilter: ColorFilter.mode(
+                context.colors.primary,
+                BlendMode.srcIn,
+              ),
+              child: Lottie.asset(
+                AppAssets.qiblaCheckLottie,
+                key: childKey,
+                width: AppSpacing.w52,
+                height: AppSpacing.h52,
+                fit: BoxFit.contain,
+                repeat: false,
+                animate: !context.shouldReduceMotion,
+              ),
             ),
             QiblaGuidanceTone.error => Icon(
-              AppIcons.error,
+              guidanceKind == QiblaGuidanceKind.notFlat
+                  ? AppIcons.screenRotation
+                  : AppIcons.error,
               key: childKey,
-              size: AppSpacing.icon40,
+              size: AppSpacing.icon32,
               color: accentColor,
             ),
             QiblaGuidanceTone.normal =>
@@ -283,7 +218,7 @@ class _LeadingSlot extends StatelessWidget {
                   ? Icon(
                       AppIcons.compass,
                       key: childKey,
-                      size: AppSpacing.icon40,
+                      size: AppSpacing.icon32,
                       color: accentColor,
                     )
                   : Directionality(
@@ -330,7 +265,6 @@ class _MessageText extends StatelessWidget {
       child: Column(
         key: ValueKey((title, transitionEpoch)),
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             title,
@@ -344,7 +278,7 @@ class _MessageText extends StatelessWidget {
             subtitle,
             textAlign: TextAlign.center,
             style: AppTextStyles.font14W500Secondary(context),
-            maxLines: AppConstants.max3,
+            maxLines: AppConstants.max2,
             overflow: TextOverflow.ellipsis,
           ),
         ],

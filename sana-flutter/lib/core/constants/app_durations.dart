@@ -2,6 +2,7 @@ abstract final class AppDurations {
   AppDurations._();
 
   static const Duration ms16 = Duration(milliseconds: 16);
+  static const Duration ms33 = Duration(milliseconds: 33);
   static const Duration ms40 = Duration(milliseconds: 40);
   static const Duration ms50 = Duration(milliseconds: 50);
   static const Duration ms70 = Duration(milliseconds: 70);

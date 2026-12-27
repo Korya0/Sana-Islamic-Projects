@@ -32,6 +32,7 @@ Enable users to accurately find the Qibla direction from anywhere using their de
 
 ### Compass & calculation
 - [x] The app calculates the Qibla bearing locally from the user's current coordinates (no network call) and updates the bearing if the user's location changes.
+- [ ] The active compass displays the locally calculated distance to the Kaaba while heading guidance is available.
 - [x] The compass dial rotates smoothly using tilt-compensated magnetometer and accelerometer readings, with a Kaaba indicator pointing to the Qibla direction.
 - [x] Before the first compass reading arrives, the user sees a "waiting for compass reading" guidance state without displaying a misleading `0°` offset.
 
@@ -72,7 +73,7 @@ Enable users to accurately find the Qibla direction from anywhere using their de
 
 ## Out of Scope
 Decided by the developer; not part of this spec for now.
-- Displaying distance to Kaaba (`km`) in the UI (`C-10` — keep UI minimal).
+- ~~Displaying distance to Kaaba (`km`) in the UI (`C-10` — keep UI minimal).~~ *(Added to scope with developer approval on 2026-12-27; see Part 2.)*
 - Interactive 3-step Qibla help dialog (`C-08` — removed per developer decision on 2026-12-18).
 - Manual city picker or cached last-known location fallback (`C-11` — deferred to `docs/backlog.md` for post-v1).
 

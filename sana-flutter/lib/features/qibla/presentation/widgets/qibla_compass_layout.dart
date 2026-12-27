@@ -2,29 +2,37 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 
-/// Shared compass-screen layout: the guidance card on top and the dial
-/// filling the remaining height.
+/// Shared compass-screen layout: floating guidance header on top, the compass
+/// dial centered in the remaining space, and an optional quiet footer slot.
 class QiblaCompassLayout extends StatelessWidget {
   const QiblaCompassLayout({
     required this.messageCard,
     required this.dial,
+    this.footer,
     super.key,
   });
 
   final Widget messageCard;
   final Widget dial;
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      // Breathing room under the app bar: the card never sits flush on it.
-      const AppGap(AppSpacing.s12),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
-        child: messageCard,
-      ),
-      const AppGap(AppSpacing.s24),
+      const AppGap(AppSpacing.s16),
+      messageCard,
       Expanded(child: dial),
+      if (footer != null)
+        Padding(
+          padding: const EdgeInsets.only(
+            bottom: AppSpacing.s24,
+            left: AppSpacing.s16,
+            right: AppSpacing.s16,
+          ),
+          child: footer,
+        )
+      else
+        const AppGap(AppSpacing.s24),
     ],
   );
 }

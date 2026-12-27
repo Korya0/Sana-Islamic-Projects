@@ -6,7 +6,9 @@ import 'package:sana/core/widgets/app_svg_icon.dart';
 import 'package:sana/features/qibla/presentation/constants/qibla_ui_constants.dart';
 
 class CompassKaabaIcon extends StatelessWidget {
-  const CompassKaabaIcon({super.key});
+  const CompassKaabaIcon({this.isHighlighted = false, super.key});
+
+  final bool isHighlighted;
 
   @override
   Widget build(BuildContext context) {
@@ -18,12 +20,26 @@ class CompassKaabaIcon extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: context.colors.secondaryScaffoldBackgroundColor,
-        border: Border.all(color: color, width: AppSpacing.bw2),
+        border: Border.all(
+          color: color,
+          width: isHighlighted ? AppSpacing.bw2 : AppSpacing.bw1_5,
+        ),
+        boxShadow: isHighlighted
+            ? [
+                BoxShadow(
+                  color: color.withValues(
+                    alpha: QiblaUiConstants.haloInnerOpacity,
+                  ),
+                  blurRadius: QiblaUiConstants.badgeShadowBlurRadius,
+                  spreadRadius: QiblaUiConstants.badgeShadowSpreadRadius,
+                ),
+              ]
+            : null,
       ),
       child: Center(
         child: AppSvgIcon(
           AppAssets.kaaba,
-          size: AppSpacing.icon24,
+          size: AppSpacing.icon20,
           color: color,
         ),
       ),

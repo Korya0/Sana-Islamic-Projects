@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/utils/angle_utils.dart';
 import 'package:sana/core/utils/logging/app_logger.dart';
@@ -24,10 +25,6 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
   final Stream<GyroscopeEvent>? _gyroscopeStream;
   final AppLogger _logger;
   final Duration hasCompassSensorTimeout;
-
-  /// Minimum interval between emitted gyroscope readings to reduce rebuilds
-  /// and battery drain (~30 Hz, within the ~30-60 Hz target range).
-  static const Duration _gyroEmitThrottle = Duration(milliseconds: 33);
 
   @override
   Future<bool> hasCompassSensor() async {
@@ -64,11 +61,11 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
     StreamSubscription<MagnetometerEvent>? magSub;
     StreamSubscription<GyroscopeEvent>? gyroSub;
 
-    double accX = 0;
-    double accY = 0;
-    double accZ = QiblaDataConstants.defaultGravityZ;
-    double smoothedHeading = 0.0;
-    double lastTilt = 0.0;
+    double accX = AppConstants.p0;
+    double accY = AppConstants.p0;
+    double accZ = QiblaDataConstants.standardGravityMetersPerSecondSquared;
+    double smoothedHeading = AppConstants.p0;
+    double lastTilt = AppConstants.p0;
     bool lastIsLowAccuracy = false;
     bool hasInitialized = false;
     bool hasGyroData = false;
@@ -95,7 +92,8 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
       final dt =
           gyro.timestamp.difference(previousTimestamp).inMicroseconds /
           Duration.microsecondsPerSecond;
-      if (dt <= 0 || dt > QiblaDataConstants.maxGyroDeltaSeconds) {
+      if (dt <= AppConstants.p0 ||
+          dt > QiblaDataConstants.maximumGyroscopeDeltaSeconds) {
         return;
       }
       // Integrate only when the device is reasonably flat; otherwise tilt
@@ -111,7 +109,7 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
       // rates (50-200 Hz). Use gyro.timestamp to stay deterministic in tests.
       final now = gyro.timestamp;
       if (lastEmitTimestamp != null &&
-          now.difference(lastEmitTimestamp!) < _gyroEmitThrottle) {
+          now.difference(lastEmitTimestamp!) < AppDurations.ms33) {
         return;
       }
       lastEmitTimestamp = now;
@@ -120,17 +118,24 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
 
     void updateHeading(MagnetometerEvent mag) {
       final accNorm = math.sqrt(accX * accX + accY * accY + accZ * accZ);
-      final tilt = accNorm > QiblaDataConstants.accNormThreshold
-          ? (math.acos((accZ.abs() / accNorm).clamp(0.0, 1.0)) *
+      final tilt = accNorm > QiblaDataConstants.minimumAccelerationNorm
+          ? (math.acos(
+                  (accZ.abs() / accNorm).clamp(
+                    AppConstants.p0,
+                    AppConstants.p1,
+                  ),
+                ) *
                 AngleUtils.radToDeg)
-          : 0.0;
+          : AppConstants.p0;
 
       final magStrength = math.sqrt(
         mag.x * mag.x + mag.y * mag.y + mag.z * mag.z,
       );
       final isLowAccuracy =
-          magStrength < QiblaDataConstants.magStrengthMin15uT ||
-          magStrength > QiblaDataConstants.magStrengthMax95uT;
+          magStrength <
+              QiblaDataConstants.minimumMagneticFieldStrengthMicroteslas ||
+          magStrength >
+              QiblaDataConstants.maximumMagneticFieldStrengthMicroteslas;
 
       final double rawHeading;
       if (tilt < QiblaTolerances.tiltDegrees) {
@@ -157,8 +162,8 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
       } else {
         final diff = AngleUtils.shortestTurn(rawHeading - smoothedHeading);
         final correctionFactor = hasGyroData
-            ? (1.0 - QiblaDataConstants.gyroFusionAlpha)
-            : QiblaDataConstants.headingSmoothing025;
+            ? (AppConstants.p1 - QiblaDataConstants.gyroscopeFusionFactor)
+            : QiblaDataConstants.headingSmoothingFactor;
         smoothedHeading = AngleUtils.normalize(
           smoothedHeading + diff * correctionFactor,
         );

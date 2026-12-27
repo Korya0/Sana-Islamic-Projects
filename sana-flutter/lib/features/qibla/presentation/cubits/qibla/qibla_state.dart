@@ -1,5 +1,6 @@
 import 'dart:ui' show Color;
 
+import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/l10n/generated/app_localizations.dart';
 import 'package:sana/core/theme/app_colors.dart';
@@ -77,7 +78,7 @@ final class QiblaCompass extends QiblaState {
     if (entity.isLowAccuracy) return QiblaGuidanceKind.lowAccuracy;
     if (entity.isNotFlat) return QiblaGuidanceKind.notFlat;
     if (entity.phoneHeading == null) return QiblaGuidanceKind.waitingForHeading;
-    return entity.angleDifference > 0
+    return entity.angleDifference > AppConstants.p0
         ? QiblaGuidanceKind.turnRight
         : QiblaGuidanceKind.turnLeft;
   }

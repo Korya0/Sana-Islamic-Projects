@@ -4,13 +4,14 @@
 > **Status:** Stable
 
 ## Purpose & Scope
-- **Goal:** find the Qibla direction accurately from the user's coordinates with the device compass, live Arabic guidance, and an offline-first flow (bearing is computed locally, no network call).
-- **Out of scope:** distance to Kaaba, the interactive help dialog (removed by the developer), and a manual city picker or cached last-known location fallback (deferred in `docs/backlog.md`).
+- **Goal:** find the Qibla direction accurately from the user's coordinates with the device compass, live Arabic guidance, the local distance to the Kaaba, and an offline-first flow (bearing is computed locally, no network call).
+- **Out of scope:** the interactive help dialog (removed by the developer) and a manual city picker or cached last-known location fallback (deferred in `docs/backlog.md`).
 
 ## Sources of Truth
 - `lib/features/qibla/presentation/cubits/qibla/qibla_cubit.dart` (state machine, lifecycle resume, permission/location re-checks)
 - `lib/features/qibla/data/data_sources/compass_local_data_source_impl.dart` (tilt-compensated heading, smoothing, accuracy)
 - `lib/features/qibla/domain/utils/qibla_calculator.dart` (spherical bearing)
+- `lib/features/qibla/domain/constants/qibla_geography_constants.dart` (Kaaba coordinates and Earth radius)
 - `lib/core/services/location/location_service.dart` (shared permission + location contract)
 - `lib/core/router/features/qibla_router.dart` (route and home-section wiring)
 
@@ -40,6 +41,7 @@ flowchart TD
 ## State & UI
 - States: `QiblaInitial`/`QiblaLoading` (skeleton), `QiblaPermission` (rationale + "Allow location"), `QiblaDenied` (steps + "Open settings"), `QiblaFailed` (location unavailable + "Open location settings"), `QiblaUnsupported`, and `QiblaCompass` (guidance card + dial).
 - The guidance card prioritizes: facing, low accuracy, not flat, waiting for a heading, then turn right/left with the remaining degrees.
+- The active compass shows the user's distance to the Kaaba while a heading is available; distance is localized and calculated locally.
 - Backgrounding cancels the sensor/location streams. On resume the cubit re-checks permission and the location service: a lost permission re-shows the custom permission screen, a turned-off location shows the location-unavailable screen, and otherwise the streams are reattached silently (no loading reset, no new location request).
 
 ## Data & Storage

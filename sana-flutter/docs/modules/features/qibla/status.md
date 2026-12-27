@@ -20,6 +20,7 @@
 - Refactor (2026-12-20): dedupe pass over the Qibla feature internals (shared test fake, compass layout, angle utils, stream-error guards, settings/tone helpers).
 - Refactor (2026-12-20): removed the empty `LocationModel` in favor of `QiblaLocation`; no behavior change; `flutter analyze` clean and the Qibla test suite passing.
 - Fix (2026-12-27): implemented `audit_report.md` items — Lottie `animate: !context.shouldReduceMotion`, location-stream bearing without re-requesting GPS, `isClosed` guard in `emitReading()`, accelerometer/gyroscope error logging, `TimeoutException` logged at `warning`, `if (!mounted)` before second haptic, explicit `QiblaLoading` in `initialize()`, and gyroscope throttling (~30 Hz). All qibla tests (59/59) and the full suite (757/757) pass; integration test passes on `R9AT2059S7L`; `--profile` executed on the device.
+- Refactor (2026-12-27): audited feature literals file by file; grouped sensor, geography, and compass-dial values in layer-specific constants, reused shared duration/spacing/number-format tokens, and moved the distance suffix into Arabic localization. All 68 Qibla tests pass, `flutter analyze` is clean, and `git diff --check` passes.
 
 ## In progress
 -
