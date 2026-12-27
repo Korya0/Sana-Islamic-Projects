@@ -1,3 +1,6 @@
+import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/theme/app_spacing.dart';
+
 abstract final class QiblaUiConstants {
   QiblaUiConstants._();
 
@@ -8,7 +11,7 @@ abstract final class QiblaUiConstants {
   static const double innerRingRadiusRatio = 0.72;
   static const double cardinalRadiusRatio = 0.57;
   static const double chevronArcRadiusRatio = 0.96;
-  static const double needleTipRatio = 0.50;
+  static const double needleTipRatio = AppConstants.half50;
   static const double needleTailRatio = 0.16;
   static const double needleHalfWidth = 6.5;
   static const int majorTickInterval = 18;
@@ -22,7 +25,7 @@ abstract final class QiblaUiConstants {
   static const double haloOuterOpacity = 0.24;
   static const double haloInnerOpacity = 0.42;
   static const double directionDeadbandDegrees = 0.8;
-  static const double kaabaBadgeSize = 32;
+  static const double kaabaBadgeSize = AppSpacing.s32;
   static const double kaabaBadgeRadius = kaabaBadgeSize * 0.5;
   static const double calibrationIconWidth = 92;
   static const double calibrationIconHeight = 46;
@@ -32,14 +35,18 @@ abstract final class QiblaUiConstants {
   static const double innerRingOpacity = 0.18;
   static const double haloMidOpacity = 0.08;
   static const double haloRadiusRatio = 1.18;
-  static const List<double> haloGradientStops = [0.0, 0.58, 1.0];
+  static const List<double> haloGradientStops = [
+    AppConstants.p0,
+    0.58,
+    AppConstants.p1,
+  ];
   static const double pausedTickOpacityRatio = 0.72;
-  static const double facingTickHighlightOpacity = 1.0;
+  static const double facingTickHighlightOpacity = AppConstants.p1;
   static const double facingTickIdleOpacity = 0.25;
   static const int facingTickHighlightSteps = 6;
   static const double turnHighlightWindowDegrees = 18;
   static const double turnTickPeakOpacity = 0.9;
-  static const double turnTickBaseOpacity = 0.4;
+  static const double turnTickBaseOpacity = AppConstants.opacity40;
   static const double turnTickApproachWeight = 0.6;
   static const double normalCardinalOpacity = 0.85;
   static const List<(String, double)> cardinalDirections = [
@@ -48,7 +55,7 @@ abstract final class QiblaUiConstants {
     ('S', 180),
     ('W', 270),
   ];
-  static const double cardinalFontSize = 12.5;
+  static const double cardinalFontSize = AppSpacing.f12;
   static const double cardinalLetterSpacing = 0.4;
   static const double tickOuterInset = 3.5;
   static const double chevronEndGapDegrees = 9;
@@ -63,7 +70,7 @@ abstract final class QiblaUiConstants {
   static const double chevronApproachWeight = 0.45;
   static const double chevronWingOffsetRatio = 0.55;
   static const double chevronTipOffsetRatio = 0.65;
-  static const double needleCenterNotch = 2;
+  static const double needleCenterNotch = AppSpacing.s2;
   static const double needleTailHalfWidthRatio = 0.72;
   static const double facingNeedleTailOpacity = 0.45;
   static const double needleTailOpacity = 0.28;
