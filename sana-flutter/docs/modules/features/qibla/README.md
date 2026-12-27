@@ -1,6 +1,6 @@
 # Qibla
 
-> **Last reviewed:** 2026-12-18
+> **Last reviewed:** 2026-12-27
 > **Status:** Stable
 
 ## Purpose & Scope
@@ -18,7 +18,7 @@
 | Term | Meaning |
 |---|---|
 | Qibla | The direction from the user's coordinates to the Kaaba, in degrees clockwise from true north. |
-| Heading | The phone's top direction from the magnetometer (and accelerometer for tilt compensation). |
+| Heading | The phone's top direction from the magnetometer, fused with gyroscope rotation when flat and accelerometer data for tilt compensation. |
 | Tilt | The angle between the phone and the flat plane; above `25°` the user is asked to lay it flat. |
 | Low accuracy | The magnetic field strength is outside the usable range (interference), so guidance warns instead of trusting the heading. |
 | Facing | Flat, accurate, and within the `±3°` tolerance of the Qibla direction. |
@@ -67,8 +67,20 @@ None: the feature keeps everything in memory (no Hive keys, no cached location b
 - **Status:** Active
 
 ## Tech Debt / Incomplete
-- Screenshots (spec Part 4) are deferred: the developer closed the feature on 2026-12-18 and will capture the full state set later under `screenshots/qibla/` (same as Adhkar).
-- The size/text-scale sweep beyond the `2.0x` widget tests is covered by the deferred screenshot pass.
+- `--profile --no-dds` re-measurement on `SM A226B / R9AT2059S7L` (Android 13 / API 33, synthetic 60 Hz stream) is recorded in `audit_report.md` (`7.35ms` avg build, `19.34ms` worst build, `1` vsync miss). Note that the `33ms` gyroscope throttle lives in `CompassLocalDataSourceImpl` and is only exercised on real hardware sensor streams.
 
 ## Screenshots
-Deferred (see Tech Debt).
+Real-device captures (`SM A226B`, Android 13 / API 33) for all 11 Qibla states in light and dark mode are stored under `screenshots/qibla/`:
+- `qibla_loading_{light,dark}.png`
+- `qibla_permission_{light,dark}.png`
+- `qibla_denied_{light,dark}.png`
+- `qibla_failed_{light,dark}.png`
+- `qibla_unsupported_{light,dark}.png`
+- `qibla_waiting_{light,dark}.png`
+- `qibla_turn_right_{light,dark}.png`
+- `qibla_turn_left_{light,dark}.png`
+- `qibla_not_flat_{light,dark}.png`
+- `qibla_low_accuracy_{light,dark}.png`
+- `qibla_facing_{light,dark}.png`
+
+(The Home entry card screenshots were excluded until the Home screen design is finalized.)

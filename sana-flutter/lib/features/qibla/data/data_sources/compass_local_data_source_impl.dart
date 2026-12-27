@@ -25,12 +25,25 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
   final AppLogger _logger;
   final Duration hasCompassSensorTimeout;
 
+  /// Minimum interval between emitted gyroscope readings to reduce rebuilds
+  /// and battery drain (~30 Hz, within the ~30-60 Hz target range).
+  static const Duration _gyroEmitThrottle = Duration(milliseconds: 33);
+
   @override
   Future<bool> hasCompassSensor() async {
     try {
       final magStream = _magnetometerStream ?? magnetometerEventStream();
       await magStream.first.timeout(hasCompassSensorTimeout);
       return true;
+    } on TimeoutException catch (error, stackTrace) {
+      // Missing magnetometer / timeout is expected on some devices (e.g. web),
+      // not an unexpected crash worth logging as an error.
+      _logger.warning(
+        'CompassLocalDataSource: hasCompassSensor timed out',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return false;
     } on Object catch (error, stackTrace) {
       _logger.error(
         'CompassLocalDataSource: hasCompassSensor failed',
@@ -60,8 +73,10 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
     bool hasInitialized = false;
     bool hasGyroData = false;
     DateTime? lastGyroTimestamp;
+    DateTime? lastEmitTimestamp;
 
     void emitReading() {
+      if (controller.isClosed) return;
       controller.add(
         CompassSensorData(
           heading: smoothedHeading,
@@ -91,6 +106,15 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
       hasGyroData = true;
       final deltaDegrees = -gyro.z * dt * AngleUtils.radToDeg;
       smoothedHeading = AngleUtils.normalize(smoothedHeading + deltaDegrees);
+
+      // Throttle emitted gyroscope readings to avoid rebuilding at high sensor
+      // rates (50-200 Hz). Use gyro.timestamp to stay deterministic in tests.
+      final now = gyro.timestamp;
+      if (lastEmitTimestamp != null &&
+          now.difference(lastEmitTimestamp!) < _gyroEmitThrottle) {
+        return;
+      }
+      lastEmitTimestamp = now;
       emitReading();
     }
 
@@ -149,13 +173,27 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
         final gyroStream = _gyroscopeStream ?? gyroscopeEventStream();
         final magStream = _magnetometerStream ?? magnetometerEventStream();
 
-        accSub = accStream.listen((event) {
-          accX = event.x;
-          accY = event.y;
-          accZ = event.z;
-        }, onError: (_) {});
+        accSub = accStream.listen(
+          (event) {
+            accX = event.x;
+            accY = event.y;
+            accZ = event.z;
+          },
+          onError: (Object error, StackTrace stackTrace) => _logger.warning(
+            'CompassLocalDataSource: accelerometer stream failed',
+            error: error,
+            stackTrace: stackTrace,
+          ),
+        );
 
-        gyroSub = gyroStream.listen(updateFromGyro, onError: (_) {});
+        gyroSub = gyroStream.listen(
+          updateFromGyro,
+          onError: (Object error, StackTrace stackTrace) => _logger.warning(
+            'CompassLocalDataSource: gyroscope stream failed',
+            error: error,
+            stackTrace: stackTrace,
+          ),
+        );
 
         magSub = magStream.listen(
           updateHeading,

@@ -4,6 +4,7 @@ import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/location/location_service.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
+import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_cubit.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
 
@@ -81,6 +82,24 @@ void main() {
     await cubit.startTracking();
 
     expect(cubit.state, isA<QiblaFailed>());
+  });
+
+  test('location stream update computes bearing from streamed location without re-requesting GPS', () async {
+    await cubit.initialize();
+    expect(cubit.state, isA<QiblaCompass>());
+    expect(repository.calculateCalls, 1);
+
+    repository.locationController.add(
+      const Success(QiblaLocation(latitude: 21.4225, longitude: 39.8262)),
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    // لا يُعاد طلب GPS: يُحسب الاتجاه من الموقع المُرسل عبر الـ stream فقط.
+    expect(repository.calculateCalls, 1);
+
+    final compass = cubit.state as QiblaCompass;
+    expect(compass.entity.location.latitude, 21.4225);
+    expect(compass.entity.location.longitude, 39.8262);
   });
 
   test('didChangeAppLifecycleState pauses sensors on background', () async {

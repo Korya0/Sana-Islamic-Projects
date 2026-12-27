@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+
 import 'package:sana/app.dart';
-import 'package:sana/core/app_initializer.dart';
 import 'package:sana/core/di/service_locator.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/location/location_service.dart';
@@ -9,6 +9,8 @@ import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
 import 'package:sana/features/qibla/domain/repositories/qibla_repository.dart';
 
+/// Dedicated fake repository for the Qibla integration test (cannot import
+/// the shared FakeQiblaRepository from test/helpers inside integration_test).
 class _FakeIntegrationQiblaRepository implements QiblaRepository {
   @override
   Future<Result<bool>> hasCompassSensor() async => const Success(true);
@@ -52,12 +54,25 @@ class _FakeIntegrationQiblaRepository implements QiblaRepository {
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
+  setUp(() {
+    getIt.reset();
+  });
+
+  tearDown(() {
+    getIt.reset();
+  });
+
   testWidgets('navigates from home qibla card to QiblaView and back', (
     tester,
   ) async {
-    await AppInitializer.initialize();
+    // initDependencies() registers GetIt dependencies without mutating
+    // ErrorWidget.builder (unlike AppInitializer.initialize(), which changes
+    // ErrorWidget.builder and fails the framework check in tearDown).
+    await initDependencies();
+
+    final repository = _FakeIntegrationQiblaRepository();
     await getIt.unregister<QiblaRepository>();
-    getIt.registerSingleton<QiblaRepository>(_FakeIntegrationQiblaRepository());
+    getIt.registerSingleton<QiblaRepository>(repository);
 
     await tester.pumpWidget(const App());
     await tester.pumpAndSettle();
@@ -68,5 +83,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('أنت تواجه القبلة'), findsOneWidget);
+
+    // Navigate back to Home via the back button and verify it is visible.
+    await tester.tap(find.byTooltip('رجوع'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('الأذكار'), findsOneWidget);
   });
 }

@@ -4,46 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/location/location_fix.dart';
-import 'package:sana/core/services/location/location_service.dart';
 import 'package:sana/features/qibla/data/data_sources/compass_local_data_source_impl.dart';
 import 'package:sana/features/qibla/data/data_sources/location_local_data_source_impl.dart';
 import 'package:sana/features/qibla/data/repositories/qibla_repository_impl.dart';
+import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
-class _FakeLocationService implements LocationService {
-  Result<LocationFix> currentResult = Success(
-    LocationFix(
-      latitude: 30.0444,
-      longitude: 31.2357,
-      takenAt: DateTime(2026, 12, 18),
-    ),
-  );
-  LocationPermissionStatus permissionStatus = LocationPermissionStatus.granted;
-
-  @override
-  Future<Result<LocationPermissionStatus>> checkPermission() async =>
-      Success(permissionStatus);
-
-  @override
-  Future<Result<LocationPermissionStatus>> requestPermission() async =>
-      Success(permissionStatus);
-
-  @override
-  Future<Result<bool>> isLocationServiceEnabled() async => const Success(true);
-
-  @override
-  Future<Result<LocationFix>> getCurrentLocation() async => currentResult;
-
-  @override
-  Stream<LocationFix> watchLocation() => const Stream<LocationFix>.empty();
-
-  @override
-  Future<Result<void>> openAppSettings() async => const Success(null);
-
-  @override
-  Future<Result<void>> openLocationSettings() async => const Success(null);
-}
+import '../../../helpers/fake_location_service.dart';
 
 void main() {
   group('QiblaRepositoryImpl', () {
@@ -52,7 +20,7 @@ void main() {
       () async {
         final mag = StreamController<MagnetometerEvent>.broadcast();
         final acc = StreamController<AccelerometerEvent>.broadcast();
-        final locationService = _FakeLocationService();
+        final locationService = FakeLocationService();
         final repo = QiblaRepositoryImpl(
           compassDataSource: CompassLocalDataSourceImpl(
             magnetometerStream: mag.stream,
@@ -75,8 +43,8 @@ void main() {
     test('calculateQiblaDirection propagates FailureResult', () async {
       final mag = StreamController<MagnetometerEvent>.broadcast();
       final acc = StreamController<AccelerometerEvent>.broadcast();
-      final locationService = _FakeLocationService()
-        ..currentResult = const FailureResult(LocationFailure());
+      final locationService = FakeLocationService()
+        ..currentLocation = FailureResult(LocationFailure());
       final repo = QiblaRepositoryImpl(
         compassDataSource: CompassLocalDataSourceImpl(
           magnetometerStream: mag.stream,
@@ -91,6 +59,98 @@ void main() {
 
       await mag.close();
       await acc.close();
+    });
+
+    test('hasCompassSensor returns true when the magnetometer emits', () async {
+      final mag = StreamController<MagnetometerEvent>.broadcast();
+      final acc = StreamController<AccelerometerEvent>.broadcast();
+      final locationService = FakeLocationService();
+      final repo = QiblaRepositoryImpl(
+        compassDataSource: CompassLocalDataSourceImpl(
+          magnetometerStream: mag.stream,
+          accelerometerStream: acc.stream,
+          hasCompassSensorTimeout: const Duration(milliseconds: 20),
+        ),
+        locationDataSource: LocationLocalDataSourceImpl(locationService),
+        locationService: locationService,
+      );
+
+      expect(
+        (await repo.hasCompassSensor()),
+        isA<Success<bool>>().having((s) => s.value, 'value', isFalse),
+      );
+
+      final future = repo.hasCompassSensor();
+      mag.add(MagnetometerEvent(0, 40, 0, DateTime(2026)));
+      expect(
+        await future,
+        isA<Success<bool>>().having((s) => s.value, 'value', isTrue),
+      );
+
+      await mag.close();
+      await acc.close();
+    });
+
+    test('getCompassStream maps readings to Success', () async {
+      final mag = StreamController<MagnetometerEvent>.broadcast();
+      final acc = StreamController<AccelerometerEvent>.broadcast();
+      final gyro = StreamController<GyroscopeEvent>.broadcast();
+      final locationService = FakeLocationService();
+      final repo = QiblaRepositoryImpl(
+        compassDataSource: CompassLocalDataSourceImpl(
+          magnetometerStream: mag.stream,
+          accelerometerStream: acc.stream,
+          gyroscopeStream: gyro.stream,
+        ),
+        locationDataSource: LocationLocalDataSourceImpl(locationService),
+        locationService: locationService,
+      );
+
+      final future = repo.getCompassStream().first;
+      mag.add(MagnetometerEvent(0, 40, 0, DateTime(2026)));
+      acc.add(AccelerometerEvent(0, 0, 9.8, DateTime(2026)));
+
+      final result = await future;
+      expect(result, isA<Success<CompassSensorData>>());
+
+      await mag.close();
+      await acc.close();
+      await gyro.close();
+    });
+
+    test('getLocationStream maps fixes to Success', () async {
+      final mag = StreamController<MagnetometerEvent>.broadcast();
+      final acc = StreamController<AccelerometerEvent>.broadcast();
+      final gyro = StreamController<GyroscopeEvent>.broadcast();
+      final locationService = FakeLocationService();
+      final repo = QiblaRepositoryImpl(
+        compassDataSource: CompassLocalDataSourceImpl(
+          magnetometerStream: mag.stream,
+          accelerometerStream: acc.stream,
+          gyroscopeStream: gyro.stream,
+        ),
+        locationDataSource: LocationLocalDataSourceImpl(locationService),
+        locationService: locationService,
+      );
+
+      final future = repo.getLocationStream().first;
+      locationService.locationController.add(
+        LocationFix(
+          latitude: 21.4225,
+          longitude: 39.8262,
+          takenAt: DateTime(2026),
+        ),
+      );
+
+      final result = await future;
+      expect(result, isA<Success<QiblaLocation>>());
+      final location = (result as Success<QiblaLocation>).value;
+      expect(location.latitude, 21.4225);
+      expect(location.longitude, 39.8262);
+
+      await mag.close();
+      await acc.close();
+      await gyro.close();
     });
   });
 }

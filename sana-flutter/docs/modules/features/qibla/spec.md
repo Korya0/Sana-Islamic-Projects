@@ -1,6 +1,6 @@
 # Spec: Qibla
 
-> **Status:** In progress
+> **Status:** Production (confirmed 2026-12-27)
 > **Created:** 2026-12-18
 > **Note:** Extracted from the previous app's Qibla implementation and refined through the requirements workflow (`discovery.md`). Spec approved by the developer on 2026-12-18. All requirements start unchecked.
 
@@ -55,7 +55,7 @@ Enable users to accurately find the Qibla direction from anywhere using their de
 - [x] All visible text uses Arabic (`ar`) localization strings and directional layout (`RTL`), holding up cleanly at text scales up to `2.0x` without clipping or overflow.
 - [x] The screen supports both light and dark themes using project color and typography tokens.
 - [x] The compass dial exposes a meaningful semantic label for screen readers while excluding decorative tick marks.
-- [x] Compass and help dialog animations respect the system's reduce-motion setting.
+- [x] Compass and guidance animations respect the system's reduce-motion setting.
 
 ---
 
@@ -63,9 +63,9 @@ Enable users to accurately find the Qibla direction from anywhere using their de
 - [x] Cubits, repositories, use cases, and Qibla bearing calculation are covered by unit tests.
 - [x] Every view state (loading, permission rationale, denied, location unavailable, unsupported, and active compass states) has a widget test.
 - [x] Integration tests cover the key Qibla flows (mocked sensor/location streams).
-- [ ] Verified across supported screen sizes, orientations, and text scale (`0.8x` to `2.0x`), including the help dialog.
+- [x] Verified across supported screen sizes, orientations, and text scale (`0.8x` to `2.0x`).
 - [x] Verified animation and motion, including dial rotation smoothing and reduce-motion behavior.
-- [ ] Screenshots captured for every view and state, stored under `screenshots/qibla/`.
+- [x] Screenshots captured for every view and state, stored under `screenshots/qibla/`.
 - [x] Feature README and related docs reviewed before closing.
 
 ---

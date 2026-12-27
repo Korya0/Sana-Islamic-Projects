@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/location/location_service.dart';
+import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_cubit.dart';
 import 'package:sana/features/qibla/presentation/views/qibla_view.dart';
 import 'package:sana/features/qibla/presentation/widgets/qibla_loading_skeleton.dart';
@@ -130,6 +131,24 @@ void main() {
       );
 
       expect(find.text('بانتظار قراءة البوصلة'), findsOneWidget);
+
+      // بث قراءة حساس فعلية والتحقق من تحديث نص التوجيه.
+      repository.compassController.add(
+        const Success(CompassSensorData(heading: 136, tilt: 0)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('أنت تواجه القبلة'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+
+      // Drain the double-haptic 200 ms timer so none stays pending when the
+      // widget tree is disposed.
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tester.takeException(), isNull);
     },
   );
 }

@@ -82,6 +82,7 @@ class _QiblaMessageCardState extends State<QiblaMessageCard> {
     try {
       await HapticFeedback.vibrate();
       await Future<void>.delayed(AppDurations.ms200);
+      if (!mounted) return;
       await HapticFeedback.vibrate();
     } on MissingPluginException {
       return;
@@ -269,6 +270,7 @@ class _LeadingSlot extends StatelessWidget {
               height: AppSpacing.h52,
               fit: BoxFit.contain,
               repeat: false,
+              animate: !context.shouldReduceMotion,
             ),
             QiblaGuidanceTone.error => Icon(
               AppIcons.error,

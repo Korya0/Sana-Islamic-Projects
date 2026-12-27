@@ -1,12 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sana/core/services/location/location_service.dart';
+import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
+import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_cubit.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
+import 'package:sana/features/qibla/presentation/views/qibla_view.dart';
 import 'package:sana/features/qibla/presentation/widgets/compass/qibla_compass.dart';
 import 'package:sana/features/qibla/presentation/widgets/qibla_compass_content.dart';
+import 'package:sana/features/qibla/presentation/widgets/qibla_home_section.dart';
 import 'package:sana/features/qibla/presentation/widgets/qibla_loading_skeleton.dart';
 import 'package:sana/features/qibla/presentation/widgets/qibla_message_card.dart';
 
+import '../../../../helpers/fake_qibla_repository.dart';
 import '../../../../helpers/pump_app.dart';
 
 QiblaCompass _compassState({
@@ -24,6 +31,19 @@ QiblaCompass _compassState({
 );
 
 void main() {
+  late FakeQiblaRepository repository;
+  late QiblaCubit cubit;
+
+  setUp(() {
+    repository = FakeQiblaRepository();
+    cubit = QiblaCubit(repository: repository);
+  });
+
+  tearDown(() async {
+    await cubit.close();
+    await repository.dispose();
+  });
+
   testWidgets(
     'QiblaMessageCard displays title, subtitle, and degrees when normal',
     (tester) async {
@@ -114,4 +134,40 @@ void main() {
       expect(find.text(message), findsOneWidget);
     });
   }
+
+  testWidgets('QiblaHomeSection renders title/subtitle and calls onTap', (
+    tester,
+  ) async {
+    bool tapped = false;
+
+    await pumpApp(tester, QiblaHomeSection(onTap: () => tapped = true));
+
+    expect(find.text('القبلة'), findsOneWidget);
+    expect(find.text('تحديد اتجاه القبلة بالبوصلة'), findsOneWidget);
+
+    await tester.tap(find.byType(AppPressable));
+    await tester.pump();
+
+    expect(tapped, isTrue);
+  });
+
+  testWidgets('QiblaView permission state: Allow location starts tracking', (
+    tester,
+  ) async {
+    repository.permissionStatus = LocationPermissionStatus.denied;
+    await cubit.initialize();
+
+    await pumpApp(
+      tester,
+      BlocProvider<QiblaCubit>.value(value: cubit, child: const QiblaView()),
+    );
+
+    expect(find.text('السماح بالموقع'), findsOneWidget);
+
+    await tester.tap(find.text('السماح بالموقع'));
+    await tester.pumpAndSettle();
+
+    expect(cubit.state, isA<QiblaCompass>());
+    expect(find.text('بانتظار قراءة البوصلة'), findsOneWidget);
+  });
 }

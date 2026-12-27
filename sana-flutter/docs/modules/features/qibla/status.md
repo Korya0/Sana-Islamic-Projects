@@ -1,6 +1,6 @@
 # Status: Qibla
 
-> **Updated:** 2026-12-20
+> **Updated:** 2026-12-27
 > **Branch:** qibla (merged into develop)
 
 ## Phases
@@ -19,6 +19,7 @@
 - Closing (2026-12-18): resume reattaches both the compass and location streams without recomputing the qibla; core location registrations moved to `service_locator.dart`; missing tests added (compass heading math, watch reconnect, guidance states, a11y tap targets, compact 2.0x screen); help dialog removal recorded in the spec/backlog; feature closed and merged into `develop`.
 - Refactor (2026-12-20): dedupe pass over the Qibla feature internals (shared test fake, compass layout, angle utils, stream-error guards, settings/tone helpers).
 - Refactor (2026-12-20): removed the empty `LocationModel` in favor of `QiblaLocation`; no behavior change; `flutter analyze` clean and the Qibla test suite passing.
+- Fix (2026-12-27): implemented `audit_report.md` items — Lottie `animate: !context.shouldReduceMotion`, location-stream bearing without re-requesting GPS, `isClosed` guard in `emitReading()`, accelerometer/gyroscope error logging, `TimeoutException` logged at `warning`, `if (!mounted)` before second haptic, explicit `QiblaLoading` in `initialize()`, and gyroscope throttling (~30 Hz). All qibla tests (59/59) and the full suite (757/757) pass; integration test passes on `R9AT2059S7L`; `--profile` executed on the device.
 
 ## In progress
 -

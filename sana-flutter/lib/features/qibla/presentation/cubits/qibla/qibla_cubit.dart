@@ -9,6 +9,7 @@ import 'package:sana/core/utils/logging/app_logger.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
 import 'package:sana/features/qibla/domain/repositories/qibla_repository.dart';
+import 'package:sana/features/qibla/domain/utils/qibla_calculator.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
 
 class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
@@ -27,6 +28,7 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
 
   Future<void> initialize() async {
     if (isClosed) return;
+    emit(const QiblaLoading());
 
     final sensorResult = await repository.hasCompassSensor();
     if (isClosed) return;
@@ -220,23 +222,26 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
 
         _isRecalculating = true;
         try {
-          final qiblaResult = await repository.calculateQiblaDirection();
+          // Compute bearing directly from the streamed coordinates instead of
+          // triggering a new one-shot GPS request.
+          final qiblaLocation = (result as Success<QiblaLocation>).value;
+          final bearing = QiblaCalculator.calculateBearing(
+            latitude: qiblaLocation.latitude,
+            longitude: qiblaLocation.longitude,
+          );
           if (isClosed) return;
 
           final currentState = state;
           if (currentState is! QiblaCompass) return;
-          if (qiblaResult case Success(value: final newQibla)) {
-            final current = currentState.entity;
-            emit(
-              QiblaCompass(
-                entity: newQibla.copyWith(
-                  phoneHeading: current.phoneHeading,
-                  tilt: current.tilt,
-                  isLowAccuracy: current.isLowAccuracy,
-                ),
+          final current = currentState.entity;
+          emit(
+            QiblaCompass(
+              entity: current.copyWith(
+                direction: bearing,
+                location: qiblaLocation,
               ),
-            );
-          }
+            ),
+          );
         } finally {
           _isRecalculating = false;
         }
