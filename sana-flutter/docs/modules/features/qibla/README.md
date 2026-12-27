@@ -70,17 +70,6 @@ None: the feature keeps everything in memory (no Hive keys, no cached location b
 - `--profile --no-dds` re-measurement on `SM A226B / R9AT2059S7L` (Android 13 / API 33, synthetic 60 Hz stream) is recorded in `audit_report.md` (`7.35ms` avg build, `19.34ms` worst build, `1` vsync miss). Note that the `33ms` gyroscope throttle lives in `CompassLocalDataSourceImpl` and is only exercised on real hardware sensor streams.
 
 ## Screenshots
-Real-device captures (`SM A226B`, Android 13 / API 33) for all 11 Qibla states in light and dark mode are stored under `screenshots/qibla/`:
-- `qibla_loading_{light,dark}.png`
-- `qibla_permission_{light,dark}.png`
-- `qibla_denied_{light,dark}.png`
-- `qibla_failed_{light,dark}.png`
-- `qibla_unsupported_{light,dark}.png`
-- `qibla_waiting_{light,dark}.png`
-- `qibla_turn_right_{light,dark}.png`
-- `qibla_turn_left_{light,dark}.png`
-- `qibla_not_flat_{light,dark}.png`
-- `qibla_low_accuracy_{light,dark}.png`
-- `qibla_facing_{light,dark}.png`
+Real-device captures (`SM A226B`, Android 13 / API 33) for all 11 Qibla states in light and dark mode (individual source PNGs are kept in `screenshots/qibla/`; Home entry card excluded until the Home design is finalized):
 
-(The Home entry card screenshots were excluded until the Home screen design is finalized.)
+![Qibla feature states, light and dark](../../../../screenshots/qibla/qibla-showcase.png)

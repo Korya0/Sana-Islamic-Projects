@@ -46,11 +46,35 @@ Quality gates: `dart format .` · `flutter analyze` (zero warnings) · `flutter 
 <!-- One row per shipped feature: name, one-line description, link to its feature README. -->
 <!-- Populate only when the feature closes; never link to files that do not exist yet. -->
 
+| Feature | Description | Docs |
+|---|---|---|
+| **Qibla** | Offline-first Qibla compass with tilt compensation, gyroscope fusion, live Arabic guidance, and custom permission flows. | [README](docs/modules/features/qibla/README.md) |
+
+<details>
+<summary><strong>Qibla — Feature Summary</strong></summary>
+
+- **Offline bearing calculation:** Computes the Qibla direction locally from GPS coordinates using spherical trigonometry (no network call).
+- **Sensor fusion & tilt compensation:** Combines magnetometer, accelerometer (tilt check at `25°`), and throttled gyroscope fusion (`33ms`) for a smooth, responsive dial.
+- **Live Arabic guidance & haptics:** Prioritizes facing (`±3°`), low magnetic accuracy, not flat, waiting for heading, then turn right/left with remaining degrees and double-haptic feedback.
+- **Custom permission & recovery flows:** Dedicated screens for rationale, denied (with open-settings guidance), location unavailable, and unsupported devices (no magnetometer).
+- **Battery-friendly lifecycle:** Cancels sensor and location streams when backgrounded and silently reattaches them on resume without resetting to loading.
+- **Accessibility & theme:** Arabic RTL layout, light/dark token themes, semantic dial label, reduce-motion support (including Lottie check), verified up to `2.0x` text scale.
+- **Verified:** `flutter analyze` clean, `59/59` unit & widget tests passing, real-device integration test and `--profile` trace captured on `SM A226B` (Android 13).
+
+</details>
+
 ## Screenshots
 
 Organized per feature during documentation closing (developer-captured; replace, never accumulate stale images). Add a feature's row only when its files exist under `screenshots/<feature>/`, named `<screen>_<state>_<light|dark>.png`. Display rule: captures are shown as one composed showcase sheet (framed sections, light/dark side by side with a divider, caption under each image):
 
 ![Native splash and launcher icon, light and dark](screenshots/native/sana-showcase.png)
+
+<details>
+<summary><strong>Qibla — Light &amp; Dark Showcase (11 states)</strong></summary>
+
+![Qibla feature states, light and dark](screenshots/qibla/qibla-showcase.png)
+
+</details>
 
 | Feature | Light | Dark |
 |---|---|---|
