@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/error/failure.dart';
@@ -18,7 +20,10 @@ void main() {
 
   setUp(() {
     repository = FakeQiblaRepository();
-    cubit = QiblaCubit(repository: repository);
+    cubit = QiblaCubit(
+      repository: repository,
+      backgroundCancelDelay: Duration.zero,
+    );
   });
 
   tearDown(() async {
@@ -163,6 +168,80 @@ void main() {
     expect((cubit.state as QiblaCompass).entity.phoneHeading, 90);
   });
 
+  test('quick background-return waits for the in-flight cancel before re-listening', () async {
+    final gatedRepository = _GatedCompassRepository();
+    final gatedCubit = QiblaCubit(
+      repository: gatedRepository,
+      backgroundCancelDelay: Duration.zero,
+    );
+    addTearDown(() async {
+      gatedRepository.releaseCancel();
+      await gatedCubit.close();
+      await gatedRepository.dispose();
+    });
+
+    await gatedCubit.initialize();
+    expect(gatedRepository.listenCount, 1);
+
+    // The app stayed backgrounded past the cancel delay, then returned
+    // while the pause cancellation of the sensor subscriptions is still
+    // pending (the cancel gate has not been released yet).
+    gatedCubit.didChangeAppLifecycleState(AppLifecycleState.paused);
+    await Future<void>.delayed(Duration.zero);
+    final resume = gatedCubit.recheckOnResume();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(
+      gatedRepository.listenCount,
+      1,
+      reason: 're-listen must wait for the previous cancel to finish',
+    );
+
+    gatedRepository.releaseCancel();
+    await resume;
+
+    expect(gatedRepository.listenCount, 2);
+    expect(gatedRepository.cancelCompleted, isTrue);
+
+    gatedRepository.currentController!.add(
+      const Success(CompassSensorData(heading: 90, tilt: 2)),
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    expect((gatedCubit.state as QiblaCompass).entity.phoneHeading, 90);
+  });
+
+  test(
+    'quick shade pull and return keeps the same sensor subscriptions',
+    () async {
+      final gatedRepository = _GatedCompassRepository();
+      final gatedCubit = QiblaCubit(repository: gatedRepository);
+      addTearDown(() async {
+        gatedRepository.releaseCancel();
+        await gatedCubit.close();
+        await gatedRepository.dispose();
+      });
+
+      await gatedCubit.initialize();
+      expect(gatedRepository.listenCount, 1);
+
+      // Backgrounded only briefly (shade pulled and dismissed right away):
+      // the deferred cancel never fires, so nothing is torn down or recreated.
+      gatedCubit.didChangeAppLifecycleState(AppLifecycleState.paused);
+      await gatedCubit.recheckOnResume();
+
+      expect(gatedRepository.listenCount, 1);
+      expect(gatedRepository.cancelCompleted, isFalse);
+
+      gatedRepository.currentController!.add(
+        const Success(CompassSensorData(heading: 90, tilt: 2)),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      expect((gatedCubit.state as QiblaCompass).entity.phoneHeading, 90);
+    },
+  );
+
   test(
     'recheckOnResume shows the location unavailable state when location is off',
     () async {
@@ -245,4 +324,39 @@ void main() {
       expect(cubit.state, isA<QiblaDenied>());
     },
   );
+}
+
+/// Mirrors the real compass data source: every [getCompassStream] call
+/// returns a fresh single-subscription stream whose cancel awaits sensor
+/// teardown, gated here by [releaseCancel].
+final class _GatedCompassRepository extends FakeQiblaRepository {
+  final Completer<void> _cancelGate = Completer<void>();
+  StreamController<Result<CompassSensorData>>? currentController;
+  int listenCount = 0;
+  bool cancelCompleted = false;
+
+  void releaseCancel() {
+    if (!_cancelGate.isCompleted) _cancelGate.complete();
+  }
+
+  @override
+  Stream<Result<CompassSensorData>> getCompassStream() {
+    final controller = StreamController<Result<CompassSensorData>>(
+      onListen: () {
+        listenCount++;
+      },
+      onCancel: () async {
+        await _cancelGate.future;
+        cancelCompleted = true;
+      },
+    );
+    currentController = controller;
+    return controller.stream;
+  }
+
+  @override
+  Future<void> dispose() async {
+    await currentController?.close();
+    await super.dispose();
+  }
 }

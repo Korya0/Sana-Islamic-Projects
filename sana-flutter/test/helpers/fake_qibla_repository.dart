@@ -7,7 +7,7 @@ import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
 import 'package:sana/features/qibla/domain/repositories/qibla_repository.dart';
 
 /// In-memory fake for Qibla tests (cubits, widgets, integration flows).
-final class FakeQiblaRepository implements QiblaRepository {
+class FakeQiblaRepository implements QiblaRepository {
   bool hasSensor = true;
   LocationPermissionStatus permissionStatus = LocationPermissionStatus.granted;
   LocationPermissionStatus requestPermissionResult =
@@ -20,6 +20,7 @@ final class FakeQiblaRepository implements QiblaRepository {
   );
   int calculateCalls = 0;
   bool isLocationEnabled = true;
+
   final compassController =
       StreamController<Result<CompassSensorData>>.broadcast();
   final locationController =

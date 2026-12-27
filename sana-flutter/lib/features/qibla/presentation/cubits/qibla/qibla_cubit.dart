@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/location/location_service.dart';
@@ -13,18 +14,29 @@ import 'package:sana/features/qibla/domain/utils/qibla_calculator.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
 
 class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
-  QiblaCubit({required this.repository, AppLogger? logger})
-    : _logger = logger ?? AppLogger(),
-      super(const QiblaInitial()) {
+  QiblaCubit({
+    required this.repository,
+    AppLogger? logger,
+    this.backgroundCancelDelay = AppDurations.s3,
+  }) : _logger = logger ?? AppLogger(),
+       super(const QiblaInitial()) {
     WidgetsBinding.instance.addObserver(this);
   }
 
   final QiblaRepository repository;
   final AppLogger _logger;
 
+  /// How long the app must stay backgrounded before the sensor and location
+  /// subscriptions are cancelled. A shorter backgrounding (notification
+  /// shade pulled and dismissed right away) leaves them untouched.
+  final Duration backgroundCancelDelay;
+
   StreamSubscription<Result<CompassSensorData>>? _compassSubscription;
   StreamSubscription<Result<QiblaLocation>>? _locationSubscription;
   bool _isRecalculating = false;
+  Timer? _backgroundCancelTimer;
+  Future<void>? _pendingCancel;
+  Future<void>? _attachFuture;
 
   Future<void> initialize() async {
     if (isClosed) return;
@@ -64,16 +76,25 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      _backgroundCancelTimer?.cancel();
+      _backgroundCancelTimer = null;
       unawaited(recheckOnResume());
       return;
     }
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden) {
-      unawaited(_cancelSubscriptions());
+      _backgroundCancelTimer?.cancel();
+      _backgroundCancelTimer = Timer(backgroundCancelDelay, () {
+        _backgroundCancelTimer = null;
+        if (isClosed) return;
+        unawaited(_cancelSubscriptions());
+      });
     }
   }
 
   Future<void> recheckOnResume() async {
+    _backgroundCancelTimer?.cancel();
+    _backgroundCancelTimer = null;
     if (isClosed) return;
     if (state is QiblaInitial || state is QiblaUnsupported) return;
 
@@ -136,12 +157,13 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
   // Reattaches the compass and location streams after the app returns from
   // the background without recomputing the qibla or re-requesting the current
   // position, which would surface the system location dialog and reset the
-  // screen to loading.
+  // screen to loading. When the backgrounding was too short to cancel the
+  // subscriptions they are still active and nothing needs re-attaching.
   Future<void> _resumeTracking() async {
-    await _cancelSubscriptions();
-    if (isClosed || state is! QiblaCompass) return;
-    _listenToSensors();
-    _listenToLocationUpdates();
+    if (_compassSubscription != null && _locationSubscription != null) {
+      return;
+    }
+    await _attachSubscriptions();
   }
 
   Future<void> requestPermission() async {
@@ -178,8 +200,7 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
     switch (result) {
       case Success(value: final qibla):
         emit(QiblaCompass(entity: qibla));
-        _listenToSensors();
-        _listenToLocationUpdates();
+        await _attachSubscriptions();
       case FailureResult(:final failure):
         emit(QiblaFailed(failure));
     }
@@ -277,17 +298,62 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _cancelSubscriptions() async {
+  Future<void> _cancelSubscriptions() {
+    final future = _cancelSubscriptionsNow();
+    _pendingCancel = future;
+    return future;
+  }
+
+  Future<void> _attachSubscriptions() {
+    final running = _attachFuture;
+    if (running != null) return running;
+    final future = _attachSubscriptionsNow();
+    _attachFuture = future;
+    return future;
+  }
+
+  Future<void> _attachSubscriptionsNow() async {
+    try {
+      // Wait for any in-flight cancel before listening again, so the new
+      // subscriptions are never dropped by a late platform teardown. The
+      // cancel itself is timeout-bounded, so this cannot wait forever.
+      await _pendingCancel;
+      await _cancelSubscriptions();
+      if (isClosed || state is! QiblaCompass) return;
+      _listenToSensors();
+      _listenToLocationUpdates();
+    } finally {
+      _attachFuture = null;
+    }
+  }
+
+  Future<void> _cancelSubscriptionsNow() async {
     final compass = _compassSubscription;
     final location = _locationSubscription;
     _compassSubscription = null;
     _locationSubscription = null;
-    await compass?.cancel();
-    await location?.cancel();
+    await _cancelSubscription(compass);
+    await _cancelSubscription(location);
+  }
+
+  Future<void> _cancelSubscription<T>(
+    StreamSubscription<T>? subscription,
+  ) async {
+    if (subscription == null) return;
+    try {
+      await subscription.cancel().timeout(AppDurations.s2);
+    } on TimeoutException catch (error, stackTrace) {
+      _logger.warning(
+        'QiblaCubit: subscription cancel timed out',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
   }
 
   @override
   Future<void> close() async {
+    _backgroundCancelTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     await _cancelSubscriptions();
     return super.close();
