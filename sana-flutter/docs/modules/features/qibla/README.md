@@ -72,6 +72,6 @@ None: the feature keeps everything in memory (no Hive keys, no cached location b
 - `--profile --no-dds` re-measurement on `SM A226B / R9AT2059S7L` (Android 13 / API 33, synthetic 60 Hz stream) is recorded in `audit_report.md` (`7.35ms` avg build, `19.34ms` worst build, `1` vsync miss). Note that the `33ms` gyroscope throttle lives in `CompassLocalDataSourceImpl` and is only exercised on real hardware sensor streams.
 
 ## Screenshots
-Real-device captures (`SM A226B`, Android 13 / API 33) for all 11 Qibla states in light and dark mode (individual source PNGs are kept in `screenshots/qibla/`; Home entry card excluded until the Home design is finalized):
+The facing, turn-right, turn-left, not-flat, and low-accuracy guidance states were refreshed from supplied `SM A226B` (Android 13 / API 33) captures in light and dark mode. Other states retain their existing captures; waiting was not part of this refresh. Individual PNGs are kept in `screenshots/qibla/`, and the Home entry card is excluded until its design is finalized:
 
 ![Qibla feature states, light and dark](../../../../screenshots/qibla/qibla-showcase.png)

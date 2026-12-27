@@ -10,7 +10,7 @@
 | P0 (Foundation & Shared Location) | done | develop | Packages, permissions, LocationService (7/7 tests), l10n, StorageKeys |
 | P1 (Qibla Domain, Data & Cubit) | done | develop | Domain, Data, Cubit (17/17 tests) |
 | P2 (Qibla UI, Help Dialog & Home Integration) | done | develop | Views, widgets, Home card, DI, Router, integration test (full suite 490/490 passing) |
-| Closing | done | qibla | Independent review PASS; developer device pass approved; spec checkboxes closed except the deferred screenshots |
+| Closing | done | qibla | Independent review PASS; developer device pass approved; screenshot gallery refreshed for the five supplied guidance states (waiting excluded) |
 
 ## Done
 - `discovery.md`, `spec.md`, `backlog.md`, `README.md`, and `docs/modules/README.md` created/updated.
@@ -21,12 +21,12 @@
 - Refactor (2026-12-20): removed the empty `LocationModel` in favor of `QiblaLocation`; no behavior change; `flutter analyze` clean and the Qibla test suite passing.
 - Fix (2026-12-27): implemented `audit_report.md` items — Lottie `animate: !context.shouldReduceMotion`, location-stream bearing without re-requesting GPS, `isClosed` guard in `emitReading()`, accelerometer/gyroscope error logging, `TimeoutException` logged at `warning`, `if (!mounted)` before second haptic, explicit `QiblaLoading` in `initialize()`, and gyroscope throttling (~30 Hz). All qibla tests (59/59) and the full suite (757/757) pass; integration test passes on `R9AT2059S7L`; `--profile` executed on the device.
 - Refactor (2026-12-27): audited feature literals file by file; grouped sensor, geography, and compass-dial values in layer-specific constants, reused shared duration/spacing/number-format tokens, and moved the distance suffix into Arabic localization. All 68 Qibla tests pass, `flutter analyze` is clean, and `git diff --check` passes.
+- Screenshots: refreshed the five supplied guidance states in both themes and rebuilt the preview/showcase composites; waiting and other states remain unchanged.
 
 ## In progress
 -
 
 ## Next
-- Deferred: screenshots under `screenshots/qibla/` (capture the full state set later; the spec checkbox stays unchecked).
 - Deferred: the size/text-scale sweep beyond the `2.0x` widget tests (rides with the screenshots).
 
 ## Open questions
