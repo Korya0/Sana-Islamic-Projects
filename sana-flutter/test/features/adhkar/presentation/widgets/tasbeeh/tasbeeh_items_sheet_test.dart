@@ -14,11 +14,13 @@ void main() {
   late List<TasbeehItem> selected;
   late List<TasbeehItem> edited;
   late List<TasbeehItem> deleted;
+  late int createRequests;
 
   setUp(() {
     selected = [];
     edited = [];
     deleted = [];
+    createRequests = 0;
   });
 
   Future<void> pumpSheet(
@@ -34,6 +36,7 @@ void main() {
           onSelect: selected.add,
           onEdit: edited.add,
           onDelete: deleted.add,
+          onCreate: () => createRequests++,
         ),
       ),
     );
@@ -80,13 +83,35 @@ void main() {
     expect(selected.single.id, 2);
   });
 
-  testWidgets('edit and delete report their item', (tester) async {
+  testWidgets('create action stays below the list and opens creation', (
+    tester,
+  ) async {
     await pumpSheet(tester);
 
-    await tester.tap(find.byKey(const ValueKey('tasbeeh_item_edit')).first);
+    expect(find.text('إنشاء سبحة'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('tasbeeh_items_create')));
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('tasbeeh_item_delete')).last);
-    await tester.pump();
+
+    expect(createRequests, 1);
+    expect(selected, isEmpty);
+  });
+
+  testWidgets('item menu edits or deletes without selecting the item', (
+    tester,
+  ) async {
+    await pumpSheet(tester);
+
+    await tester.tap(find.byKey(const ValueKey('tasbeeh_item_actions_1')));
+    await tester.pumpAndSettle();
+    expect(find.text('تعديل'), findsOneWidget);
+    expect(find.text('حذف'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('tasbeeh_item_menu_edit')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('tasbeeh_item_actions_2')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('tasbeeh_item_menu_delete')));
+    await tester.pumpAndSettle();
 
     expect(edited.single.id, 1);
     expect(deleted.single.id, 2);
@@ -97,5 +122,6 @@ void main() {
     await pumpSheet(tester, list: const []);
 
     expect(find.text('لا توجد سبح محفوظة'), findsOneWidget);
+    expect(find.text('إنشاء سبحة'), findsOneWidget);
   });
 }

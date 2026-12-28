@@ -560,6 +560,10 @@ Future<void> _showTasbeehItems(BuildContext context, TasbeehCubit cubit) async {
               },
               onDelete: (item) =>
                   unawaited(_confirmDeleteTasbeeh(sheetContext, cubit, item)),
+              onCreate: () {
+                sheetContext.pop();
+                unawaited(_showTasbeehForm(context, cubit));
+              },
             );
           },
         ),

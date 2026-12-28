@@ -14,6 +14,7 @@ abstract final class AppIcons {
   static const IconData minus = SolarIconsBold.minus;
   static const IconData info = SolarIconsBold.infoCircle;
   static const IconData more = SolarIconsBold.menuDots;
+  static const IconData moreVertical = Icons.more_vert;
   // Flipped manually under RTL in AppBackButton (Solar icons do not set
   // matchTextDirection).
   static const IconData back = SolarIconsBold.altArrowLeft;
