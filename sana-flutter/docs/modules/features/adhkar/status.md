@@ -1,7 +1,7 @@
 # Status: Adhkar
 
-> **Updated:** 2026-12-21
-> **Branch:** feature/azkar
+> **Updated:** 2026-12-29
+> **Branch:** adhkar
 
 ## Phases
 | Phase | Status (not planned / planned / in progress / blocked / verifying / done) | Branch | Notes |
@@ -15,6 +15,11 @@
 | Close docs (Gate 6) | done | feature/azkar | Closed 2026-12-18; Part 8 box 172 (screenshots) deferred by the developer |
 
 ## Done
+- Updated saved-tasbeeh list actions to open edit/delete from a vertical three-dot menu;
+  editor-item actions now follow the same menu pattern when removal is available;
+  counter-card actions now open from a menu while count and decrement stay visible.
+  Focused widget tests pass (80); `flutter analyze` is clean. Integration test and
+  developer screenshots remain pending; no Android device/emulator is connected.
 - Branch `feature/azkar` created from `develop` (2026-12-16).
 - Old-project intake verified: `D:\flutter_workspace\flutter_Projects\muslim_app` — azkar feature
   (143 Dart files, 110 test files, 70 screenshots, 7 doc files, 24 JSON data files).

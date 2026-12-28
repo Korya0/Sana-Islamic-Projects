@@ -46,6 +46,15 @@ void main() {
     createCalls = 0;
   });
 
+  Future<void> tapCounterAction(WidgetTester tester, String actionKey) async {
+    await tester.tap(
+      find.byKey(const ValueKey('adhkar_counter_actions')).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ValueKey(actionKey)));
+    await tester.pumpAndSettle();
+  }
+
   Future<TasbeehCubit> pumpView(
     WidgetTester tester, {
     bool load = true,
@@ -142,8 +151,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const ValueKey('adhkar_reset')));
-    await tester.pumpAndSettle();
+    await tapCounterAction(tester, 'adhkar_reset');
     expect(find.text('تصفير العداد؟'), findsOneWidget);
     await tester.tap(find.byIcon(AppIcons.close));
     await tester.pumpAndSettle();
@@ -153,8 +161,7 @@ void main() {
     expect(state.progress.bestDayCount, 5);
     expect(state.progress.streakDays, 4);
 
-    await tester.tap(find.byKey(const ValueKey('adhkar_reset')));
-    await tester.pumpAndSettle();
+    await tapCounterAction(tester, 'adhkar_reset');
     await tester.tap(find.text('تصفير'));
     await tester.pumpAndSettle();
 
@@ -194,10 +201,8 @@ void main() {
   ) async {
     await pumpView(tester);
 
-    await tester.tap(find.byKey(const ValueKey('tasbeeh_edit_1')));
-    await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('tasbeeh_delete_1')));
-    await tester.pump();
+    await tapCounterAction(tester, 'tasbeeh_edit_1');
+    await tapCounterAction(tester, 'tasbeeh_delete_1');
 
     expect(edited.single.id, 1);
     expect(deleted.single.id, 1);

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
+import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_action.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_bar.dart';
 
 import '../../../../../helpers/pump_app.dart';
@@ -26,6 +27,53 @@ void main() {
     await pumpRouterApp(tester, router, textScaler: textScaler);
     await tester.pumpAndSettle();
   }
+
+  Future<void> tapMenuAction(WidgetTester tester, String actionKey) async {
+    await tester.tap(find.byKey(const ValueKey('adhkar_counter_actions')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ValueKey(actionKey)));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets(
+    'keeps the counter and decrement inline and puts other actions in the sheet',
+    (tester) async {
+      var copies = 0;
+      await pumpBar(
+        tester,
+        AdhkarCounterBar(
+          count: 2,
+          target: 3,
+          onIncrement: () {},
+          onDecrement: () {},
+          onReset: () {},
+          resetMessage: 'هيتصفّر العداد. متأكد؟',
+          actions: [
+            AdhkarCounterAction(
+              key: const ValueKey('counter_copy'),
+              icon: AppIcons.copy,
+              label: 'نسخ',
+              onPressed: () => copies++,
+            ),
+          ],
+        ),
+      );
+
+      expect(find.byKey(const ValueKey('adhkar_counter_tap')), findsOneWidget);
+      expect(find.byKey(const ValueKey('adhkar_decrement')), findsOneWidget);
+      expect(find.byKey(const ValueKey('adhkar_reset')), findsNothing);
+      expect(find.byKey(const ValueKey('counter_copy')), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('adhkar_counter_actions')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('adhkar_reset')), findsOneWidget);
+      expect(find.byKey(const ValueKey('counter_copy')), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('counter_copy')));
+      await tester.pumpAndSettle();
+      expect(copies, 1);
+    },
+  );
 
   testWidgets('a completed item can still increment above its target', (
     tester,
@@ -50,8 +98,7 @@ void main() {
     expect(increments, 1);
 
     await tester.tap(find.byKey(const ValueKey('adhkar_decrement')));
-    await tester.tap(find.byKey(const ValueKey('adhkar_reset')));
-    await tester.pumpAndSettle();
+    await tapMenuAction(tester, 'adhkar_reset');
     expect(decrements, 1);
     expect(resets, 0, reason: 'reset waits for confirmation');
     expect(find.text('تصفير العداد؟'), findsOneWidget);
@@ -63,8 +110,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(resets, 0);
 
-    await tester.tap(find.byKey(const ValueKey('adhkar_reset')));
-    await tester.pumpAndSettle();
+    await tapMenuAction(tester, 'adhkar_reset');
     await tester.tap(find.text('تصفير'));
     await tester.pumpAndSettle();
     expect(resets, 1);
@@ -175,15 +221,13 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byKey(const ValueKey('adhkar_reset')));
-    await tester.pumpAndSettle();
+    await tapMenuAction(tester, 'adhkar_reset');
     await tester.tap(find.byIcon(AppIcons.close));
     await tester.pumpAndSettle();
     expect(find.text('تصفير العداد؟'), findsNothing);
     expect(resets, 0);
 
-    await tester.tap(find.byKey(const ValueKey('adhkar_reset')));
-    await tester.pumpAndSettle();
+    await tapMenuAction(tester, 'adhkar_reset');
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
     expect(resets, 0);
@@ -204,8 +248,7 @@ void main() {
       textScaler: const TextScaler.linear(2),
     );
 
-    await tester.tap(find.byKey(const ValueKey('adhkar_reset')));
-    await tester.pumpAndSettle();
+    await tapMenuAction(tester, 'adhkar_reset');
 
     expect(find.text('تصفير العداد؟'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -224,8 +267,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byKey(const ValueKey('adhkar_reset')));
-    await tester.pumpAndSettle();
+    await tapMenuAction(tester, 'adhkar_reset');
 
     expect(find.text('تصفير العداد؟'), findsNothing);
   });

@@ -95,6 +95,15 @@ void main() {
   setUp(() => audio = FakeAdhkarAudioPlayer());
   tearDown(() => audio.dispose());
 
+  Future<void> tapCounterAction(WidgetTester tester, String actionKey) async {
+    await tester.tap(
+      find.byKey(const ValueKey('adhkar_counter_actions')).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ValueKey(actionKey)));
+    await tester.pumpAndSettle();
+  }
+
   ReaderCubit makeCubit({
     List<AzkarItem> items = _items,
     AdhkarRepository? repository,
@@ -260,15 +269,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(counterText(tester), '١');
 
-    await tester.tap(find.byKey(const ValueKey('adhkar_reset')));
-    await tester.pumpAndSettle();
+    await tapCounterAction(tester, 'adhkar_reset');
     expect(find.text('تصفير العداد؟'), findsOneWidget);
     await tester.tap(find.byIcon(AppIcons.close));
     await tester.pumpAndSettle();
     expect(counterText(tester), '١');
 
-    await tester.tap(find.byKey(const ValueKey('adhkar_reset')));
-    await tester.pumpAndSettle();
+    await tapCounterAction(tester, 'adhkar_reset');
     await tester.tap(find.text('تصفير'));
     await tester.pumpAndSettle();
     expect(counterText(tester), '٣');
@@ -318,8 +325,7 @@ void main() {
     );
 
     await pumpView(tester, await loadedCubit());
-    await tester.tap(find.byKey(const ValueKey('adhkar_copy_0')));
-    await tester.pumpAndSettle();
+    await tapCounterAction(tester, 'adhkar_copy_0');
 
     final copied =
         (calls
@@ -341,15 +347,24 @@ void main() {
   ) async {
     await pumpView(tester, await loadedCubit());
 
-    await tester.tap(find.byKey(const ValueKey('adhkar_playback_0')));
-    await tester.pumpAndSettle();
+    await tapCounterAction(tester, 'adhkar_playback_0');
     expect(audio.playCalls, hasLength(1));
     expect(audio.playCalls.single.startIndex, 0);
 
     audio.emitPlaying(true);
     await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('adhkar_counter_actions')).first,
+    );
+    await tester.pumpAndSettle();
     expect(find.byIcon(AppIcons.pause), findsOneWidget);
 
+    await tester.tap(find.byIcon(AppIcons.close));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('adhkar_counter_actions')).at(1),
+    );
+    await tester.pumpAndSettle();
     // The second item has no audio: no control.
     expect(find.byKey(const ValueKey('adhkar_playback_1')), findsNothing);
   });

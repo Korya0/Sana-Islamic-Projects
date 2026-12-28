@@ -80,13 +80,36 @@ void main() {
     expect(selected.single.id, 2);
   });
 
-  testWidgets('edit and delete report their item', (tester) async {
+  testWidgets('the actions button opens the edit and delete sheet', (
+    tester,
+  ) async {
     await pumpSheet(tester);
 
-    await tester.tap(find.byKey(const ValueKey('tasbeeh_item_edit')).first);
-    await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('tasbeeh_item_delete')).last);
-    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('tasbeeh_item_actions_1')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('سبحان الله'), findsNWidgets(2));
+    expect(find.text('تعديل'), findsOneWidget);
+    expect(find.text('حذف'), findsOneWidget);
+    expect(
+      selected,
+      isEmpty,
+      reason: 'opening actions does not select the item',
+    );
+  });
+
+  testWidgets('edit and delete actions report their item', (tester) async {
+    await pumpSheet(tester);
+
+    await tester.tap(find.byKey(const ValueKey('tasbeeh_item_actions_1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('tasbeeh_item_edit_action')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('tasbeeh_item_actions_2')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('tasbeeh_item_delete_action')));
+    await tester.pumpAndSettle();
 
     expect(edited.single.id, 1);
     expect(deleted.single.id, 2);

@@ -12,10 +12,11 @@ import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/core/widgets/states/app_state_content.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_button.dart';
+import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_item_actions_sheet.dart';
 
 /// Saved tasbeeh list (spec Part 2, «قائمة السبح»): selecting an item switches
-/// the counter in place; edit and delete sit on every shown item. The list is
-/// bounded to about five and a half items and scrolls inside its card.
+/// the counter in place; each item opens its edit/delete actions from a menu.
+/// The list is bounded to about five and a half items and scrolls inside its card.
 class TasbeehItemsSheet extends StatelessWidget {
   const TasbeehItemsSheet({
     required this.items,
@@ -50,9 +51,11 @@ class TasbeehItemsSheet extends StatelessWidget {
         ),
         child: ListView.separated(
           shrinkWrap: true,
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.s6,
-            vertical: AppSpacing.s2,
+          padding: const EdgeInsetsDirectional.only(
+            start: AppSpacing.s6,
+            end: AppSpacing.s8,
+            top: AppSpacing.s2,
+            bottom: AppSpacing.s2,
           ),
           itemCount: items.length,
           separatorBuilder: (context, index) => const AppDivider(),
@@ -95,7 +98,7 @@ class _TasbeehItemTile extends StatelessWidget {
       child: AppPressable(
         onPressed: onSelect,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s8),
+          padding: const EdgeInsetsDirectional.only(start: AppSpacing.s8),
           child: Row(
             children: [
               Expanded(
@@ -115,17 +118,23 @@ class _TasbeehItemTile extends StatelessWidget {
                   style: AppTextStyles.font12W500Secondary(context),
                 ),
               AdhkarCounterButton(
-                key: const ValueKey('tasbeeh_item_edit'),
-                icon: AppIcons.edit,
-                label: context.l10n.edit,
-                onPressed: onEdit,
-              ),
-              AdhkarCounterButton(
-                key: const ValueKey('tasbeeh_item_delete'),
-                icon: AppIcons.delete,
-                label: context.l10n.delete,
-                isDanger: true,
-                onPressed: onDelete,
+                key: ValueKey('tasbeeh_item_actions_${item.id}'),
+                icon: AppIcons.moreVertical,
+                label: context.l10n.adhkarOptions,
+                iconAlignment: AlignmentDirectional.centerEnd,
+                onPressed: () async {
+                  final action = await TasbeehItemActionsSheet.show(
+                    context,
+                    itemText: item.text,
+                  );
+                  if (!context.mounted) return;
+                  final callback = switch (action) {
+                    TasbeehItemAction.edit => onEdit,
+                    TasbeehItemAction.delete => onDelete,
+                    null => null,
+                  };
+                  callback?.call();
+                },
               ),
             ],
           ),

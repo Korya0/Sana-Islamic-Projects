@@ -149,8 +149,10 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('category_editor_add_item')));
-    await tester.tap(find.byKey(const ValueKey('editor_item_edit')).first);
-    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('editor_item_actions')).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('editor_item_edit_action')));
+    await tester.pumpAndSettle();
 
     expect(addCalls, 1);
     expect(edited.single.item.text, 'ذكر مضاف');
@@ -162,8 +164,10 @@ void main() {
     cubit.addItem(const AzkarItem(id: 0, text: 'ذكر ثانٍ', targetCount: 3));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const ValueKey('editor_item_remove')).first);
-    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('editor_item_actions')).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('editor_item_remove_action')));
+    await tester.pumpAndSettle();
 
     expect((cubit.state as CategoryEditorReady).items, hasLength(1));
     expect(
@@ -172,7 +176,9 @@ void main() {
     );
   });
 
-  testWidgets('built-in mode locks the name and hides remove', (tester) async {
+  testWidgets('built-in items keep direct edit and hide remove actions', (
+    tester,
+  ) async {
     final cubit = await pumpEditor(tester, categoryKey: 'sleep');
 
     expect(
@@ -182,7 +188,7 @@ void main() {
     expect(find.text('تعديل القسم'), findsOneWidget);
     final field = tester.widget<TextFormField>(find.byType(TextFormField));
     expect(field.enabled, isFalse);
-    expect(find.byKey(const ValueKey('editor_item_remove')), findsNothing);
+    expect(find.byKey(const ValueKey('editor_item_actions')), findsNothing);
     expect(find.byKey(const ValueKey('editor_item_edit')), findsNWidgets(2));
   });
 

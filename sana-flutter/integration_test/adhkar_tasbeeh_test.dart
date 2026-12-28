@@ -147,6 +147,8 @@ void main() {
     );
     await openSavedTasbeeh(tester);
 
+    await tester.tap(find.byKey(const ValueKey('adhkar_counter_actions')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('adhkar_reset')));
     await tester.pumpAndSettle();
     expect(find.text('تصفير العداد؟'), findsOneWidget);
@@ -154,6 +156,8 @@ void main() {
     await tester.pumpAndSettle();
     expect((await getIt<TasbeehRepository>().read()).items.single.count, 5);
 
+    await tester.tap(find.byKey(const ValueKey('adhkar_counter_actions')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('adhkar_reset')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('تصفير'));

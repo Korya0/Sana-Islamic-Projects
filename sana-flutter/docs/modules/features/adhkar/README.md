@@ -1,6 +1,6 @@
 # Adhkar
 
-> **Last reviewed:** 2026-12-18
+> **Last reviewed:** 2026-12-29
 > **Status:** Stable
 
 ## Purpose & Scope
@@ -51,6 +51,9 @@ The home never imports the feature: the app router composes the adhkar section a
 - The reader shows one card at a time; the screen never scrolls, long text scrolls inside the card. Counters are session-only. Exiting with started-but-incomplete progress confirms first; completing everything closes the reader with feedback.
 - The reminder sheet repeats the schedule row (time + weekday chips) for morning and evening on the combined category, and shows permission, denied, or error content under the same header.
 - Tasbeeh reuses the reading card shape; its ring shows the remaining count at a target and wraps the gauge at 1000 in free mode.
+- Counter cards keep the count and decrement visible; reset and each card's other available actions open from a vertical three-dot bottom sheet.
+- The saved-tasbeeh list opens edit and delete actions from a vertical three-dot menu on each item.
+- In the category editor, built-in items keep a direct edit action; removable items open edit and remove actions from a vertical three-dot menu.
 
 ## Data & Storage
 All keys live in the single Hive box `app_storage` behind `LocalStorage`; corrupt payloads fall back to defaults and are kept until the next successful write.

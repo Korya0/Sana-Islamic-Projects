@@ -7,32 +7,15 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
+import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_action.dart';
+import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_actions_sheet.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_button.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_tap.dart';
 
-/// One extra action in an [AdhkarCounterBar] (copy, audio, edit, delete...).
-/// The bar builds its button, so every action in the row shares one size and
-/// one glyph alignment.
-class AdhkarCounterAction {
-  const AdhkarCounterAction({
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-    this.isDanger = false,
-    this.key,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback? onPressed;
-  final bool isDanger;
-  final Key? key;
-}
-
 /// Counter bar shared by the reading and tasbeeh screens (spec Parts 1/2):
-/// the free circular counter at the start side and one row of decrement,
-/// reset, and the screen's extra actions. Reset asks for confirmation first
-/// (spec Part 3); decrement stays immediate.
+/// the free circular counter and decrement stay visible, while reset and the
+/// screen's extra actions live in an overflow menu. Reset asks for confirmation
+/// first (spec Part 3); decrement stays immediate.
 class AdhkarCounterBar extends StatelessWidget {
   const AdhkarCounterBar({
     required this.count,
@@ -82,10 +65,31 @@ class AdhkarCounterBar extends StatelessWidget {
     if (confirmed && context.mounted) onReset();
   }
 
+  Future<void> _openActions(
+    BuildContext context,
+    List<AdhkarCounterAction> menuActions,
+  ) async {
+    final selectedAction = await AdhkarCounterActionsSheet.show(
+      context,
+      actions: menuActions,
+    );
+    if (!context.mounted) return;
+    selectedAction?.onPressed?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
     final canAdjust = count > 0;
     final canIncrement = incrementEnabled ?? count < AdhkarLimits.countCap;
+    final menuActions = [
+      AdhkarCounterAction(
+        key: const ValueKey('adhkar_reset'),
+        icon: AppIcons.refresh,
+        label: context.l10n.adhkarResetCounter,
+        onPressed: canAdjust ? () => unawaited(_confirmReset(context)) : null,
+      ),
+      ...actions,
+    ];
     return Row(
       children: [
         AdhkarCounterTap(
@@ -107,24 +111,13 @@ class AdhkarCounterBar extends StatelessWidget {
               onPressed: canAdjust ? onDecrement : null,
             ),
             AdhkarCounterButton(
-              key: const ValueKey('adhkar_reset'),
-              icon: AppIcons.refresh,
-              label: context.l10n.adhkarResetCounter,
+              key: const ValueKey('adhkar_counter_actions'),
+              icon: AppIcons.moreVertical,
+              label: context.l10n.adhkarOptions,
               size: AppSpacing.icon20,
               iconAlignment: AlignmentDirectional.centerEnd,
-              onPressed: canAdjust
-                  ? () => unawaited(_confirmReset(context))
-                  : null,
+              onPressed: () => _openActions(context, menuActions),
             ),
-            for (final action in actions)
-              AdhkarCounterButton(
-                key: action.key,
-                icon: action.icon,
-                label: action.label,
-                isDanger: action.isDanger,
-                iconAlignment: AlignmentDirectional.centerEnd,
-                onPressed: action.onPressed,
-              ),
           ],
         ),
       ],
