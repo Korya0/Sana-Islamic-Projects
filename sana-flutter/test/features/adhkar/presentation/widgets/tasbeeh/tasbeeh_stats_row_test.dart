@@ -24,26 +24,32 @@ void main() {
     expect(find.text('اليوم'), findsOneWidget);
     expect(find.text('أفضل يوم'), findsOneWidget);
     expect(find.text('أيام متتالية'), findsOneWidget);
+    final todayCell = find.byKey(const ValueKey('tasbeeh_stat_today'));
+    final bestCell = find.byKey(const ValueKey('tasbeeh_stat_best'));
+    final streakCell = find.byKey(const ValueKey('tasbeeh_stat_streak'));
     expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('tasbeeh_stat_today')),
-        matching: find.text('٧'),
-      ),
+      find.descendant(of: todayCell, matching: find.text('٧')),
       findsOneWidget,
     );
     expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('tasbeeh_stat_best')),
-        matching: find.text('١٢'),
-      ),
+      find.descendant(of: bestCell, matching: find.text('١٢')),
       findsOneWidget,
     );
     expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('tasbeeh_stat_streak')),
-        matching: find.text('٣'),
-      ),
+      find.descendant(of: streakCell, matching: find.text('٣')),
       findsOneWidget,
+    );
+    expect(
+      tester.getRect(find.text('٧')).top,
+      greaterThan(tester.getRect(find.text('اليوم')).bottom),
+    );
+    expect(
+      tester.getRect(find.text('١٢')).top,
+      greaterThan(tester.getRect(find.text('أفضل يوم')).bottom),
+    );
+    expect(
+      tester.getRect(find.text('٣')).top,
+      greaterThan(tester.getRect(find.text('أيام متتالية')).bottom),
     );
   });
 

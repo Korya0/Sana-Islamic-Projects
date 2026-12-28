@@ -15,6 +15,9 @@
 | Close docs (Gate 6) | done | feature/azkar | Closed 2026-12-18; Part 8 box 172 (screenshots) deferred by the developer |
 
 ## Done
+- Stacked the tasbeeh stats values below their labels, spaced the cells evenly,
+  and increased their typography; the focused widget tests pass (3) and
+  `flutter analyze` is clean. Developer screenshots remain pending.
 - Updated saved-tasbeeh list actions to open edit/delete from a vertical three-dot menu;
   editor-item actions now follow the same menu pattern when removal is available;
   counter-card actions now open from a menu while count and decrement stay visible.

@@ -40,7 +40,7 @@ class TasbeehStatsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Flexible(
@@ -85,25 +85,22 @@ class _StatCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Flexible(
-          child: Text(
-            label,
-            maxLines: AppConstants.max1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: AppTextStyles.font12W500Secondary(context),
-          ),
+        Text(
+          label,
+          maxLines: AppConstants.max1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: AppTextStyles.font14W500Secondary(context),
         ),
-        const AppGap.horizontal(AppSpacing.s4),
-        Flexible(
-          child: AppNumberText(
-            value,
-            style: AppTextStyles.font14W700Brand(context),
-            textAlign: TextAlign.center,
-          ),
+        const AppGap(AppSpacing.s4),
+        AppNumberText(
+          value,
+          style: AppTextStyles.font16W700Brand(context),
+          textAlign: TextAlign.center,
         ),
       ],
     );
