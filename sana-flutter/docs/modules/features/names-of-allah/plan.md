@@ -5,9 +5,9 @@
 > **Size:** split into phases
 > **Split approved by developer:** approved (2026-12-19)
 
-## Needs from the developer first
-- [ ] Approve this phase split (`P0`, `P1`, `P2`) before planning `P0`.
-- [ ] (Before release) Final human verification of the bundled JSON content (`rn0x/Names_Of_Allah_Json`, MIT).
+## Gate confirmations
+- [x] Phase split (`P0`, `P1`, `P2`) approved by the developer (2026-12-19).
+- [x] Bundled JSON content (`rn0x/Names_Of_Allah_Json`, MIT) verified by the developer (2026-12-19); retain production confirmation for the release gate.
 
 ## Phases
 | ID | Phase | Spec lines covered | Depends on | Parallel-safe with | Plan file | Status |

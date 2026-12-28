@@ -2,7 +2,7 @@
 
 > **Status:** Done, awaiting production confirmation
 > **Created:** 2026-12-19
-> **Note:** All requirements start unchecked (`[ ]`) and are compared against the code later. The developer confirmed the running app on a real device (2026-12-19) and deferred only the screenshots (same as Adhkar and Qibla).
+> **Note:** The developer confirmed the running app on a real device (2026-12-19); later refinements are recorded in `status.md`. Screenshots remain the only unchecked requirement.
 
 ## Goal
 Provide an offline, authentic Arabic experience for browsing, searching, and reflecting on the 99 Names of Allah (أسماء الله الحسنى) with their meanings, Quranic verses, Hadith evidence, and scholarly explanations.
@@ -72,7 +72,6 @@ Decided by the developer; not part of this spec.
 - Daily Name notification / home-screen widget (`C-09`) — developer excluded notifications and widget.
 - Displaying book reference (`book_reference`: book title, page number, Shamela URL) or `sources` metadata in the UI.
 - Copy action (`C-04`) — developer removed copy from Names of Allah.
-- Displaying book reference (`book_reference`: book title, page number, Shamela URL) or `sources` metadata in the UI (stripped from bundled JSON as well).
 
-## Open Questions
-- **Content verification:** The bundled JSON (derived from `rn0x/Names_Of_Allah_Json`, MIT, Dr. Saeed Al-Qahtani) was verified by the developer on 2026-12-19.
+## Content verification
+- The developer verified the bundled JSON content on 2026-12-19.

@@ -8,5 +8,5 @@ Feature docs live under `features/<feature>/`. Features beyond the placeholder a
 | Adhkar | Stable (screenshots deferred) | [`features/adhkar/README.md`](features/adhkar/README.md) |
 | Tasbih | Stable (screenshots deferred) | [`features/tasbih/README.md`](features/tasbih/README.md) |
 | Qibla | Stable | [`features/qibla/README.md`](features/qibla/README.md) |
-| Names of Allah | Stable (screenshots deferred) | [`features/names-of-allah/README.md`](features/names-of-allah/README.md) |
+| Names of Allah | In development (screenshots deferred) | [`features/names-of-allah/README.md`](features/names-of-allah/README.md) |
 | Quran | In development | [`features/quran/README.md`](features/quran/README.md) |

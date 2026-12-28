@@ -1,7 +1,7 @@
 # Names of Allah (أسماء الله الحسنى)
 
-> **Last reviewed:** 2026-12-19
-> **Status:** Stable
+> **Last reviewed:** 2026-12-28
+> **Status:** In development
 
 ## Purpose & Scope
 - **Goal:** browse the 99 Names of Allah offline, search them in Arabic, and read each name's meaning, explanation, Quranic verses, Hadith evidence, scholarly statements, and related names.
@@ -40,7 +40,8 @@ The grid and detail routes each create their own `NamesOfAllahCubit` (factory). 
 ## State & UI
 - Grid: `Initial`/`Loading` (bones-only skeleton), `Loaded` (grid, or empty-search state with a clear button), `Error` (retry).
 - Detail: the same states plus a not-found state for an unknown or missing id; Previous is disabled on 1 and Next on 99; related chips switch names in place.
-- Back on the detail walks the names viewed in this session before leaving the route; the URL follows the shown name.
+- Back exits the detail route (falling back to Home if opened directly); Previous, Next, and related-name navigation replace the shown name without adding detail routes to the back stack.
+- The URL follows the shown name while one detail Cubit remains alive.
 - A query typed while the names are loading is applied as soon as they arrive.
 
 ## Data & Storage
@@ -69,7 +70,7 @@ Read-only bundled JSON asset (`rn0x/Names_Of_Allah_Json`, MIT, Dr. Saeed Al-Qaht
 
 ## Tech Debt / Incomplete
 - Screenshots (spec Part 4) are deferred: the developer closed the feature on 2026-12-19 and will capture the full state set later under `screenshots/names_of_allah/` (same as Adhkar and Qibla).
-- Review polish left intentionally: the loading skeleton composes a detail-specific tree instead of boning the real widgets, `_buildLoaded` is long, and the 99-name asset test reads the real `rootBundle`.
+- Review polish left intentionally: `_buildLoaded` is long, and the 99-name asset test reads the real `rootBundle`.
 
 ## Screenshots
 Deferred (see Tech Debt).

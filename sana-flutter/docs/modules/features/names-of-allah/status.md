@@ -12,7 +12,7 @@
     - Search is diacritic-insensitive (`ArabicText.normalizeForSearch`); a query typed while loading is applied once the names load
     - Skeletons are bones-only (no invented Arabic content); `NameDetailSkeleton` moved to its own file
     - Detail view loading / error+retry / not-found states now have widget tests; unknown or missing id shows a not-found state instead of silently opening name 1
-    - Back walks the previously viewed names (Prev/Next/related) before leaving the detail route
+    - Detail back exits the route (falling back to Home when opened directly); Prev/Next/related-name navigation changes the shown name in place, and the URL follows it
     - The detail URL follows the shown name: `onIdChanged` -> `replaceNamed`, keeping one cubit (go_router page key is the route pattern); covered by `test/core/router/features/names_of_allah_router_test.dart`
     - Repository tests cover parse/empty via a fake asset bundle; grid constants moved to `AppConstants`
   - Integration test added and passing on a real device: `flutter test integration_test/names_of_allah_test.dart` (home -> grid -> search -> detail -> prev/next -> related name)
