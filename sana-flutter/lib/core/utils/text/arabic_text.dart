@@ -13,6 +13,8 @@ abstract final class ArabicText {
   static final RegExp _diacritics = RegExp(
     r'[\u0640\u064B-\u065F\u0670\u06D6-\u06ED]',
   );
+  static final RegExp _hamzaOnAlif = RegExp(r'[أإآٱ]');
+  static final RegExp _hamzaOnLetters = RegExp(r'[ؤئ]');
 
   /// Collapses runs of whitespace into single spaces and trims the ends.
   static String normalize(String text) =>
@@ -26,6 +28,12 @@ abstract final class ArabicText {
   /// be written with or without harakat.
   static String normalizeForSearch(String text) =>
       normalize(stripDiacritics(text));
+
+  /// Normalizes Arabic name spellings for matching equivalent hamza forms.
+  static String normalizeForNameMatching(String text) =>
+      normalizeForSearch(text)
+          .replaceAll(_hamzaOnAlif, 'ا')
+          .replaceAll(_hamzaOnLetters, 'ء');
 
   /// Counts Arabic letters (diacritics and punctuation do not count).
   static int letterCount(String text) =>

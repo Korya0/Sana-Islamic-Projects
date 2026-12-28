@@ -25,6 +25,17 @@ void main() {
       expect(ArabicText.normalizeForSearch('آلـلّٰه'), 'الله');
     });
 
+    test('normalizeForNameMatching matches equivalent hamza spellings', () {
+      expect(
+        ArabicText.normalizeForNameMatching('الرَّؤُوفُ'),
+        ArabicText.normalizeForNameMatching('الرءوف'),
+      );
+      expect(
+        ArabicText.normalizeForNameMatching('إِنَّ اللهَ'),
+        ArabicText.normalizeForNameMatching('ان الله'),
+      );
+    });
+
     test('letterCount ignores diacritics and punctuation', () {
       expect(ArabicText.letterCount('سُبْحَانَ اللَّهِ!'), 9);
       expect(ArabicText.letterCount('...'), 0);

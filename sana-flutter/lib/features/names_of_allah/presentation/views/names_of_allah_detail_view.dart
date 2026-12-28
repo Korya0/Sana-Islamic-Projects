@@ -8,6 +8,7 @@ import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
+import 'package:sana/core/utils/text/arabic_text.dart';
 import 'package:sana/core/widgets/animations/app_cross_fade.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_header.dart';
@@ -76,7 +77,21 @@ class _NamesOfAllahDetailViewState extends State<NamesOfAllahDetailView> {
         return candidate;
       }
     }
-    return null;
+
+    final canonicalTarget = ArabicText.normalizeForNameMatching(targetName);
+    if (canonicalTarget.isEmpty) return null;
+
+    NameOfAllahModel? match;
+    for (final candidate in allNames) {
+      if (ArabicText.normalizeForNameMatching(candidate.name) ==
+              canonicalTarget ||
+          ArabicText.normalizeForNameMatching(candidate.nameArabic) ==
+              canonicalTarget) {
+        if (match != null && match.id != candidate.id) return null;
+        match = candidate;
+      }
+    }
+    return match;
   }
 
   @override
@@ -92,11 +107,11 @@ class _NamesOfAllahDetailViewState extends State<NamesOfAllahDetailView> {
             CustomScrollView(
               slivers: [
                 SliverPadding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(
+                  padding: EdgeInsetsDirectional.fromSTEB(
                     AppSpacing.s16,
                     AppSpacing.s12,
                     AppSpacing.s16,
-                    AppSpacing.s16,
+                    context.screenBottom,
                   ),
                   sliver: SliverToBoxAdapter(
                     child: Column(
@@ -214,11 +229,11 @@ class _NamesOfAllahDetailViewState extends State<NamesOfAllahDetailView> {
         controller: _scrollController,
         slivers: [
           SliverPadding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
+            padding: EdgeInsetsDirectional.fromSTEB(
               AppSpacing.s16,
               AppSpacing.s12,
               AppSpacing.s16,
-              AppSpacing.s16,
+              context.screenBottom,
             ),
             sliver: SliverToBoxAdapter(
               child: Column(
