@@ -66,6 +66,7 @@ void main() {
   ) async {
     await pumpDetail(tester);
 
+    expect(find.text('1'), findsNothing);
     expect(find.text('الأوَّلُ'), findsWidgets);
     expect(find.text('الذي ليس قبله شيء'), findsOneWidget);
     expect(find.text('شرح الاسم الأول'), findsOneWidget);

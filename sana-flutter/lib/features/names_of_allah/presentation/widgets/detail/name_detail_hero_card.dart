@@ -6,12 +6,24 @@ import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_card.dart';
 import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/app_gap.dart';
+import 'package:sana/core/widgets/app_prev_next_bar.dart';
 import 'package:sana/features/names_of_allah/data/models/name_of_allah_model.dart';
 
 class NameDetailHeroCard extends StatelessWidget {
-  const NameDetailHeroCard({required this.item, super.key});
+  const NameDetailHeroCard({
+    required this.item,
+    this.onPrevious,
+    this.onNext,
+    this.previousLabel,
+    this.nextLabel,
+    super.key,
+  });
 
   final NameOfAllahModel item;
+  final VoidCallback? onPrevious;
+  final VoidCallback? onNext;
+  final String? previousLabel;
+  final String? nextLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -20,17 +32,18 @@ class NameDetailHeroCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Text('${item.id}', style: AppTextStyles.font14W700Brand(context)),
-              const AppGap.horizontal(AppSpacing.s12),
-              Expanded(
-                child: Text(
-                  item.nameArabic,
-                  style: AppTextStyles.font24W700Brand(context),
-                ),
-              ),
-            ],
+          AppPrevNextBar(
+            center: Text(
+              item.nameArabic,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.font24W700Brand(context),
+            ),
+            onPrevious: onPrevious,
+            onNext: onNext,
+            previousLabel: previousLabel,
+            nextLabel: nextLabel,
+            previousKey: const ValueKey('names_previous'),
+            nextKey: const ValueKey('names_next'),
           ),
           const AppGap(AppSpacing.s12),
           const AppDivider(),

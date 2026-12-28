@@ -41,7 +41,7 @@ Provide an offline, authentic Arabic experience for browsing, searching, and ref
 - [x] Book metadata (book title, chapter, page number, and Shamela URL) is never displayed anywhere in the UI.
 
 ### Sequential navigation
-- [x] At the bottom of the Name Detail screen, the user sees Previous and Next controls to move sequentially between names (1 through 99) without returning to the grid. **Amended 2026-12-20 (developer):** the controls moved directly under the app bar as the shared text prev/next bar (already used by Adhkar and Tasbih), each label previewing the name it opens; the bottom bar was removed.
+- [x] On the Name Detail screen, the user sees Previous and Next controls to move sequentially between names (1 through 99) without returning to the grid. **Amended 2026-12-28 (developer):** the controls are inside the top name card, around the selected name in the center and each label previewing the name it opens; the separate bar above the card and the numeric ID before the name were removed.
 - [x] On the first name (1), the Previous control is disabled; on the last name (99), the Next control is disabled.
 
 ---

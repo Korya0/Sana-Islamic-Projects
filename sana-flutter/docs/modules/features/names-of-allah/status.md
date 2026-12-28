@@ -23,6 +23,8 @@
   - 2026-12-20 UI pass (developer): search opens from the app bar (back exits the search only), the number is a faint bottom-corner watermark with a start-aligned name, and the shared prev/next text bar (promoted to `core/widgets/app_prev_next_bar.dart`) sits under the app bar; the bottom button bar was deleted
   - 2026-12-28: extracted the grid search app bar as `NamesOfAllahTopBar`; search state, controller, and Cubit remain owned by the view.
   - 2026-12-28: related-name matching handles Arabic hamza/diacritic variants via `ArabicText`; detail scroll padding clears the system navigation inset in loading and content states. Verified with the Arabic-text and Names of Allah tests plus `flutter analyze`.
+  - 2026-12-28: refactored `NamesOfAllahDetailView` into a small routed state owner plus `NameDetailViewChrome` and `NameDetailLoadedContent`; moved related-name matching into `NameDetailRelatedResolver`. Behavior-preserving cleanup. Verified by `flutter analyze` and the Names of Allah plus router test suites.
+  - 2026-12-28: moved Previous/Next into the detail hero card around the selected name and removed the numeric ID from the card. The separate nav bar above the card was removed.
 - **Next:**
   - Developer captures the deferred screenshots under `screenshots/names_of_allah/`
   - Production confirmation at release time
