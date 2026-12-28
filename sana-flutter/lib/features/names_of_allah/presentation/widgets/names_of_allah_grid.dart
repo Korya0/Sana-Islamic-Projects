@@ -1,27 +1,25 @@
 import 'package:flutter/material.dart';
-
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
-import 'package:sana/core/widgets/app_card.dart';
 import 'package:sana/core/widgets/app_skeleton.dart';
 import 'package:sana/features/names_of_allah/data/models/name_of_allah_model.dart';
 import 'package:sana/features/names_of_allah/presentation/widgets/name_of_allah_grid_card.dart';
 
-/// Outer card containing an internally-scrolling 2-column grid of the Names of
-/// Allah, matching the Home Adhkar card behavior where items scroll inside the
-/// card rather than moving the card itself.
+/// A 2-column grid of the Names of Allah that scrolls directly on the screen.
 class NamesOfAllahGrid extends StatelessWidget {
   const NamesOfAllahGrid({
     required this.names,
     required this.onNameTap,
     this.isSkeleton = false,
+    this.padding = EdgeInsets.zero,
     super.key,
   });
 
   final List<NameOfAllahModel> names;
   final ValueChanged<NameOfAllahModel> onNameTap;
   final bool isSkeleton;
+  final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +49,7 @@ class NamesOfAllahGrid extends StatelessWidget {
         scaler.scale(AppSpacing.f12) * AppConstants.lh15 * 2;
 
     final grid = GridView.builder(
-      padding: EdgeInsets.zero,
+      padding: padding,
       physics: isSkeleton ? const NeverScrollableScrollPhysics() : null,
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: AppConstants.namesGridColumns,
@@ -75,9 +73,6 @@ class NamesOfAllahGrid extends StatelessWidget {
       },
     );
 
-    return AppCard(
-      padding: EdgeInsets.zero,
-      child: isSkeleton ? AppSkeleton(child: grid) : grid,
-    );
+    return isSkeleton ? AppSkeleton(child: grid) : grid;
   }
 }

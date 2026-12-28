@@ -85,76 +85,75 @@ class _NamesOfAllahViewState extends State<NamesOfAllahView> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final cubit = context.read<NamesOfAllahCubit>();
+    final screenPadding = EdgeInsetsDirectional.fromSTEB(
+      AppSpacing.s16,
+      AppSpacing.s12,
+      AppSpacing.s16,
+      context.screenBottom,
+    );
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: _topBar(context, cubit),
-      body: Padding(
-        padding: EdgeInsetsDirectional.fromSTEB(
-          AppSpacing.s16,
-          AppSpacing.s12,
-          AppSpacing.s16,
-          context.screenBottom,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: BlocBuilder<NamesOfAllahCubit, NamesOfAllahState>(
-                builder: (context, state) => AppCrossFade(
-                  duration: AppDurations.ms200,
-                  child: KeyedSubtree(
-                    key: ValueKey(switch (state) {
-                      NamesOfAllahInitial() ||
-                      NamesOfAllahLoading() => _NamesContentState.loading,
-                      NamesOfAllahLoaded(:final filteredNames) =>
-                        filteredNames.isEmpty
-                            ? _NamesContentState.empty
-                            : _NamesContentState.loaded,
-                      NamesOfAllahError() => _NamesContentState.error,
-                    }),
-                    child: switch (state) {
-                      NamesOfAllahInitial() ||
-                      NamesOfAllahLoading() => NamesOfAllahGrid(
-                        names: const [],
-                        isSkeleton: true,
-                        onNameTap: (_) {},
-                      ),
-                      NamesOfAllahError() => Center(
-                        child: AppStateContent.error(
-                          context,
-                          title: l10n.namesOfAllahLoadError,
-                          retryLabel: l10n.namesOfAllahRetry,
-                          onRetry: cubit.load,
-                        ),
-                      ),
-                      NamesOfAllahLoaded(:final filteredNames) =>
-                        filteredNames.isEmpty
-                            ? Center(
-                                child: AppStateContent(
-                                  icon: AppIcons.search,
-                                  title: l10n.namesOfAllahSearchEmpty,
-                                  buttonLabel: l10n.namesOfAllahClearSearch,
-                                  onPressed: () => _clearSearch(cubit),
-                                ),
-                              )
-                            : NamesOfAllahGrid(
-                                names: filteredNames,
-                                onNameTap: (item) => unawaited(
-                                  context.pushNamed(
-                                    NamesOfAllahRoutes.namesOfAllahDetailName,
-                                    pathParameters: {
-                                      NamesOfAllahRoutes.idParam: '${item.id}',
-                                    },
-                                  ),
-                                ),
-                              ),
-                    },
+      body: BlocBuilder<NamesOfAllahCubit, NamesOfAllahState>(
+        builder: (context, state) => AppCrossFade(
+          duration: AppDurations.ms200,
+          child: KeyedSubtree(
+            key: ValueKey(switch (state) {
+              NamesOfAllahInitial() ||
+              NamesOfAllahLoading() => _NamesContentState.loading,
+              NamesOfAllahLoaded(:final filteredNames) =>
+                filteredNames.isEmpty
+                    ? _NamesContentState.empty
+                    : _NamesContentState.loaded,
+              NamesOfAllahError() => _NamesContentState.error,
+            }),
+            child: switch (state) {
+              NamesOfAllahInitial() ||
+              NamesOfAllahLoading() => NamesOfAllahGrid(
+                names: const [],
+                isSkeleton: true,
+                padding: screenPadding,
+                onNameTap: (_) {},
+              ),
+              NamesOfAllahError() => Padding(
+                padding: screenPadding,
+                child: Center(
+                  child: AppStateContent.error(
+                    context,
+                    title: l10n.namesOfAllahLoadError,
+                    retryLabel: l10n.namesOfAllahRetry,
+                    onRetry: cubit.load,
                   ),
                 ),
               ),
-            ),
-          ],
+              NamesOfAllahLoaded(:final filteredNames) =>
+                filteredNames.isEmpty
+                    ? Padding(
+                        padding: screenPadding,
+                        child: Center(
+                          child: AppStateContent(
+                            icon: AppIcons.search,
+                            title: l10n.namesOfAllahSearchEmpty,
+                            buttonLabel: l10n.namesOfAllahClearSearch,
+                            onPressed: () => _clearSearch(cubit),
+                          ),
+                        ),
+                      )
+                    : NamesOfAllahGrid(
+                        names: filteredNames,
+                        padding: screenPadding,
+                        onNameTap: (item) => unawaited(
+                          context.pushNamed(
+                            NamesOfAllahRoutes.namesOfAllahDetailName,
+                            pathParameters: {
+                              NamesOfAllahRoutes.idParam: '${item.id}',
+                            },
+                          ),
+                        ),
+                      ),
+            },
+          ),
         ),
       ),
     );
