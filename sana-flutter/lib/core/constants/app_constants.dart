@@ -51,7 +51,8 @@ abstract final class AppConstants {
   static const int namesSearchMaxLength = 40;
 
   // Names of Allah home grid
-  static const int namesGridColumns = 2;
+  static const double namesGridMaxCrossAxisExtent = 220;
+  static const int namesGridMaxColumns = 4;
   static const int namesSkeletonCells = 8;
 
   // Quran feature

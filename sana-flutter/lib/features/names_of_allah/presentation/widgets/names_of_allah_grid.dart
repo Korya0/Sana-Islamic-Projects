@@ -48,31 +48,37 @@ class NamesOfAllahGrid extends StatelessWidget {
         AppSpacing.s4 +
         scaler.scale(AppSpacing.f12) * AppConstants.lh15 * 2;
 
-    final grid = GridView.builder(
-      padding: padding,
-      physics: isSkeleton ? const NeverScrollableScrollPhysics() : null,
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: AppConstants.namesGridColumns,
-        mainAxisExtent: cellHeight,
-      ),
-      itemCount: items.length,
-      itemBuilder: (context, index) {
-        final item = items[index];
-        final isLastRow =
-            index >=
-            ((items.length - 1) ~/ AppConstants.namesGridColumns) *
-                AppConstants.namesGridColumns;
-        return NameOfAllahGridCard(
-          item: item,
-          hasEndDivider:
-              index % AppConstants.namesGridColumns !=
-              AppConstants.namesGridColumns - 1,
-          hasBottomDivider: !isLastRow,
-          onTap: isSkeleton ? () {} : () => onNameTap(item),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final crossAxisCount =
+            (constraints.maxWidth / AppConstants.namesGridMaxCrossAxisExtent)
+                .ceil()
+                .clamp(AppConstants.max1, AppConstants.namesGridMaxColumns);
+
+        final grid = GridView.builder(
+          padding: padding,
+          physics: isSkeleton ? const NeverScrollableScrollPhysics() : null,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: crossAxisCount,
+            mainAxisExtent: cellHeight,
+          ),
+          itemCount: items.length,
+          itemBuilder: (context, index) {
+            final item = items[index];
+            final isLastRow =
+                index >=
+                ((items.length - 1) ~/ crossAxisCount) * crossAxisCount;
+            return NameOfAllahGridCard(
+              item: item,
+              hasEndDivider: index % crossAxisCount != crossAxisCount - 1,
+              hasBottomDivider: !isLastRow,
+              onTap: isSkeleton ? () {} : () => onNameTap(item),
+            );
+          },
         );
+
+        return isSkeleton ? AppSkeleton(child: grid) : grid;
       },
     );
-
-    return isSkeleton ? AppSkeleton(child: grid) : grid;
   }
 }
