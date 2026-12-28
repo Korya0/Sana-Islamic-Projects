@@ -1,7 +1,7 @@
 # Names of Allah (أسماء الله الحسنى)
 
 > **Last reviewed:** 2026-12-28
-> **Status:** In development
+> **Status:** Stable
 
 ## Purpose & Scope
 - **Goal:** browse the 99 Names of Allah offline, search them in Arabic, and read each name's meaning, explanation, Quranic verses, Hadith evidence, scholarly statements, and related names.
@@ -10,12 +10,9 @@
 ## Sources of Truth
 - `lib/features/names_of_allah/presentation/cubit/names_of_allah_cubit.dart` (load, diacritic-insensitive search, query kept across loading)
 - `lib/features/names_of_allah/presentation/views/names_of_allah_detail_view.dart` (routed state ownership, scroll position, back and ID reporting)
-- `lib/features/names_of_allah/presentation/widgets/detail/name_detail_view_chrome.dart` (detail scaffold and loading/error/not-found/content states)
 - `lib/features/names_of_allah/presentation/widgets/detail/name_detail_loaded_content.dart` (hero card and optional detail sections)
-- `lib/features/names_of_allah/presentation/utils/name_detail_related_resolver.dart` (related-name matching)
 - `lib/features/names_of_allah/data/repositories/names_of_allah_repository.dart` (asset load, in-memory cache, `Failure` mapping)
 - `lib/core/router/features/names_of_allah_router.dart` (routes, Home section, route sync)
-- `lib/core/utils/text/arabic_text.dart` (Arabic input and search normalization)
 - `assets/json/names_of_allah/asma_allah_alhusna.json` (bundled content)
 
 ## Glossary
@@ -72,8 +69,9 @@ Read-only bundled JSON asset (`rn0x/Names_Of_Allah_Json`, MIT, Dr. Saeed Al-Qaht
 - **Status:** Active
 
 ## Tech Debt / Incomplete
-- Screenshots (spec Part 4) are deferred: the developer closed the feature on 2026-12-19 and will capture the full state set later under `screenshots/names_of_allah/` (same as Adhkar and Qibla).
 - Review polish left intentionally: `_buildLoaded` is long, and the 99-name asset test reads the real `rootBundle`.
 
 ## Screenshots
-Deferred (see Tech Debt).
+The composed showcase covers the names list, loading and error states, search, empty search results, name details, and an unavailable name in light and dark themes. Individual device captures are kept in [`screenshots/asma/`](../../../../screenshots/asma/).
+
+![Names of Allah showcase: nine states in light and dark themes](../../../../screenshots/asma/asma-showcase.png)

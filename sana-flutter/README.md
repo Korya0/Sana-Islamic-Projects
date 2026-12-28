@@ -14,7 +14,41 @@
 
 </div>
 
-# سَـنَـا
+## Features
+
+<details>
+<summary><strong>Qibla — Feature Summary</strong></summary>
+
+- **Offline bearing calculation:** Computes the Qibla direction locally from GPS coordinates using spherical trigonometry (no network call).
+- **Sensor fusion & tilt compensation:** Combines magnetometer, accelerometer (tilt check at `25°`), and gyroscope-assisted smoothing with throttled sensor emits (`33ms`) for a smooth, responsive dial.
+- **Live Arabic guidance & haptics:** Prioritizes facing (`±3°`), low magnetic accuracy, not flat, waiting for heading, then turn right/left with remaining degrees and double-haptic feedback.
+- **Custom permission & recovery flows:** Dedicated screens for rationale, denied (with open-settings guidance), location unavailable, and unsupported devices (no magnetometer).
+- **Battery-friendly lifecycle:** Delays sensor/location stream cancellation for 3 seconds after backgrounding (so quick notification-shade pull/return keeps the compass active) and reattaches streams on resume without resetting to loading when possible.
+- **Accessibility & theme:** Arabic RTL layout, light/dark token themes, semantic dial label, reduce-motion support (including Lottie check), and support for large text scaling.
+
+</details>
+
+<details>
+<summary><strong>Names of Allah — Feature Summary</strong></summary>
+
+- **Offline browsing and search:** Explore the 99 Names of Allah and search them in Arabic.
+- **Detailed name pages:** Read each name's meaning, explanation, Quranic verses, Hadith evidence, scholarly statements, and related names.
+- **Accessibility & theme:** Arabic RTL layout and light/dark theme support.
+- **Feature documentation:** [README](docs/modules/features/names-of-allah/README.md)
+
+</details>
+
+## Screenshots
+
+![Native splash and launcher icon, light and dark](screenshots/native/sana-showcase.png)
+
+![Qibla preview - Facing, Turn Right, and Location Permission in light and dark](screenshots/qibla/qibla-preview.png)
+
+Full Qibla showcase (11 states, light and dark): [Qibla README](docs/modules/features/qibla/README.md#screenshots)
+
+![Names of Allah preview - list, search, and details](screenshots/asma/asma-preview.png)
+
+Full Names of Allah showcase (9 states, light and dark): [Names of Allah README](docs/modules/features/names-of-allah/README.md#screenshots)
 
 ## Tech Stack
 
@@ -40,40 +74,3 @@ Quality gates: `dart format .` · `flutter analyze` (zero warnings) · `flutter 
 - Feature docs: `docs/modules/features/<feature>/README.md`
 - Module index: `docs/modules/README.md`
 - Screenshots: `screenshots/<feature>/`
-
-## Features
-
-<!-- One row per shipped feature: name, one-line description, link to its feature README. -->
-<!-- Populate only when the feature closes; never link to files that do not exist yet. -->
-
-| Feature | Description | Docs |
-|---|---|---|
-| **Qibla** | Offline-first Qibla compass with tilt compensation, gyroscope fusion, live Arabic guidance, and custom permission flows. | [README](docs/modules/features/qibla/README.md) |
-
-<details>
-<summary><strong>Qibla — Feature Summary</strong></summary>
-
-- **Offline bearing calculation:** Computes the Qibla direction locally from GPS coordinates using spherical trigonometry (no network call).
-- **Sensor fusion & tilt compensation:** Combines magnetometer, accelerometer (tilt check at `25°`), and gyroscope-assisted smoothing with throttled sensor emits (`33ms`) for a smooth, responsive dial.
-- **Live Arabic guidance & haptics:** Prioritizes facing (`±3°`), low magnetic accuracy, not flat, waiting for heading, then turn right/left with remaining degrees and double-haptic feedback.
-- **Custom permission & recovery flows:** Dedicated screens for rationale, denied (with open-settings guidance), location unavailable, and unsupported devices (no magnetometer).
-- **Battery-friendly lifecycle:** Delays sensor/location stream cancellation for 3 seconds after backgrounding (so quick notification-shade pull/return keeps the compass active) and reattaches streams on resume without resetting to loading when possible.
-- **Accessibility & theme:** Arabic RTL layout, light/dark token themes, semantic dial label, reduce-motion support (including Lottie check), and support for large text scaling.
-
-</details>
-
-## Screenshots
-
-Organized per feature during documentation closing (device-captured; replace, never accumulate stale images). Add a feature's row only when its files exist under `screenshots/<feature>/`, named `<screen>_<state>_<light|dark>.png`. Display rule: captures are shown as one composed showcase sheet (framed sections, light/dark side by side with a divider, caption under each image):
-
-![Native splash and launcher icon, light and dark](screenshots/native/sana-showcase.png)
-
-![Qibla preview - Facing, Turn Right, and Location Permission in light and dark](screenshots/qibla/qibla-preview.png)
-
-Full Qibla showcase (11 states, light and dark): [Qibla README](docs/modules/features/qibla/README.md#screenshots)
-
-| Feature | Light | Dark |
-|---|---|---|
-| home | `screenshots/home/home_default_light.png` | `screenshots/home/home_default_dark.png` |
-
-Full gallery: `screenshots/home/README.md`

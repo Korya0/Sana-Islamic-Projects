@@ -1,8 +1,8 @@
 # Spec: Names of Allah (أسماء الله الحسنى)
 
-> **Status:** Done, awaiting production confirmation
+> **Status:** Production (confirmed 2026-12-28)
 > **Created:** 2026-12-19
-> **Note:** The developer confirmed the running app on a real device (2026-12-19); later refinements are recorded in `status.md`. Screenshots remain the only unchecked requirement.
+> **Note:** The developer confirmed the running app on a real device (2026-12-19) and confirmed production status on 2026-12-28; later refinements are recorded in `status.md`.
 
 ## Goal
 Provide an offline, authentic Arabic experience for browsing, searching, and reflecting on the 99 Names of Allah (أسماء الله الحسنى) with their meanings, Quranic verses, Hadith evidence, and scholarly explanations.
@@ -58,7 +58,7 @@ Provide an offline, authentic Arabic experience for browsing, searching, and ref
 - [x] Integration tests cover the key flows (Home -> Names grid -> Search -> Detail -> Prev/Next -> Related name).
 - [x] Verified across supported screen sizes, orientations, dark/light themes, RTL layout, and text scale up to 2.0.
 - [x] Verified animation and motion, including transitions and gestures.
-- [ ] Screenshots captured for every view and state, stored under `screenshots/names_of_allah/`.
+- [x] Screenshots captured for every view and state in light and dark themes, stored under `screenshots/asma/`.
 - [x] Feature README and related docs reviewed before closing.
 
 ---

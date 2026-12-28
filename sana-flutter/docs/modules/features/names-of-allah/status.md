@@ -1,6 +1,6 @@
 # Status: Names of Allah
 
-- **Stage:** Closed (2026-12-19) — merged into `develop`; screenshots deferred
+- **Stage:** Production (confirmed 2026-12-28) — merged into `develop`; screenshots captured
 - **Done:**
   - P0: Cleaned JSON (`assets/json/names_of_allah/asma_allah_alhusna.json`), unified `AppTopBar` & `AppSliverAppBar` (`lib/core/widgets/app_header.dart`), `AppTheme.appBarTheme`, removed Adhkar copy toast, data layer + `NamesOfAllahKeys`, DI + routes + l10n (`9d51870`)
   - P1: `NamesOfAllahCubit`, `NamesOfAllahHomeSection` next to Qibla, `NamesOfAllahView` + `NamesOfAllahGrid` + `NameOfAllahGridCard` (Arabic-only search via `AppInputFormatters.arabicText()`), navigation audit across `lib/` using `AppNavigationContextX` (`bde1f70`)
@@ -17,7 +17,7 @@
     - Repository tests cover parse/empty via a fake asset bundle; grid constants moved to `AppConstants`
   - Integration test added and passing on a real device: `flutter test integration_test/names_of_allah_test.dart` (home -> grid -> search -> detail -> prev/next -> related name)
   - Gate 4 re-review (fresh context): **Approve with suggestions**, no Must findings. Quick suggestions fixed too: not-found back falls back to Home instead of a dead end, stronger integration assertions, `replaceNamed` future handled, diacritics range widened. Left intentionally: the skeleton still composes a detail-specific tree instead of boning the real widgets, `_buildLoaded` is long, and the 99-name asset test still uses `rootBundle`.
-  - Spec closed by the developer on 2026-12-19: all requirements `[x]` except the deferred screenshots; the device/manual checks and the bundled JSON content were confirmed. Gate 6 docs closed (feature README + modules index).
+  - Spec closed by the developer on 2026-12-19: all requirements were `[x]` except screenshots, which were captured later as documented below; the device/manual checks and bundled JSON content were confirmed. Gate 6 docs closed (feature README + modules index).
   - 2026-12-20 dedupe: `NameDetailSectionCard` + `_DividedEntries` shared by the detail sections; `NameDetailSkeleton` now bones the real widgets via `AppSkeleton`; `_DetailStateScaffold` and `AppStateContent.error` dedupe the detail/list state scaffolds
   - 2026-12-20 dedupe: shared router cubit scope, `_readString` model parser, and centralized test fakes/samples; no behavior change (error states use the shared `AppStateContent.error` factory with the same feature labels)
   - 2026-12-20 UI pass (developer): search opens from the app bar (back exits the search only), the number is a faint bottom-corner watermark with a start-aligned name, and the shared prev/next text bar (promoted to `core/widgets/app_prev_next_bar.dart`) sits under the app bar; the bottom button bar was deleted
@@ -26,7 +26,5 @@
   - 2026-12-28: refactored `NamesOfAllahDetailView` into a small routed state owner plus `NameDetailViewChrome` and `NameDetailLoadedContent`; moved related-name matching into `NameDetailRelatedResolver`. Behavior-preserving cleanup. Verified by `flutter analyze` and the Names of Allah plus router test suites.
   - 2026-12-28: moved Previous/Next into the detail hero card around the selected name and removed the numeric ID from the card. The separate nav bar above the card was removed.
   - 2026-12-28: standardized shared error/empty-state layout across features: vertical icon/title and action below, spaced to the available viewport without adding scroll when content fits.
-- **Next:**
-  - Developer captures the deferred screenshots under `screenshots/names_of_allah/`
-  - Production confirmation at release time
+  - 2026-12-28: organized all nine view/state captures in light and dark themes under `screenshots/asma/`; added preview and showcase references to the feature and project READMEs.
 - **Resume command:** Read `docs/modules/features/names-of-allah/status.md` and `spec.md`
