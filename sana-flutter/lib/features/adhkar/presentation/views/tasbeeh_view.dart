@@ -162,12 +162,15 @@ class _TasbeehViewState extends State<TasbeehView> {
     final fontSize = ReadingFontSizes.scale[state.settings.fontSizeStep];
     return SliverMainAxisGroup(
       slivers: [
-        SliverToBoxAdapter(child: TasbeehStatsCard(progress: state.progress)),
-        const SliverToBoxAdapter(child: AppGap(AppSpacing.s12)),
+        if (state.progress.hasStatistics) ...[
+          SliverToBoxAdapter(child: TasbeehStatsCard(progress: state.progress)),
+          const SliverToBoxAdapter(child: AppGap(AppSpacing.s12)),
+        ],
         if (state.items.isEmpty)
           SliverToBoxAdapter(
             child: TasbeehPresetChips(
               onPresetSelected: (text) => unawaited(_addPreset(context, text)),
+              onCreatePressed: widget.onCreatePressed,
             ),
           )
         else

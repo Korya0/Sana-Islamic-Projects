@@ -277,6 +277,12 @@ void main() {
     await pumpView(tester);
 
     expect(find.text('اللهم صلِّ على محمد'), findsOneWidget);
+    expect(find.byKey(const ValueKey('tasbeeh_stat_today')), findsNothing);
+    expect(find.text('إنشاء سبحة'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('tasbeeh_create_button')));
+    await tester.pump();
+    expect(createCalls, 1);
 
     await tester.tap(find.text('اللهم صلِّ على محمد'));
     await tester.pumpAndSettle();

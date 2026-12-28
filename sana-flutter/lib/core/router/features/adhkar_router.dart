@@ -303,6 +303,7 @@ Widget buildTasbeehHomeSection(BuildContext context) {
   return TasbeehHomeSection(
     onPresetSelected: (text) =>
         unawaited(_addPresetAndOpen(context, cubit, text)),
+    onCreatePressed: () => unawaited(_showTasbeehForm(context, cubit)),
     onOptionsPressed: () => unawaited(_showTasbeehHomeOptions(context, cubit)),
     onContinuePressed: () => unawaited(_openTasbeeh(context, cubit)),
   );

@@ -52,6 +52,7 @@ The home never imports the feature: the app router composes the adhkar section a
 - The reminder sheet repeats the schedule row (time + weekday chips) for morning and evening on the combined category, and shows permission, denied, or error content under the same header.
 - Tasbeeh reuses the reading card shape; its ring shows the remaining count at a target and wraps the gauge at 1000 in free mode.
 - Counter cards keep the count and decrement visible; reset and each card's other available actions open from a vertical three-dot bottom sheet.
+- Empty tasbeeh states show the three presets followed by a create button; the stats card is hidden while all three statistics are zero.
 - The saved-tasbeeh list opens edit and delete actions from a vertical three-dot menu on each item.
 - In the category editor, built-in items keep a direct edit action; removable items open edit and remove actions from a vertical three-dot menu.
 

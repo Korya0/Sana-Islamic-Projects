@@ -15,6 +15,9 @@
 | Close docs (Gate 6) | done | feature/azkar | Closed 2026-12-18; Part 8 box 172 (screenshots) deferred by the developer |
 
 ## Done
+- Added a non-full-width create button below initial tasbeeh presets on home and
+  the tasbeeh screen; all-zero stats are hidden. Focused UI tests pass and
+  `flutter analyze` is clean.
 - Stacked the tasbeeh stats values below their labels, spaced the cells evenly,
   and increased their typography; the focused widget tests pass (3) and
   `flutter analyze` is clean. Developer screenshots remain pending.

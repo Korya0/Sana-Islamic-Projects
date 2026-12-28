@@ -25,12 +25,14 @@ import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_stats_
 class TasbeehHomeSection extends StatefulWidget {
   const TasbeehHomeSection({
     required this.onPresetSelected,
+    required this.onCreatePressed,
     required this.onOptionsPressed,
     required this.onContinuePressed,
     super.key,
   });
 
   final ValueChanged<String> onPresetSelected;
+  final VoidCallback onCreatePressed;
   final VoidCallback onOptionsPressed;
   final VoidCallback onContinuePressed;
 
@@ -108,10 +110,15 @@ class _TasbeehHomeSectionState extends State<TasbeehHomeSection> {
                 ),
               )
             else ...[
-              TasbeehStatsCard(progress: progress),
-              const AppGap(AppSpacing.s8),
+              if (progress.hasStatistics) ...[
+                TasbeehStatsCard(progress: progress),
+                const AppGap(AppSpacing.s8),
+              ],
               if (selected == null)
-                TasbeehPresetChips(onPresetSelected: widget.onPresetSelected)
+                TasbeehPresetChips(
+                  onPresetSelected: widget.onPresetSelected,
+                  onCreatePressed: widget.onCreatePressed,
+                )
               else
                 TasbeehSavedCard(
                   item: selected,

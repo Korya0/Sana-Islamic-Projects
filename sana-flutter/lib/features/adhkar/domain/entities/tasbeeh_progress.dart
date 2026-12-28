@@ -29,6 +29,10 @@ class TasbeehProgress {
 
   final int streakDays;
 
+  /// Whether any visible statistic has a nonzero value.
+  bool get hasStatistics =>
+      todayCount > 0 || bestDayCount > 0 || streakDays > 0;
+
   /// Local day key of the last counted tap, or null before the first count.
   final String? lastCountedDate;
 

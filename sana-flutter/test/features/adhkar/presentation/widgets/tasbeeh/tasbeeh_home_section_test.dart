@@ -18,12 +18,14 @@ import '../../../../../helpers/pump_app.dart';
 void main() {
   late FakeTasbeehRepository repository;
   late List<String> presetSelections;
+  late int createCalls;
   late int optionsCalls;
   late int continueCalls;
 
   setUp(() {
     repository = FakeTasbeehRepository();
     presetSelections = [];
+    createCalls = 0;
     optionsCalls = 0;
     continueCalls = 0;
   });
@@ -46,6 +48,7 @@ void main() {
         value: cubit,
         child: TasbeehHomeSection(
           onPresetSelected: presetSelections.add,
+          onCreatePressed: () => createCalls++,
           onOptionsPressed: () => optionsCalls++,
           onContinuePressed: () => continueCalls++,
         ),
@@ -72,23 +75,37 @@ void main() {
     expect(find.text('أستغفر الله'), findsOneWidget);
     expect(find.text('الحمد لله'), findsOneWidget);
     expect(find.text('33'), findsNothing);
+    expect(find.byKey(const ValueKey('tasbeeh_stat_today')), findsNothing);
+
+    final createButton = find.byKey(const ValueKey('tasbeeh_create_button'));
+    expect(createButton, findsOneWidget);
+    expect(
+      tester.getRect(createButton).width,
+      lessThan(tester.getSize(find.byType(TasbeehHomeSection)).width),
+    );
+    for (final preset in ['اللهم صلِّ على محمد', 'أستغفر الله', 'الحمد لله']) {
+      expect(
+        tester.getRect(createButton).top,
+        greaterThan(tester.getRect(find.text(preset)).bottom),
+      );
+    }
   });
 
-  testWidgets('preset taps are reported and the options action fires', (
-    tester,
-  ) async {
+  testWidgets('preset, create, and options actions fire', (tester) async {
     await pumpCard(tester);
 
-    // The header carries the three-dot options action, not a create button.
-    expect(find.text('إنشاء سبحة'), findsNothing);
+    expect(find.text('إنشاء سبحة'), findsOneWidget);
     expect(find.byIcon(AppIcons.more), findsOneWidget);
 
+    await tester.tap(find.byKey(const ValueKey('tasbeeh_create_button')));
+    await tester.pump();
     await tester.tap(find.text('اللهم صلِّ على محمد'));
     await tester.pump();
     await tester.tap(find.byIcon(AppIcons.more));
     await tester.pump();
 
     expect(presetSelections, ['اللهم صلِّ على محمد']);
+    expect(createCalls, 1);
     expect(optionsCalls, 1);
   });
 
@@ -215,6 +232,7 @@ void main() {
                 .copyWith(textScaler: const TextScaler.linear(2)),
             child: TasbeehHomeSection(
               onPresetSelected: presetSelections.add,
+              onCreatePressed: () => createCalls++,
               onOptionsPressed: () => optionsCalls++,
               onContinuePressed: () => continueCalls++,
             ),
