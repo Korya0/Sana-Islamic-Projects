@@ -263,7 +263,6 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
                   title: context.l10n.adhkarEmptyItems,
                   buttonLabel: context.l10n.adhkarBack,
                   onPressed: () => context.pop(),
-                  variant: AppStateVariant.inline,
                 ),
               ),
             ),

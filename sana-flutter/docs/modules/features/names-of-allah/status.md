@@ -25,6 +25,7 @@
   - 2026-12-28: related-name matching handles Arabic hamza/diacritic variants via `ArabicText`; detail scroll padding clears the system navigation inset in loading and content states. Verified with the Arabic-text and Names of Allah tests plus `flutter analyze`.
   - 2026-12-28: refactored `NamesOfAllahDetailView` into a small routed state owner plus `NameDetailViewChrome` and `NameDetailLoadedContent`; moved related-name matching into `NameDetailRelatedResolver`. Behavior-preserving cleanup. Verified by `flutter analyze` and the Names of Allah plus router test suites.
   - 2026-12-28: moved Previous/Next into the detail hero card around the selected name and removed the numeric ID from the card. The separate nav bar above the card was removed.
+  - 2026-12-28: standardized shared error/empty-state layout across features: vertical icon/title and action below, spaced to the available viewport without adding scroll when content fits.
 - **Next:**
   - Developer captures the deferred screenshots under `screenshots/names_of_allah/`
   - Production confirmation at release time

@@ -29,7 +29,7 @@ class AppStateContent extends StatelessWidget {
     this.iconColor,
   }) : assert((buttonLabel == null) == (onPressed == null));
 
-  /// Inline error state with retry: the danger icon, [title] (the shared
+  /// Screen error state with retry: the danger icon, [title] (the shared
   /// error title by default), an optional [message], and the retry action
   /// ([retryLabel] by default).
   factory AppStateContent.error(
@@ -48,7 +48,6 @@ class AppStateContent extends StatelessWidget {
       message: message,
       buttonLabel: retryLabel ?? context.l10n.stateRetry,
       onPressed: onRetry,
-      variant: AppStateVariant.inline,
     );
   }
 
@@ -118,7 +117,7 @@ class AppStateContent extends StatelessWidget {
         secondaryButtonLabel: secondaryButtonLabel,
         onSecondaryPressed: onSecondaryPressed,
         padding: const EdgeInsets.all(AppSpacing.s20),
-        iconBeside: true,
+        iconBeside: false,
         buttonGap: AppSpacing.s20,
         expandButton: true,
       ),
@@ -140,7 +139,7 @@ class AppStateContent extends StatelessWidget {
             secondaryButtonLabel: secondaryButtonLabel,
             onSecondaryPressed: onSecondaryPressed,
             padding: const EdgeInsets.all(AppSpacing.s16),
-            iconBeside: true,
+            iconBeside: false,
             buttonGap: AppSpacing.s16,
             expandButton: false,
           ),

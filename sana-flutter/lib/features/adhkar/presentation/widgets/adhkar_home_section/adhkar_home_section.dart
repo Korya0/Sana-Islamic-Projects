@@ -57,10 +57,12 @@ class AdhkarHomeSection extends StatelessWidget {
           children: [
             _SectionHeader(onOptionsPressed: onOptionsPressed),
             const AppGap(AppSpacing.s8),
-            AppStateContent.error(
-              context,
-              message: failure.message(context.l10n),
-              onRetry: () => context.read<CategoriesCubit>().load(),
+            Expanded(
+              child: AppStateContent.error(
+                context,
+                message: failure.message(context.l10n),
+                onRetry: () => context.read<CategoriesCubit>().load(),
+              ),
             ),
           ],
         ),
@@ -71,15 +73,12 @@ class AdhkarHomeSection extends StatelessWidget {
                   children: [
                     _SectionHeader(onOptionsPressed: onOptionsPressed),
                     const AppGap(AppSpacing.s8),
-                    Flexible(
-                      child: SingleChildScrollView(
-                        child: AppStateContent(
-                          icon: AppIcons.empty,
-                          title: context.l10n.adhkarEmptyCategories,
-                          buttonLabel: context.l10n.adhkarAddCategory,
-                          onPressed: onAddCategoryTap,
-                          variant: AppStateVariant.inline,
-                        ),
+                    Expanded(
+                      child: AppStateContent(
+                        icon: AppIcons.empty,
+                        title: context.l10n.adhkarEmptyCategories,
+                        buttonLabel: context.l10n.adhkarAddCategory,
+                        onPressed: onAddCategoryTap,
                       ),
                     ),
                   ],
