@@ -21,6 +21,7 @@
   - 2026-12-20 dedupe: `NameDetailSectionCard` + `_DividedEntries` shared by the detail sections; `NameDetailSkeleton` now bones the real widgets via `AppSkeleton`; `_DetailStateScaffold` and `AppStateContent.error` dedupe the detail/list state scaffolds
   - 2026-12-20 dedupe: shared router cubit scope, `_readString` model parser, and centralized test fakes/samples; no behavior change (error states use the shared `AppStateContent.error` factory with the same feature labels)
   - 2026-12-20 UI pass (developer): search opens from the app bar (back exits the search only), the number is a faint bottom-corner watermark with a start-aligned name, and the shared prev/next text bar (promoted to `core/widgets/app_prev_next_bar.dart`) sits under the app bar; the bottom button bar was deleted
+  - 2026-12-28: extracted the grid search app bar as `NamesOfAllahTopBar`; search state, controller, and Cubit remain owned by the view.
 - **Next:**
   - Developer captures the deferred screenshots under `screenshots/names_of_allah/`
   - Production confirmation at release time

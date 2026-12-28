@@ -2,25 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
-import 'package:sana/core/constants/app_constants.dart';
-import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/router/features/names_of_allah_router.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
-import 'package:sana/core/utils/formatters/app_input_formatters.dart';
-import 'package:sana/core/widgets/animations/app_cross_fade.dart';
-import 'package:sana/core/widgets/app_header.dart';
-import 'package:sana/core/widgets/controls/app_icon_button.dart';
-import 'package:sana/core/widgets/controls/app_text_field.dart';
 import 'package:sana/core/widgets/states/app_state_content.dart';
 import 'package:sana/features/names_of_allah/presentation/cubit/names_of_allah_cubit.dart';
 import 'package:sana/features/names_of_allah/presentation/cubit/names_of_allah_state.dart';
 import 'package:sana/features/names_of_allah/presentation/widgets/names_of_allah_grid.dart';
-
-enum _NamesContentState { loading, empty, loaded, error }
+import 'package:sana/features/names_of_allah/presentation/widgets/names_of_allah_top_bar.dart';
 
 class NamesOfAllahView extends StatefulWidget {
   const NamesOfAllahView({super.key});
@@ -51,36 +42,6 @@ class _NamesOfAllahViewState extends State<NamesOfAllahView> {
     setState(() => _isSearching = false);
   }
 
-  PreferredSizeWidget _topBar(BuildContext context, NamesOfAllahCubit cubit) {
-    final l10n = context.l10n;
-    return AppTopBar(
-      title: l10n.namesOfAllahTitle,
-      // While searching, back leaves the search instead of the screen.
-      onBackPressed: _isSearching ? () => _stopSearch(cubit) : null,
-      titleWidget: _isSearching
-          ? AppTextField(
-              controller: _searchController,
-              hintText: l10n.namesOfAllahSearchHint,
-              autofocus: true,
-              maxLines: AppConstants.max1,
-              inputFormatters: AppInputFormatters.arabicText(
-                maxLength: AppConstants.namesSearchMaxLength,
-              ),
-              onChanged: cubit.search,
-            )
-          : null,
-      trailing: AppIconButton(
-        icon: _isSearching ? AppIcons.close : AppIcons.search,
-        semanticLabel: _isSearching
-            ? l10n.namesOfAllahClearSearch
-            : l10n.namesOfAllahSearchHint,
-        onPressed: _isSearching
-            ? () => _stopSearch(cubit)
-            : () => setState(() => _isSearching = true),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -94,67 +55,58 @@ class _NamesOfAllahViewState extends State<NamesOfAllahView> {
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      appBar: _topBar(context, cubit),
+      appBar: NamesOfAllahTopBar(
+        controller: _searchController,
+        isSearching: _isSearching,
+        onSearchChanged: cubit.search,
+        onStopSearch: () => _stopSearch(cubit),
+        onStartSearch: () => setState(() => _isSearching = true),
+      ),
       body: BlocBuilder<NamesOfAllahCubit, NamesOfAllahState>(
-        builder: (context, state) => AppCrossFade(
-          duration: AppDurations.ms200,
-          child: KeyedSubtree(
-            key: ValueKey(switch (state) {
-              NamesOfAllahInitial() ||
-              NamesOfAllahLoading() => _NamesContentState.loading,
-              NamesOfAllahLoaded(:final filteredNames) =>
-                filteredNames.isEmpty
-                    ? _NamesContentState.empty
-                    : _NamesContentState.loaded,
-              NamesOfAllahError() => _NamesContentState.error,
-            }),
-            child: switch (state) {
-              NamesOfAllahInitial() ||
-              NamesOfAllahLoading() => NamesOfAllahGrid(
-                names: const [],
-                isSkeleton: true,
-                padding: screenPadding,
-                onNameTap: (_) {},
-              ),
-              NamesOfAllahError() => Padding(
-                padding: screenPadding,
-                child: Center(
-                  child: AppStateContent.error(
-                    context,
-                    title: l10n.namesOfAllahLoadError,
-                    retryLabel: l10n.namesOfAllahRetry,
-                    onRetry: cubit.load,
-                  ),
-                ),
-              ),
-              NamesOfAllahLoaded(:final filteredNames) =>
-                filteredNames.isEmpty
-                    ? Padding(
-                        padding: screenPadding,
-                        child: Center(
-                          child: AppStateContent(
-                            icon: AppIcons.search,
-                            title: l10n.namesOfAllahSearchEmpty,
-                            buttonLabel: l10n.namesOfAllahClearSearch,
-                            onPressed: () => _clearSearch(cubit),
-                          ),
-                        ),
-                      )
-                    : NamesOfAllahGrid(
-                        names: filteredNames,
-                        padding: screenPadding,
-                        onNameTap: (item) => unawaited(
-                          context.pushNamed(
-                            NamesOfAllahRoutes.namesOfAllahDetailName,
-                            pathParameters: {
-                              NamesOfAllahRoutes.idParam: '${item.id}',
-                            },
-                          ),
-                        ),
-                      ),
-            },
+        builder: (context, state) => switch (state) {
+          NamesOfAllahInitial() || NamesOfAllahLoading() => NamesOfAllahGrid(
+            names: const [],
+            isSkeleton: true,
+            padding: screenPadding,
+            onNameTap: (_) {},
           ),
-        ),
+          NamesOfAllahError() => Padding(
+            padding: screenPadding,
+            child: Center(
+              child: AppStateContent.error(
+                context,
+                title: l10n.namesOfAllahLoadError,
+                retryLabel: l10n.namesOfAllahRetry,
+                onRetry: cubit.load,
+              ),
+            ),
+          ),
+          NamesOfAllahLoaded(:final filteredNames) =>
+            filteredNames.isEmpty
+                ? Padding(
+                    padding: screenPadding,
+                    child: Center(
+                      child: AppStateContent(
+                        icon: AppIcons.search,
+                        title: l10n.namesOfAllahSearchEmpty,
+                        buttonLabel: l10n.namesOfAllahClearSearch,
+                        onPressed: () => _clearSearch(cubit),
+                      ),
+                    ),
+                  )
+                : NamesOfAllahGrid(
+                    names: filteredNames,
+                    padding: screenPadding,
+                    onNameTap: (item) => unawaited(
+                      context.pushNamed(
+                        NamesOfAllahRoutes.namesOfAllahDetailName,
+                        pathParameters: {
+                          NamesOfAllahRoutes.idParam: '${item.id}',
+                        },
+                      ),
+                    ),
+                  ),
+        },
       ),
     );
   }
