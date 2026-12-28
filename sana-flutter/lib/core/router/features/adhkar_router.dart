@@ -297,7 +297,7 @@ Future<void> _openZikrForm(
   }
 }
 
-/// The tasbeeh card above the adhkar section on the main home.
+/// The tasbeeh card above the adhkar section on the adhkar tab.
 Widget buildTasbeehHomeSection(BuildContext context) {
   final cubit = context.read<TasbeehCubit>();
   return TasbeehHomeSection(
@@ -393,7 +393,7 @@ Future<void> _addPresetAndOpen(
   await _openTasbeeh(context, cubit);
 }
 
-/// The adhkar section for the main home, wired to the reader and the shared
+/// The adhkar section for the adhkar tab, wired to the reader and the shared
 /// reading settings. Reader and editor returns reload the grid so it always
 /// shows the latest saved categories (spec Part 5).
 Widget buildAdhkarHomeSection(BuildContext context) => AdhkarHomeSection(

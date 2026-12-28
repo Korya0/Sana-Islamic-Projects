@@ -13,10 +13,12 @@ import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_gap.dart';
+import 'package:sana/core/widgets/navigation/main_view.dart';
 import 'package:sana/core/widgets/states/app_state_content.dart';
 import 'package:sana/features/adhkar/presentation/cubits/categories/categories_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/settings/reading_settings_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
+import 'package:sana/features/adhkar/presentation/views/adhkar_home_view.dart';
 import 'package:sana/features/home/presentation/views/home_view.dart';
 
 final GoRouter appRouter = createAppRouter();
@@ -25,49 +27,75 @@ GoRouter createAppRouter() {
   final router = GoRouter(
     initialLocation: AppRoutes.home,
     routes: [
-      GoRoute(
-        name: AppRoutes.homeName,
-        path: AppRoutes.home,
-        builder: (context, state) => MultiBlocProvider(
-          providers: [
-            BlocProvider<CategoriesCubit>(
-              create: (_) => getIt<CategoriesCubit>()..load(),
-            ),
-            BlocProvider<ReadingSettingsCubit>(
-              create: (_) => getIt<ReadingSettingsCubit>()..load(),
-            ),
-            BlocProvider<TasbeehCubit>(
-              create: (_) => getIt<TasbeehCubit>()..load(),
-            ),
-          ],
-          child: Builder(
-            builder: (context) => HomeView(
-              sections: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  buildQuranHomeSection(context),
-                  const AppGap(AppSpacing.s16),
-                  buildTasbeehHomeSection(context),
-                  const AppGap(AppSpacing.s16),
-                  Expanded(child: buildAdhkarHomeSection(context)),
-                  const AppGap(AppSpacing.s12),
-                  Row(
-                    children: [
-                      Expanded(child: buildQiblaHomeSection(context)),
-                      const AppGap.horizontal(AppSpacing.s12),
-                      Expanded(child: buildNamesOfAllahHomeSection(context)),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
       ...adhkarRouteList(),
       ...qiblaRouteList(),
       ...namesOfAllahRouteList(),
       ...quranRouteList(),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            MainView(navigationShell: navigationShell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                name: AppRoutes.homeName,
+                path: AppRoutes.home,
+                builder: (context, state) => HomeView(
+                  sections: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      buildQuranHomeSection(context),
+                      const Spacer(),
+                      Row(
+                        children: [
+                          Expanded(child: buildQiblaHomeSection(context)),
+                          const AppGap.horizontal(AppSpacing.s12),
+                          Expanded(
+                            child: buildNamesOfAllahHomeSection(context),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                name: AppRoutes.adhkarHomeName,
+                path: AppRoutes.adhkarHome,
+                builder: (context, state) => MultiBlocProvider(
+                  providers: [
+                    BlocProvider<CategoriesCubit>(
+                      create: (_) => getIt<CategoriesCubit>()..load(),
+                    ),
+                    BlocProvider<ReadingSettingsCubit>(
+                      create: (_) => getIt<ReadingSettingsCubit>()..load(),
+                    ),
+                    BlocProvider<TasbeehCubit>(
+                      create: (_) => getIt<TasbeehCubit>()..load(),
+                    ),
+                  ],
+                  child: Builder(
+                    builder: (context) => AdhkarHomeView(
+                      sections: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          buildTasbeehHomeSection(context),
+                          const AppGap(AppSpacing.s16),
+                          Expanded(child: buildAdhkarHomeSection(context)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     ],
     errorBuilder: (context, state) => Scaffold(
       body: AppStateContent(

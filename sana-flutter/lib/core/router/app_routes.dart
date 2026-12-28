@@ -5,6 +5,9 @@ abstract final class AppRoutes {
   static const home = '/';
   static const homeName = 'home';
 
+  static const adhkarHome = '/adhkar';
+  static const adhkarHomeName = 'adhkarHome';
+
   static const quran = '/quran';
   static const quranName = 'quran';
 }

@@ -15,6 +15,9 @@
 | Close docs (Gate 6) | done | feature/azkar | Closed 2026-12-18; Part 8 box 172 (screenshots) deferred by the developer |
 
 ## Done
+- Added a two-tab bottom navigation for Home and Adhkar; moved the tasbeeh
+  and adhkar sections into the Adhkar tab. Focused navigation/section tests
+  pass (26) and `flutter analyze` is clean.
 - Added a non-full-width create button below initial tasbeeh presets on home and
   the tasbeeh screen; all-zero stats are hidden. Focused UI tests pass and
   `flutter analyze` is clean.

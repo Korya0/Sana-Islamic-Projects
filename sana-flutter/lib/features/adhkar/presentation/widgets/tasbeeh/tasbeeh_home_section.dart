@@ -19,7 +19,7 @@ import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_preset
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_saved_card.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_stats_row.dart';
 
-/// Tasbeeh section for the main home (spec Part 2): the section header with
+/// Tasbeeh section for the adhkar tab (spec Part 2): the section header with
 /// the options action, then the presets or the saved gauge card - always
 /// directly on the screen, never wrapped in an outer card.
 class TasbeehHomeSection extends StatefulWidget {

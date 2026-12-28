@@ -94,6 +94,12 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('ar')];
 
+  /// No description provided for @homeTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرئيسية'**
+  String get homeTab;
+
   /// No description provided for @appTitle.
   ///
   /// In ar, this message translates to:

@@ -17,7 +17,7 @@ import 'package:sana/features/adhkar/presentation/cubits/categories/categories_s
 import 'package:sana/features/adhkar/presentation/utils/adhkar_favorites_order.dart';
 import 'package:sana/features/adhkar/presentation/widgets/adhkar_home_section/adhkar_home_grid.dart';
 
-/// Adhkar section for the main home (spec Part 1): section header with
+/// Adhkar section for the adhkar tab (spec Part 1): section header with
 /// the options action above the categories card. Loading starts above
 /// this widget (`CategoriesCubit..load()` in the route builder); taps and
 /// long-presses are reported through callbacks for the router to wire.

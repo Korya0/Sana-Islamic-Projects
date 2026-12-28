@@ -23,6 +23,6 @@ List<RouteBase> quranRouteList() => [
   ),
 ];
 
-/// Quran quick-action strip composed into the top of `HomeView`.
+/// Quran quick-action strip composed into the top of the home tab.
 Widget buildQuranHomeSection(BuildContext context) =>
     const QuranReadingSection();

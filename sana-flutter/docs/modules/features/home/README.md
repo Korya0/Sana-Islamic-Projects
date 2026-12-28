@@ -1,8 +1,7 @@
 # Home
 
-The main home scaffold. It only draws the shell (standard screen padding); the feature sections are composed into it by the app router as widget slots, so the home never imports a feature.
+The app's home tab shows the Quran quick actions and the Qibla and Names of Allah shortcuts. The app router composes feature sections into `HomeView`; the home feature does not import other features.
 
-- `adhkarSection` — the adhkar section (section header + categories card), wired by `core/router/features/adhkar_router.dart`.
-- The tasbeeh card joins above the adhkar section in phase P2.
+The separate Adhkar tab (`/adhkar`) combines the tasbeeh card and adhkar category grid. The router scopes their Cubits to that tab and wires their navigation callbacks.
 
 Screenshots (developer-captured): `screenshots/home/` — `home_default_light.png`, `home_default_dark.png`

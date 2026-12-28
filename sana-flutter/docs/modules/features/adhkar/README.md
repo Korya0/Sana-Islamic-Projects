@@ -28,13 +28,13 @@
 ## Architecture & Flow
 ```mermaid
 flowchart TD
-  Home[Home route] --> Categories[CategoriesCubit]
+  AdhkarTab[Adhkar tab route] --> Categories[CategoriesCubit]
   Categories --> AdhkarRepo[AdhkarRepository]
   Categories --> Favorites[FavoritesRepository]
   Categories --> Custom[CustomAzkarRepository]
   AdhkarRepo --> Bundled[Bundled JSON + audio assets]
   AdhkarRepo --> Custom
-  Categories --> Grid[Home grid + long-press actions sheet]
+  Categories --> Grid[Adhkar tab grid + long-press actions sheet]
   Grid --> Reader[Reader route / ReaderCubit]
   Grid --> Editor[Editor route / CategoryEditorCubit]
   Grid --> Reminder[Reminder sheet / ReminderCubit]
@@ -43,7 +43,7 @@ flowchart TD
   Reader --> Audio[AdhkarAudioPlayer]
   Reader --> Volume[VolumeButtonsService]
 ```
-The home never imports the feature: the app router composes the adhkar section and wires every callback. Categories merge custom data before bundled data, so custom categories lead the stable order and pinned favorites lead everything.
+The app router composes the adhkar tab from the tasbeeh section and the adhkar category grid, and wires every callback. Their Cubits are scoped to that tab. Categories merge custom data before bundled data, so custom categories lead the stable order and pinned favorites lead everything.
 
 ## State & UI
 - The home grid is bounded to about two and a half rows and scrolls inside its card; pinned categories render first with a bookmark marker, each group keeping its stable order (pinning never mutates the source list).
