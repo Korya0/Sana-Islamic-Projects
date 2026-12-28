@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
+import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_card.dart';
 import 'package:sana/core/widgets/app_skeleton.dart';
 import 'package:sana/features/names_of_allah/data/models/name_of_allah_model.dart';
@@ -24,15 +25,15 @@ class NamesOfAllahGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final items = isSkeleton
         ? List<NameOfAllahModel>.generate(
             AppConstants.namesSkeletonCells,
-            // No label text: bones only, so nothing reads as real content.
             (index) => NameOfAllahModel(
               id: index + 1,
-              name: '',
-              nameArabic: '',
-              meaning: '',
+              name: l10n.namesOfAllahTitle,
+              nameArabic: l10n.namesOfAllahTitle,
+              meaning: l10n.namesOfAllahExplanationLabel,
               explanation: '',
               quranEvidence: const [],
               hadithEvidence: const [],

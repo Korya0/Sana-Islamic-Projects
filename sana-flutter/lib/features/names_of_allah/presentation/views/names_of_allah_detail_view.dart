@@ -89,9 +89,33 @@ class _NamesOfAllahDetailViewState extends State<NamesOfAllahDetailView> {
         final (title, body) = switch (state) {
           NamesOfAllahInitial() || NamesOfAllahLoading() => (
             l10n.namesOfAllahTitle,
-            _DetailStateBody(
-              paddingTop: AppSpacing.s12,
-              child: const NameDetailSkeleton(),
+            CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                    AppSpacing.s16,
+                    AppSpacing.s12,
+                    AppSpacing.s16,
+                    AppSpacing.s16,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        AppPrevNextBar(
+                          center: const SizedBox.shrink(),
+                          onPrevious: null,
+                          onNext: null,
+                          previousLabel: l10n.adhkarPrevious,
+                          nextLabel: l10n.adhkarNext,
+                        ),
+                        const AppGap(AppSpacing.s12),
+                        const NameDetailSkeleton(),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
           NamesOfAllahError() => (
@@ -240,16 +264,12 @@ class _NamesOfAllahDetailViewState extends State<NamesOfAllahDetailView> {
   }
 }
 
-/// Shared body for the detail screen's loading, error and not-found states:
+/// Shared body for the detail screen's error and not-found states:
 /// padded content that fills the remaining viewport beneath [AppTopBar].
 class _DetailStateBody extends StatelessWidget {
-  const _DetailStateBody({
-    required this.child,
-    this.paddingTop = AppSpacing.s16,
-  });
+  const _DetailStateBody({required this.child});
 
   final Widget child;
-  final double paddingTop;
 
   @override
   Widget build(BuildContext context) {
@@ -260,7 +280,7 @@ class _DetailStateBody extends StatelessWidget {
           child: Padding(
             padding: EdgeInsetsDirectional.fromSTEB(
               AppSpacing.s16,
-              paddingTop,
+              AppSpacing.s16,
               AppSpacing.s16,
               context.screenBottom,
             ),

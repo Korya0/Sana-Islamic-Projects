@@ -61,8 +61,8 @@ class _NamesOfAllahViewState extends State<NamesOfAllahView> {
           ? AppTextField(
               controller: _searchController,
               hintText: l10n.namesOfAllahSearchHint,
-              prefixIcon: AppIcons.search,
               autofocus: true,
+              maxLines: AppConstants.max1,
               inputFormatters: AppInputFormatters.arabicText(
                 maxLength: AppConstants.namesSearchMaxLength,
               ),
