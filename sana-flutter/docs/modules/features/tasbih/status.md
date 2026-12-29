@@ -17,6 +17,7 @@
 | Coding — P4 Integration & QA | done | feature/azkar | `plan-p4.md` approved and executed: seeded integration journeys added, final RTL/l10n/text-scale/dark/reduce-motion sweep passed, test inventory confirmed, feature docs closed, and the 4 integration journeys passed on the connected device (`flutter test integration_test/adhkar_tasbeeh_test.dart -d R9AT2059S7L`). Screenshots deferred with Adhkar/Qibla/Names of Allah (developer). `dart format .` 0 changed, `flutter analyze` clean, full `flutter test` 690 passed. Committed as `3070f36` (`test(adhkar): close tasbih integration and QA`, 6 files) |
 
 ## Done
+- 2026-12-29: the initial three-preset state uses separate bordered chips beside each other, with no card wrapper. «إنشاء سبحة» is below the chips as a text-only action with a leading `+` icon. The shared Tasbeeh preset widget and home-section regression tests cover the layout; focused Tasbeeh widget tests and scoped analysis pass.
 - `discovery.md`, `spec.md`, feature `README.md` stub, and `status.md` created/updated.
 - `docs/modules/README.md` lists Tasbih (`In development`); `docs/backlog.md`, `docs/decisions.md`, and `docs/modules/features/adhkar/spec.md` (visible amendments) updated.
 - Final developer amendments (round 4): reminder auto-enables on opening the tasbih screen once notification permission is already granted (no extra setup; manual off stays off); follow-up shortened to 2 hours; follow-up copy «وردك مش هياخد ٣ دقايق — كمّل سبحتك».

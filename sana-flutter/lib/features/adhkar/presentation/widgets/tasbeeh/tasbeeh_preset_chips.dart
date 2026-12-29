@@ -4,15 +4,14 @@ import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
+import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/app_gap.dart';
-import 'package:sana/core/widgets/controls/app_button.dart';
 import 'package:sana/core/widgets/controls/app_text_button.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_bordered_container.dart';
 
-/// The three name-only tasbeeh preset chips, shared by the home section and
+/// The three name-only tasbeeh preset choices, shared by the home section and
 /// the tasbeeh screen, followed by an optional create action. The salawat
-/// comes first (spec Part 4). Chips size to their text and wrap to the next
-/// line instead of being squeezed equally.
+/// comes first (spec Part 4).
 class TasbeehPresetChips extends StatelessWidget {
   const TasbeehPresetChips({
     required this.onPresetSelected,
@@ -45,12 +44,14 @@ class TasbeehPresetChips extends StatelessWidget {
         ),
         if (onCreatePressed != null) ...[
           const AppGap(AppSpacing.s12),
-          Align(
-            alignment: AlignmentDirectional.center,
-            child: AppButton(
-              key: const ValueKey('tasbeeh_create_button'),
+          Center(
+            child: AppTextButton(
+              buttonKey: const ValueKey('tasbeeh_create_button'),
               label: context.l10n.tasbeehCreate,
+              leadingIcon: AppIcons.add,
               onPressed: onCreatePressed,
+              textStyle: AppTextStyles.font14W700Primary(context),
+              color: context.colors.primary,
             ),
           ),
         ],
@@ -72,7 +73,6 @@ class _PresetChip extends StatelessWidget {
       onPressed: onTap,
       textStyle: AppTextStyles.font14W700Primary(context),
       color: context.colors.primary,
-      // The border hugs the text + underline; the 48 tap floor stays outside.
       decorator: (content) => AdhkarBorderedContainer(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.s8,

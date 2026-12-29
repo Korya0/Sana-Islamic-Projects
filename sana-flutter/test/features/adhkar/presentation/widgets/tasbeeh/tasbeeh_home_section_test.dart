@@ -76,6 +76,7 @@ void main() {
     expect(find.text('الحمد لله'), findsOneWidget);
     expect(find.text('33'), findsNothing);
     expect(find.byKey(const ValueKey('tasbeeh_stat_today')), findsNothing);
+    expect(find.byIcon(AppIcons.add), findsOneWidget);
 
     final createButton = find.byKey(const ValueKey('tasbeeh_create_button'));
     expect(createButton, findsOneWidget);

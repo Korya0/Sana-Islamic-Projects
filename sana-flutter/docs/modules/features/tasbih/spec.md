@@ -65,7 +65,8 @@ Let users count tasbeeh without the old four-digit ceiling — up to 999,999,999
 
 ## Part 4: Presets
 
-- [x] The three preset chips show the name only with no «33» beneath them, both on the home tasbeeh section and on the tasbeeh screen: «اللهم صلِّ على محمد»، «أستغفر الله»، «الحمد لله».
+- [x] The three preset choices show the name only with no «33» beneath them as separate bordered chips beside each other on the home tasbeeh section and on the tasbeeh screen: «اللهم صلِّ على محمد»، «أستغفر الله»، «الحمد لله».
+- [x] The optional create action appears below the choices as a text-only action with a leading `+` icon.
 - [x] Selecting a preset creates a tasbeeh item with no target (free counting up to 999,999,999) and selects it; selecting the text of an already saved item selects that existing item instead of creating a duplicate.
 - [x] A saved preset item can be edited freely, including setting a target, and deleted like any saved item; already saved items keep their existing targets.
 

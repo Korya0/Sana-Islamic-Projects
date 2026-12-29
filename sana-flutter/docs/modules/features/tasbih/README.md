@@ -13,7 +13,7 @@
 - Per-item tasbeeh goals with an item completion dialog, plus shared today/best-day/streak stats that roll over on the local day.
 - Previous/next item navigation and a compact stats header; saved-tasbeeh home card.
 - Reset confirmation on both the reading and tasbeeh counters.
-- Name-only preset chips (salawat first) that create free-counting items.
+- Name-only preset chips (salawat first), with a text-style create action and `+` icon below them, that create free-counting items.
 - Optional daily tasbih reminder with time choice, permission guidance, and a 2-hour follow-up cancelled when the app opens.
 
 ## Docs
