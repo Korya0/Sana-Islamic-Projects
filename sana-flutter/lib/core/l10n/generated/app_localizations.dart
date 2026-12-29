@@ -1371,6 +1371,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'sana_share'**
   String get imageShareFilePrefix;
+
+  /// No description provided for @adhkarProgressPosition.
+  ///
+  /// In ar, this message translates to:
+  /// **'{current} / {total}'**
+  String adhkarProgressPosition(int current, int total);
 }
 
 class _AppLocalizationsDelegate

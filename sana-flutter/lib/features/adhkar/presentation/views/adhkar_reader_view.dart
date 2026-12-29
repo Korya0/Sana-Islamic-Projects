@@ -28,6 +28,7 @@ import 'package:sana/features/adhkar/presentation/cubits/reader/reader_state.dar
 import 'package:sana/features/adhkar/presentation/utils/adhkar_copy_text.dart';
 import 'package:sana/features/adhkar/presentation/utils/reading_font_sizes.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_menu_tile.dart';
+import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_progress_strip.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_item.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_skeleton.dart';
 import 'package:sana/features/adhkar/presentation/widgets/settings/adhkar_settings_sheet.dart';
@@ -45,15 +46,8 @@ class AdhkarReaderView extends StatefulWidget {
   });
 
   final String categoryKey;
-
-  /// Opens the category editor for this category; the owner refreshes the
-  /// session when the editor returns (spec Part 3).
   final Future<void> Function() onEditPressed;
-
-  /// Opens the reminder sheet for this category (spec Part 4).
   final Future<void> Function()? onReminderPressed;
-
-  /// Cleans the category's reminders after a successful delete.
   final Future<void> Function()? onCategoryDeleted;
 
   @override
@@ -64,11 +58,7 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
   late final AppLifecycleListener _lifecycleListener;
   final ScrollController _scrollController = ScrollController();
 
-  /// Fraction of a viewport walked per attempt while revealing a far card.
   static const double _revealStep = 0.8;
-
-  /// One key per item id, so the list can scroll to a card even after a
-  /// reorder or an edit.
   final Map<int, GlobalKey> _itemKeys = {};
 
   bool _completionDialogOpen = false;
@@ -78,8 +68,6 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
   @override
   void initState() {
     super.initState();
-    // The native bridge drops interception while backgrounded; restore it
-    // when the reader comes back to the foreground.
     _lifecycleListener = AppLifecycleListener(
       onResume: _resyncVolumeInterception,
     );
@@ -97,9 +85,6 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
     if (!cubit.isClosed) unawaited(cubit.resyncVolumeInterception());
   }
 
-  /// Offers an exit after the whole session is complete, but never closes the
-  /// reader by itself: the header X or a tap outside dismisses the dialog and
-  /// counting can continue freely.
   Future<void> _showCompletionDialog(BuildContext context) async {
     if (_completionDialogOpen) return;
     _completionDialogOpen = true;
@@ -119,8 +104,6 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
     if (shouldExit == true && context.mounted) context.popOrHome();
   }
 
-  /// Reacts to the session signals: the completion dialog once, and one
-  /// scroll to the focused card.
   void _onSessionChanged(BuildContext context, ReaderLoaded state) {
     if (state.completionSignal != _lastCompletionSignal) {
       _lastCompletionSignal = state.completionSignal;
@@ -132,10 +115,6 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
     }
   }
 
-  /// Scrolls to the item at [index] so the user sees the list move: an
-  /// animated proportional guess first (the sliver builds lazily), then
-  /// `ensureVisible` once the card exists, walking toward it when the guess
-  /// was still too short.
   Future<void> _focusItem(ReaderLoaded state, int index) async {
     if (index < 0 || index >= state.items.length) return;
     if (!_scrollController.hasClients) return;
@@ -175,8 +154,6 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
     await WidgetsBinding.instance.endOfFrame;
     if (!mounted || !_scrollController.hasClients) return;
     final current = _scrollController.position;
-    // No built card tells us the side: all built ones below the target
-    // means it is further down (and the reverse).
     var below = true;
     for (var i = 0; i < state.items.length; i++) {
       if (_itemKeys[state.items[i].id]?.currentContext == null) continue;
@@ -228,78 +205,84 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
               onPressed: () => unawaited(_openMenu(context)),
             ),
           ),
-          body: CustomScrollView(
-            controller: _scrollController,
-            slivers: _body(context, state),
-          ),
+          body: _body(context, state),
         ),
       ),
     );
   }
 
-  List<Widget> _body(BuildContext context, ReaderState state) {
+  Widget _body(BuildContext context, ReaderState state) {
     switch (state) {
       case ReaderInitial() || ReaderLoading():
-        return const [SliverToBoxAdapter(child: AdhkarReaderSkeleton())];
+        return const AdhkarReaderSkeleton();
       case ReaderFailed(:final failure):
-        return [
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: AppStateContent.error(
-              context,
-              message: failure.message(context.l10n),
-              onRetry: () =>
-                  context.read<ReaderCubit>().load(widget.categoryKey),
-            ),
-          ),
-        ];
+        return AppStateContent.error(
+          context,
+          message: failure.message(context.l10n),
+          onRetry: () => context.read<ReaderCubit>().load(widget.categoryKey),
+        );
       case ReaderLoaded():
         if (state.items.isEmpty) {
-          return [
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Center(
-                child: AppStateContent(
-                  icon: AppIcons.empty,
-                  title: context.l10n.adhkarEmptyItems,
-                  buttonLabel: context.l10n.adhkarBack,
-                  onPressed: () => context.pop(),
+          return Center(
+            child: AppStateContent(
+              icon: AppIcons.empty,
+              title: context.l10n.adhkarEmptyItems,
+              buttonLabel: context.l10n.adhkarBack,
+              onPressed: () => context.pop(),
+            ),
+          );
+        }
+        return _buildCards(context, state);
+    }
+  }
+
+  Widget _buildCards(BuildContext context, ReaderLoaded state) {
+    final cubit = context.read<ReaderCubit>();
+    final fontSize = ReadingFontSizes.scale[state.settings.fontSizeStep];
+    return Column(
+      children: [
+        AdhkarProgressStrip(
+          total: state.items.length,
+          currentIndex: state.currentIndex,
+          isDone: (index) =>
+              state.counts[index] >= state.items[index].targetCount,
+        ),
+        const AppDivider(),
+        Expanded(
+          child: CustomScrollView(
+            controller: _scrollController,
+            slivers: [
+              SliverPadding(
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  context.screenPaddingX,
+                  AppSpacing.s8,
+                  context.screenPaddingX,
+                  context.screenBottom,
+                ),
+                sliver: SliverList.separated(
+                  itemCount: state.items.length,
+                  separatorBuilder: (_, _) => const AppGap(AppSpacing.s12),
+                  itemBuilder: (context, index) {
+                    final item = state.items[index];
+                    return AdhkarReaderItem(
+                      key: _itemKeys.putIfAbsent(item.id, GlobalKey.new),
+                      item: item,
+                      index: index,
+                      count: state.counts[index],
+                      fontSize: fontSize,
+                      onIncrement: () => cubit.incrementAt(index),
+                      onDecrement: () => cubit.decrementAt(index),
+                      onReset: () => cubit.resetAt(index),
+                      onCopy: () => unawaited(_copy(context, item)),
+                    );
+                  },
                 ),
               ),
-            ),
-          ];
-        }
-        final cubit = context.read<ReaderCubit>();
-        final fontSize = ReadingFontSizes.scale[state.settings.fontSizeStep];
-        return [
-          SliverPadding(
-            padding: EdgeInsetsDirectional.fromSTEB(
-              context.screenPaddingX,
-              AppSpacing.s12,
-              context.screenPaddingX,
-              context.screenBottom,
-            ),
-            sliver: SliverList.separated(
-              itemCount: state.items.length,
-              separatorBuilder: (_, _) => const AppGap(AppSpacing.s12),
-              itemBuilder: (context, index) {
-                final item = state.items[index];
-                return AdhkarReaderItem(
-                  key: _itemKeys.putIfAbsent(item.id, GlobalKey.new),
-                  item: item,
-                  index: index,
-                  count: state.counts[index],
-                  fontSize: fontSize,
-                  onIncrement: () => cubit.incrementAt(index),
-                  onDecrement: () => cubit.decrementAt(index),
-                  onReset: () => cubit.resetAt(index),
-                  onCopy: () => unawaited(_copy(context, item)),
-                );
-              },
-            ),
+            ],
           ),
-        ];
-    }
+        ),
+      ],
+    );
   }
 
   Future<void> _copy(BuildContext context, AzkarItem item) async {
@@ -353,8 +336,6 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
         case _MenuAction.reminder:
           await widget.onReminderPressed?.call();
         case _MenuAction.edit:
-          // Awaited so volume interception stays off while the editor
-          // covers the reader, and resumes when it closes.
           await widget.onEditPressed();
         case _MenuAction.delete:
           await _confirmDelete(context, cubit);
@@ -366,8 +347,6 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
     });
   }
 
-  /// Category actions (spec Part 3): settings always, edit always, delete
-  /// for custom categories, restore for an edited built-in one.
   Future<_MenuAction?> _showMenu(BuildContext context) {
     final state = context.read<ReaderCubit>().state;
     final isCustom = state is ReaderLoaded && state.isCustomCategory;
@@ -481,5 +460,4 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
   }
 }
 
-/// Actions offered by the reader options menu.
 enum _MenuAction { settings, reminder, edit, delete, restore }

@@ -685,4 +685,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get imageShareFilePrefix => 'sana_share';
+
+  @override
+  String adhkarProgressPosition(int current, int total) {
+    return '$current / $total';
+  }
 }

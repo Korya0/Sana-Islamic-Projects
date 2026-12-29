@@ -284,5 +284,16 @@
   "quranShareFilePrefix": "sana_ayah",
   "imageShareSheetTitle": "مشاركة كصورة",
   "namesOfAllahDetailTitle": "تفاصيل الاسم",
-  "imageShareFilePrefix": "sana_share"
+  "imageShareFilePrefix": "sana_share",
+  "adhkarProgressPosition": "{current} / {total}",
+  "@adhkarProgressPosition": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

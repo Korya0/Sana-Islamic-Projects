@@ -244,6 +244,12 @@ class TasbeehCubit extends Cubit<TasbeehState> {
     if (exists) emit(latest.copyWith(selectedId: () => previousId));
   }
 
+  void selectItem(int? id) {
+    final current = state;
+    if (isClosed || current is! TasbeehLoaded) return;
+    emit(current.copyWith(selectedId: () => id));
+  }
+
   void increment() => _incrementAt(null);
 
   /// Counts the item with [id] and selects it, so every list card owns its

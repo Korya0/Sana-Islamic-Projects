@@ -255,6 +255,14 @@ class ReaderCubit extends Cubit<ReaderState> {
   /// and focuses it, moving on to the first incomplete item when it
   /// completes. [reveal] also asks the list to scroll to it (the volume-up
   /// jump); a plain tap never moves the list.
+  void goToIndex(int index) {
+    final current = state;
+    if (isClosed || current is! ReaderLoaded) return;
+    if (index < 0 || index >= current.items.length) return;
+    if (index == current.currentIndex) return;
+    emit(current.copyWith(currentIndex: index));
+  }
+
   void incrementAt(int index, {bool reveal = false}) {
     final current = state;
     if (isClosed || current is! ReaderLoaded) return;
