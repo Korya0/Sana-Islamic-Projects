@@ -115,9 +115,22 @@ class AyahMenuStyle {
   final String? playButtonLabel;
   final String? tafsirButtonLabel;
   final String? copyButtonLabel;
+  final String? shareButtonLabel;
   final String? bookmarksGroupLabel;
   final double? actionLabelFontSize;
   final Color? actionLabelColor;
+
+  /// إظهار/إخفاء زر المشاركة (بجانب زر النسخ).
+  final bool? showShareButton;
+
+  /// الأيقونة المستخدمة لزر المشاركة.
+  final IconData? shareIconData;
+
+  /// لون أيقونة زر المشاركة.
+  final Color? shareIconColor;
+
+  /// استدعاء عند الضغط على زر المشاركة مع تمرير الآية المستهدفة.
+  final void Function(AyahModel ayah)? onSharePressed;
 
   /// عناصر إضافية مخصّصة لعرضها ضمن قائمة الضغط المطوّل.
   ///
@@ -158,9 +171,14 @@ class AyahMenuStyle {
     this.playButtonLabel,
     this.tafsirButtonLabel,
     this.copyButtonLabel,
+    this.shareButtonLabel,
     this.bookmarksGroupLabel,
     this.actionLabelFontSize,
     this.actionLabelColor,
+    this.showShareButton,
+    this.shareIconData,
+    this.shareIconColor,
+    this.onSharePressed,
     this.customMenuItems,
     this.showPlayAllButton,
     this.showPlayButton,
@@ -203,9 +221,14 @@ class AyahMenuStyle {
     String? playButtonLabel,
     String? tafsirButtonLabel,
     String? copyButtonLabel,
+    String? shareButtonLabel,
     String? bookmarksGroupLabel,
     double? actionLabelFontSize,
     Color? actionLabelColor,
+    bool? showShareButton,
+    IconData? shareIconData,
+    Color? shareIconColor,
+    void Function(AyahModel ayah)? onSharePressed,
     List<Widget>? customMenuItems,
     bool? showPlayAllButton,
     bool? showPlayButton,
@@ -248,9 +271,14 @@ class AyahMenuStyle {
       playButtonLabel: playButtonLabel ?? this.playButtonLabel,
       tafsirButtonLabel: tafsirButtonLabel ?? this.tafsirButtonLabel,
       copyButtonLabel: copyButtonLabel ?? this.copyButtonLabel,
+      shareButtonLabel: shareButtonLabel ?? this.shareButtonLabel,
       bookmarksGroupLabel: bookmarksGroupLabel ?? this.bookmarksGroupLabel,
       actionLabelFontSize: actionLabelFontSize ?? this.actionLabelFontSize,
       actionLabelColor: actionLabelColor ?? this.actionLabelColor,
+      showShareButton: showShareButton ?? this.showShareButton,
+      shareIconData: shareIconData ?? this.shareIconData,
+      shareIconColor: shareIconColor ?? this.shareIconColor,
+      onSharePressed: onSharePressed ?? this.onSharePressed,
       customMenuItems: customMenuItems ?? this.customMenuItems,
       showPlayAllButton: showPlayAllButton ?? this.showPlayAllButton,
       showPlayButton: showPlayButton ?? this.showPlayButton,
@@ -281,6 +309,7 @@ class AyahMenuStyle {
       ],
       copyIconColor: primary,
       tafsirIconColor: primary,
+      shareIconColor: primary,
       dividerColor: primary.withValues(alpha: 0.1),
       boxShadow: [
         BoxShadow(
@@ -302,9 +331,11 @@ class AyahMenuStyle {
       dividerThickness: 1.0,
       showBookmarkButtons: true,
       showCopyButton: true,
+      showShareButton: false,
       showTafsirButton: true,
       bookmarkIconData: Icons.bookmark,
       copyIconData: Icons.copy_rounded,
+      shareIconData: Icons.share_rounded,
       tafsirIconData: Icons.text_snippet_rounded,
       tapOffsetSpacing: 10.0,
       edgeSafeMargin: 10.0,

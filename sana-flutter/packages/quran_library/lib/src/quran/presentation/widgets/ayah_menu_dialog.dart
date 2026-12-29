@@ -79,6 +79,9 @@ class AyahMenuDialog extends StatelessWidget {
     if ((s.showPlayAllButton ?? true) && !kIsWeb) itemsCount += 1;
     if (s.showTafsirButton ?? true) itemsCount += 1;
     if (s.showCopyButton ?? true) itemsCount += 1;
+    if ((s.showShareButton ?? false) && s.onSharePressed != null) {
+      itemsCount += 1;
+    }
     if (s.showBookmarkButtons ?? true) {
       itemsCount += (s.bookmarkColorCodes?.length ?? 3);
     }
@@ -283,6 +286,30 @@ class AyahMenuDialog extends StatelessWidget {
                                 ClipboardData(text: ayah!.text),
                               );
                               close();
+                            },
+                          ),
+                        );
+                      }
+
+                      // زر المشاركة (بجانب زر النسخ)
+                      if ((s.showShareButton ?? false) &&
+                          s.onSharePressed != null &&
+                          ayah != null) {
+                        addDividerIfNeeded();
+                        widgets.add(
+                          _AyahMenuAction(
+                            icon: s.shareIconData,
+                            iconColor: s.shareIconColor,
+                            iconSize: iconSz,
+                            label: s.shareButtonLabel,
+                            labelFontSize: s.actionLabelFontSize,
+                            labelColor: s.actionLabelColor ??
+                                Theme.of(overlayContext).colorScheme.onSurface,
+                            onTap: () {
+                              final target = ayah!;
+                              final callback = s.onSharePressed!;
+                              close();
+                              callback(target);
                             },
                           ),
                         );
