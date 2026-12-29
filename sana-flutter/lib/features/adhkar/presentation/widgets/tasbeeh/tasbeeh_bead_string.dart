@@ -69,15 +69,15 @@ class _TasbeehBeadStringState extends State<TasbeehBeadString>
       parent: _stepController,
       curve: Curves.easeOutCubic,
     );
-    _shiftController = AnimationController(
-      vsync: this,
-      duration: AppDurations.ms200,
-    )..addListener(() {
-        setState(() {
-          _visualShift = _shiftFrom *
-              (1 - Curves.easeOutCubic.transform(_shiftController.value));
-        });
-      });
+    _shiftController =
+        AnimationController(vsync: this, duration: AppDurations.ms200)
+          ..addListener(() {
+            setState(() {
+              _visualShift =
+                  _shiftFrom *
+                  (1 - Curves.easeOutCubic.transform(_shiftController.value));
+            });
+          });
   }
 
   @override
@@ -179,8 +179,9 @@ class _TasbeehBeadStringState extends State<TasbeehBeadString>
     final isDone = target != null && widget.count >= target;
     final nextCount = isDone ? 1 : widget.count + 1;
     final increasedValue = AppNumberFormatter.full(nextCount);
-    final decreasedValue =
-        widget.count > 0 ? AppNumberFormatter.full(widget.count - 1) : null;
+    final decreasedValue = widget.count > 0
+        ? AppNumberFormatter.full(widget.count - 1)
+        : null;
     final compactCurrent = _formatCompact(context, widget.count);
     final targetLabel = target == null
         ? AdhkarLimits.counterInfinity
@@ -188,128 +189,140 @@ class _TasbeehBeadStringState extends State<TasbeehBeadString>
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final maxWidth =
-            constraints.maxWidth.isFinite ? constraints.maxWidth : 360.0;
-        final maxHeight =
-            constraints.maxHeight.isFinite ? constraints.maxHeight : 380.0;
+        final maxWidth = constraints.maxWidth.isFinite
+            ? constraints.maxWidth
+            : 360.0;
+        final maxHeight = constraints.maxHeight.isFinite
+            ? constraints.maxHeight
+            : 380.0;
         final paintSize = Size(
           math.min(maxWidth, 430.0),
           math.min(maxHeight, 440.0),
         );
 
-        final bowlCenter = Offset(paintSize.width * 0.44, paintSize.height * 0.64);
+        final bowlCenter = Offset(
+          paintSize.width * 0.44,
+          paintSize.height * 0.64,
+        );
 
-        return Center(
-          child: Semantics(
-            key: widget.interactiveKey,
-            button: true,
-            value: fullValue,
-            increasedValue: increasedValue,
-            decreasedValue: decreasedValue,
-            label: context.l10n.tasbeehTitle,
+        return Semantics(
+          key: widget.interactiveKey,
+          button: true,
+          value: fullValue,
+          increasedValue: increasedValue,
+          decreasedValue: decreasedValue,
+          label: context.l10n.tasbeehTitle,
+          onTap: _triggerIncrement,
+          onIncrease: _triggerIncrement,
+          onDecrease: widget.count > 0 ? _triggerDecrement : null,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
             onTap: _triggerIncrement,
-            onIncrease: _triggerIncrement,
-            onDecrease: widget.count > 0 ? _triggerDecrement : null,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: _triggerIncrement,
-              onVerticalDragStart: _handleDragStart,
-              onVerticalDragUpdate: _handleDragUpdate,
-              onVerticalDragEnd: _handleDragEnd,
-              child: SizedBox(
-                width: paintSize.width,
-                height: paintSize.height,
-                child: AnimatedBuilder(
-                  animation: _stepCurve,
-                  builder: (context, child) {
-                    final remaining = _stepController.isAnimating
-                        ? (1.0 - _stepCurve.value)
-                        : 0.0;
+            onVerticalDragStart: _handleDragStart,
+            onVerticalDragUpdate: _handleDragUpdate,
+            onVerticalDragEnd: _handleDragEnd,
+            child: SizedBox.expand(
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: SizedBox(
+                  width: paintSize.width,
+                  height: paintSize.height,
+                  child: AnimatedBuilder(
+                    animation: _stepCurve,
+                    builder: (context, child) {
+                      final remaining = _stepController.isAnimating
+                          ? (1.0 - _stepCurve.value)
+                          : 0.0;
 
-                    final sway = math.sin(remaining * math.pi * 2) *
-                        remaining *
-                        0.022 *
-                        _stepDirection;
+                      final sway =
+                          math.sin(remaining * math.pi * 2) *
+                          remaining *
+                          0.022 *
+                          _stepDirection;
 
-                    final beadSlide = -remaining * 0.85 * _stepDirection;
+                      final beadSlide = -remaining * 0.85 * _stepDirection;
 
-                    final tasselSwing = math.sin(remaining * math.pi * 2.5) *
-                        remaining *
-                        0.15 *
-                        _stepDirection;
+                      final tasselSwing =
+                          math.sin(remaining * math.pi * 2.5) *
+                          remaining *
+                          0.15 *
+                          _stepDirection;
 
-                    return Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Transform.rotate(
-                          alignment: const Alignment(0.70, -0.78),
-                          angle: sway,
-                          child: RepaintBoundary(
-                            child: CustomPaint(
-                              size: paintSize,
-                              painter: _ContinuousSebhaPainter(
-                                count: widget.count,
-                                visualShift: _visualShift,
-                                beadSlide: beadSlide,
-                                tasselSwing: tasselSwing,
-                                primaryColor: colors.primary,
-                                isDark: isDark,
-                              ),
-                            ),
-                          ),
-                        ),
-                        // Calm counter inside the lower bowl.
-                        Positioned(
-                          left: bowlCenter.dx - 78,
-                          top: bowlCenter.dy - 36,
-                          width: 156,
-                          height: 72,
-                          child: Center(
-                            child: ExcludeSemantics(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.baseline,
-                                  textBaseline: TextBaseline.alphabetic,
-                                  children: [
-                                    Text(
-                                      compactCurrent,
-                                      style: AppTextStyles.font24W700Brand(
-                                        context,
-                                      ).copyWith(
-                                        fontSize: 42,
-                                        fontWeight: FontWeight.w500,
-                                        height: 1.0,
-                                        letterSpacing: -0.5,
-                                        color: isDark
-                                            ? const Color(0xFFD8B858)
-                                            : colors.primary,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 5),
-                                    Text(
-                                      '/ $targetLabel',
-                                      style: AppTextStyles.font14W500Secondary(
-                                        context,
-                                      ).copyWith(
-                                        fontSize: 17,
-                                        fontWeight: FontWeight.w400,
-                                        color: isDark
-                                            ? const Color(0xFFCBCBD0)
-                                            : colors.textSecondary,
-                                      ),
-                                    ),
-                                  ],
+                      return Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Transform.rotate(
+                            alignment: const Alignment(0.70, -0.78),
+                            angle: sway,
+                            child: RepaintBoundary(
+                              child: CustomPaint(
+                                size: paintSize,
+                                painter: _ContinuousSebhaPainter(
+                                  count: widget.count,
+                                  visualShift: _visualShift,
+                                  beadSlide: beadSlide,
+                                  tasselSwing: tasselSwing,
+                                  primaryColor: colors.primary,
+                                  isDark: isDark,
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                      ],
-                    );
-                  },
+                          // Calm counter inside the lower bowl.
+                          Positioned(
+                            left: bowlCenter.dx - 78,
+                            top: bowlCenter.dy - 36,
+                            width: 156,
+                            height: 72,
+                            child: Center(
+                              child: ExcludeSemantics(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.baseline,
+                                    textBaseline: TextBaseline.alphabetic,
+                                    children: [
+                                      Text(
+                                        compactCurrent,
+                                        style:
+                                            AppTextStyles.font24W700Brand(
+                                              context,
+                                            ).copyWith(
+                                              fontSize: 42,
+                                              fontWeight: FontWeight.w500,
+                                              height: 1.0,
+                                              letterSpacing: -0.5,
+                                              color: isDark
+                                                  ? const Color(0xFFD8B858)
+                                                  : colors.primary,
+                                            ),
+                                      ),
+                                      const SizedBox(width: 5),
+                                      Text(
+                                        '/ $targetLabel',
+                                        style:
+                                            AppTextStyles.font14W500Secondary(
+                                              context,
+                                            ).copyWith(
+                                              fontSize: 17,
+                                              fontWeight: FontWeight.w400,
+                                              color: isDark
+                                                  ? const Color(0xFFCBCBD0)
+                                                  : colors.textSecondary,
+                                            ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
                 ),
               ),
             ),
@@ -350,46 +363,19 @@ class _ContinuousSebhaPainter extends CustomPainter {
     return Path()
       // Incoming cord entering from off-screen top-right
       ..moveTo(w * 1.12, h * -0.05)
-      ..quadraticBezierTo(
-        w * 0.90, h * 0.05,
-        w * 0.78, h * 0.14,
-      )
+      ..quadraticBezierTo(w * 0.90, h * 0.05, w * 0.78, h * 0.14)
       // Left side of diagonal neck heading down-left into the bowl
-      ..cubicTo(
-        w * 0.68, h * 0.21,
-        w * 0.56, h * 0.31,
-        w * 0.47, h * 0.40,
-      )
+      ..cubicTo(w * 0.68, h * 0.21, w * 0.56, h * 0.31, w * 0.47, h * 0.40)
       // Smooth outward bend forming upper-left shoulder
-      ..cubicTo(
-        w * 0.37, h * 0.46,
-        w * 0.24, h * 0.51,
-        w * 0.19, h * 0.61,
-      )
+      ..cubicTo(w * 0.37, h * 0.46, w * 0.24, h * 0.51, w * 0.19, h * 0.61)
       // Left outer belly curving down into the tassel anchor
-      ..cubicTo(
-        w * 0.15, h * 0.69,
-        w * 0.17, h * 0.76,
-        w * 0.25, h * 0.80,
-      )
+      ..cubicTo(w * 0.15, h * 0.69, w * 0.17, h * 0.76, w * 0.25, h * 0.80)
       // Bottom bowl curve sweeping right across the thumb zone
-      ..cubicTo(
-        w * 0.37, h * 0.90,
-        w * 0.61, h * 0.88,
-        w * 0.69, h * 0.74,
-      )
+      ..cubicTo(w * 0.37, h * 0.90, w * 0.61, h * 0.88, w * 0.69, h * 0.74)
       // Right outer belly curving into the outgoing right side of the neck
-      ..cubicTo(
-        w * 0.76, h * 0.61,
-        w * 0.74, h * 0.45,
-        w * 0.79, h * 0.33,
-      )
+      ..cubicTo(w * 0.76, h * 0.61, w * 0.74, h * 0.45, w * 0.79, h * 0.33)
       // Outgoing cord carrying counted gold beads off-screen top-right
-      ..cubicTo(
-        w * 0.84, h * 0.21,
-        w * 0.94, h * 0.11,
-        w * 1.16, h * 0.02,
-      );
+      ..cubicTo(w * 0.84, h * 0.21, w * 0.94, h * 0.11, w * 1.16, h * 0.02);
   }
 
   @override
@@ -435,9 +421,8 @@ class _ContinuousSebhaPainter extends CustomPainter {
     //   incoming top-right cord — NEVER emptying or resetting the sebha!
     final int visibleGoldSlots = math.min(count, 26);
     final double goldStartSlot = (totalSlots - visibleGoldSlots).toDouble();
-    final double liveGoldStart =
-        (goldStartSlot - visualShift.clamp(-1.0, 1.0))
-            .clamp(0.0, totalSlots.toDouble());
+    final double liveGoldStart = (goldStartSlot - visualShift.clamp(-1.0, 1.0))
+        .clamp(0.0, totalSlots.toDouble());
 
     // Fractional slide along the cord for real bead-to-bead flow.
     final slideOffset = (visualShift * 0.9 + beadSlide) * spacing;
@@ -501,11 +486,19 @@ class _ContinuousSebhaPainter extends CustomPainter {
     final shadowPaint = Paint()
       ..color = Colors.black.withValues(alpha: isDark ? 0.6 : 0.18)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
-    canvas.drawCircle(center + const Offset(1, 2.5), radius * 0.96, shadowPaint);
+    canvas.drawCircle(
+      center + const Offset(1, 2.5),
+      radius * 0.96,
+      shadowPaint,
+    );
 
-    final baseColor = isDark ? const Color(0xFF19191D) : const Color(0xFFD0D5DC);
+    final baseColor = isDark
+        ? const Color(0xFF19191D)
+        : const Color(0xFFD0D5DC);
     final midColor = isDark ? const Color(0xFF0A0A0D) : const Color(0xFFAAB2BC);
-    final edgeColor = isDark ? const Color(0xFF020203) : const Color(0xFF7D8590);
+    final edgeColor = isDark
+        ? const Color(0xFF020203)
+        : const Color(0xFF7D8590);
 
     final bodyPaint = Paint()
       ..shader = RadialGradient(
@@ -523,12 +516,15 @@ class _ContinuousSebhaPainter extends CustomPainter {
 
     final specCenter = center + Offset(-radius * 0.34, -radius * 0.34);
     final specPaint = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          Colors.white.withValues(alpha: isDark ? 0.52 : 0.85),
-          Colors.white.withValues(alpha: 0.0),
-        ],
-      ).createShader(Rect.fromCircle(center: specCenter, radius: radius * 0.38));
+      ..shader =
+          RadialGradient(
+            colors: [
+              Colors.white.withValues(alpha: isDark ? 0.52 : 0.85),
+              Colors.white.withValues(alpha: 0.0),
+            ],
+          ).createShader(
+            Rect.fromCircle(center: specCenter, radius: radius * 0.38),
+          );
     canvas.drawCircle(specCenter, radius * 0.38, specPaint);
 
     final rimPaint = Paint()
@@ -551,7 +547,11 @@ class _ContinuousSebhaPainter extends CustomPainter {
     final shadowPaint = Paint()
       ..color = Colors.black.withValues(alpha: isDark ? 0.55 : 0.18)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
-    canvas.drawCircle(center + const Offset(0, 2.5), radius * 0.96, shadowPaint);
+    canvas.drawCircle(
+      center + const Offset(0, 2.5),
+      radius * 0.96,
+      shadowPaint,
+    );
 
     final bodyPaint = Paint()
       ..shader = RadialGradient(
@@ -564,12 +564,15 @@ class _ContinuousSebhaPainter extends CustomPainter {
 
     final specCenter = center + Offset(-radius * 0.30, -radius * 0.32);
     final specPaint = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          Colors.white.withValues(alpha: 0.44),
-          Colors.white.withValues(alpha: 0.0),
-        ],
-      ).createShader(Rect.fromCircle(center: specCenter, radius: radius * 0.32));
+      ..shader =
+          RadialGradient(
+            colors: [
+              Colors.white.withValues(alpha: 0.44),
+              Colors.white.withValues(alpha: 0.0),
+            ],
+          ).createShader(
+            Rect.fromCircle(center: specCenter, radius: radius * 0.32),
+          );
     canvas.drawCircle(specCenter, radius * 0.32, specPaint);
 
     final rimPaint = Paint()
@@ -635,11 +638,7 @@ class _ContinuousSebhaPainter extends CustomPainter {
       final end = tasselEnd + perp * (frac * beadRadius * 1.18);
       final mid = (start + end) / 2 + perp * (frac * 1.4);
 
-      final strandColor = Color.lerp(
-        goldDeep,
-        goldLight,
-        0.5 - frac * 0.32,
-      )!;
+      final strandColor = Color.lerp(goldDeep, goldLight, 0.5 - frac * 0.32)!;
       final strandPaint = Paint()
         ..color = strandColor.withValues(alpha: 0.92)
         ..style = PaintingStyle.stroke
