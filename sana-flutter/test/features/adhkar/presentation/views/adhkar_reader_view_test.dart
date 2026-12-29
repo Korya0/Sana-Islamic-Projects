@@ -157,7 +157,7 @@ void main() {
       find.descendant(
         of: find.descendant(
           of: find.byType(AdhkarReaderItem).at(card),
-          matching: find.byKey(const ValueKey('adhkar_counter_tap')),
+          matching: find.byKey(const ValueKey('adhkar_count_area_0')),
         ),
         matching: find.byType(Text),
       ),
@@ -189,7 +189,7 @@ void main() {
     await pumpView(tester, cubit);
     final firstTap = find.descendant(
       of: find.byType(AdhkarReaderItem).first,
-      matching: find.byKey(const ValueKey('adhkar_counter_tap')),
+      matching: find.byKey(const ValueKey('adhkar_count_area_0')),
     );
 
     await tester.tap(firstTap);
@@ -209,7 +209,7 @@ void main() {
     await pumpView(tester, cubit);
     final tap = find.descendant(
       of: find.byType(AdhkarReaderItem).first,
-      matching: find.byKey(const ValueKey('adhkar_counter_tap')),
+      matching: find.byKey(const ValueKey('adhkar_count_area_0')),
     );
 
     await tester.tap(tap);
@@ -240,16 +240,16 @@ void main() {
     );
     expect(counterText(tester), '٠ / ٣');
 
-    await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+    await tester.tap(find.byKey(const ValueKey('adhkar_count_area_0')));
     await tester.pumpAndSettle();
     expect(counterText(tester), '١ / ٣');
 
-    await tester.tap(find.byKey(const ValueKey('adhkar_decrement')));
+    await tester.tap(find.byKey(const ValueKey('adhkar_list_decrement_0')));
     await tester.pumpAndSettle();
     expect(counterText(tester), '٠ / ٣');
 
-    await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
-    await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+    await tester.tap(find.byKey(const ValueKey('adhkar_count_area_0')));
+    await tester.tap(find.byKey(const ValueKey('adhkar_count_area_0')));
     await tester.pumpAndSettle();
     expect(counterText(tester), '٢ / ٣');
 
@@ -278,7 +278,7 @@ void main() {
 
     expect(counterText(tester), '٠ / ١٢٫٣ ألف');
     final node = tester.getSemantics(
-      find.byKey(const ValueKey('adhkar_counter_tap')),
+      find.byKey(const ValueKey('adhkar_count_area_0')),
     );
     expect(node.value, '٠ / ١٢٣٤٥');
     expect(find.bySemanticsLabel('١٢٫٣ ألف'), findsNothing);
@@ -447,7 +447,7 @@ void main() {
     );
     await pumpPushedView(tester, cubit);
 
-    await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+    await tester.tap(find.byKey(const ValueKey('adhkar_count_area_0')));
     await tester.pumpAndSettle();
 
     expect(find.byType(AdhkarReaderView), findsOneWidget);
@@ -460,7 +460,7 @@ void main() {
     expect(find.text('تم إتمام الأذكار'), findsNothing);
     expect(find.byType(AdhkarReaderView), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+    await tester.tap(find.byKey(const ValueKey('adhkar_count_area_0')));
     await tester.pumpAndSettle();
     expect(cubit.state, isA<ReaderLoaded>());
     expect((cubit.state as ReaderLoaded).counts.first, 2);
@@ -472,7 +472,7 @@ void main() {
     );
     await pumpPushedView(tester, cubit);
 
-    await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+    await tester.tap(find.byKey(const ValueKey('adhkar_count_area_0')));
     await tester.pumpAndSettle();
     expect(find.text('تم إتمام الأذكار'), findsOneWidget);
 
@@ -497,7 +497,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(AdhkarReaderItem).first,
-        matching: find.byKey(const ValueKey('adhkar_counter_tap')),
+        matching: find.byKey(const ValueKey('adhkar_count_area_0')),
       ),
     );
     await tester.pumpAndSettle();
@@ -613,7 +613,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(AdhkarReaderItem).first,
-        matching: find.byKey(const ValueKey('adhkar_counter_tap')),
+        matching: find.byKey(const ValueKey('adhkar_count_area_0')),
       ),
     );
     await tester.pumpAndSettle();

@@ -127,7 +127,7 @@ void main() {
     expect(find.text('سبحان الله وبحمده'), findsOneWidget);
     expect(find.text('٠ / ٣'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+    await tester.tap(find.byKey(const ValueKey('tasbeeh_count_area_1')));
     await tester.pumpAndSettle();
 
     expect(find.text('١ / ٣'), findsOneWidget);
@@ -148,7 +148,7 @@ void main() {
       ),
     );
     final cubit = await pumpView(tester, now: () => DateTime(2026, 12, 19));
-    await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+    await tester.tap(find.byKey(const ValueKey('tasbeeh_count_area_1')));
     await tester.pumpAndSettle();
 
     await tapCounterAction(tester, 'adhkar_reset');
@@ -288,14 +288,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.saved.items.single.targetCount, isNull);
-    expect(find.byKey(const ValueKey('adhkar_counter_tap')), findsOneWidget);
+    expect(find.byKey(const ValueKey('tasbeeh_count_area_1')), findsOneWidget);
   });
 
   testWidgets('tapping at the target starts a new cycle', (tester) async {
     await pumpView(tester);
 
     for (var i = 0; i < 3; i++) {
-      await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+      await tester.tap(find.byKey(const ValueKey('tasbeeh_count_area_1')));
       await tester.pumpAndSettle();
     }
     expect(find.byKey(const ValueKey('adhkar_counter_done')), findsOneWidget);
@@ -303,7 +303,7 @@ void main() {
 
     await tester.tap(find.byIcon(AppIcons.close));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+    await tester.tap(find.byKey(const ValueKey('tasbeeh_count_area_1')));
     await tester.pumpAndSettle();
 
     expect(find.text('١ / ٣'), findsOneWidget);
@@ -320,7 +320,7 @@ void main() {
 
     expect(find.text('١ ألف / ∞'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+    await tester.tap(find.byKey(const ValueKey('tasbeeh_count_area_1')));
     await tester.pumpAndSettle();
 
     expect((cubit.state as TasbeehLoaded).selected?.count, 1001);
@@ -341,11 +341,11 @@ void main() {
 
     expect(find.text('١٢٫٣ ألف / ∞'), findsOneWidget);
     final node = tester.getSemantics(
-      find.byKey(const ValueKey('adhkar_counter_tap')),
+      find.byKey(const ValueKey('tasbeeh_count_area_1')),
     );
     expect(node.value, '١٢٣٤٥');
 
-    await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+    await tester.tap(find.byKey(const ValueKey('tasbeeh_count_area_1')));
     await tester.pumpAndSettle();
 
     expect((cubit.state as TasbeehLoaded).selected?.count, 12346);
@@ -441,7 +441,7 @@ void main() {
     await pumpView(tester);
 
     for (var i = 0; i < 3; i++) {
-      await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+      await tester.tap(find.byKey(const ValueKey('tasbeeh_count_area_1')));
       await tester.pumpAndSettle();
     }
 
@@ -460,7 +460,7 @@ void main() {
     final cubit = await pumpView(tester, now: () => DateTime(2026, 12, 19));
 
     for (var i = 0; i < 2; i++) {
-      await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+      await tester.tap(find.byKey(const ValueKey('tasbeeh_count_area_1')));
       await tester.pumpAndSettle();
     }
     expect(find.text('خلصت هدف السبحة'), findsOneWidget);
@@ -477,7 +477,7 @@ void main() {
     expect(state.itemGoalReachedSignal, 1);
 
     for (var i = 0; i < 2; i++) {
-      await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+      await tester.tap(find.byKey(const ValueKey('tasbeeh_count_area_1')));
       await tester.pumpAndSettle();
     }
     expect(find.text('خلصت هدف السبحة'), findsOneWidget);
@@ -496,7 +496,7 @@ void main() {
     );
     final cubit = await pumpView(tester, now: () => DateTime(2026, 12, 19));
     for (var i = 0; i < 2; i++) {
-      await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+      await tester.tap(find.byKey(const ValueKey('tasbeeh_count_area_1')));
       await tester.pumpAndSettle();
     }
     expect(find.text('خلصت هدف السبحة'), findsOneWidget);
@@ -505,7 +505,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('خلصت هدف السبحة'), findsNothing);
 
-    await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+    await tester.tap(find.byKey(const ValueKey('tasbeeh_count_area_1')));
     await tester.pumpAndSettle();
 
     final state = cubit.state as TasbeehLoaded;
@@ -562,7 +562,7 @@ void main() {
     );
     final cubit = await pumpView(tester, now: () => DateTime(2026, 12, 19));
     for (var i = 0; i < 2; i++) {
-      await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
+      await tester.tap(find.byKey(const ValueKey('tasbeeh_count_area_1')));
       await tester.pumpAndSettle();
     }
     repository.writeFailure = const UnknownFailure();
@@ -652,7 +652,7 @@ void main() {
     );
 
     expect(find.text('سبحان الله وبحمده'), findsOneWidget);
-    expect(find.byKey(const ValueKey('adhkar_counter_tap')), findsOneWidget);
+    expect(find.byKey(const ValueKey('tasbeeh_count_area_1')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
