@@ -22,6 +22,7 @@ class AppTextButton extends StatelessWidget {
     this.iconSize = AppSpacing.icon16,
     this.buttonKey,
     this.decorator,
+    this.showUnderline = true,
     super.key,
   });
 
@@ -47,6 +48,10 @@ class AppTextButton extends StatelessWidget {
   /// outside it.
   final Widget Function(Widget content)? decorator;
 
+  /// When false, renders the label without the [AppUnderlineSweep] wrapper
+  /// (used for compact chip/button contexts like preset suggestions).
+  final bool showUnderline;
+
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null;
@@ -67,15 +72,17 @@ class AppTextButton extends StatelessWidget {
         ],
       ],
     );
-    final underlined = AppUnderlineSweep(
-      active: enabled,
-      color: enabledColor,
-      child: content,
-    );
+    final labelContent = showUnderline
+        ? AppUnderlineSweep(
+            active: enabled,
+            color: enabledColor,
+            child: content,
+          )
+        : content;
     return AppPressable(
       key: buttonKey,
       onPressed: onPressed,
-      child: decorator?.call(underlined) ?? underlined,
+      child: decorator?.call(labelContent) ?? labelContent,
     );
   }
 }

@@ -31,9 +31,10 @@ class AdhkarCategoryActionsSheet extends StatelessWidget {
     required bool isCustom,
     required bool isBuiltInModified,
   }) {
+    final _ = categoryTitle;
     return AppBottomSheet.show<AdhkarCategoryAction>(
       context,
-      title: categoryTitle,
+      title: context.l10n.adhkarOptions,
       closeTooltip: context.l10n.adhkarBack,
       body: AdhkarCategoryActionsSheet(
         isFavorite: isFavorite,

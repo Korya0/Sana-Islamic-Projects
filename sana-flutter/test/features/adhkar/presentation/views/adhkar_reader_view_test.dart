@@ -37,11 +37,7 @@ const _category = AzkarCategory(
 );
 
 const _items = [
-  AzkarItem(
-    id: 1,
-    text: 'أصبحنا وأصبح الملك لله',
-    targetCount: 2,
-  ),
+  AzkarItem(id: 1, text: 'أصبحنا وأصبح الملك لله', targetCount: 2),
   AzkarItem(id: 2, text: 'اللهم بك أصبحنا', targetCount: 1),
 ];
 
@@ -157,17 +153,16 @@ void main() {
   }
 
   String counterText(WidgetTester tester, [int card = 0]) {
-    return tester
-        .widget<Text>(
-          find.descendant(
-            of: find.descendant(
-              of: find.byType(AdhkarReaderItem).at(card),
-              matching: find.byKey(const ValueKey('adhkar_counter_tap')),
-            ),
-            matching: find.byType(Text),
-          ),
-        )
-        .data!;
+    final text = tester.widget<Text>(
+      find.descendant(
+        of: find.descendant(
+          of: find.byType(AdhkarReaderItem).at(card),
+          matching: find.byKey(const ValueKey('adhkar_counter_tap')),
+        ),
+        matching: find.byType(Text),
+      ),
+    );
+    return text.data ?? text.textSpan?.toPlainText() ?? '';
   }
 
   testWidgets('shows the loading skeleton before data arrives', (tester) async {
@@ -225,10 +220,10 @@ void main() {
 
     await tester.tap(tap);
     await tester.pumpAndSettle();
-    expect(counterText(tester), '٣');
+    expect(counterText(tester), '٣ / ٢');
     await tester.tap(tap);
     await tester.pumpAndSettle();
-    expect(counterText(tester), '٤');
+    expect(counterText(tester), '٤ / ٢');
 
     final state = cubit.state as ReaderLoaded;
     expect(state.counts, [4, 0]);
@@ -243,31 +238,31 @@ void main() {
         items: const [AzkarItem(id: 1, text: 'ذكر', targetCount: 3)],
       ),
     );
-    expect(counterText(tester), '٣');
+    expect(counterText(tester), '٠ / ٣');
 
     await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
     await tester.pumpAndSettle();
-    expect(counterText(tester), '٢');
+    expect(counterText(tester), '١ / ٣');
 
     await tester.tap(find.byKey(const ValueKey('adhkar_decrement')));
     await tester.pumpAndSettle();
-    expect(counterText(tester), '٣');
+    expect(counterText(tester), '٠ / ٣');
 
     await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
     await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
     await tester.pumpAndSettle();
-    expect(counterText(tester), '١');
+    expect(counterText(tester), '٢ / ٣');
 
     await tapCounterAction(tester, 'adhkar_reset');
     expect(find.text('تصفير العداد؟'), findsOneWidget);
     await tester.tap(find.byIcon(AppIcons.close));
     await tester.pumpAndSettle();
-    expect(counterText(tester), '١');
+    expect(counterText(tester), '٢ / ٣');
 
     await tapCounterAction(tester, 'adhkar_reset');
     await tester.tap(find.text('تصفير'));
     await tester.pumpAndSettle();
-    expect(counterText(tester), '٣');
+    expect(counterText(tester), '٠ / ٣');
   });
 
   testWidgets('the reading counter shows a large remaining count compactly', (
@@ -281,11 +276,11 @@ void main() {
       ),
     );
 
-    expect(counterText(tester), '١٢٫٣ ألف');
+    expect(counterText(tester), '٠ / ١٢٫٣ ألف');
     final node = tester.getSemantics(
       find.byKey(const ValueKey('adhkar_counter_tap')),
     );
-    expect(node.value, 'باقي ١٢٣٤٥ من ١٢٣٤٥');
+    expect(node.value, '٠ / ١٢٣٤٥');
     expect(find.bySemanticsLabel('١٢٫٣ ألف'), findsNothing);
     semantics.dispose();
   });

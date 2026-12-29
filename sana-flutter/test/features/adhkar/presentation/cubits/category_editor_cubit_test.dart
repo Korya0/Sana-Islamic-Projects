@@ -255,13 +255,7 @@ void main() {
       addTearDown(cubit.close);
       await loadEditor(cubit, categoryKey: 'sleep');
 
-      cubit.addItem(
-        const AzkarItem(
-          id: 0,
-          text: 'ذكر مضاف',
-          targetCount: 2,
-        ),
-      );
+      cubit.addItem(const AzkarItem(id: 0, text: 'ذكر مضاف', targetCount: 2));
       final added = cubit.state.asReady.items.last;
       expect(added.isOriginal, isFalse);
       expect(added.item.id, 3);

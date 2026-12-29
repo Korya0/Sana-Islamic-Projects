@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'package:sana/core/constants/app_constants.dart';
@@ -10,6 +12,7 @@ import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_bar.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_quran_block.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_card.dart';
+import 'package:sana/features/adhkar/presentation/widgets/share/adhkar_image_share.dart';
 
 /// One zikr in the reading list: its own counter, decrement, reset, and copy
 /// inside the shared card. A completed card stays in place, dimmed with its
@@ -73,6 +76,13 @@ class AdhkarReaderItem extends StatelessWidget {
               icon: AppIcons.copy,
               label: context.l10n.adhkarCopy,
               onPressed: onCopy,
+            ),
+            AdhkarCounterAction(
+              key: ValueKey('adhkar_share_$index'),
+              icon: AppIcons.share,
+              label: context.l10n.quranShareAction,
+              onPressed: () =>
+                  unawaited(showAdhkarItemImageShare(context, item: item)),
             ),
           ],
         ),

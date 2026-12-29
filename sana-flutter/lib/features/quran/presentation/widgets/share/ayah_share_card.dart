@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:quran_library/quran_library.dart';
 
-import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
+import 'package:sana/core/widgets/quran/quran_surah_banner.dart';
 import 'package:sana/features/quran/data/constants/quran_share_keys.dart';
 import 'package:sana/features/quran/domain/entities/ayah_share_item.dart';
 import 'package:sana/features/quran/domain/utils/ayah_share_sorter.dart';
@@ -92,30 +91,15 @@ class _SurahShareSection extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(
+        QuranSurahBanner(
+          surahNumber: first.surahNumber,
+          bannerColor: bannerColor,
+          nameColor: textColor,
           height: QuranShareKeys.surahHeaderHeight,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              SvgPicture.asset(
-                QuranShareKeys.surahBanner,
-                height:
-                    QuranShareKeys.surahHeaderHeight -
-                    QuranShareKeys.bannerPaddingOffset,
-                colorFilter: ColorFilter.mode(bannerColor, BlendMode.modulate),
-              ),
-              Text(
-                first.surahName,
-                textAlign: TextAlign.center,
-                maxLines: AppConstants.max1,
-                style: AppTextStyles.quranShareSurahTitle(
-                  context,
-                  fontSize: QuranShareKeys.surahTitleFontSize,
-                  color: textColor,
-                ),
-              ),
-            ],
-          ),
+          bannerHeight:
+              QuranShareKeys.surahHeaderHeight -
+              QuranShareKeys.bannerPaddingOffset,
+          titleFontSize: QuranShareKeys.surahTitleFontSize,
         ),
         if (first.showBasmalah) ...[
           const SizedBox(height: QuranShareKeys.basmalahTopGap),

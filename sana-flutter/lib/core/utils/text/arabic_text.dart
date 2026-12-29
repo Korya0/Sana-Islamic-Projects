@@ -29,6 +29,40 @@ abstract final class ArabicText {
   static String normalizeForSearch(String text) =>
       normalize(stripDiacritics(text));
 
+  /// Replaces Uthmanic codepoints that break shaping in common UI fonts
+  /// (e.g. Cairo) with their standard Arabic equivalents.
+  ///
+  /// - `U+06E1` (small high dotless head of khah / Uthmanic sukun) -> `U+0652`
+  /// - `U+0671` (Alef Wasla) -> `U+0627` (plain Alef)
+  ///
+  /// Use this when rendering Quran metadata (like surah names from
+  /// `quran_library`) in non-Quran UI fonts to avoid fallback-font shaping
+  /// breaks. Do NOT use on Quranic ayah text rendered in the Hafs font.
+  static String normalizeUthmanicForUiFont(String text) =>
+      text.replaceAll('\u06E1', '\u0652').replaceAll('\u0671', '\u0627');
+
+  /// Converts ASCII digits in [value] to Arabic-Indic digits (`0` -> `٠`).
+  ///
+  /// The Uthmanic Hafs font renders bare Arabic-Indic ayah numbers inside its
+  /// native circular Mushaf ayah-end rosette without wrapping brackets.
+  static String toArabicIndicDigits(int value) {
+    const arabicIndicZero = 0x0660;
+    const asciiZero = 0x30;
+    final digits = value.toString();
+    final buffer = StringBuffer();
+    for (var i = 0; i < digits.length; i++) {
+      buffer.writeCharCode(
+        arabicIndicZero + (digits.codeUnitAt(i) - asciiZero),
+      );
+    }
+    return buffer.toString();
+  }
+
+  /// Removes ornate Quranic ayah brackets (`﴿` / `﴾`) around ayah numbers so
+  /// the Uthmanic Hafs font renders only its native Mushaf ayah-end rosette.
+  static String stripAyahBrackets(String text) =>
+      text.replaceAll('\uFD3F', '').replaceAll('\uFD3E', '');
+
   /// Normalizes Arabic name spellings for matching equivalent hamza forms.
   static String normalizeForNameMatching(String text) =>
       normalizeForSearch(text)

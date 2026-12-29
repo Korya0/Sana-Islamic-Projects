@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
+import 'package:sana/core/utils/text/arabic_text.dart';
 import 'package:sana/core/widgets/app_card.dart';
 import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
-import 'package:sana/features/adhkar/domain/constants/adhkar_quran_text.dart';
 
 /// One zikr card in the reading list: the text and an optional [footer]
 /// holding the item's counter and actions. It grows with its content; the list
@@ -49,16 +48,6 @@ class AdhkarReaderCard extends StatelessWidget {
   /// When set, renders a Quran ayah-end ornament after the text.
   final int? ayahEnd;
 
-  static String _toArabicIndic(int value) {
-    final digits = value.toString();
-    final buffer = StringBuffer();
-    for (var i = 0; i < digits.length; i++) {
-      final code = digits.codeUnitAt(i) - AppConstants.asciiZero;
-      buffer.writeCharCode(AppConstants.arabicIndicZero + code);
-    }
-    return buffer.toString();
-  }
-
   @override
   Widget build(BuildContext context) {
     final footer = this.footer;
@@ -67,9 +56,11 @@ class AdhkarReaderCard extends StatelessWidget {
     final bodyStyle =
         textStyle ?? AppTextStyles.fontReadingW400Primary(context, fontSize);
     final ayahEnd = this.ayahEnd;
+    final isQuranCard = header != null || prefix != null || ayahEnd != null;
+    final cleanText = isQuranCard ? ArabicText.stripAyahBrackets(text) : text;
     final displayText = ayahEnd == null
-        ? text
-        : '$text ${AdhkarQuranText.ayahEndOpen}${_toArabicIndic(ayahEnd)}${AdhkarQuranText.ayahEndClose}';
+        ? cleanText
+        : '$cleanText ${ArabicText.toArabicIndicDigits(ayahEnd)}';
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.s12),
       child: Column(

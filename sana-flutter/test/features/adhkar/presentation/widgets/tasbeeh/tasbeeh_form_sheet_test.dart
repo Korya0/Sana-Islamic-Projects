@@ -151,7 +151,7 @@ void main() {
       .controller
       .text;
 
-  testWidgets('the target field accepts nine English digits only', (
+  testWidgets('the target field accepts six English digits only', (
     tester,
   ) async {
     await pumpForm(tester);
@@ -163,19 +163,19 @@ void main() {
     expect(fieldText(tester, 1), '123456');
 
     await enterText(tester, target: '1234567890123');
-    expect(fieldText(tester, 1), '123456789');
+    expect(fieldText(tester, 1), '123456');
   });
 
-  testWidgets('a nine-digit target up to the shared cap saves', (tester) async {
+  testWidgets('a six-digit target up to the shared cap saves', (tester) async {
     await pumpForm(tester);
 
-    await enterText(tester, text: 'سبحان الله', target: '999999999');
+    await enterText(tester, text: 'سبحان الله', target: '999999');
     expect(saveButton(tester).onPressed, isNotNull);
 
     await tester.tap(find.text('حفظ'));
     await tester.pumpAndSettle();
 
-    expect(submitted.single.target, 999999999);
+    expect(submitted.single.target, 999999);
   });
 
   testWidgets('the text field accepts Arabic only', (tester) async {
@@ -197,7 +197,7 @@ void main() {
 
     await enterText(tester, text: 'سبحان الله', target: '0');
     expect(find.text('اكتب 3 حروف عربية على الأقل'), findsNothing);
-    expect(find.text('من 1 لـ 999,999,999'), findsOneWidget);
+    expect(find.text('من 1 لـ 999,999'), findsOneWidget);
   });
 
   testWidgets('a duplicate shows its message', (tester) async {

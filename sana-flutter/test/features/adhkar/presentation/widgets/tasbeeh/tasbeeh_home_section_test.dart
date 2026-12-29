@@ -130,7 +130,7 @@ void main() {
     await pumpCard(tester);
 
     expect(find.text('سبحان الله وبحمده'), findsOneWidget);
-    expect(find.text('٥'), findsOneWidget);
+    expect(find.text('٥ / ٣٣'), findsOneWidget);
     expect(find.text('متابعة التسبيح'), findsOneWidget);
 
     await tester.tap(find.text('متابعة التسبيح'));
@@ -156,7 +156,7 @@ void main() {
 
     await pumpCard(tester);
 
-    expect(find.text('١٢٫٣ ألف'), findsOneWidget);
+    expect(find.text('١٢٫٣ ألف / ∞'), findsOneWidget);
     // The card is one merged button: the full un-abbreviated count is part
     // of its announcement.
     expect(find.bySemanticsLabel(RegExp('١٢٣٤٥')), findsOneWidget);

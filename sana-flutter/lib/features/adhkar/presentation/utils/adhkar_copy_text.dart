@@ -5,9 +5,6 @@ String buildAdhkarCopyText({
   required String zikrText,
 }) {
   final title = categoryTitle.trim();
-  final sections = [
-    if (title.isNotEmpty) '«$title»',
-    '«$zikrText»',
-  ];
+  final sections = [if (title.isNotEmpty) '«$title»', '«$zikrText»'];
   return sections.join('\n\n');
 }

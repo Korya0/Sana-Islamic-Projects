@@ -17,9 +17,10 @@ class EditorItemActionsSheet extends StatelessWidget {
     BuildContext context, {
     required String itemText,
   }) {
+    final _ = itemText;
     return AppBottomSheet.show<EditorItemAction>(
       context,
-      title: itemText,
+      title: context.l10n.adhkarOptions,
       closeTooltip: context.l10n.adhkarBack,
       body: const EditorItemActionsSheet(),
     );

@@ -26,8 +26,12 @@
   "adhkarReadProgress": "تم قراءة {completed} من {total}",
   "@adhkarReadProgress": {
     "placeholders": {
-      "completed": { "type": "int" },
-      "total": { "type": "int" }
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "adhkarPrevious": "السابق",
@@ -47,8 +51,12 @@
   "adhkarRemainingCount": "باقي {remaining} من {total}",
   "@adhkarRemainingCount": {
     "placeholders": {
-      "remaining": { "type": "String" },
-      "total": { "type": "String" }
+      "remaining": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
     }
   },
   "adhkarEmptyItems": "لا توجد أذكار في هذا القسم",
@@ -64,8 +72,12 @@
   "tasbeehItemsProgress": "السبحة {current} من {total}",
   "@tasbeehItemsProgress": {
     "placeholders": {
-      "current": { "type": "int" },
-      "total": { "type": "int" }
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "edit": "تعديل",
@@ -78,14 +90,18 @@
   "targetInvalid": "من 1 لـ {max}",
   "@targetInvalid": {
     "placeholders": {
-      "max": { "type": "String" }
+      "max": {
+        "type": "String"
+      }
     }
   },
   "tasbeehItemGoalTitle": "خلصت هدف السبحة",
   "tasbeehItemGoalMessage": "ما شاء الله! خلّصت هدف «{zikr}». تقدر تبدأ جولة جديدة أو تكمل براحتك.",
   "@tasbeehItemGoalMessage": {
     "placeholders": {
-      "zikr": { "type": "String" }
+      "zikr": {
+        "type": "String"
+      }
     }
   },
   "tasbeehNewRound": "جولة جديدة",
@@ -118,7 +134,9 @@
   "categoryEditorNameTooLong": "الاسم أطول من {max} حرف",
   "@categoryEditorNameTooLong": {
     "placeholders": {
-      "max": { "type": "int" }
+      "max": {
+        "type": "int"
+      }
     }
   },
   "categoryEditorEditItem": "تعديل الذكر",
@@ -163,7 +181,9 @@
   "reminderNotificationBody": "لسه مكملتش أذكار النهارده؟ {category} مستنياك.",
   "@reminderNotificationBody": {
     "placeholders": {
-      "category": {"type": "String"}
+      "category": {
+        "type": "String"
+      }
     }
   },
   "weekdaySaturday": "السبت",
@@ -207,13 +227,17 @@
   "qiblaDegreesLabel": "{degrees}°",
   "@qiblaDegreesLabel": {
     "placeholders": {
-      "degrees": {"type": "int"}
+      "degrees": {
+        "type": "int"
+      }
     }
   },
   "qiblaDistanceLabel": "{distance} كم",
   "@qiblaDistanceLabel": {
     "placeholders": {
-      "distance": {"type": "String"}
+      "distance": {
+        "type": "String"
+      }
     }
   },
   "namesOfAllahTitle": "أسماء الله الحسنى",
@@ -257,5 +281,8 @@
   "quranShareThemeDark": "داكن",
   "quranShareOverflowWarning": "الآيات المختارة أطول من مساحة الصورة الواحدة. قلّل عدد الآيات لتتمكن من المشاركة.",
   "quranShareExportError": "تعذّر إنشاء الصورة أو مشاركتها",
-  "quranShareFilePrefix": "sana_ayah"
+  "quranShareFilePrefix": "sana_ayah",
+  "imageShareSheetTitle": "مشاركة كصورة",
+  "namesOfAllahDetailTitle": "تفاصيل الاسم",
+  "imageShareFilePrefix": "sana_share"
 }

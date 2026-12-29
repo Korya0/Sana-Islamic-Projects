@@ -15,7 +15,7 @@ void main() {
       const Center(child: TasbeehDotRing(count: 11, targetCount: 33)),
     );
 
-    expect(find.text('١١'), findsOneWidget);
+    expect(find.text('١١ / ٣٣'), findsOneWidget);
     expect(
       tester.widget<TasbeehDotRing>(find.byType(TasbeehDotRing)).filledDots,
       11,
@@ -29,10 +29,9 @@ void main() {
 
     await pumpApp(tester, const Center(child: TasbeehDotRing(count: 1050)));
 
-    expect(find.text('١٫١ ألف'), findsOneWidget);
+    expect(find.text('١٫١ ألف / ∞'), findsOneWidget);
     expect(find.bySemanticsLabel('١٠٥٠'), findsOneWidget);
     final ring = tester.widget<TasbeehDotRing>(find.byType(TasbeehDotRing));
-    expect(ring.displayCount, 1050);
     expect(ring.filledDots, 2);
     semantics.dispose();
   });
@@ -42,13 +41,10 @@ void main() {
   ) async {
     final semantics = tester.ensureSemantics();
 
-    await pumpApp(
-      tester,
-      const Center(child: TasbeehDotRing(count: 999999999)),
-    );
+    await pumpApp(tester, const Center(child: TasbeehDotRing(count: 999999)));
 
-    expect(find.text('١ مليار'), findsOneWidget);
-    expect(find.bySemanticsLabel('٩٩٩٩٩٩٩٩٩'), findsOneWidget);
+    expect(find.text('١ مليون / ∞'), findsOneWidget);
+    expect(find.bySemanticsLabel('٩٩٩٩٩٩'), findsOneWidget);
     expect(tester.takeException(), isNull);
     semantics.dispose();
   });
@@ -59,7 +55,7 @@ void main() {
       const Center(child: TasbeehDotRing(count: 40, targetCount: 33)),
     );
 
-    expect(find.text('٤٠'), findsOneWidget);
+    expect(find.text('٤٠ / ٣٣'), findsOneWidget);
     final ring = tester.widget<TasbeehDotRing>(find.byType(TasbeehDotRing));
     expect(ring.filledDots, 33);
   });
@@ -69,9 +65,7 @@ void main() {
   ) async {
     await pumpApp(
       tester,
-      const Center(
-        child: TasbeehDotRing(count: 999949999, targetCount: 999999999),
-      ),
+      const Center(child: TasbeehDotRing(count: 999999, targetCount: 999999)),
       textScaler: const TextScaler.linear(2),
     );
 

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:quran_library/quran_library.dart';
 
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
+import 'package:sana/core/widgets/quran/quran_surah_banner.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_quran_text.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
 
@@ -19,28 +19,15 @@ class AdhkarQuranHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final surah = item.surahNumber;
     if (surah == null) return const SizedBox.shrink();
-    final name = AdhkarQuranText.surahNames[surah];
-    if (name == null) return const SizedBox.shrink();
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.s4),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          SvgPicture.asset(
-            AdhkarQuranText.surahBannerAsset,
-            height: AppSpacing.s48,
-            colorFilter: ColorFilter.mode(
-              context.colors.iconBrand,
-              BlendMode.modulate,
-            ),
-          ),
-          Text(
-            name,
-            textAlign: TextAlign.center,
-            style: AppTextStyles.font16W700Primary(context),
-          ),
-        ],
+      child: QuranSurahBanner(
+        surahNumber: surah,
+        bannerColor: context.colors.iconBrand,
+        nameColor: context.colors.textPrimary,
+        height: AppSpacing.s48,
+        titleFontSize: AppSpacing.f32,
       ),
     );
   }

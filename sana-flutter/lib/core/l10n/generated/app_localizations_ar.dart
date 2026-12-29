@@ -676,4 +676,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quranShareFilePrefix => 'sana_ayah';
+
+  @override
+  String get imageShareSheetTitle => 'مشاركة كصورة';
+
+  @override
+  String get namesOfAllahDetailTitle => 'تفاصيل الاسم';
+
+  @override
+  String get imageShareFilePrefix => 'sana_share';
 }

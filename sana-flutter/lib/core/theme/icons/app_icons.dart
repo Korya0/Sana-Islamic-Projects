@@ -34,6 +34,7 @@ abstract final class AppIcons {
   static const IconData delete = SolarIconsBold.trashBinMinimalistic;
   static const IconData refresh = SolarIconsBold.restartCircle;
   static const IconData copy = SolarIconsBold.copy;
+  static const IconData share = SolarIconsBold.share;
   static const IconData fingerprint = Icons.fingerprint_rounded;
   static const IconData volume = SolarIconsBold.volume;
   static const IconData lock = SolarIconsBold.lockKeyhole;

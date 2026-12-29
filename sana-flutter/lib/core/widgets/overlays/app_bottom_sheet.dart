@@ -23,6 +23,7 @@ abstract final class AppBottomSheet {
     bool isDismissible = true,
     bool enableDrag = true,
     VoidCallback? onClose,
+    List<Widget>? trailingActions,
   }) {
     Widget header(bool enabled) => AppSheetHeader(
       title: title,
@@ -33,6 +34,7 @@ abstract final class AppBottomSheet {
       isSaving: isSaving,
       closeTooltip: closeTooltip,
       saveKey: saveKey,
+      trailingActions: trailingActions,
     );
 
     return showModalBottomSheet<T>(

@@ -40,12 +40,16 @@ void main() {
       expect(item.counted().count, AdhkarLimits.countCap);
     });
 
-    test('free counting keeps going past 9999 and stops at the new cap', () {
+    test('free counting keeps going past 9999 and stops at the cap', () {
       const below = TasbeehItem(id: 1, text: 'سبحان الله', count: 9999);
       expect(below.counted().count, 10000);
 
-      const nearCap = TasbeehItem(id: 1, text: 'سبحان الله', count: 999999998);
-      expect(nearCap.counted().count, 999999999);
+      const nearCap = TasbeehItem(
+        id: 1,
+        text: 'سبحان الله',
+        count: AdhkarLimits.countCap - 1,
+      );
+      expect(nearCap.counted().count, AdhkarLimits.countCap);
       expect(
         const TasbeehItem(
           id: 1,
@@ -56,7 +60,7 @@ void main() {
       );
     });
 
-    test('a targeted item accepts a nine-digit target and counts to it', () {
+    test('a targeted item accepts the max target and counts to it', () {
       const item = TasbeehItem(
         id: 1,
         text: 'سبحان الله',

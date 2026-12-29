@@ -5,30 +5,64 @@ import 'package:sana/features/names_of_allah/data/constants/names_of_allah_keys.
 String _readString(Map<String, dynamic> json, String key) =>
     (json[key] as String? ?? '').trim();
 
+int? _readInt(Map<String, dynamic> json, String key) {
+  final value = json[key];
+  if (value is int) return value;
+  if (value is num) return value.toInt();
+  return null;
+}
+
 /// A Quranic verse or Hadith evidence entry attached to a Name of Allah.
 @immutable
 final class NameEvidenceModel {
-  const NameEvidenceModel({required this.text, required this.source});
+  const NameEvidenceModel({
+    required this.text,
+    required this.source,
+    this.surahNumber,
+    this.ayahStart,
+    this.ayahEnd,
+  });
 
   factory NameEvidenceModel.fromJson(Map<String, dynamic> json) {
     return NameEvidenceModel(
       text: _readString(json, NamesOfAllahKeys.text),
       source: _readString(json, NamesOfAllahKeys.source),
+      surahNumber: _readInt(json, NamesOfAllahKeys.surahNumber),
+      ayahStart: _readInt(json, NamesOfAllahKeys.ayahStart),
+      ayahEnd: _readInt(json, NamesOfAllahKeys.ayahEnd),
     );
   }
 
   final String text;
   final String source;
 
+  /// Surah number for Quranic evidence (1-114) when structurally identified.
+  final int? surahNumber;
+
+  /// First ayah number for Quranic evidence when structurally identified.
+  final int? ayahStart;
+
+  /// Last ayah number for Quranic evidence when structurally identified.
+  final int? ayahEnd;
+
+  /// Whether this evidence has enough structured data to render the unified
+  /// Mushaf Quranic pattern (banner + hafs ayah + ayah-end marker).
+  bool get hasStructuredQuranReference =>
+      surahNumber != null && ayahStart != null && ayahEnd != null;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is NameEvidenceModel &&
           text == other.text &&
-          source == other.source;
+          source == other.source &&
+          surahNumber == other.surahNumber &&
+          ayahStart == other.ayahStart &&
+          ayahEnd == other.ayahEnd;
 
   @override
-  int get hashCode => Object.hash(text, source);
+  int get hashCode =>
+      Object.hash(text, source, surahNumber, ayahStart, ayahEnd);
 }
 
 /// One of the 99 Names of Allah loaded from the bundled JSON dataset.

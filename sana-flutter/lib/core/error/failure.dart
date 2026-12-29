@@ -109,3 +109,14 @@ final class QuranShareFailure extends Failure {
   @override
   String message(AppLocalizations l10n) => l10n.quranShareExportError;
 }
+
+/// Generic image-share failure (used by the shared core share pipeline).
+final class ShareFailure extends Failure {
+  const ShareFailure();
+
+  @override
+  String get code => FailureCodes.quranShare;
+
+  @override
+  String message(AppLocalizations l10n) => l10n.quranShareExportError;
+}

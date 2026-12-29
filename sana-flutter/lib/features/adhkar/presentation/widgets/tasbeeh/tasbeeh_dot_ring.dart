@@ -8,12 +8,12 @@ import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/widgets/animations/app_animated_value.dart';
-import 'package:sana/core/widgets/app_number_text.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
+import 'package:sana/features/adhkar/presentation/widgets/common/counter_fraction_text.dart';
 
 /// 33-dot circular gauge for the tasbeeh home card (spec Part 2): dots fill
-/// by progress and the actual count shows inside; free counting wraps only
-/// the gauge progress at 1000.
+/// by progress and the ascending `current / target` (or `current / ∞`) shows
+/// inside; free counting wraps only the gauge progress at 1000.
 class TasbeehDotRing extends StatelessWidget {
   const TasbeehDotRing({
     required this.count,
@@ -26,10 +26,7 @@ class TasbeehDotRing extends StatelessWidget {
   final int? targetCount;
   final double dimension;
 
-  /// Count shown inside: the actual count in both modes; free counting
-  /// wraps only [progress] at 1000.
-  int get displayCount => count;
-
+  /// Progress toward the target, or the free-mode wrap at 1000.
   double get progress {
     final target = targetCount;
     if (target != null && target > 0) return (count / target).clamp(0.0, 1.0);
@@ -60,9 +57,14 @@ class TasbeehDotRing extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsets.all(AppSpacing.s8),
-              child: AppNumberText(
-                displayCount,
-                style: AppTextStyles.font14W700Brand(context),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: CounterFractionText(
+                  currentCount: count,
+                  targetCount: targetCount,
+                  currentStyle: AppTextStyles.font14W700Brand(context),
+                  secondaryStyle: AppTextStyles.font12W500Secondary(context),
+                ),
               ),
             ),
           ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:sana/core/l10n/generated/app_localizations.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/features/adhkar/presentation/widgets/adhkar_home_section/adhkar_category_actions_sheet.dart';
 
@@ -21,7 +22,7 @@ void main() {
           onPressed: () async {
             result.value = await AdhkarCategoryActionsSheet.show(
               context,
-              categoryTitle: 'أذكار النوم',
+              categoryTitle: 'category',
               isFavorite: isFavorite,
               isCustom: isCustom,
               isBuiltInModified: isBuiltInModified,
@@ -40,45 +41,63 @@ void main() {
     tester,
   ) async {
     await openSheet(tester, isFavorite: false);
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(AdhkarCategoryActionsSheet)),
+    );
 
-    expect(find.text('أذكار النوم'), findsOneWidget);
-    expect(find.text('تثبيت في الرئيسية'), findsOneWidget);
-    expect(find.text('التذكير'), findsOneWidget);
-    expect(find.text('تعديل القسم'), findsOneWidget);
-    expect(find.text('حذف القسم'), findsNothing);
-    expect(find.text('استعادة الأصل'), findsNothing);
+    expect(find.text(l10n.adhkarOptions), findsOneWidget);
+    expect(find.text(l10n.adhkarFavoritePin), findsOneWidget);
+    expect(find.text(l10n.reminderSheetTitle), findsOneWidget);
+    expect(find.text(l10n.categoryMenuEdit), findsOneWidget);
+    expect(find.text(l10n.categoryMenuDelete), findsNothing);
+    expect(find.text(l10n.categoryMenuRestore), findsNothing);
   });
 
   testWidgets('a custom category offers delete', (tester) async {
     await openSheet(tester, isFavorite: false, isCustom: true);
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(AdhkarCategoryActionsSheet)),
+    );
 
-    expect(find.text('حذف القسم'), findsOneWidget);
-    expect(find.text('استعادة الأصل'), findsNothing);
+    expect(find.text(l10n.categoryMenuDelete), findsOneWidget);
+    expect(find.text(l10n.categoryMenuRestore), findsNothing);
   });
 
   testWidgets('a modified built-in offers restore', (tester) async {
     await openSheet(tester, isFavorite: false, isBuiltInModified: true);
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(AdhkarCategoryActionsSheet)),
+    );
 
-    expect(find.text('استعادة الأصل'), findsOneWidget);
-    expect(find.text('حذف القسم'), findsNothing);
+    expect(find.text(l10n.categoryMenuRestore), findsOneWidget);
+    expect(find.text(l10n.categoryMenuDelete), findsNothing);
   });
 
   testWidgets('the pin action reports pin or unpin', (tester) async {
     final pin = await openSheet(tester, isFavorite: false);
-    await tester.tap(find.text('تثبيت في الرئيسية'));
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(AdhkarCategoryActionsSheet)),
+    );
+    await tester.tap(find.text(l10n.adhkarFavoritePin));
     await tester.pumpAndSettle();
     expect(pin.value, AdhkarCategoryAction.pin);
 
     final unpin = await openSheet(tester, isFavorite: true);
-    await tester.tap(find.text('إلغاء التثبيت'));
+    final l10nUnpin = AppLocalizations.of(
+      tester.element(find.byType(AdhkarCategoryActionsSheet)),
+    );
+    await tester.tap(find.text(l10nUnpin.adhkarFavoriteUnpin));
     await tester.pumpAndSettle();
     expect(unpin.value, AdhkarCategoryAction.unpin);
   });
 
   testWidgets('the reminder action reports it', (tester) async {
     final result = await openSheet(tester, isFavorite: false);
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(AdhkarCategoryActionsSheet)),
+    );
 
-    await tester.tap(find.text('التذكير'));
+    await tester.tap(find.text(l10n.reminderSheetTitle));
     await tester.pumpAndSettle();
 
     expect(result.value, AdhkarCategoryAction.reminder);

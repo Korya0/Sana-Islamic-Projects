@@ -88,7 +88,8 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tasbeeh_item_actions_1')));
     await tester.pumpAndSettle();
 
-    expect(find.text('سبحان الله'), findsNWidgets(2));
+    expect(find.text('سبحان الله'), findsOneWidget);
+    expect(find.text('خيارات'), findsOneWidget);
     expect(find.text('تعديل'), findsOneWidget);
     expect(find.text('حذف'), findsOneWidget);
     expect(

@@ -125,12 +125,12 @@ void main() {
     await pumpView(tester);
 
     expect(find.text('سبحان الله وبحمده'), findsOneWidget);
-    expect(find.text('٣'), findsOneWidget);
+    expect(find.text('٠ / ٣'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
     await tester.pumpAndSettle();
 
-    expect(find.text('٢'), findsOneWidget);
+    expect(find.text('١ / ٣'), findsOneWidget);
   });
 
   testWidgets('reset confirms first and keeps the daily stats', (tester) async {
@@ -306,7 +306,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
     await tester.pumpAndSettle();
 
-    expect(find.text('٢'), findsOneWidget);
+    expect(find.text('١ / ٣'), findsOneWidget);
   });
 
   testWidgets('free counting keeps going past the gauge wrap', (tester) async {
@@ -318,13 +318,13 @@ void main() {
     );
     final cubit = await pumpView(tester);
 
-    expect(find.text('١ ألف'), findsOneWidget);
+    expect(find.text('١ ألف / ∞'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('adhkar_counter_tap')));
     await tester.pumpAndSettle();
 
     expect((cubit.state as TasbeehLoaded).selected?.count, 1001);
-    expect(find.text('١ ألف'), findsOneWidget);
+    expect(find.text('١ ألف / ∞'), findsOneWidget);
   });
 
   testWidgets('free counting above 9,999 shows the actual compact count', (
@@ -339,7 +339,7 @@ void main() {
     );
     final cubit = await pumpView(tester);
 
-    expect(find.text('١٢٫٣ ألف'), findsOneWidget);
+    expect(find.text('١٢٫٣ ألف / ∞'), findsOneWidget);
     final node = tester.getSemantics(
       find.byKey(const ValueKey('adhkar_counter_tap')),
     );
@@ -349,7 +349,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect((cubit.state as TasbeehLoaded).selected?.count, 12346);
-    expect(find.text('١٢٫٣ ألف'), findsOneWidget);
+    expect(find.text('١٢٫٣ ألف / ∞'), findsOneWidget);
     semantics.dispose();
   });
 

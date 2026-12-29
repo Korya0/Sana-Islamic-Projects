@@ -94,16 +94,10 @@ void main() {
     expect(result.value?.targetCount, AdhkarLimits.countCap);
   });
 
-  testWidgets('a typed target is saved', (
-    tester,
-  ) async {
+  testWidgets('a typed target is saved', (tester) async {
     final result = await openSheet(
       tester,
-      initialItem: const AzkarItem(
-        id: 7,
-        text: 'سبحان الله',
-        targetCount: 33,
-      ),
+      initialItem: const AzkarItem(id: 7, text: 'سبحان الله', targetCount: 33),
     );
 
     await tester.enterText(
@@ -117,7 +111,6 @@ void main() {
     final saved = result.value;
     expect(saved?.id, 7);
     expect(saved?.targetCount, 5);
-    
   });
 
   testWidgets('an original opens with its text locked', (tester) async {

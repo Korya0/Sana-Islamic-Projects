@@ -50,3 +50,6 @@ app.*.map.json
 
 # Local-only web platform (debug aid, never shipped or committed)
 /web/
+
+.superpowers/
+

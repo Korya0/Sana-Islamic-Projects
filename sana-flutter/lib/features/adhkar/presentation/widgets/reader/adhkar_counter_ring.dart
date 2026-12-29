@@ -9,15 +9,12 @@ import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/animations/app_animated_value.dart';
 import 'package:sana/core/widgets/animations/app_cross_fade.dart';
-import 'package:sana/core/widgets/app_number_text.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
+import 'package:sana/features/adhkar/presentation/widgets/common/counter_fraction_text.dart';
 
-/// Circular counter for the reader pill and the tasbeeh screen: the
-/// remaining repetitions in a progress ring over a faint fingerprint cue,
-/// or a check circle when a targeted item is complete. A null [target]
-/// counts freely: the ring shows the actual count and its progress wraps at
-/// 1,000. Once a targeted item goes above its target, the check stays faded
-/// behind the actual count.
+/// Circular counter for the reader pill and the tasbeeh screen: ascending
+/// progress (`current / target`, or `current / ∞` when free) inside a
+/// progress ring without the background fingerprint icon.
 class AdhkarCounterRing extends StatelessWidget {
   const AdhkarCounterRing({
     required this.count,
@@ -44,15 +41,6 @@ class AdhkarCounterRing extends StatelessWidget {
     return targetCount != null && targetCount > 0 && count > targetCount;
   }
 
-  /// Number shown inside: remaining repetitions for a target, the actual
-  /// count when counting freely, or the actual count once a target is passed.
-  int get displayValue {
-    final targetCount = target;
-    if (targetCount == null) return count;
-    if (isAboveTarget) return count;
-    return (targetCount - count).clamp(0, AdhkarLimits.countCap);
-  }
-
   /// Ring fill: progress toward the target, or the free-mode wrap at 1,000.
   double get progress {
     final targetCount = target;
@@ -74,41 +62,35 @@ class AdhkarCounterRing extends StatelessWidget {
           painter: _RingPainter(
             progress: value,
             trackColor: context.colors.dividerColor,
-            progressColor: context.colors.iconNeutral,
+            progressColor: isComplete
+                ? context.colors.primary
+                : context.colors.iconNeutral,
           ),
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              // Touch cue — decorative only, never intercepts taps.
-              IgnorePointer(
-                child: ExcludeSemantics(
-                  child: Icon(
-                    AppIcons.fingerprint,
-                    size: dimension,
-                    color: context.colors.iconNeutral.withValues(
-                      alpha: AppConstants.opacity40,
-                    ),
-                  ),
-                ),
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.s8),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: AppCrossFade(child: _buildContent(context)),
               ),
-              Padding(
-                padding: const EdgeInsets.all(AppSpacing.s8),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: AppCrossFade(child: _buildContent(context)),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
 
+  Widget _buildFraction(BuildContext context) => CounterFractionText(
+    currentCount: count,
+    targetCount: target,
+    currentStyle: AppTextStyles.font24W700Brand(context),
+    secondaryStyle: AppTextStyles.font14W500Secondary(context),
+  );
+
   Widget _buildContent(BuildContext context) {
-    if (isAboveTarget) {
+    if (isComplete) {
       return Stack(
-        key: const ValueKey('adhkar_counter_over_target'),
+        key: const ValueKey('adhkar_counter_complete'),
         alignment: Alignment.center,
         children: [
           Opacity(
@@ -120,26 +102,13 @@ class AdhkarCounterRing extends StatelessWidget {
               color: context.colors.iconPrimary,
             ),
           ),
-          AppNumberText(
-            displayValue,
-            key: ValueKey<int>(displayValue),
-            style: AppTextStyles.font24W700Brand(context),
-          ),
+          _buildFraction(context),
         ],
       );
     }
-    if (isComplete) {
-      return Icon(
-        AppIcons.checkCircle,
-        key: const ValueKey('adhkar_counter_done'),
-        size: AppSpacing.icon32,
-        color: context.colors.iconPrimary,
-      );
-    }
-    return AppNumberText(
-      displayValue,
-      key: ValueKey<int>(displayValue),
-      style: AppTextStyles.font24W700Brand(context),
+    return KeyedSubtree(
+      key: ValueKey<int>(count),
+      child: _buildFraction(context),
     );
   }
 }

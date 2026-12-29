@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
+import 'package:sana/core/widgets/quran/quran_surah_banner.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_item.dart';
 
 import '../../../../../helpers/pump_app.dart';
@@ -34,12 +35,14 @@ void main() {
         ),
       );
 
-      expect(find.textContaining('﴿٢٥٥﴾'), findsOneWidget);
+      expect(find.textContaining('٢٥٥'), findsOneWidget);
+      expect(find.textContaining('﴿'), findsNothing);
+      expect(find.textContaining('﴾'), findsNothing);
       expect(
         find.text('أَعُوذُ بِاللَّهِ مِنَ الشَّيطَانِ الرَّجِيمِ'),
         findsOneWidget,
       );
-      expect(find.text('سُورَةُ البَقَرَةِ'), findsOneWidget);
+      expect(find.byType(QuranSurahBanner), findsOneWidget);
     });
   });
 }

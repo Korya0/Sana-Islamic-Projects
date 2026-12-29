@@ -71,6 +71,7 @@ class _PresetChip extends StatelessWidget {
     return AppTextButton(
       label: text,
       onPressed: onTap,
+      showUnderline: false,
       textStyle: AppTextStyles.font14W700Primary(context),
       color: context.colors.primary,
       decorator: (content) => AdhkarBorderedContainer(

@@ -11,6 +11,7 @@ import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
+import 'package:sana/core/widgets/animations/app_circle_progress.dart';
 import 'package:sana/core/widgets/app_action_toolbar.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
@@ -99,11 +100,16 @@ class _QuranLibraryReaderState extends State<QuranLibraryReader> {
   @override
   Widget build(BuildContext context) {
     final isDark = context.brightness == Brightness.dark;
+    final readerBackground = isDark
+        ? QuranShareKeys.darkBackground
+        : QuranShareKeys.lightBackground;
 
     return QuranLibraryScreen(
       parentContext: context,
       menuController: _menuController,
       isDark: isDark,
+      backgroundColor: readerBackground,
+      circularProgressWidget: const AppCircleProgress(),
       appLanguageCode: AppConstants.arLocaleCode,
       indexTabStyle: buildQuranIndexTabStyle(context, isDark),
       isShowTabBar: false,

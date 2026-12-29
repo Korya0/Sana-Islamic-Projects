@@ -11,4 +11,7 @@ abstract final class NamesOfAllahKeys {
   static const String relatedNames = 'related_names';
   static const String text = 'text';
   static const String source = 'source';
+  static const String surahNumber = 'surahNumber';
+  static const String ayahStart = 'ayahStart';
+  static const String ayahEnd = 'ayahEnd';
 }

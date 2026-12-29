@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/services/share/image_share_constants.dart';
 import 'package:sana/features/quran/data/constants/quran_share_keys.dart';
 import 'package:sana/features/quran/domain/entities/ayah_share_item.dart';
 import 'package:sana/features/quran/services/ayah_share_measurer.dart';
@@ -7,6 +9,20 @@ void main() {
   const measurer = AyahShareMeasurer();
 
   group('AyahShareMeasurer', () {
+    test(
+      'uses canonical share constants (hafs line height and pixel ratio)',
+      () {
+        expect(QuranShareKeys.textLineHeight, AppConstants.lh18);
+        expect(
+          QuranShareKeys.defaultPixelRatio,
+          ImageShareConstants.defaultPixelRatio,
+        );
+        expect(QuranShareKeys.ayahEndOpen, '\uFD3F');
+        expect(QuranShareKeys.ayahEndClose, '\uFD3E');
+        expect(ImageShareConstants.ayahEndOpen, '\uFD3F');
+        expect(ImageShareConstants.ayahEndClose, '\uFD3E');
+      },
+    );
     test('short ayah fits at maximum readable font size', () {
       const items = [
         AyahShareItem(

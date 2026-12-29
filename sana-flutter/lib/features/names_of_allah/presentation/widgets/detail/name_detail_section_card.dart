@@ -5,8 +5,8 @@ import 'package:sana/core/widgets/app_card.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_section_header.dart';
 
-/// Shared shell for a titled detail section: a card with the section header
-/// and its body below the standard gap.
+/// Shared shell for a titled detail section: the section header sits above
+/// the card containing the section body.
 class NameDetailSectionCard extends StatelessWidget {
   const NameDetailSectionCard({
     required this.title,
@@ -19,15 +19,13 @@ class NameDetailSectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppSectionHeader(title: title),
-          const AppGap(AppSpacing.s8),
-          child,
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppSectionHeader(title: title),
+        const AppGap(AppSpacing.s8),
+        AppCard(child: child),
+      ],
     );
   }
 }

@@ -165,12 +165,19 @@ abstract final class AppTextStyles {
   );
 
   /// Quranic share-card text measured and rendered at [fontSize] on a fixed
-  /// logical canvas.
+  /// logical canvas. Uses the Uthmanic Hafs font to match the reader.
   static TextStyle quranShareText({
     required double fontSize,
     required double height,
     Color? color,
-  }) => _quran.copyWith(fontSize: fontSize, height: height, color: color);
+  }) => TextStyle(
+    fontFamily: AppFontsFamily.hafs,
+    package: AppFontsFamily.quranLibraryPackage,
+    fontSize: fontSize,
+    height: height,
+    fontWeight: QuranFontWeight.w400.weight,
+    color: color,
+  );
 
   /// Surah banner title inside the fixed-canvas Quran share card.
   static TextStyle quranShareSurahTitle(
@@ -178,4 +185,20 @@ abstract final class AppTextStyles {
     required double fontSize,
     required Color color,
   }) => font20W700Primary(context).copyWith(fontSize: fontSize, color: color);
+
+  /// Ornamental surah-name glyph (renders a surah number as calligraphy) for
+  /// share cards / banners. Uses `quran_library`'s `surahName` font matching
+  /// `SurahHeaderWidget` inside the package.
+  static TextStyle quranShareSurahName({
+    required double fontSize,
+    required Color color,
+  }) => TextStyle(
+    inherit: false,
+    fontFamily: AppFontsFamily.surahName,
+    package: AppFontsFamily.quranLibraryPackage,
+    fontFamilyFallback: const [AppFontsFamily.surahName],
+    fontSize: fontSize,
+    height: AppConstants.lh13,
+    color: color,
+  );
 }

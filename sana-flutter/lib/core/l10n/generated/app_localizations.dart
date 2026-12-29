@@ -1353,6 +1353,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'sana_ayah'**
   String get quranShareFilePrefix;
+
+  /// No description provided for @imageShareSheetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة كصورة'**
+  String get imageShareSheetTitle;
+
+  /// No description provided for @namesOfAllahDetailTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الاسم'**
+  String get namesOfAllahDetailTitle;
+
+  /// No description provided for @imageShareFilePrefix.
+  ///
+  /// In ar, this message translates to:
+  /// **'sana_share'**
+  String get imageShareFilePrefix;
 }
 
 class _AppLocalizationsDelegate

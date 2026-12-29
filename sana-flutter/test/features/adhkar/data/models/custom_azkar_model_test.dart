@@ -15,11 +15,7 @@ void main() {
             'key': 'custom_1',
             'title': 'أذكار الصباح',
             'items': [
-              {
-                'id': 1,
-                'text': 'سبحان الله',
-                'targetCount': 33,
-              },
+              {'id': 1, 'text': 'سبحان الله', 'targetCount': 33},
               {'id': 2, 'text': 'الحمد لله', 'targetCount': 7},
             ],
           },
@@ -255,11 +251,7 @@ void main() {
               cardTitle: 'أذكار الصباح',
             ),
             items: [
-              AzkarItem(
-                id: 1,
-                text: 'سبحان الله',
-                targetCount: 33,
-              ),
+              AzkarItem(id: 1, text: 'سبحان الله', targetCount: 33),
               AzkarItem(id: 2, text: 'الحمد لله', targetCount: 7),
             ],
           ),

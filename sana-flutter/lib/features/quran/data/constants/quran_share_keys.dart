@@ -1,7 +1,10 @@
 import 'package:flutter/painting.dart';
 
+import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/services/share/image_share_constants.dart';
 import 'package:sana/core/theme/colors/colors_dark.dart';
 import 'package:sana/core/theme/colors/colors_light.dart';
+import 'package:sana/core/utils/text/arabic_text.dart';
 
 /// Constants, asset paths, MIME types, Mushaf colors, and layout bounds for
 /// single-image Quran ayah sharing.
@@ -15,7 +18,7 @@ abstract final class QuranShareKeys {
   // Export format metadata.
   static const String pngMimeType = 'image/png';
   static const String pngExtension = '.png';
-  static const double defaultPixelRatio = 1.0;
+  static const double defaultPixelRatio = ImageShareConstants.defaultPixelRatio;
 
   // Canonical Mushaf rules for Basmalah display.
   static const int firstAyahNumber = 1;
@@ -55,9 +58,9 @@ abstract final class QuranShareKeys {
   static const double basmalahHeight = 76;
   static const double basmalahFontSize = 44;
   static const double basmalahVerticalPadding = 0;
-  static const double surahTitleFontSize = 34;
+  static const double surahTitleFontSize = 80;
   static const double groupGap = 40;
-  static const double textLineHeight = 2.0;
+  static const double textLineHeight = AppConstants.lh18;
 
   // Readable Quranic font bounds (logical card pixels).
   static const double maxFontSize = 60;
@@ -68,10 +71,14 @@ abstract final class QuranShareKeys {
   static const double previewMaxHeight = 400;
 
   // Ayah delimiter ornaments.
-  static const String ayahEndOpen = '﴿';
-  static const String ayahEndClose = '﴾';
+  static const String ayahEndOpen = ImageShareConstants.ayahEndOpen;
+  static const String ayahEndClose = ImageShareConstants.ayahEndClose;
 
-  /// Formats a list of ayah texts with canonical Mushaf ayah-end markers.
+  /// Formats a list of ayah texts with bare Arabic-Indic ayah numbers so the
+  /// Uthmanic Hafs font renders its native Mushaf ayah-end rosette without
+  /// redundant wrapping brackets.
   static String formatAyahRun(Iterable<(String text, int number)> entries) =>
-      entries.map((e) => '${e.$1} $ayahEndOpen${e.$2}$ayahEndClose').join(' ');
+      entries
+          .map((e) => '${e.$1} ${ArabicText.toArabicIndicDigits(e.$2)}')
+          .join(' ');
 }

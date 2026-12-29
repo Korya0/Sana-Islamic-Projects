@@ -21,6 +21,7 @@ class AppSheetHeader extends StatelessWidget {
     this.isSaving = false,
     this.closeTooltip,
     this.saveKey,
+    this.trailingActions,
   });
 
   final String title;
@@ -31,6 +32,7 @@ class AppSheetHeader extends StatelessWidget {
   final bool isSaving;
   final String? closeTooltip;
   final Key? saveKey;
+  final List<Widget>? trailingActions;
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +53,7 @@ class AppSheetHeader extends StatelessWidget {
             style: AppTextStyles.font16W700Primary(context),
           ),
         ),
+        ...?trailingActions,
         if (onSave != null && saveText != null)
           if (isSaving)
             AppCircleProgress(

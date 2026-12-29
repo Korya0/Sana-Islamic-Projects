@@ -62,7 +62,7 @@ void main() {
       const TasbeehStatsRow(
         progress: TasbeehProgress(
           todayCount: 12345,
-          bestDayCount: 1000000,
+          bestDayCount: 999999,
           streakDays: 999,
         ),
       ),
@@ -72,7 +72,7 @@ void main() {
     expect(find.text('١ مليون'), findsOneWidget);
     expect(find.text('٩٩٩'), findsOneWidget);
     expect(find.bySemanticsLabel('١٢٣٤٥'), findsOneWidget);
-    expect(find.bySemanticsLabel('١٠٠٠٠٠٠'), findsOneWidget);
+    expect(find.bySemanticsLabel('٩٩٩٩٩٩'), findsOneWidget);
     semantics.dispose();
   });
 
@@ -84,9 +84,9 @@ void main() {
       tester,
       const TasbeehStatsRow(
         progress: TasbeehProgress(
-          todayCount: 999999999,
-          bestDayCount: 999999999,
-          streakDays: 999999999,
+          todayCount: 999999,
+          bestDayCount: 999999,
+          streakDays: 999999,
         ),
       ),
       brightness: Brightness.dark,
