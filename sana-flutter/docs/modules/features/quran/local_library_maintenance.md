@@ -72,6 +72,10 @@ Keep these app-specific changes when merging an upstream release:
     as «صوت» and «تفسير».
   - Supports smaller `iconSize` and `actionLabelFontSize`.
   - Adds a divider between the copy action and the bookmark-color group.
+  - Adds optional `showShareButton`, `shareButtonLabel`, `shareIconData`,
+    `shareIconColor`, and `onSharePressed(AyahModel)` to render a share action
+    right next to the copy button (keeps `share_plus` and host UI outside the
+    package).
 
 ## Host App Usage Notes
 - The host app hides the library's built-in menu and Tajweed buttons and renders
@@ -105,3 +109,4 @@ Keep these app-specific changes when merging an upstream release:
 | Date | Upstream Base | Summary | Files Touched |
 |---|---|---|---|
 | 2026-12-25 | `quran_library` `5.0.1` | Initial vendored import from `D:\flutter_workspace\flutter_Projects\muslim_app` with all existing local patches | See list above |
+| 2026-12-29 | `quran_library` `5.0.1` | Add optional share button & `onSharePressed(AyahModel)` callback next to copy in `AyahMenuDialog` | `ayah_menu_style.dart`, `ayah_menu_dialog.dart` |

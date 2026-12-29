@@ -15,10 +15,14 @@ import 'package:sana/core/widgets/app_action_toolbar.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
+import 'package:sana/features/quran/data/constants/quran_share_keys.dart';
+import 'package:sana/features/quran/domain/entities/ayah_share_item.dart';
+import 'package:sana/features/quran/domain/utils/ayah_share_sorter.dart';
 import 'package:sana/features/quran/presentation/quran_library_shortcut.dart';
 import 'package:sana/features/quran/presentation/widgets/reader/microphone_permission_sheet.dart';
 import 'package:sana/features/quran/presentation/widgets/reader/quran_reader_styles.dart';
 import 'package:sana/features/quran/presentation/widgets/reader/quran_top_bar_action.dart';
+import 'package:sana/features/quran/presentation/widgets/share/ayah_share_sheet.dart';
 
 /// Adapter hosting [QuranLibraryScreen] with Sana's custom top bar, fonts
 /// dialog, auto-scroll, tasmee microphone flow, and clean disposal.
@@ -118,7 +122,11 @@ class _QuranLibraryReaderState extends State<QuranLibraryReader> {
         isDark: isDark,
         customTopBarWidgets: _buildTopBarWidgets(context),
       ),
-      ayahMenuStyle: buildQuranAyahMenuStyle(context, isDark),
+      ayahMenuStyle: buildQuranAyahMenuStyle(
+        context,
+        isDark,
+        onSharePressed: (ayah) => unawaited(_openAyahShareSheet(ayah)),
+      ),
     );
   }
 
@@ -263,5 +271,55 @@ class _QuranLibraryReaderState extends State<QuranLibraryReader> {
     final tabIndex = shortcut.tabIndexFor(AppConstants.quranMenuTabCount);
     if (tabIndex == null) return;
     _menuController.openMenu(initialTabIndex: tabIndex);
+  }
+
+  Future<void> _openAyahShareSheet(AyahModel tappedAyah) async {
+    if (!mounted) return;
+    final ctrl = QuranCtrl.instance;
+    final selectedIds = ctrl.selectedAyahsByUnequeNumber.toSet();
+    final targetIds = selectedIds.isEmpty
+        ? <int>{tappedAyah.ayahUQNumber}
+        : selectedIds;
+
+    final items = <AyahShareItem>[];
+    for (final surah in ctrl.surahs) {
+      for (final ayah in surah.ayahs) {
+        if (!targetIds.contains(ayah.ayahUQNumber)) continue;
+        items.add(
+          AyahShareItem(
+            surahNumber: surah.surahNumber,
+            surahName: surah.arabicName,
+            ayahNumber: ayah.ayahNumber,
+            ayahUQNumber: ayah.ayahUQNumber,
+            text: ayah.text,
+            showBasmalah: QuranShareKeys.hasBasmalah(
+              surahNumber: surah.surahNumber,
+              ayahNumber: ayah.ayahNumber,
+            ),
+          ),
+        );
+      }
+    }
+
+    if (items.isEmpty) {
+      final surah = ctrl.getSurahDataByAyah(tappedAyah);
+      items.add(
+        AyahShareItem(
+          surahNumber: surah.surahNumber,
+          surahName: surah.arabicName,
+          ayahNumber: tappedAyah.ayahNumber,
+          ayahUQNumber: tappedAyah.ayahUQNumber,
+          text: tappedAyah.text,
+          showBasmalah: QuranShareKeys.hasBasmalah(
+            surahNumber: surah.surahNumber,
+            ayahNumber: tappedAyah.ayahNumber,
+          ),
+        ),
+      );
+    }
+
+    final sorted = AyahShareSorter.sortAndDeduplicate(items);
+    final isDark = context.brightness == Brightness.dark;
+    await AyahShareSheet.show(context, items: sorted, initialIsDark: isDark);
   }
 }

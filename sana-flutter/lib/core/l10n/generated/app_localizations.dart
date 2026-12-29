@@ -1305,6 +1305,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذّر فتح إعدادات إذن الميكروفون'**
   String get microphoneSettingsError;
+
+  /// No description provided for @quranShare.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة'**
+  String get quranShare;
+
+  /// No description provided for @quranShareSheetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة الآية كصورة'**
+  String get quranShareSheetTitle;
+
+  /// No description provided for @quranShareAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة الصورة'**
+  String get quranShareAction;
+
+  /// No description provided for @quranShareThemeLight.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتح'**
+  String get quranShareThemeLight;
+
+  /// No description provided for @quranShareThemeDark.
+  ///
+  /// In ar, this message translates to:
+  /// **'داكن'**
+  String get quranShareThemeDark;
+
+  /// No description provided for @quranShareOverflowWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآيات المختارة أطول من مساحة الصورة الواحدة. قلّل عدد الآيات لتتمكن من المشاركة.'**
+  String get quranShareOverflowWarning;
+
+  /// No description provided for @quranShareExportError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر إنشاء الصورة أو مشاركتها'**
+  String get quranShareExportError;
+
+  /// No description provided for @quranShareFilePrefix.
+  ///
+  /// In ar, this message translates to:
+  /// **'sana_ayah'**
+  String get quranShareFilePrefix;
 }
 
 class _AppLocalizationsDelegate

@@ -9,6 +9,7 @@ abstract final class FailureCodes {
   static const microphonePermission = 'microphone_permission';
   static const microphoneSettings = 'microphone_settings';
   static const quranInit = 'quran_init';
+  static const quranShare = 'quran_share';
 }
 
 sealed class Failure {
@@ -97,4 +98,14 @@ final class QuranInitFailure extends Failure {
 
   @override
   String message(AppLocalizations l10n) => l10n.quranInitError;
+}
+
+final class QuranShareFailure extends Failure {
+  const QuranShareFailure();
+
+  @override
+  String get code => FailureCodes.quranShare;
+
+  @override
+  String message(AppLocalizations l10n) => l10n.quranShareExportError;
 }
