@@ -1,7 +1,7 @@
 # Status: Quran
 
-> **Updated:** 2026-12-25
-> **Branch:** `quran`
+> **Updated:** 2026-12-29
+> **Branch:** `feature/quran-ayah-share` (worktree: `C:\Sana-Islamic-Projects-quran-share`)
 
 ## Phases
 | Phase | Status | Branch | Notes |
@@ -10,6 +10,7 @@
 | P1 Domain, Cubit & Microphone Service | done | `quran` | `analyze` (0 issues), P1 tests (17/17 passed) |
 | P2 Reader View, Home Section & Reader Widgets | done | `quran` | `analyze` (0 issues), help guide removed per developer request |
 | P3 Integration, Verification & Docs | done | `quran` | DI + router + `HomeView` + `AudioServiceActivity` + code review fixes |
+| P4 Ayah Image Share (Single Image) | done (awaiting device check & commit approval) | `feature/quran-ayah-share` | `AyahMenuDialog` share action, `AyahShareCard`, `AyahShareMeasurer`, `AyahShareSheet`, `share_plus` `13.3.1`, `analyze` (0 issues), `test/features/quran` passed |
 
 ## Done
 - `discovery.md` completed (Stage A/B resolved with developer).
@@ -24,7 +25,9 @@
 - None. All phases (P0–P3) complete and verified.
 
 ## Next
-- Merge branch `quran` into the main branch (or open a PR).
+- Manual Android device test for ayah image share (long-press → share button next to copy → light/dark toggle → share to WhatsApp/gallery, verify Arabic font & SVG banner crispness).
+- Save screenshots (light & dark) in `screenshots/quran/`.
+- Developer approval for commits on `feature/quran-ayah-share` and merging with `adhkar` later.
 - Update Play Store Data Safety form for `RECORD_AUDIO` and `INTERNET` before releasing.
 
 ## Open questions
