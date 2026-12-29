@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 abstract final class AppFontsFamily {
   static const String ui = 'Cairo';
   static const String quran = 'AmiriQuran';
+  static const String hafs = 'hafs';
+  static const String quranLibraryPackage = 'quran_library';
 }
 
 enum UiFontWeight {

@@ -88,12 +88,12 @@ abstract final class AppTextStyles {
     color: context.colors.textBrand,
   );
 
-  /// Zikr reading text; [size] follows the reading font-size settings step.
-  static TextStyle fontReadingW700Primary(BuildContext context, double size) =>
-      _app.copyWith(
+  /// Dhikr reading text; [size] follows the reading font-size settings step.
+  static TextStyle fontReadingW400Primary(BuildContext context, double size) =>
+      _quran.copyWith(
         fontSize: size,
         height: AppConstants.lh18,
-        fontWeight: UiFontWeight.w700.weight,
+        fontWeight: QuranFontWeight.w400.weight,
         color: context.colors.textPrimary,
       );
 
@@ -139,4 +139,28 @@ abstract final class AppTextStyles {
         height: AppConstants.lh16,
         color: context.colors.textPrimary,
       );
+
+  /// Quran ayah text in the Uthmanic Hafs mushaf font; [size] follows the
+  /// reader font-size setting so it scales with the user's preference.
+  static TextStyle fontQuranReadingW400Primary(
+    BuildContext context,
+    double size,
+  ) => TextStyle(
+    fontFamily: AppFontsFamily.hafs,
+    package: AppFontsFamily.quranLibraryPackage,
+    fontSize: size,
+    height: AppConstants.lh18,
+    fontWeight: QuranFontWeight.w400.weight,
+    color: context.colors.textPrimary,
+  );
+
+  /// Isti'adha line shown above a Quran ayah in the reader.
+  static TextStyle fontQuran16W400Secondary(BuildContext context) => TextStyle(
+    fontFamily: AppFontsFamily.hafs,
+    package: AppFontsFamily.quranLibraryPackage,
+    fontSize: AppSpacing.f16,
+    height: AppConstants.lh16,
+    fontWeight: QuranFontWeight.w400.weight,
+    color: context.colors.textSecondary,
+  );
 }

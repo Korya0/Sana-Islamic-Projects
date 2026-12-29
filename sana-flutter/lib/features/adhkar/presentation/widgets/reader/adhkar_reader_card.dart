@@ -1,29 +1,32 @@
 import 'package:flutter/material.dart';
-
+import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
-import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_card.dart';
 import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
+import 'package:sana/features/adhkar/domain/constants/adhkar_quran_text.dart';
 
-/// One zikr card in the reading list (spec Part 1): the centered text, the
-/// virtue section under a divider, and an optional [footer] holding the item's
-/// counter and actions. It grows with its content; the list owns the scroll.
+/// One zikr card in the reading list: the text and an optional [footer]
+/// holding the item's counter and actions. It grows with its content; the list
+/// owns the scroll.
 class AdhkarReaderCard extends StatelessWidget {
   const AdhkarReaderCard({
     required this.text,
     required this.fontSize,
-    this.virtue,
     this.footer,
     this.onTap,
+    this.header,
+    this.prefix,
+    this.textStyle,
+    this.textAlign = TextAlign.center,
+    this.ayahEnd,
     super.key,
   });
 
   final String text;
   final double fontSize;
-  final String? virtue;
 
   /// Counter and actions shown under the content's divider.
   final Widget? footer;
@@ -31,10 +34,42 @@ class AdhkarReaderCard extends StatelessWidget {
   /// Counts one repetition when the content (not the footer) is tapped.
   final VoidCallback? onTap;
 
+  /// Optional content above the text (e.g. a surah-name banner).
+  final Widget? header;
+
+  /// Optional content between header and text (e.g. basmala/istiadha).
+  final Widget? prefix;
+
+  /// Overrides the default reading text style when set.
+  final TextStyle? textStyle;
+
+  /// Alignment of the main text.
+  final TextAlign textAlign;
+
+  /// When set, renders a Quran ayah-end ornament after the text.
+  final int? ayahEnd;
+
+  static String _toArabicIndic(int value) {
+    final digits = value.toString();
+    final buffer = StringBuffer();
+    for (var i = 0; i < digits.length; i++) {
+      final code = digits.codeUnitAt(i) - AppConstants.asciiZero;
+      buffer.writeCharCode(AppConstants.arabicIndicZero + code);
+    }
+    return buffer.toString();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final trimmedVirtue = virtue?.trim();
     final footer = this.footer;
+    final header = this.header;
+    final prefix = this.prefix;
+    final bodyStyle =
+        textStyle ?? AppTextStyles.fontReadingW400Primary(context, fontSize);
+    final ayahEnd = this.ayahEnd;
+    final displayText = ayahEnd == null
+        ? text
+        : '$text ${AdhkarQuranText.ayahEndOpen}${_toArabicIndic(ayahEnd)}${AdhkarQuranText.ayahEndClose}';
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.s12),
       child: Column(
@@ -45,30 +80,9 @@ class AdhkarReaderCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  text,
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.fontReadingW700Primary(
-                    context,
-                    fontSize,
-                  ),
-                ),
-                if (trimmedVirtue != null && trimmedVirtue.isNotEmpty) ...[
-                  const AppGap(AppSpacing.s24),
-                  const AppDivider(),
-                  const AppGap(AppSpacing.s12),
-                  Text(
-                    context.l10n.adhkarVirtue,
-                    textAlign: TextAlign.start,
-                    style: AppTextStyles.font14W700Brand(context),
-                  ),
-                  const AppGap(AppSpacing.s4),
-                  Text(
-                    trimmedVirtue,
-                    textAlign: TextAlign.start,
-                    style: AppTextStyles.font14W500Secondary(context),
-                  ),
-                ],
+                if (header != null) ...[header, const AppGap(AppSpacing.s8)],
+                if (prefix != null) ...[prefix, const AppGap(AppSpacing.s8)],
+                Text(displayText, textAlign: textAlign, style: bodyStyle),
               ],
             ),
           ),

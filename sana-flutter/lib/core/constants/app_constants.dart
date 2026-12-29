@@ -24,6 +24,10 @@ abstract final class AppConstants {
   static const double speed28 = 28;
   static const double blank10 = 0.1;
   static const double p0 = 0;
+
+  // Unicode code points used for Arabic-Indic number rendering.
+  static const int arabicIndicZero = 0x0660;
+  static const int asciiZero = 0x30;
   static const double p1 = 1;
   static const double half50 = 0.5;
 

@@ -27,16 +27,6 @@ void main() {
   });
 
   group('AzkarItemModel.fromJson', () {
-    test('items without a description stay plain', () {
-      final model = AzkarItemModel.fromJson(const {
-        'id': 33,
-        'text': 'Ø°ÙƒØ±',
-        'count': 3,
-      });
-
-      expect(model.description, isNull);
-    });
-
     test('missing count defaults to one repetition', () {
       final model = AzkarItemModel.fromJson(const {'id': 5, 'text': 'Ø°ÙƒØ±'});
 

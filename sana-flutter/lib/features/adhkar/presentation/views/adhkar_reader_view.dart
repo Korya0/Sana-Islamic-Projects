@@ -21,6 +21,7 @@ import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
 import 'package:sana/core/widgets/states/app_state_content.dart';
+import 'package:sana/features/adhkar/domain/constants/adhkar_quran_text.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_state.dart';
@@ -304,11 +305,14 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
   Future<void> _copy(BuildContext context, AzkarItem item) async {
     final state = context.read<ReaderCubit>().state;
     final categoryTitle = state is ReaderLoaded ? state.categoryTitle : '';
+    final zikrText = switch (item.prefix) {
+      AzkarItemPrefix.bismillah => '${AdhkarQuranText.bismillah}\n${item.text}',
+      AzkarItemPrefix.istiadha => '${AdhkarQuranText.istiadha}\n${item.text}',
+      AzkarItemPrefix.none => item.text,
+    };
     final text = buildAdhkarCopyText(
       categoryTitle: categoryTitle,
-      zikrText: item.text,
-      virtueLabel: context.l10n.adhkarVirtue,
-      virtue: item.description,
+      zikrText: zikrText,
     );
     final copied = await copyTextToClipboard(text);
     if (!context.mounted) return;

@@ -7,16 +7,28 @@ class AzkarItemModel extends AzkarItem {
     required super.id,
     required super.text,
     required super.targetCount,
-    super.description,
+    super.type,
+    super.prefix,
+    super.surahNumber,
+    super.ayahEnd,
+    super.showSurahHeader,
   });
 
   factory AzkarItemModel.fromJson(Map<String, dynamic> json) {
     final count = json[AzkarItemKeys.countField];
+    final surah = json[AzkarItemKeys.surahField];
+    final ayahEnd = json[AzkarItemKeys.ayahEndField];
     return AzkarItemModel(
       id: (json[AzkarItemKeys.idField] as num).toInt(),
       text: json[AzkarItemKeys.textField] as String,
-      description: json[AzkarItemKeys.descriptionField] as String?,
       targetCount: count is num ? count.toInt() : 1,
+      type: AzkarItemType.fromKey(json[AzkarItemKeys.typeField] as String?),
+      prefix: AzkarItemPrefix.fromKey(
+        json[AzkarItemKeys.prefixField] as String?,
+      ),
+      surahNumber: surah is num ? surah.toInt() : null,
+      ayahEnd: ayahEnd is num ? ayahEnd.toInt() : null,
+      showSurahHeader: json[AzkarItemKeys.surahHeaderField] == true,
     );
   }
 
@@ -24,6 +36,10 @@ class AzkarItemModel extends AzkarItem {
     AzkarItemKeys.idField: id,
     AzkarItemKeys.textField: text,
     AzkarItemKeys.countField: targetCount,
-    if (description != null) AzkarItemKeys.descriptionField: description,
+    if (type != AzkarItemType.dhikr) AzkarItemKeys.typeField: type.name,
+    if (prefix != AzkarItemPrefix.none) AzkarItemKeys.prefixField: prefix.name,
+    if (surahNumber != null) AzkarItemKeys.surahField: surahNumber,
+    if (ayahEnd != null) AzkarItemKeys.ayahEndField: ayahEnd,
+    if (showSurahHeader) AzkarItemKeys.surahHeaderField: showSurahHeader,
   };
 }

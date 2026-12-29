@@ -10,6 +10,5 @@ abstract final class CustomAzkarKeys {
   static const String orderedIdsField = 'orderedIds';
   static const String idField = 'id';
   static const String textField = 'text';
-  static const String descriptionField = 'description';
   static const String targetCountField = 'targetCount';
 }

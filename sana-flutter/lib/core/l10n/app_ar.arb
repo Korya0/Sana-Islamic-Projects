@@ -23,7 +23,6 @@
   "adhkarCopy": "نسخ",
   "adhkarCopied": "تم النسخ",
   "adhkarCopyError": "تعذّر نسخ الذكر",
-  "adhkarVirtue": "الفضل",
   "adhkarReadProgress": "تم قراءة {completed} من {total}",
   "@adhkarReadProgress": {
     "placeholders": {

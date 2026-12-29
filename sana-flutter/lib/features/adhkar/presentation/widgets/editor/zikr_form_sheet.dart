@@ -125,8 +125,6 @@ class _ZikrFormBodyState extends State<_ZikrFormBody> {
       AzkarItem(
         id: widget.initialItem?.id ?? 0,
         text: ArabicText.normalize(_textController.text),
-        // The virtue is not edited here; an existing one is kept.
-        description: widget.initialItem?.description,
         // An empty target counts freely up to the shared cap.
         targetCount:
             int.tryParse(_targetController.text) ?? AdhkarLimits.countCap,

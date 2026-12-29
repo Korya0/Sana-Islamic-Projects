@@ -149,7 +149,6 @@ class CategoryEditorCubit extends Cubit<CategoryEditorState> {
     final item = AzkarItem(
       id: nextId,
       text: draft.text,
-      description: draft.description,
       targetCount: draft.targetCount,
     );
     _emitDraft(

@@ -79,9 +79,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhkarCopyError => 'تعذّر نسخ الذكر';
 
   @override
-  String get adhkarVirtue => 'الفضل';
-
-  @override
   String adhkarReadProgress(int completed, int total) {
     return 'تم قراءة $completed من $total';
   }

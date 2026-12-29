@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_durations.dart';
+import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_action.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_bar.dart';
+import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_quran_block.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_card.dart';
 
 /// One zikr in the reading list: its own counter, decrement, reset, and copy
@@ -39,14 +41,24 @@ class AdhkarReaderItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isQuran = item.type == AzkarItemType.quran;
     return AnimatedOpacity(
       duration: AppDurations.ms200,
       opacity: isComplete ? AppConstants.half50 : AppConstants.p1,
       child: AdhkarReaderCard(
         key: ValueKey('adhkar_item_${item.id}'),
         text: item.text,
-        virtue: item.description,
         fontSize: fontSize,
+        textStyle: isQuran
+            ? AppTextStyles.fontQuranReadingW400Primary(context, fontSize)
+            : null,
+        header: isQuran && item.surahNumber != null
+            ? AdhkarQuranHeader(item: item)
+            : null,
+        prefix: isQuran && item.prefix != AzkarItemPrefix.none
+            ? AdhkarQuranPrefix(item: item)
+            : null,
+        ayahEnd: isQuran ? item.ayahEnd : null,
         onTap: onIncrement,
         footer: AdhkarCounterBar(
           count: count,

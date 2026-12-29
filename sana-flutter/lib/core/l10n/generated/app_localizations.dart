@@ -232,12 +232,6 @@ abstract class AppLocalizations {
   /// **'تعذّر نسخ الذكر'**
   String get adhkarCopyError;
 
-  /// No description provided for @adhkarVirtue.
-  ///
-  /// In ar, this message translates to:
-  /// **'الفضل'**
-  String get adhkarVirtue;
-
   /// No description provided for @adhkarReadProgress.
   ///
   /// In ar, this message translates to:

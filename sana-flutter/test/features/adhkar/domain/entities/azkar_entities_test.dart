@@ -16,7 +16,7 @@ void main() {
       cardTitle: 'النوم',
     );
     const c = AzkarCategory(
-      key: 'mosque',
+      key: 'waking_up',
       title: 'أذكار النوم',
       cardTitle: 'النوم',
     );
@@ -26,19 +26,34 @@ void main() {
     expect(a, isNot(c));
   });
 
-  test('item equality covers the optional description', () {
-    const withVirtue = AzkarItem(
-      id: 1,
-      text: 'ذكر',
-      targetCount: 3,
-      description: 'فضل',
+  test('item equality covers quran fields', () {
+    const quran = AzkarItem(
+      id: 14,
+      text: 'اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ',
+      targetCount: 1,
+      type: AzkarItemType.quran,
+      prefix: AzkarItemPrefix.istiadha,
+      surahNumber: 2,
+      ayahEnd: 255,
     );
-    const plain = AzkarItem(id: 1, text: 'ذكر', targetCount: 3);
+    const plain = AzkarItem(
+      id: 14,
+      text: 'اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ',
+      targetCount: 1,
+    );
 
-    expect(withVirtue, isNot(plain));
+    expect(quran, isNot(plain));
     expect(
-      withVirtue,
-      const AzkarItem(id: 1, text: 'ذكر', targetCount: 3, description: 'فضل'),
+      quran,
+      const AzkarItem(
+        id: 14,
+        text: 'اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ',
+        targetCount: 1,
+        type: AzkarItemType.quran,
+        prefix: AzkarItemPrefix.istiadha,
+        surahNumber: 2,
+        ayahEnd: 255,
+      ),
     );
   });
 }

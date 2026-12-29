@@ -41,7 +41,6 @@ const _items = [
     id: 1,
     text: 'أصبحنا وأصبح الملك لله',
     targetCount: 2,
-    description: 'من قالها حين يصبح كُفي',
   ),
   AzkarItem(id: 2, text: 'اللهم بك أصبحنا', targetCount: 1),
 ];
@@ -185,8 +184,6 @@ void main() {
 
     expect(find.text('أصبحنا وأصبح الملك لله'), findsOneWidget);
     expect(find.text('اللهم بك أصبحنا'), findsOneWidget);
-    expect(find.text('الفضل'), findsOneWidget);
-    expect(find.text('من قالها حين يصبح كُفي'), findsOneWidget);
     expect(find.byType(AppDivider), findsWidgets);
   });
 
@@ -328,8 +325,7 @@ void main() {
     expect(
       copied,
       '«أذكار الصباح والمساء»\n\n'
-      '«أصبحنا وأصبح الملك لله»\n\n'
-      '«الفضل: من قالها حين يصبح كُفي»',
+      '«أصبحنا وأصبح الملك لله»',
     );
     expect(find.text('تم النسخ'), findsNothing);
   });

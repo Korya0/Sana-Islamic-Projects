@@ -121,7 +121,6 @@ class CustomAzkarDataModel extends CustomAzkarData {
     return AzkarItem(
       id: intOrDefault(json[CustomAzkarKeys.idField], 0),
       text: stringOrEmpty(json[CustomAzkarKeys.textField]),
-      description: stringOrNull(json[CustomAzkarKeys.descriptionField]),
       targetCount: intOrDefault(
         json[CustomAzkarKeys.targetCountField],
         1,
@@ -132,8 +131,6 @@ class CustomAzkarDataModel extends CustomAzkarData {
   static Map<String, dynamic> _itemToJson(AzkarItem item) => {
     CustomAzkarKeys.idField: item.id,
     CustomAzkarKeys.textField: item.text,
-    if (item.description != null)
-      CustomAzkarKeys.descriptionField: item.description,
     CustomAzkarKeys.targetCountField: item.targetCount,
   };
 }

@@ -17,8 +17,7 @@ void main() {
             'items': [
               {
                 'id': 1,
-                'text': 'سبحان الله',
-                'description': 'virtue',
+                'text': 'سبحان الله',
                 'targetCount': 33,
               },
               {'id': 2, 'text': 'الحمد لله', 'targetCount': 7},
@@ -47,8 +46,7 @@ void main() {
         ),
       );
       expect(custom.items, hasLength(2));
-      expect(custom.items.first.description, 'virtue');
-      expect(custom.items.last.description, isNull);
+      expect(custom.items.first.text, 'سبحان الله');
       expect(custom.items.last.targetCount, 7);
 
       final edit = model.builtInEdits['morning_evening'];
@@ -171,7 +169,6 @@ void main() {
         2,
         AdhkarLimits.countCap,
       ]);
-      expect(items.last.description, isNull);
     });
 
     test('existing item values within the old limit load unchanged', () {
@@ -260,8 +257,7 @@ void main() {
             items: [
               AzkarItem(
                 id: 1,
-                text: 'سبحان الله',
-                description: 'virtue',
+                text: 'سبحان الله',
                 targetCount: 33,
               ),
               AzkarItem(id: 2, text: 'الحمد لله', targetCount: 7),
@@ -286,8 +282,8 @@ void main() {
       expect(category['title'], 'أذكار الصباح');
       final items = category['items'] as List;
       expect((items.first as Map)['targetCount'], 33);
-      expect((items.first as Map)['description'], 'virtue');
-      expect((items.last as Map).containsKey('description'), isFalse);
+      expect((items.first as Map)['text'], 'سبحان الله');
+      expect((items.last as Map).containsKey('id'), isTrue);
 
       final edits = json['builtInEdits'] as Map;
       final morning = edits['morning_evening'] as Map;

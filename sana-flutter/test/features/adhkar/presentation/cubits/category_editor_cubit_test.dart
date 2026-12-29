@@ -259,8 +259,7 @@ void main() {
         const AzkarItem(
           id: 0,
           text: 'ذكر مضاف',
-          targetCount: 2,
-          description: 'فضل',
+          targetCount: 2,
         ),
       );
       final added = cubit.state.asReady.items.last;

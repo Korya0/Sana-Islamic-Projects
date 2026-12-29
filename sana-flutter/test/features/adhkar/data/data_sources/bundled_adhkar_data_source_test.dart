@@ -32,7 +32,7 @@ void main() {
   const itemsJson = '''
 [
   {"id": 1, "text": "ذكر", "count": 3},
-  {"id": 2, "text": "ذكر آخر", "count": 1, "description": "فضل"}
+  {"id": 2, "text": "ذكر آخر", "count": 1}
 ]
 ''';
 
@@ -57,7 +57,7 @@ void main() {
 
     expect(items, hasLength(2));
     expect(items.first.targetCount, 3);
-    expect(items.last.description, 'فضل');
+    expect(items.last.targetCount, 1);
   });
 
   test('missing asset throws', () async {
