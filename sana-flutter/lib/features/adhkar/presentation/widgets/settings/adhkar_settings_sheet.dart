@@ -175,7 +175,7 @@ class _AdhkarSettingsSheetState extends State<AdhkarSettingsSheet> {
           child: Text(
             context.l10n.adhkarFontPreview,
             textAlign: TextAlign.center,
-            style: AppTextStyles.fontReadingW700Primary(
+            style: AppTextStyles.fontReadingW400Primary(
               context,
               ReadingFontSizes.scale[_settings.fontSizeStep],
             ),

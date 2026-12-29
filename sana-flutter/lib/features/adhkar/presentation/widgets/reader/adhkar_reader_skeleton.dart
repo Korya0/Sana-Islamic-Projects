@@ -36,7 +36,6 @@ class AdhkarReaderSkeleton extends StatelessWidget {
               if (index > 0) const AppGap(AppSpacing.s12),
               AdhkarReaderCard(
                 text: sample,
-                virtue: index == 0 ? sample : null,
                 fontSize: AppSpacing.f24,
                 footer: AdhkarCounterBar(
                   count: _bonesCount,
