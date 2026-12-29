@@ -6,7 +6,7 @@ class AzkarCategory {
     required this.cardTitle,
   });
 
-  /// Stable bundled slug, e.g. `morning_evening`; also the JSON file name.
+  /// Stable bundled slug, e.g. `morning`; also the JSON file name.
   final String key;
 
   /// Full category name, e.g. inside the reader and copied text.

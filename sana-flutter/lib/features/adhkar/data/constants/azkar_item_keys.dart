@@ -4,5 +4,4 @@ abstract final class AzkarItemKeys {
   static const String textField = 'text';
   static const String countField = 'count';
   static const String descriptionField = 'description';
-  static const String audioField = 'audio';
 }

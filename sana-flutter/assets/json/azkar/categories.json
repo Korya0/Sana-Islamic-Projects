@@ -1,8 +1,13 @@
 [
     {
-        "key": "morning_evening",
-        "title": "أذكار الصباح والمساء",
-        "card_title": "الصباح والمساء"
+        "key": "morning",
+        "title": "أذكار الصباح",
+        "card_title": "الصباح"
+    },
+    {
+        "key": "evening",
+        "title": "أذكار المساء",
+        "card_title": "المساء"
     },
     {
         "key": "after_prayer",
@@ -18,20 +23,5 @@
         "key": "waking_up",
         "title": "أذكار الاستيقاظ",
         "card_title": "الاستيقاظ"
-    },
-    {
-        "key": "mosque",
-        "title": "أذكار المسجد",
-        "card_title": "المسجد"
-    },
-    {
-        "key": "clothes",
-        "title": "أذكار الثوب",
-        "card_title": "الثوب"
-    },
-    {
-        "key": "prayer_supplications",
-        "title": "أدعية الصلاة",
-        "card_title": "الصلاة"
     }
 ]

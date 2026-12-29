@@ -15,8 +15,6 @@ abstract final class ReminderModel {
           ReminderKeys.notificationIdField: record.notificationId,
           ReminderKeys.minutesOfDayField: record.minutesOfDay,
           ReminderKeys.weekdaysField: record.weekdays.toList(),
-          if (record.variant != null)
-            ReminderKeys.variantField: record.variant!.key,
         },
     ],
     ReminderKeys.nextNotificationIdField: data.nextNotificationId,
@@ -53,14 +51,11 @@ abstract final class ReminderModel {
           if (day is int && AdhkarWeekdays.isValid(day)) day,
     };
     if (weekdays.isEmpty) return null;
-    final rawVariant = entry[ReminderKeys.variantField];
-    final variant = ReminderVariant.fromKey(rawVariant);
     return ReminderRecord(
       categoryKey: categoryKey,
       notificationId: notificationId,
       minutesOfDay: minutes,
       weekdays: weekdays,
-      variant: variant,
     );
   }
 }

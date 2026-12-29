@@ -1,24 +1,6 @@
 import 'package:sana/core/utils/time/minutes_of_day.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 
-/// Which schedule of the combined morning/evening category a reminder is:
-/// it carries two separate schedules that count once for the budget
-/// (spec Part 4, line 106).
-enum ReminderVariant {
-  morning,
-  evening;
-
-  /// Stable persistence key.
-  String get key => name;
-
-  static ReminderVariant? fromKey(Object? key) {
-    for (final value in values) {
-      if (value.key == key) return value;
-    }
-    return null;
-  }
-}
-
 /// One saved reminder schedule (spec Part 4): a category, a local time,
 /// the repeating weekdays, and the notification id it owns.
 class ReminderRecord {
@@ -27,7 +9,6 @@ class ReminderRecord {
     required this.notificationId,
     required this.minutesOfDay,
     required this.weekdays,
-    this.variant,
   });
 
   final String categoryKey;
@@ -40,9 +21,6 @@ class ReminderRecord {
 
   /// [DateTime.weekday] values (1 = Monday .. 7 = Sunday).
   final Set<int> weekdays;
-
-  /// Only for the combined morning/evening category.
-  final ReminderVariant? variant;
 
   int get hour => MinutesOfDay.hour(minutesOfDay);
 
@@ -59,7 +37,6 @@ class ReminderRecord {
     notificationId: notificationId ?? this.notificationId,
     minutesOfDay: minutesOfDay ?? this.minutesOfDay,
     weekdays: weekdays ?? this.weekdays,
-    variant: variant,
   );
 
   @override
@@ -69,7 +46,6 @@ class ReminderRecord {
           other.categoryKey == categoryKey &&
           other.notificationId == notificationId &&
           other.minutesOfDay == minutesOfDay &&
-          other.variant == variant &&
           other.weekdays.length == weekdays.length &&
           other.weekdays.containsAll(weekdays);
 
@@ -78,7 +54,6 @@ class ReminderRecord {
     categoryKey,
     notificationId,
     minutesOfDay,
-    variant,
     Object.hashAllUnordered(weekdays),
   );
 }
@@ -100,14 +75,13 @@ class RemindersData {
   /// Base id for the next added reminder.
   final int nextNotificationId;
 
-  /// Records of [categoryKey], at most two (morning and evening).
+  /// Records of [categoryKey]: at most one per category.
   List<ReminderRecord> recordsFor(String categoryKey) => [
     for (final record in records)
       if (record.categoryKey == categoryKey) record,
   ];
 
-  /// Categories holding at least one reminder; the combined
-  /// morning/evening category appears once.
+  /// Categories holding at least one reminder.
   Set<String> get categoryKeys => {
     for (final record in records) record.categoryKey,
   };
@@ -131,20 +105,10 @@ class RemindersData {
     nextNotificationId: nextNotificationId,
   );
 
-  /// Removes all records of [categoryKey] (category deleted).
+  /// Removes all records of [categoryKey] (category deleted or reminder
+  /// removed).
   RemindersData without(String categoryKey) =>
       replaceFor(categoryKey, const []);
-
-  /// Removes the one record of [categoryKey] with [variant].
-  RemindersData removeRecord(String categoryKey, ReminderVariant? variant) =>
-      RemindersData(
-        records: [
-          for (final record in records)
-            if (record.categoryKey != categoryKey || record.variant != variant)
-              record,
-        ],
-        nextNotificationId: nextNotificationId,
-      );
 
   /// Consumes the next base id and returns the data with it bumped.
   (RemindersData, int) takeNotificationId() => (

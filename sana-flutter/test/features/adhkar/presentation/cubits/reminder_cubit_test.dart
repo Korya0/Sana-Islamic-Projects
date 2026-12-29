@@ -47,8 +47,8 @@ void main() {
   test('a new reminder starts empty with every weekday selected', () async {
     await cubit.load('sleep');
 
-    expect(ready().drafts.single.minutesOfDay, isNull);
-    expect(ready().drafts.single.weekdays, AdhkarWeekdays.all);
+    expect(ready().draft.minutesOfDay, isNull);
+    expect(ready().draft.weekdays, AdhkarWeekdays.all);
     expect(ready().canSave, isFalse);
   });
 
@@ -57,20 +57,20 @@ void main() {
 
     await cubit.load('sleep');
 
-    expect(ready().drafts.single.minutesOfDay, 60);
-    expect(ready().drafts.single.weekdays, {DateTime.monday});
+    expect(ready().draft.minutesOfDay, 60);
+    expect(ready().draft.weekdays, {DateTime.monday});
     expect(ready().canSave, isFalse);
   });
 
   test('a chosen time enables save until no weekday is left', () async {
     await cubit.load('sleep');
 
-    cubit.setTime(null, 90);
+    cubit.setTime(90);
 
     expect(ready().canSave, isTrue);
 
     for (final day in AdhkarWeekdays.all) {
-      cubit.toggleWeekday(null, day);
+      cubit.toggleWeekday(day);
     }
 
     expect(ready().canSave, isFalse);
@@ -78,7 +78,7 @@ void main() {
 
   test('save stores the record and then schedules it', () async {
     await cubit.load('sleep');
-    cubit.setTime(null, 90);
+    cubit.setTime(90);
 
     final result = await save();
 
@@ -93,7 +93,7 @@ void main() {
   test('a scheduling failure restores the previous payload', () async {
     notifications.scheduleFails = true;
     await cubit.load('sleep');
-    cubit.setTime(null, 90);
+    cubit.setTime(90);
 
     final result = await save();
 
@@ -106,7 +106,7 @@ void main() {
   test('a denied permission blocks saving', () async {
     notifications.enabled = false;
     await cubit.load('sleep');
-    cubit.setTime(null, 90);
+    cubit.setTime(90);
 
     expect(ready().canSave, isFalse);
     final result = await save();
@@ -120,7 +120,7 @@ void main() {
   test('a failed edit puts the previous schedule back', () async {
     repository.data = const RemindersData(records: [savedRecord]);
     await cubit.load('sleep');
-    cubit.setTime(null, 120);
+    cubit.setTime(120);
     notifications.failNextSchedules = 1;
 
     final result = await save();
@@ -144,7 +144,7 @@ void main() {
       ],
     );
     await cubit.load('new_category');
-    cubit.setTime(null, 90);
+    cubit.setTime(90);
 
     expect(ready().budgetFull, isTrue);
     expect(ready().canSave, isFalse);
@@ -158,7 +158,7 @@ void main() {
     repository.data = const RemindersData(records: [savedRecord]);
     await cubit.load('sleep');
 
-    final result = await cubit.remove(null);
+    final result = await cubit.remove();
 
     expect(result, isA<Success<void>>());
     expect(repository.data.records, isEmpty);
@@ -170,27 +170,19 @@ void main() {
     await cubit.load('sleep');
     repository.writeFailure = const UnknownFailure();
 
-    final result = await cubit.remove(null);
+    final result = await cubit.remove();
 
     expect(result, isA<FailureResult<void>>());
     expect(repository.data.records, hasLength(1));
     expect(notifications.cancelled, isEmpty);
   });
 
-  test('deleting a category removes its records and cancels them', () async {
-    const evening = ReminderRecord(
-      categoryKey: 'morning_evening',
-      notificationId: 1008,
-      minutesOfDay: 19 * 60,
-      weekdays: {DateTime.saturday},
-      variant: ReminderVariant.evening,
-    );
+  test('deleting a category removes its record and cancels it', () async {
     const morning = ReminderRecord(
-      categoryKey: 'morning_evening',
+      categoryKey: 'morning',
       notificationId: 1000,
       minutesOfDay: 7 * 60,
       weekdays: {DateTime.saturday},
-      variant: ReminderVariant.morning,
     );
     const other = ReminderRecord(
       categoryKey: 'sleep',
@@ -198,11 +190,11 @@ void main() {
       minutesOfDay: 22 * 60,
       weekdays: {DateTime.friday},
     );
-    repository.data = const RemindersData(records: [morning, evening, other]);
+    repository.data = const RemindersData(records: [morning, other]);
 
-    await cubit.categoryDeleted('morning_evening');
+    await cubit.categoryDeleted('morning');
 
     expect(repository.data.records, [other]);
-    expect(notifications.cancelled, [1000, 1008]);
+    expect(notifications.cancelled, [1000]);
   });
 }

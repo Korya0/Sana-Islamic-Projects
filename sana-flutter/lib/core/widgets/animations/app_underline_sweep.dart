@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:sana/core/constants/app_durations.dart';
@@ -14,6 +15,7 @@ import 'package:sana/core/utils/extensions/context_extensions.dart';
 /// action). The line's space is always reserved, so activating or finishing
 /// never shifts the layout. Under reduce motion the line is drawn fully but
 /// statically (no sweep), so the affordance stays visible without motion.
+/// On web the sweep is disabled because it targets touch-first affordances.
 class AppUnderlineSweep extends StatefulWidget {
   const AppUnderlineSweep({
     required this.child,
@@ -94,7 +96,7 @@ class _AppUnderlineSweepState extends State<AppUnderlineSweep>
 
   void _sync() {
     _pauseTimer?.cancel();
-    if (!widget.active || _reduceMotion) {
+    if (!widget.active || kIsWeb || _reduceMotion) {
       _controller.stop();
       _controller.value = 0;
       return;
@@ -107,7 +109,7 @@ class _AppUnderlineSweepState extends State<AppUnderlineSweep>
 
   void _handleStatus(AnimationStatus status) {
     if (status != AnimationStatus.completed) return;
-    if (!widget.active || _reduceMotion) return;
+    if (!widget.active || kIsWeb || _reduceMotion) return;
     // A timer (not a chained animation) leaves no frame scheduled during the
     // pause, so widget tests can settle between sweeps.
     _pauseTimer = Timer(
@@ -120,7 +122,7 @@ class _AppUnderlineSweepState extends State<AppUnderlineSweep>
                 .round(),
       ),
       () {
-        if (!mounted || !widget.active || _reduceMotion) return;
+        if (!mounted || !widget.active || kIsWeb || _reduceMotion) return;
         _pauseFraction = _nextPause();
         _controller.forward(from: 0);
       },
@@ -130,6 +132,7 @@ class _AppUnderlineSweepState extends State<AppUnderlineSweep>
   /// 0 -> 1 while drawing to the end, then 1 -> 0 while retracting; the
   /// remainder of the cycle is the random pause.
   double get _progress {
+    if (kIsWeb) return 0;
     if (_reduceMotion) return 1;
     final value = _controller.value;
     final moving = 1 - _pauseFraction;

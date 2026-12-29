@@ -47,7 +47,7 @@ class AdhkarCounterBar extends StatelessWidget {
   /// because a tap at the target restarts the cycle.
   final bool? incrementEnabled;
 
-  /// Extra actions shown next to the counter controls (copy, audio, edit,
+  /// Extra actions shown next to the counter controls (copy, edit,
   /// delete...).
   final List<AdhkarCounterAction> actions;
 

@@ -11,8 +11,13 @@ Widget adhkarCategoryIconWidget(
   required double size,
   Color? color,
 }) => switch (key) {
-  AdhkarCategorySlugs.morningEvening => Icon(
+  AdhkarCategorySlugs.morning => Icon(
     AppIcons.morning,
+    size: size,
+    color: color,
+  ),
+  AdhkarCategorySlugs.evening => Icon(
+    AppIcons.evening,
     size: size,
     color: color,
   ),
@@ -24,21 +29,6 @@ Widget adhkarCategoryIconWidget(
   AdhkarCategorySlugs.sleep => Icon(AppIcons.sleep, size: size, color: color),
   AdhkarCategorySlugs.wakingUp => Icon(
     AppIcons.wakingUp,
-    size: size,
-    color: color,
-  ),
-  AdhkarCategorySlugs.mosque => AppSvgIcon(
-    AppAssets.mosque,
-    size: size,
-    color: color,
-  ),
-  AdhkarCategorySlugs.clothes => Icon(
-    AppIcons.clothes,
-    size: size,
-    color: color,
-  ),
-  AdhkarCategorySlugs.prayerSupplications => AppSvgIcon(
-    AppAssets.rolledRug,
     size: size,
     color: color,
   ),

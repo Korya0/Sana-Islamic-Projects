@@ -20,7 +20,6 @@ import 'package:sana/features/adhkar/presentation/cubits/reader/reader_cubit.dar
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_state.dart';
 import 'package:sana/features/adhkar/presentation/utils/adhkar_haptics.dart';
 
-import '../../../../helpers/fake_adhkar_audio_player.dart';
 import '../../../../helpers/fake_custom_azkar_repository.dart';
 
 final class _FakeVolumeButtons implements VolumeButtonsService {
@@ -54,17 +53,14 @@ const _countingSettings = ReadingSettings(
 void main() {
   final hapticKinds = <AdhkarHapticKind>[];
 
-  late FakeAdhkarAudioPlayer audio;
   late _FakeVolumeButtons volume;
 
   setUp(() {
     hapticKinds.clear();
-    audio = FakeAdhkarAudioPlayer();
     volume = _FakeVolumeButtons();
   });
 
   tearDown(() async {
-    await audio.dispose();
     await volume.dispose();
   });
 
@@ -92,7 +88,6 @@ void main() {
             initialSettings:
                 initialSettings ?? const ReadingSettings.defaults(),
           ),
-      audioPlayer: audio,
       hapticFeedback: (kind) async => hapticKinds.add(kind),
       volumeButtons: volume,
       customRepository: custom,
@@ -203,8 +198,6 @@ void main() {
     expect(state.currentIndex, 1);
     expect(state.completedItems, 1);
     expect(hapticKinds, contains(AdhkarHapticKind.completion));
-    // Jump by completion is not manual navigation: audio keeps playing.
-    expect(audio.stopCalls, 1); // only the stop issued by load()
   });
 
   test('counting a card focuses it without moving the list', () async {
@@ -287,7 +280,6 @@ void main() {
         },
       ),
       settingsRepository: FakeAdhkarSettingsRepository(),
-      audioPlayer: audio,
       hapticFeedback: (kind) async => hapticKinds.add(kind),
       volumeButtons: volume,
       initialState: ReaderLoaded(
@@ -401,11 +393,10 @@ void main() {
     expect(state.counts, [2, 0, 0]);
   });
 
-  test('manual navigation clamps and stops audio', () async {
+  test('manual navigation clamps at both ends', () async {
     final cubit = makeCubit();
     addTearDown(cubit.close);
     await load(cubit);
-    final stopsAfterLoad = audio.stopCalls;
 
     cubit.previous();
     expect((cubit.state as ReaderLoaded).currentIndex, 0);
@@ -414,7 +405,6 @@ void main() {
 
     final state = cubit.state as ReaderLoaded;
     expect(state.currentIndex, 2);
-    expect(audio.stopCalls, stopsAfterLoad + 2);
   });
 
   test('next at the end returns to the first incomplete item', () async {
@@ -545,168 +535,16 @@ void main() {
     expect((cubit.state as ReaderLoaded).settings, loaded.settings);
   });
 
-  test('close stops audio and unsubscribes volume', () async {
+  test('close unsubscribes volume and turns interception off', () async {
     final cubit = makeCubit();
     await load(cubit);
-    final stopsBeforeClose = audio.stopCalls;
 
     await cubit.close();
     volume.controller.add(VolumeDirection.up);
     await flush();
 
-    expect(audio.stopCalls, greaterThan(stopsBeforeClose));
+    expect(volume.setEnabledCalls.last, isFalse);
     expect(cubit.isClosed, isTrue);
-  });
-
-  group('audio playback', () {
-    const audioItems = [
-      AzkarItem(
-        id: 1,
-        text: 'أول',
-        targetCount: 2,
-        audioAsset: 'assets/audio/azkar/a.mp3',
-      ),
-      AzkarItem(id: 2, text: 'ثانٍ', targetCount: 2),
-      AzkarItem(
-        id: 3,
-        text: 'ثالث',
-        targetCount: 2,
-        audioAsset: 'assets/audio/azkar/c.mp3',
-      ),
-    ];
-
-    test('the playing stream updates the loaded state', () async {
-      final cubit = makeCubit(items: audioItems);
-      addTearDown(cubit.close);
-      await load(cubit);
-
-      audio.emitPlaying(true);
-      await flush();
-      expect((cubit.state as ReaderLoaded).isPlaying, isTrue);
-
-      audio.emitPlaying(false);
-      await flush();
-      expect((cubit.state as ReaderLoaded).isPlaying, isFalse);
-    });
-
-    test('togglePlayback plays the playlist from the current item', () async {
-      final cubit = makeCubit(items: audioItems);
-      addTearDown(cubit.close);
-      await load(cubit);
-
-      await cubit.togglePlaybackForItem(3);
-
-      expect(audio.playCalls, hasLength(1));
-      expect(audio.playCalls.single.paths, [
-        'assets/audio/azkar/a.mp3',
-        'assets/audio/azkar/c.mp3',
-      ]);
-      expect(audio.playCalls.single.startIndex, 1);
-    });
-
-    test('toggling the active item pauses while audio is playing', () async {
-      final cubit = makeCubit(items: audioItems);
-      addTearDown(cubit.close);
-      await load(cubit);
-      await cubit.togglePlaybackForItem(1);
-      audio.emitCurrentIndex(0);
-      audio.emitPlaying(true);
-      await flush();
-
-      await cubit.togglePlaybackForItem(1);
-
-      expect(audio.pauseCalls, 1);
-      expect(audio.playCalls, hasLength(1));
-    });
-
-    test(
-      'togglePlayback resumes a paused playlist instead of restarting',
-      () async {
-        final cubit = makeCubit(items: audioItems);
-        addTearDown(cubit.close);
-        await load(cubit);
-
-        await cubit.togglePlaybackForItem(1); // starts the playlist
-        audio.emitCurrentIndex(0);
-        audio.emitPlaying(true);
-        await flush();
-        await cubit.togglePlaybackForItem(1); // pause
-        audio.emitPlaying(false);
-        await flush();
-        await cubit.togglePlaybackForItem(1); // resume
-
-        expect(audio.playCalls, hasLength(1));
-        expect(audio.resumeCalls, 1);
-      },
-    );
-
-    test('playing another item after a pause starts that item', () async {
-      final cubit = makeCubit(items: audioItems);
-      addTearDown(cubit.close);
-      await load(cubit);
-
-      await cubit.togglePlaybackForItem(1);
-      audio.emitCurrentIndex(0);
-      audio.emitPlaying(true);
-      await flush();
-      await cubit.togglePlaybackForItem(1); // pause
-      audio.emitPlaying(false);
-      await flush();
-      await cubit.togglePlaybackForItem(3); // another card
-
-      expect(audio.resumeCalls, 0);
-      expect(audio.playCalls, hasLength(2));
-      expect(audio.playCalls.last.startIndex, 1);
-    });
-
-    test('the playlist index marks the active card', () async {
-      final cubit = makeCubit(items: audioItems);
-      addTearDown(cubit.close);
-      await load(cubit);
-      await cubit.togglePlaybackForItem(1);
-
-      audio.emitCurrentIndex(0);
-      await flush();
-      expect((cubit.state as ReaderLoaded).playingItemId, 1);
-
-      audio.emitCurrentIndex(1); // auto-continue to the next audio item
-      await flush();
-      expect((cubit.state as ReaderLoaded).playingItemId, 3);
-    });
-
-    test('the end of the playlist frees the control to play again', () async {
-      final cubit = makeCubit(items: audioItems);
-      addTearDown(cubit.close);
-      await load(cubit);
-      await cubit.togglePlaybackForItem(1);
-      audio.emitCurrentIndex(0);
-      audio.emitCompleted(true);
-      audio.emitPlaying(false);
-      await flush();
-      await cubit.togglePlaybackForItem(1);
-
-      expect(audio.playCalls, hasLength(2));
-    });
-
-    test('toggling a silent item is a no-op', () async {
-      final cubit = makeCubit(
-        items: const [
-          AzkarItem(
-            id: 1,
-            text: 'أول',
-            targetCount: 1,
-            audioAsset: 'assets/audio/azkar/a.mp3',
-          ),
-          AzkarItem(id: 2, text: 'ثانٍ', targetCount: 1),
-        ],
-      );
-      addTearDown(cubit.close);
-      await load(cubit);
-
-      await cubit.togglePlaybackForItem(2);
-
-      expect(audio.playCalls, isEmpty);
-    });
   });
 
   group('volume interception', () {
@@ -835,7 +673,6 @@ void main() {
           (cubit.state as ReaderLoaded).currentIndex,
         ); // completes item 1 (target 2), moves to item 2
         await flush();
-        final stopsBefore = audio.stopCalls;
 
         cubit.applyUpdatedItems(const [
           AzkarItem(id: 2, text: 'ثانٍ', targetCount: 1),
@@ -848,29 +685,19 @@ void main() {
         // progress is kept, not clamped away.
         expect(state.counts, [0, 2]);
         expect(state.currentIndex, inInclusiveRange(0, state.items.length - 1));
-        expect(state.isPlaying, isFalse);
-        // The playlist no longer matches the items: playback was stopped.
-        expect(audio.stopCalls, greaterThan(stopsBefore));
       },
     );
 
-    test(
-      'applyUpdatedItems with identical items leaves audio playing',
-      () async {
-        final cubit = makeCubit();
-        addTearDown(cubit.close);
-        await load(cubit);
-        final state = cubit.state as ReaderLoaded;
-        final stopsBefore = audio.stopCalls;
+    test('applyUpdatedItems with identical items keeps the session', () async {
+      final cubit = makeCubit();
+      addTearDown(cubit.close);
+      await load(cubit);
+      final state = cubit.state as ReaderLoaded;
 
-        cubit.applyUpdatedItems(
-          state.items,
-          categoryTitle: state.categoryTitle,
-        );
+      cubit.applyUpdatedItems(state.items, categoryTitle: state.categoryTitle);
 
-        expect(audio.stopCalls, stopsBefore);
-      },
-    );
+      expect(cubit.state, same(state));
+    });
 
     test('applyUpdatedItems on an emptied list keeps the state safe', () async {
       final cubit = makeCubit();
@@ -894,7 +721,6 @@ void main() {
       final cubit = ReaderCubit(
         repository: repository,
         settingsRepository: FakeAdhkarSettingsRepository(),
-        audioPlayer: audio,
         hapticFeedback: (kind) async => hapticKinds.add(kind),
       );
       addTearDown(cubit.close);
@@ -979,7 +805,6 @@ void main() {
       final cubit = ReaderCubit(
         repository: repository,
         settingsRepository: FakeAdhkarSettingsRepository(),
-        audioPlayer: audio,
         hapticFeedback: (kind) async => hapticKinds.add(kind),
         customRepository: custom,
       );

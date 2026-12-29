@@ -103,9 +103,9 @@ Let users browse and read azkar with a simple counter, create and manage their o
 
 > Part 4 approved by the developer on 2026-12-16 with amendments (Gate 1, partial): any category is reminder-eligible (max five categories), and battery-optimization guidance appears in the same notification-permission state, not as a later step.
 
-- [x] The user can add a reminder to any azkar category, custom or built-in (the combined morning/evening type carries two separate schedules — one morning time and one evening time); no category is excluded from reminders.
+- [x] The user can add a reminder to any azkar category, custom or built-in; no category is excluded from reminders. **Amended 2026-12-29:** morning and evening are now separate categories, so each one carries its own single schedule.
 - [x] The user can set the reminder time and choose which days it repeats (Saturday to Friday; all seven selected repeats every day), and can edit or remove an existing reminder.
-- [x] At most five categories in total can have reminders, chosen freely by the user, whether custom or built-in; each category has at most one reminder schedule, except the combined morning/evening category, which holds two separate schedules (one morning, one evening) while counting once toward the five.
+- [x] At most five categories in total can have reminders, chosen freely by the user, whether custom or built-in; each category has at most one reminder schedule. **Amended 2026-12-29:** the combined-category exception is gone with the morning/evening split.
 - [x] An existing reminder can be removed from the permission or denied sheet even while notification permission is denied.
 - [x] Deleting an azkar category cancels all reminders attached to it; restoring a built-in category keeps its reminder because the category still exists after the restore.
 - [x] Saving a reminder stores it before scheduling its notification; a scheduling failure leaves no reminder without a schedule and no orphan notification (the previous reminder is restored, or the new one is dropped and cancelled).
@@ -143,7 +143,9 @@ Let users browse and read azkar with a simple counter, create and manage their o
 
 ---
 
-## Part 6: Audio playback (bundled, new)
+## Part 6: Audio playback — removed 2026-12-29
+
+> **Removed at the developer's request on 2026-12-29.** The bundled recordings, the `just_audio` dependency, and every playback path (service, cubit, controls, tests) were deleted; adhkar is text and counters only. The requirements below are kept as history and no longer apply.
 
 > Part 6 approved by the developer on 2026-12-16 with amendment (Gate 1, partial): audio auto-continues to the next item on completion; manual card navigation stops playback just like leaving the screen.
 

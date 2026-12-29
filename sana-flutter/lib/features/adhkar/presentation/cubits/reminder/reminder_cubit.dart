@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
-import 'package:sana/features/adhkar/domain/constants/adhkar_category_slugs.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_notification.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_weekdays.dart';
 import 'package:sana/features/adhkar/domain/entities/reminder_data.dart';
@@ -11,9 +10,9 @@ import 'package:sana/features/adhkar/domain/repositories/reminders_repository.da
 import 'package:sana/features/adhkar/presentation/cubits/reminder/reminder_state.dart';
 import 'package:sana/features/adhkar/presentation/cubits/shared/notification_permission_flags.dart';
 
-/// Reminder sheet logic (spec Part 4): drafts per variant, then the ordered
-/// persistence rules of lines 109-110 (store before scheduling, record
-/// before cancelling, with the previous state restored on failure).
+/// Reminder sheet logic (spec Part 4): one schedule per category, then the
+/// ordered persistence rules of lines 109-110 (store before scheduling,
+/// record before cancelling, with the previous state restored on failure).
 class ReminderCubit extends Cubit<ReminderState> {
   ReminderCubit({required this._repository, required this._notifications})
     : super(const ReminderLoading());
@@ -34,33 +33,22 @@ class ReminderCubit extends Cubit<ReminderState> {
     }
   }
 
-  void setTime(ReminderVariant? variant, int minutesOfDay) {
+  void setTime(int minutesOfDay) {
     final current = state;
     if (current is! ReminderReady) return;
-    _updateDraft(
-      current,
-      current.draftFor(variant).copyWith(minutesOfDay: minutesOfDay),
-    );
-  }
-
-  void toggleWeekday(ReminderVariant? variant, int weekday) {
-    final current = state;
-    if (current is! ReminderReady) return;
-    final draft = current.draftFor(variant);
-    final days = {...draft.weekdays};
-    if (!days.remove(weekday)) days.add(weekday);
-    _updateDraft(current, draft.copyWith(weekdays: days));
-  }
-
-  void _updateDraft(ReminderReady current, ReminderDraft updated) {
     emit(
       current.copyWith(
-        drafts: [
-          for (final draft in current.drafts)
-            draft.variant == updated.variant ? updated : draft,
-        ],
+        draft: current.draft.copyWith(minutesOfDay: minutesOfDay),
       ),
     );
+  }
+
+  void toggleWeekday(int weekday) {
+    final current = state;
+    if (current is! ReminderReady) return;
+    final days = {...current.draft.weekdays};
+    if (!days.remove(weekday)) days.add(weekday);
+    emit(current.copyWith(draft: current.draft.copyWith(weekdays: days)));
   }
 
   /// Re-checks the platform flags after returning from system settings
@@ -162,15 +150,11 @@ class ReminderCubit extends Cubit<ReminderState> {
     var data = previous;
     final touched = <ReminderRecord>[];
     final cleared = <ReminderRecord>[];
-    for (final draft in ready.drafts) {
-      final existing = _recordOf(
-        previous.recordsFor(ready.categoryKey),
-        draft.variant,
-      );
-      if (!draft.hasTime) {
-        if (existing != null) cleared.add(existing);
-        continue;
-      }
+    final draft = ready.draft;
+    final existing = previous.recordsFor(ready.categoryKey);
+    if (!draft.hasTime) {
+      cleared.addAll(existing);
+    } else {
       var id = draft.notificationId;
       if (id == null) {
         final (next, taken) = data.takeNotificationId();
@@ -183,7 +167,6 @@ class ReminderCubit extends Cubit<ReminderState> {
           notificationId: id,
           minutesOfDay: draft.minutesOfDay!,
           weekdays: draft.weekdays,
-          variant: draft.variant,
         ),
       );
     }
@@ -230,16 +213,16 @@ class ReminderCubit extends Cubit<ReminderState> {
 
   /// Removes the record first, then cancels (line 110): a failed delete
   /// leaves the notification untouched. Works while permission is denied.
-  Future<Result<void>> remove(ReminderVariant? variant) async {
+  Future<Result<void>> remove() async {
     final current = state;
     if (current is! ReminderReady || current.isSaving) {
       return const Success<void>(null);
     }
-    final id = current.draftFor(variant).notificationId;
+    final id = current.draft.notificationId;
     if (id == null) return const Success<void>(null);
     emit(current.copyWith(isSaving: true));
     final previous = await _repository.read();
-    final next = previous.removeRecord(current.categoryKey, variant);
+    final next = previous.without(current.categoryKey);
     final write = await _repository.write(next);
     if (write is FailureResult<void>) {
       if (!isClosed) emit(current.copyWith(isSaving: false));
@@ -286,16 +269,6 @@ class ReminderCubit extends Cubit<ReminderState> {
     body: body,
   );
 
-  ReminderRecord? _recordOf(
-    List<ReminderRecord> records,
-    ReminderVariant? variant,
-  ) {
-    for (final record in records) {
-      if (record.variant == variant) return record;
-    }
-    return null;
-  }
-
   ReminderReady _readyFor(
     String categoryKey,
     RemindersData data, {
@@ -306,29 +279,17 @@ class ReminderCubit extends Cubit<ReminderState> {
     ),
     Failure? failure,
   }) {
-    final variants = categoryKey == AdhkarCategorySlugs.morningEvening
-        ? const <ReminderVariant?>[
-            ReminderVariant.morning,
-            ReminderVariant.evening,
-          ]
-        : const <ReminderVariant?>[null];
     final records = data.recordsFor(categoryKey);
-    final drafts = [
-      for (final variant in variants)
-        () {
-          final record = _recordOf(records, variant);
-          return ReminderDraft(
-            variant: variant,
-            minutesOfDay: record?.minutesOfDay,
-            weekdays: record?.weekdays ?? AdhkarWeekdays.all,
-            notificationId: record?.notificationId,
-          );
-        }(),
-    ];
+    final record = records.isEmpty ? null : records.first;
+    final draft = ReminderDraft(
+      minutesOfDay: record?.minutesOfDay,
+      weekdays: record?.weekdays ?? AdhkarWeekdays.all,
+      notificationId: record?.notificationId,
+    );
     return ReminderReady(
       categoryKey: categoryKey,
-      drafts: drafts,
-      initial: drafts,
+      draft: draft,
+      initial: draft,
       permissionGranted: flags.permissionGranted,
       exactAlarmsAvailable: flags.exactAlarmsAvailable,
       batteryExempt: flags.batteryExempt,

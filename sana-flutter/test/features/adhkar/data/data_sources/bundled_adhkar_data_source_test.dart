@@ -25,13 +25,13 @@ final class _FakeAssetBundle extends AssetBundle {
 void main() {
   const categoriesJson = '''
 [
-  {"key": "morning_evening", "title": "أذكار الصباح والمساء", "card_title": "الصباح والمساء"},
+  {"key": "morning", "title": "أذكار الصباح", "card_title": "الصباح"},
   {"key": "sleep", "title": "أذكار النوم", "card_title": "النوم"}
 ]
 ''';
   const itemsJson = '''
 [
-  {"id": 1, "text": "ذكر", "count": 3, "audio": "audio/azkar/morning-evening_01.mp3"},
+  {"id": 1, "text": "ذكر", "count": 3},
   {"id": 2, "text": "ذكر آخر", "count": 1, "description": "فضل"}
 ]
 ''';
@@ -46,19 +46,17 @@ void main() {
     final categories = await source.loadCategories();
 
     expect(categories, hasLength(2));
-    expect(categories.first.key, 'morning_evening');
+    expect(categories.first.key, 'morning');
     expect(categories.last.cardTitle, 'النوم');
   });
 
   test('loads items from the per-category file', () async {
-    final source = sourceWith({
-      '${AppAssets.azkarDir}morning_evening.json': itemsJson,
-    });
+    final source = sourceWith({'${AppAssets.azkarDir}morning.json': itemsJson});
 
-    final items = await source.loadItems('morning_evening');
+    final items = await source.loadItems('morning');
 
     expect(items, hasLength(2));
-    expect(items.first.audioAsset, 'assets/audio/azkar/morning-evening_01.mp3');
+    expect(items.first.targetCount, 3);
     expect(items.last.description, 'فضل');
   });
 

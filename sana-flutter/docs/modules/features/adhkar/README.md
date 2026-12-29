@@ -4,13 +4,13 @@
 > **Status:** Stable
 
 ## Purpose & Scope
-- **Goal:** let users browse and read azkar with a simple counter, create and manage their own azkar categories, count tasbeeh freely, and schedule reminders, all locally and without an account, with bundled per-item audio for the morning/evening and after-prayer categories.
+- **Goal:** let users browse and read azkar with a simple counter, create and manage their own azkar categories, count tasbeeh freely, and schedule reminders, all locally and without an account; the content is a bundled, text-only set of five categories (no audio).
 - **Out of scope:** cloud sync or accounts, saved reading progress between sessions, statistics, search, backup/export, sharing as an image, an Android home-screen widget, and time-based category reordering (a full list with reasons lives in `spec.md` under Out of Scope and in `docs/backlog.md`).
 
 ## Sources of Truth
 - `lib/core/router/features/adhkar_router.dart` (routes, home section composition, cross-screen actions)
 - `lib/features/adhkar/presentation/cubits/categories/categories_cubit.dart` (home grid, favorites, category actions)
-- `lib/features/adhkar/presentation/cubits/reader/reader_cubit.dart` (reading session, audio, custom/edited categories)
+- `lib/features/adhkar/presentation/cubits/reader/reader_cubit.dart` (reading session, custom/edited categories)
 - `lib/features/adhkar/presentation/cubits/reminder/reminder_cubit.dart` (reminder draft, permissions, safe save/delete)
 - `lib/features/adhkar/data/repositories/custom_azkar_repository_impl.dart` (the custom-data persistence shape)
 - `lib/core/services/notifications/notification_service.dart` (shared notification contract)
@@ -21,7 +21,7 @@
 | Zikr | One adhkar item (text, optional virtue, target count). |
 | Adhkar | A category of azkar, built-in or user-created. |
 | Built-in edit | User changes to a bundled category: target overrides, added items, explicit order. |
-| Morning/evening | The combined built-in category; it has one card but two reminder schedules. |
+| Morning / Evening | Two separate built-in categories (`morning`, `evening`), each with its own reminder schedule. |
 | Tasbeeh | The free counter with presets and saved items (`سبحة`/`سبح` wording). |
 | Favorite | A category pinned to the front of the home grid; membership only. |
 
@@ -32,7 +32,7 @@ flowchart TD
   Categories --> AdhkarRepo[AdhkarRepository]
   Categories --> Favorites[FavoritesRepository]
   Categories --> Custom[CustomAzkarRepository]
-  AdhkarRepo --> Bundled[Bundled JSON + audio assets]
+  AdhkarRepo --> Bundled[Bundled JSON assets]
   AdhkarRepo --> Custom
   Categories --> Grid[Adhkar tab grid + long-press actions sheet]
   Grid --> Reader[Reader route / ReaderCubit]
@@ -40,7 +40,6 @@ flowchart TD
   Grid --> Reminder[Reminder sheet / ReminderCubit]
   Reader --> Reminder
   Reminder --> Notifications[NotificationService]
-  Reader --> Audio[AdhkarAudioPlayer]
   Reader --> Volume[VolumeButtonsService]
 ```
 The app router composes the adhkar tab from the tasbeeh section and the adhkar category grid, and wires every callback. Their Cubits are scoped to that tab. Categories merge custom data before bundled data, so custom categories lead the stable order and pinned favorites lead everything.
@@ -49,7 +48,7 @@ The app router composes the adhkar tab from the tasbeeh section and the adhkar c
 - The home grid is bounded to about two and a half rows and scrolls inside its card; pinned categories render first with a bookmark marker, each group keeping its stable order (pinning never mutates the source list).
 - Long-pressing a home card opens the same actions the reader menu offers: pin/unpin, reminder, edit, and restore or delete when they apply.
 - The reader shows one card at a time; the screen never scrolls, long text scrolls inside the card. Counters are session-only. Exiting with started-but-incomplete progress confirms first; completing everything closes the reader with feedback.
-- The reminder sheet repeats the schedule row (time + weekday chips) for morning and evening on the combined category, and shows permission, denied, or error content under the same header.
+- The reminder sheet shows one schedule row (time + weekday chips) per category, and shows permission, denied, or error content under the same header.
 - Tasbeeh reuses the reading card shape; its ring shows the remaining count at a target and wraps the gauge at 1000 in free mode.
 - Counter cards keep the count and decrement visible; reset and each card's other available actions open from a vertical three-dot bottom sheet.
 - Empty tasbeeh states show the three presets followed by a create button; the stats card is hidden while all three statistics are zero.
@@ -60,10 +59,10 @@ The app router composes the adhkar tab from the tasbeeh section and the adhkar c
 All keys live in the single Hive box `app_storage` behind `LocalStorage`; corrupt payloads fall back to defaults and are kept until the next successful write.
 - `adhkar_reading_settings` — `{ fontSizeStep, hapticsEnabled, volumeCountingEnabled }`.
 - `adhkar_custom_azkar` — `{ customCategories: [{ categoryKey, categoryTitle, items }], builtInEdits: { key: { targetOverrides, addedItems, orderedIds } } }`.
-- `adhkar_reminders` — `{ records: [{ categoryKey, notificationId, time, weekdays, variant }], nextNotificationId }`; the combined category holds a morning and an evening record but counts once toward the five-category budget.
+- `adhkar_reminders` — `{ records: [{ categoryKey, notificationId, time, weekdays }], nextNotificationId }`; one record per category, five categories at most. Stored records that still carry the old `variant` field are read and written without it.
 - `adhkar_favorite_categories` — `{ keys: [categoryKey, ...] }`; keys of categories that no longer exist are pruned on load.
 - `tasbeeh_saved` — saved tasbeeh items, their targets, counts, and the selection.
-Bundled content: `assets/json/azkar/` (categories index + 7 category files, 96 items) and `assets/audio/azkar/` (32 MP3s, 32 kbps mono, ~3.35 MB).
+Bundled content: `assets/json/azkar/` (categories index + 5 category files — morning, evening, after_prayer, sleep, waking_up — 83 items). There is no bundled audio.
 
 ## Edge Cases & Limitations
 - **Deleted pinned category:** the pin is pruned on the next home load; the grid never reserves a phantom slot.
@@ -96,18 +95,25 @@ Bundled content: `assets/json/azkar/` (categories index + 7 category files, 96 i
 - **Date:** 2026-12-18
 - **Status:** Active
 
-### D-004: Bundled content and audio, no backend
-- **Decision:** azkar texts and audio ship in the app; audio is 32 kbps mono MP3 after denoising.
-- **Reason:** offline-first, no accounts, and the compressed audio adds ~3.35 MB only.
-- **Rejected alternatives:** remote hosting (Supabase), a zip layer around the audio.
+### D-004: Bundled content, no backend
+- **Decision:** azkar texts ship in the app; there is no backend.
+- **Reason:** offline-first and no accounts.
+- **Rejected alternatives:** remote hosting (Supabase).
 - **Date:** 2026-12-16
-- **Status:** Active
+- **Status:** Active. **Amended 2026-12-29:** the bundled audio was removed with the dependency (see D-006).
 
 ### D-005: One reminder payload with stable notification ids
 - **Decision:** reminders persist as one JSON payload (records + `nextNotificationId`); save stores the record before scheduling, delete removes it before cancelling.
-- **Reason:** atomic writes and no orphan notifications, including the two-record morning/evening case.
+- **Reason:** atomic writes and no orphan notifications (one record per category after the 2026-12-29 split).
 - **Rejected alternatives:** one storage key per category (partial writes), reusing notification ids after delete.
 - **Date:** 2026-12-17
+- **Status:** Active
+
+### D-006: Text-only adhkar, five categories, one reminder per category
+- **Decision:** every recording and the `just_audio` dependency were removed; the bundled set is morning, evening, after_prayer, sleep, and waking_up (from the `muslim_app` source), and each category has one reminder schedule.
+- **Reason:** the developer asked to delete the audio completely and keep only these five categories, with morning and evening as separate cards.
+- **Rejected alternatives:** keeping the combined morning/evening category or the per-item play controls.
+- **Date:** 2026-12-29
 - **Status:** Active
 
 ## Tech Debt / Incomplete

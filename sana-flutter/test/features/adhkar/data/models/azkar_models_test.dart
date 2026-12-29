@@ -27,40 +27,13 @@ void main() {
   });
 
   group('AzkarItemModel.fromJson', () {
-    test('normalizes bundled audio paths to full asset paths', () {
-      final model = AzkarItemModel.fromJson(const {
-        'id': 1,
-        'text': 'Ø°ÙƒØ±',
-        'count': 3,
-        'audio': 'audio/azkar/morning-evening_01.mp3',
-        'filename': 'morning-evening_01',
-      });
-
-      expect(model.id, 1);
-      expect(model.targetCount, 3);
-      expect(model.audioAsset, 'assets/audio/azkar/morning-evening_01.mp3');
-      expect(model.description, isNull);
-    });
-
-    test('keeps full asset paths unchanged', () {
-      final model = AzkarItemModel.fromJson(const {
-        'id': 2,
-        'text': 'Ø°ÙƒØ±',
-        'count': 1,
-        'audio': 'assets/audio/azkar/after-prayer_01.mp3',
-      });
-
-      expect(model.audioAsset, 'assets/audio/azkar/after-prayer_01.mp3');
-    });
-
-    test('items without audio or description stay silent', () {
+    test('items without a description stay plain', () {
       final model = AzkarItemModel.fromJson(const {
         'id': 33,
         'text': 'Ø°ÙƒØ±',
         'count': 3,
       });
 
-      expect(model.audioAsset, isNull);
       expect(model.description, isNull);
     });
 

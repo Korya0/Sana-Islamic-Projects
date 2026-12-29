@@ -26,26 +26,19 @@ void main() {
     expect(a, isNot(c));
   });
 
-  test('item equality covers optional description and audio', () {
-    const withAudio = AzkarItem(
+  test('item equality covers the optional description', () {
+    const withVirtue = AzkarItem(
       id: 1,
       text: 'ذكر',
       targetCount: 3,
       description: 'فضل',
-      audioAsset: 'assets/audio/azkar/morning-evening_01.mp3',
     );
-    const silent = AzkarItem(id: 1, text: 'ذكر', targetCount: 3);
+    const plain = AzkarItem(id: 1, text: 'ذكر', targetCount: 3);
 
-    expect(withAudio, isNot(silent));
+    expect(withVirtue, isNot(plain));
     expect(
-      withAudio,
-      const AzkarItem(
-        id: 1,
-        text: 'ذكر',
-        targetCount: 3,
-        description: 'فضل',
-        audioAsset: 'assets/audio/azkar/morning-evening_01.mp3',
-      ),
+      withVirtue,
+      const AzkarItem(id: 1, text: 'ذكر', targetCount: 3, description: 'فضل'),
     );
   });
 }

@@ -10,14 +10,12 @@ import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
-import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_notification.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_weekdays.dart';
-import 'package:sana/features/adhkar/domain/entities/reminder_data.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reminder/reminder_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reminder/reminder_state.dart';
 import 'package:sana/features/adhkar/presentation/utils/pick_minutes_of_day.dart';
@@ -25,10 +23,9 @@ import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_bordered
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_reminder_time_row.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reminder/notification_permission_content.dart';
 
-/// Reminder sheet (spec Part 4, lines 111-113): one time row per variant,
-/// weekday chips Saturday-first in 4+3, Save in the header only when the
-/// schedule is valid and changed, and the permission/guidance content
-/// inline under the header.
+/// Reminder sheet (spec Part 4, lines 111-113): one time row, weekday chips
+/// Saturday-first in 4+3, Save in the header only when the schedule is valid
+/// and changed, and the permission/guidance content inline under the header.
 abstract final class ReminderSheet {
   static Future<void> show(
     BuildContext context,
@@ -210,30 +207,14 @@ class _ReadyContent extends StatelessWidget {
               message: state.failure!.message(context.l10n),
               isError: true,
             ),
-          for (final (index, draft) in state.drafts.indexed) ...[
-            if (index > 0) ...[const AppDivider(), const AppGap(AppSpacing.s8)],
-            if (draft.variant != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.s4),
-                child: Text(
-                  draft.variant == ReminderVariant.morning
-                      ? context.l10n.reminderMorning
-                      : context.l10n.reminderEvening,
-                  style: AppTextStyles.font14W700Primary(context),
-                ),
-              ),
-            _TimeRow(cubit: cubit, draft: draft),
+          _TimeRow(cubit: cubit, draft: state.draft),
+          const AppGap(AppSpacing.s8),
+          _WeekdayChips(cubit: cubit, draft: state.draft),
+          if (state.draft.saved) ...[
             const AppGap(AppSpacing.s8),
-            _WeekdayChips(cubit: cubit, draft: draft),
-            if (draft.saved) ...[
-              const AppGap(AppSpacing.s8),
-              _ReminderRemoveAction(
-                variantKey: draft.variant?.name ?? 'single',
-                onRemove: () => unawaited(cubit.remove(draft.variant)),
-              ),
-            ],
-            const AppGap(AppSpacing.s16),
+            _ReminderRemoveAction(onRemove: () => unawaited(cubit.remove())),
           ],
+          const AppGap(AppSpacing.s16),
         ],
       ),
     );
@@ -290,12 +271,8 @@ class _GuidanceContentState extends State<_GuidanceContent> {
             onRequestBatteryExemption: () =>
                 unawaited(cubit.requestBatteryExemption()),
           ),
-          for (final draft in state.drafts)
-            if (draft.saved)
-              _ReminderRemoveAction(
-                variantKey: draft.variant?.name ?? 'single',
-                onRemove: () => unawaited(cubit.remove(draft.variant)),
-              ),
+          if (state.draft.saved)
+            _ReminderRemoveAction(onRemove: () => unawaited(cubit.remove())),
         ],
       ),
     );
@@ -312,7 +289,7 @@ class _TimeRow extends StatelessWidget {
   Future<void> _pickTime(BuildContext context) async {
     final picked = await pickMinutesOfDay(context, initial: draft.minutesOfDay);
     if (picked == null) return;
-    cubit.setTime(draft.variant, picked);
+    cubit.setTime(picked);
   }
 
   @override
@@ -323,9 +300,7 @@ class _TimeRow extends StatelessWidget {
           ? context.l10n.reminderNoTime
           : formatMinutesOfDay(context, time),
       onPickPressed: () => unawaited(_pickTime(context)),
-      pickKey: ValueKey(
-        'reminder_pick_time_${draft.variant?.name ?? 'single'}',
-      ),
+      pickKey: const ValueKey('reminder_pick_time'),
     );
   }
 }
@@ -367,8 +342,8 @@ class _WeekdayChips extends StatelessWidget {
   Widget _chip(BuildContext context, int day) {
     final selected = draft.weekdays.contains(day);
     return AppPressable(
-      key: ValueKey('reminder_weekday_${draft.variant?.name ?? 'single'}_$day'),
-      onPressed: () => cubit.toggleWeekday(draft.variant, day),
+      key: ValueKey('reminder_weekday_$day'),
+      onPressed: () => cubit.toggleWeekday(day),
       child: AdhkarBorderedContainer(
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.s8),
@@ -401,18 +376,14 @@ class _WeekdayChips extends StatelessWidget {
 /// The saved-reminder remove action row, shared by the ready and guidance
 /// contents of this sheet.
 class _ReminderRemoveAction extends StatelessWidget {
-  const _ReminderRemoveAction({
-    required this.variantKey,
-    required this.onRemove,
-  });
+  const _ReminderRemoveAction({required this.onRemove});
 
-  final String variantKey;
   final VoidCallback onRemove;
 
   @override
   Widget build(BuildContext context) {
     return AppPressable(
-      key: ValueKey('reminder_remove_$variantKey'),
+      key: const ValueKey('reminder_remove'),
       onPressed: onRemove,
       child: Row(
         children: [

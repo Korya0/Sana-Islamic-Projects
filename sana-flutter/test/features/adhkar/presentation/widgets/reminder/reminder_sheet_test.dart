@@ -56,10 +56,7 @@ void main() {
 
     expect(find.text('لم يُحدد'), findsOneWidget);
     for (final day in AdhkarWeekdays.all) {
-      expect(
-        find.byKey(ValueKey('reminder_weekday_single_$day')),
-        findsOneWidget,
-      );
+      expect(find.byKey(ValueKey('reminder_weekday_$day')), findsOneWidget);
     }
 
     // Save is disabled: tapping it writes nothing and keeps the sheet open.
@@ -74,7 +71,7 @@ void main() {
   ) async {
     await openSheet(tester);
 
-    cubit.setTime(null, 90);
+    cubit.setTime(90);
     await tester.pumpAndSettle();
     await tester.tap(find.text('حفظ'));
     await tester.pumpAndSettle();
@@ -96,12 +93,9 @@ void main() {
       find.text('الإشعارات محظورة؛ فعّلها عشان يوصلك التذكير.'),
       findsOneWidget,
     );
-    expect(
-      find.byKey(const ValueKey('reminder_remove_single')),
-      findsOneWidget,
-    );
+    expect(find.byKey(const ValueKey('reminder_remove')), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('reminder_remove_single')));
+    await tester.tap(find.byKey(const ValueKey('reminder_remove')));
     await tester.pumpAndSettle();
 
     expect(repository.data.records, isEmpty);

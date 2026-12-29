@@ -1,20 +1,15 @@
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_weekdays.dart';
-import 'package:sana/features/adhkar/domain/entities/reminder_data.dart';
 import 'package:sana/features/adhkar/domain/validators/reminders_validators.dart';
 import 'package:sana/features/adhkar/presentation/cubits/shared/notification_permission_flags.dart';
 
-/// One editable schedule row in the reminder sheet (one per variant: the
-/// single row, or morning and evening for the combined category).
+/// The editable schedule row in the reminder sheet (one per category).
 class ReminderDraft {
   const ReminderDraft({
-    required this.variant,
     this.minutesOfDay,
     this.weekdays = AdhkarWeekdays.all,
     this.notificationId,
   });
-
-  final ReminderVariant? variant;
 
   /// Minutes from midnight; null until the user picks a time.
   final int? minutesOfDay;
@@ -30,7 +25,6 @@ class ReminderDraft {
 
   ReminderDraft copyWith({int? minutesOfDay, Set<int>? weekdays}) =>
       ReminderDraft(
-        variant: variant,
         minutesOfDay: minutesOfDay ?? this.minutesOfDay,
         weekdays: weekdays ?? this.weekdays,
         notificationId: notificationId,
@@ -55,7 +49,7 @@ final class ReminderFailed extends ReminderState {
 final class ReminderReady extends ReminderState {
   const ReminderReady({
     required this.categoryKey,
-    required this.drafts,
+    required this.draft,
     required this.initial,
     this.permissionGranted = true,
     this.exactAlarmsAvailable = true,
@@ -68,10 +62,10 @@ final class ReminderReady extends ReminderState {
   });
 
   final String categoryKey;
-  final List<ReminderDraft> drafts;
+  final ReminderDraft draft;
 
   /// Loaded snapshot, used for "changed" detection.
-  final List<ReminderDraft> initial;
+  final ReminderDraft initial;
 
   final bool permissionGranted;
   final bool exactAlarmsAvailable;
@@ -98,47 +92,29 @@ final class ReminderReady extends ReminderState {
     batteryExempt: batteryExempt,
   );
 
-  ReminderDraft draftFor(ReminderVariant? variant) =>
-      drafts.firstWhere((draft) => draft.variant == variant);
-
-  bool _differs(ReminderDraft draft) {
-    final before = initial.firstWhere(
-      (each) => each.variant == draft.variant,
-      orElse: () => ReminderDraft(variant: draft.variant),
-    );
-    return draft.hasTime != before.hasTime ||
-        draft.minutesOfDay != before.minutesOfDay ||
-        draft.weekdays.length != before.weekdays.length ||
-        !draft.weekdays.containsAll(before.weekdays);
-  }
-
   /// A platform precondition is missing: the sheet shows guidance only.
   bool get blocked =>
       !permissionGranted || !exactAlarmsAvailable || !batteryExempt;
 
-  /// At least one draft differs from the loaded snapshot.
-  bool get isDirty => drafts.any(_differs);
+  /// The draft differs from the loaded snapshot.
+  bool get isDirty =>
+      draft.hasTime != initial.hasTime ||
+      draft.minutesOfDay != initial.minutesOfDay ||
+      draft.weekdays.length != initial.weekdays.length ||
+      !draft.weekdays.containsAll(initial.weekdays);
 
-  /// Enabled only when a time is chosen, every chosen row is valid, and
+  /// Enabled only when a time is chosen, the weekdays are valid, and
   /// something changed from the loaded values.
   bool get canSave {
     if (isSaving || budgetFull || blocked) return false;
-    final timed = [
-      for (final draft in drafts)
-        if (draft.hasTime) draft,
-    ];
-    if (timed.isEmpty) return false;
-    if (!timed.every(
-      (draft) => RemindersValidators.isValidWeekdays(draft.weekdays),
-    )) {
-      return false;
-    }
+    if (!draft.hasTime) return false;
+    if (!RemindersValidators.isValidWeekdays(draft.weekdays)) return false;
     return isDirty;
   }
 
   ReminderReady copyWith({
-    List<ReminderDraft>? drafts,
-    List<ReminderDraft>? initial,
+    ReminderDraft? draft,
+    ReminderDraft? initial,
     bool? permissionGranted,
     bool? exactAlarmsAvailable,
     bool? batteryExempt,
@@ -149,7 +125,7 @@ final class ReminderReady extends ReminderState {
     Failure? failure,
   }) => ReminderReady(
     categoryKey: categoryKey,
-    drafts: drafts ?? this.drafts,
+    draft: draft ?? this.draft,
     initial: initial ?? this.initial,
     permissionGranted: permissionGranted ?? this.permissionGranted,
     exactAlarmsAvailable: exactAlarmsAvailable ?? this.exactAlarmsAvailable,

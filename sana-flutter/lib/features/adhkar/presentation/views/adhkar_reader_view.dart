@@ -289,13 +289,10 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
                   index: index,
                   count: state.counts[index],
                   fontSize: fontSize,
-                  isPlaying: state.isPlaying && state.playingItemId == item.id,
                   onIncrement: () => cubit.incrementAt(index),
                   onDecrement: () => cubit.decrementAt(index),
                   onReset: () => cubit.resetAt(index),
                   onCopy: () => unawaited(_copy(context, item)),
-                  onToggleAudio: () =>
-                      unawaited(cubit.togglePlaybackForItem(item.id)),
                 );
               },
             ),

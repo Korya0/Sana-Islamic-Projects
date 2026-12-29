@@ -113,12 +113,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'ما شاء الله! خلّصت أذكار القسم. تحب تخرج ولا تكمل براحتك؟';
 
   @override
-  String get adhkarPlayAudio => 'تشغيل الصوت';
-
-  @override
-  String get adhkarPauseAudio => 'إيقاف الصوت';
-
-  @override
   String get adhkarDecrementOne => 'إنقاص واحد';
 
   @override
@@ -389,12 +383,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reminderPickTime => 'اختيار الوقت';
-
-  @override
-  String get reminderMorning => 'الصباح';
-
-  @override
-  String get reminderEvening => 'المساء';
 
   @override
   String get reminderWeekdaysLabel => 'أيام التكرار';

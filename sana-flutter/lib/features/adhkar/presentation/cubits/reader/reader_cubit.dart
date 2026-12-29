@@ -12,23 +12,19 @@ import 'package:sana/features/adhkar/domain/entities/custom_azkar_data.dart';
 import 'package:sana/features/adhkar/domain/repositories/adhkar_repository.dart';
 import 'package:sana/features/adhkar/domain/repositories/adhkar_settings_repository.dart';
 import 'package:sana/features/adhkar/domain/repositories/custom_azkar_repository.dart';
-import 'package:sana/features/adhkar/domain/services/adhkar_audio_player.dart';
 import 'package:sana/features/adhkar/domain/services/count_cooldown.dart';
 import 'package:sana/features/adhkar/domain/services/volume_buttons_service.dart';
 import 'package:sana/features/adhkar/domain/services/volume_direction.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_state.dart';
 import 'package:sana/features/adhkar/presentation/utils/adhkar_haptics.dart';
 
-/// Reading session logic (spec Parts 1, 5, 6): session-only counters,
+/// Reading session logic (spec Parts 1 and 5): session-only counters,
 /// navigation to the first incomplete item, exit-confirmation and
 /// completion signals, haptics, and volume-button counting hooks.
-/// Audio itself is owned by [AdhkarAudioPlayer] (task 6); this cubit only
-/// stops it on manual navigation, load, and close.
 class ReaderCubit extends Cubit<ReaderState> {
   ReaderCubit({
     required this._repository,
     required this._settingsRepository,
-    required this._audioPlayer,
     this._hapticFeedback,
     this._customRepository,
     VolumeButtonsService? volumeButtons,
@@ -39,27 +35,16 @@ class ReaderCubit extends Cubit<ReaderState> {
        _now = now ?? DateTime.now,
        super(initialState) {
     _volumeSubscription = volumeButtons?.events.listen(_onVolumeDirection);
-    _playingSubscription = _audioPlayer.playingStream.listen(_onPlayingChanged);
-    _playlistIndexSubscription = _audioPlayer.currentIndexStream.listen(
-      _onPlaylistIndexChanged,
-    );
-    _completedSubscription = _audioPlayer.completedStream.listen(
-      _onPlaybackCompleted,
-    );
   }
 
   final AdhkarRepository _repository;
   final AdhkarSettingsRepository _settingsRepository;
-  final AdhkarAudioPlayer _audioPlayer;
   final AdhkarHapticFeedback? _hapticFeedback;
   final CustomAzkarRepository? _customRepository;
   final VolumeButtonsService? _volumeButtons;
   final CountCooldown? _countCooldown;
   final DateTime Function() _now;
   StreamSubscription<VolumeDirection>? _volumeSubscription;
-  StreamSubscription<bool>? _playingSubscription;
-  StreamSubscription<int>? _playlistIndexSubscription;
-  StreamSubscription<bool>? _completedSubscription;
 
   /// Whether the counter is actually visible (no sheet or dialog over it).
   bool _volumeInterceptionActive = true;
@@ -71,18 +56,9 @@ class ReaderCubit extends Cubit<ReaderState> {
   /// The open category key, for custom/edit lookups after an edit.
   String _categoryKey = '';
 
-  /// Whether the audio playlist for this session is loaded, so toggling
-  /// resumes it instead of restarting from the current card.
-  bool _hasPlaylist = false;
-
-  /// Item ids parallel to the loaded playlist's sources, so the player's
-  /// current index resolves to the card that is actually playing.
-  List<int> _playlistItemIds = const [];
-
   Future<void> load(String categoryKey) async {
     emit(const ReaderLoading());
     _categoryKey = categoryKey;
-    await _stopAudio();
     final (settings, result, categoriesResult, custom) = await (
       _settingsRepository.readSettings(),
       _repository.getItems(categoryKey),
@@ -119,13 +95,11 @@ class ReaderCubit extends Cubit<ReaderState> {
   /// Replaces the session items after a category edit (spec Part 3): counts
   /// follow each item by id, keeping any above-target progress (clamped only
   /// to the shared count cap), and the current index stays in range.
-  /// Playing audio is stopped because the playlist may no longer match the
-  /// items.
   void applyUpdatedItems(List<AzkarItem> items, {String? categoryTitle}) {
     final current = state;
     if (isClosed || current is! ReaderLoaded) return;
     // A visit to the editor that changed nothing must not disturb the
-    // session (or kill playback).
+    // session.
     if (listEquals(items, current.items) &&
         (categoryTitle == null || categoryTitle == current.categoryTitle)) {
       return;
@@ -141,16 +115,12 @@ class ReaderCubit extends Cubit<ReaderState> {
     final currentIndex = items.isEmpty
         ? 0
         : current.currentIndex.clamp(0, items.length - 1);
-    // Deliberately unawaited: the playlist may no longer match the items,
-    // so the player is stopped in the background before the new state.
-    unawaited(_stopAudio());
     emit(
       current.copyWith(
         items: items,
         counts: counts,
         currentIndex: currentIndex,
         categoryTitle: categoryTitle,
-        isPlaying: false,
       ),
     );
   }
@@ -378,81 +348,6 @@ class ReaderCubit extends Cubit<ReaderState> {
 
   void previous() => _navigate(-1);
 
-  /// Play/pause for the bundled audio (spec Part 6) of the current card.
-  Future<void> togglePlayback() async {
-    final current = state;
-    if (current is! ReaderLoaded) return;
-    final item = current.currentItem;
-    if (item == null) return;
-    await togglePlaybackForItem(item.id);
-  }
-
-  /// Play/pause for one item's recording: starts a playlist at [itemId],
-  /// pauses the active item, or resumes it. Another item always starts its
-  /// own playlist, never the paused one of a different card.
-  Future<void> togglePlaybackForItem(int itemId) async {
-    final current = state;
-    if (isClosed || current is! ReaderLoaded) return;
-    final index = current.items.indexWhere((item) => item.id == itemId);
-    if (index < 0 || current.items[index].audioAsset == null) return;
-    final isActive = current.playingItemId == itemId;
-    if (isActive && current.isPlaying) {
-      await _audioPlayer.pause();
-      return;
-    }
-    if (isActive && _hasPlaylist) {
-      await _audioPlayer.resume();
-      return;
-    }
-    final paths = <String>[];
-    final ids = <int>[];
-    var startIndex = -1;
-    for (final item in current.items) {
-      final asset = item.audioAsset;
-      if (asset == null) continue;
-      if (item.id == itemId) startIndex = paths.length;
-      paths.add(asset);
-      ids.add(item.id);
-    }
-    if (paths.isEmpty || startIndex < 0) return;
-    await _stopAudio();
-    if (isClosed) return;
-    _hasPlaylist = true;
-    _playlistItemIds = ids;
-    await _audioPlayer.playItems(paths, startIndex: startIndex);
-  }
-
-  void _onPlaylistIndexChanged(int index) {
-    if (!_hasPlaylist || index < 0 || index >= _playlistItemIds.length) return;
-    final current = state;
-    final itemId = _playlistItemIds[index];
-    if (isClosed ||
-        current is! ReaderLoaded ||
-        current.playingItemId == itemId) {
-      return;
-    }
-    emit(current.copyWith(playingItemId: () => itemId));
-  }
-
-  void _onPlayingChanged(bool isPlaying) {
-    final current = state;
-    if (isClosed || current is! ReaderLoaded) return;
-    if (current.isPlaying == isPlaying) return;
-    emit(current.copyWith(isPlaying: isPlaying));
-  }
-
-  void _onPlaybackCompleted(bool completed) {
-    if (!completed) return;
-    // The playlist ended: a later play must start over from the card
-    // instead of resuming a finished playlist.
-    _hasPlaylist = false;
-    _playlistItemIds = const [];
-    final current = state;
-    if (isClosed || current is! ReaderLoaded) return;
-    if (!current.isPlaying && current.playingItemId == null) return;
-    emit(current.copyWith(isPlaying: false, playingItemId: () => null));
-  }
-
   void _navigate(int delta) {
     final current = state;
     if (isClosed || current is! ReaderLoaded || current.items.isEmpty) {
@@ -469,10 +364,7 @@ class ReaderCubit extends Cubit<ReaderState> {
     }
     target = target.clamp(0, current.items.length - 1);
     if (target == current.currentIndex) return;
-    // Manual card navigation stops playback, like leaving (Part 6); the
-    // card's control must reflect that instead of a stuck pause icon.
-    unawaited(_stopAudio());
-    emit(current.copyWith(currentIndex: target, isPlaying: false));
+    emit(current.copyWith(currentIndex: target));
   }
 
   void _onVolumeDirection(VolumeDirection direction) {
@@ -508,32 +400,10 @@ class ReaderCubit extends Cubit<ReaderState> {
     ),
   );
 
-  Future<void> _stopAudio({bool notify = true}) async {
-    _hasPlaylist = false;
-    _playlistItemIds = const [];
-    if (notify && !isClosed) {
-      final current = state;
-      if (current is ReaderLoaded && current.playingItemId != null) {
-        emit(current.copyWith(playingItemId: () => null));
-      }
-    }
-    try {
-      await _audioPlayer.stop();
-    } on Object {
-      // Best effort: stopping already-finished playback must not break
-      // navigation, loading, or closing.
-      return;
-    }
-  }
-
   @override
   Future<void> close() async {
     await _volumeSubscription?.cancel();
-    await _playingSubscription?.cancel();
-    await _playlistIndexSubscription?.cancel();
-    await _completedSubscription?.cancel();
     await _volumeButtons?.setEnabled(false);
-    await _stopAudio(notify: false);
     return super.close();
   }
 }

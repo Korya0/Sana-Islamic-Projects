@@ -6,5 +6,4 @@ abstract final class ReminderKeys {
   static const String notificationIdField = 'notificationId';
   static const String minutesOfDayField = 'minutesOfDay';
   static const String weekdaysField = 'weekdays';
-  static const String variantField = 'variant';
 }

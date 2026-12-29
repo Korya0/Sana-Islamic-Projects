@@ -6,18 +6,16 @@ import 'package:sana/features/adhkar/domain/validators/reminders_validators.dart
 
 void main() {
   const morning = ReminderRecord(
-    categoryKey: 'morning_evening',
+    categoryKey: 'morning',
     notificationId: 1000,
     minutesOfDay: 7 * 60,
     weekdays: AdhkarWeekdays.all,
-    variant: ReminderVariant.morning,
   );
   const evening = ReminderRecord(
-    categoryKey: 'morning_evening',
+    categoryKey: 'evening',
     notificationId: 1008,
     minutesOfDay: 19 * 60,
     weekdays: {DateTime.saturday},
-    variant: ReminderVariant.evening,
   );
   const sleep = ReminderRecord(
     categoryKey: 'sleep',
@@ -30,14 +28,14 @@ void main() {
     test('recordsFor returns only that category', () {
       const data = RemindersData(records: [morning, evening, sleep]);
 
-      expect(data.recordsFor('morning_evening'), [morning, evening]);
+      expect(data.recordsFor('morning'), [morning]);
       expect(data.recordsFor('missing'), isEmpty);
     });
 
-    test('the combined morning/evening category counts once', () {
+    test('every category with a record appears once', () {
       const data = RemindersData(records: [morning, evening]);
 
-      expect(data.categoryKeys, {'morning_evening'});
+      expect(data.categoryKeys, {'morning', 'evening'});
     });
 
     test('canAdd is false at five categories but true for an existing one', () {
@@ -64,19 +62,19 @@ void main() {
     test('replaceFor swaps every record of one category and keeps others', () {
       const data = RemindersData(records: [morning, evening, sleep]);
 
-      final replaced = data.replaceFor('morning_evening', [
+      final replaced = data.replaceFor('morning', [
         morning.copyWith(minutesOfDay: 8 * 60),
       ]);
 
-      expect(replaced.recordsFor('morning_evening'), hasLength(1));
-      expect(replaced.recordsFor('morning_evening').single.minutesOfDay, 480);
+      expect(replaced.recordsFor('morning'), hasLength(1));
+      expect(replaced.recordsFor('morning').single.minutesOfDay, 480);
       expect(replaced.recordsFor('sleep'), [sleep]);
     });
 
     test('without drops the category entirely', () {
       const data = RemindersData(records: [morning, evening, sleep]);
 
-      expect(data.without('morning_evening').categoryKeys, {'sleep'});
+      expect(data.without('morning').categoryKeys, {'evening', 'sleep'});
     });
 
     test('takeNotificationId hands out spaced ids', () {

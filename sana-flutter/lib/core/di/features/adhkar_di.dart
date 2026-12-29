@@ -13,7 +13,6 @@ import 'package:sana/features/adhkar/data/repositories/favorites_repository_impl
 import 'package:sana/features/adhkar/data/repositories/reminders_repository_impl.dart';
 import 'package:sana/features/adhkar/data/repositories/tasbeeh_reminder_repository_impl.dart';
 import 'package:sana/features/adhkar/data/repositories/tasbeeh_repository_impl.dart';
-import 'package:sana/features/adhkar/data/services/just_audio_adhkar_player_impl.dart';
 import 'package:sana/features/adhkar/data/services/volume_buttons_channel_service.dart';
 import 'package:sana/features/adhkar/domain/repositories/adhkar_repository.dart';
 import 'package:sana/features/adhkar/domain/repositories/adhkar_settings_repository.dart';
@@ -22,7 +21,6 @@ import 'package:sana/features/adhkar/domain/repositories/favorites_repository.da
 import 'package:sana/features/adhkar/domain/repositories/reminders_repository.dart';
 import 'package:sana/features/adhkar/domain/repositories/tasbeeh_reminder_repository.dart';
 import 'package:sana/features/adhkar/domain/repositories/tasbeeh_repository.dart';
-import 'package:sana/features/adhkar/domain/services/adhkar_audio_player.dart';
 import 'package:sana/features/adhkar/domain/services/count_cooldown.dart';
 import 'package:sana/features/adhkar/domain/services/volume_buttons_service.dart';
 import 'package:sana/features/adhkar/presentation/cubits/categories/categories_cubit.dart';
@@ -39,7 +37,6 @@ import 'package:sana/features/adhkar/presentation/cubits/tasbeeh_reminder/tasbee
 /// factories so every view gets its own instance.
 void setupAdhkarDependencies(GetIt getIt) {
   getIt
-    ..registerLazySingleton<AdhkarAudioPlayer>(JustAudioAdhkarPlayerImpl.new)
     ..registerLazySingleton<VolumeButtonsService>(
       VolumeButtonsChannelService.new,
     )
@@ -85,7 +82,6 @@ void setupAdhkarDependencies(GetIt getIt) {
       () => ReaderCubit(
         repository: getIt<AdhkarRepository>(),
         settingsRepository: getIt<AdhkarSettingsRepository>(),
-        audioPlayer: getIt<AdhkarAudioPlayer>(),
         volumeButtons: getIt<VolumeButtonsService>(),
         countCooldown: CountCooldown(),
         customRepository: getIt<CustomAzkarRepository>(),

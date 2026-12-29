@@ -292,18 +292,6 @@ abstract class AppLocalizations {
   /// **'ما شاء الله! خلّصت أذكار القسم. تحب تخرج ولا تكمل براحتك؟'**
   String get adhkarCompletedMessage;
 
-  /// No description provided for @adhkarPlayAudio.
-  ///
-  /// In ar, this message translates to:
-  /// **'تشغيل الصوت'**
-  String get adhkarPlayAudio;
-
-  /// No description provided for @adhkarPauseAudio.
-  ///
-  /// In ar, this message translates to:
-  /// **'إيقاف الصوت'**
-  String get adhkarPauseAudio;
-
   /// No description provided for @adhkarDecrementOne.
   ///
   /// In ar, this message translates to:
@@ -813,18 +801,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اختيار الوقت'**
   String get reminderPickTime;
-
-  /// No description provided for @reminderMorning.
-  ///
-  /// In ar, this message translates to:
-  /// **'الصباح'**
-  String get reminderMorning;
-
-  /// No description provided for @reminderEvening.
-  ///
-  /// In ar, this message translates to:
-  /// **'المساء'**
-  String get reminderEvening;
 
   /// No description provided for @reminderWeekdaysLabel.
   ///

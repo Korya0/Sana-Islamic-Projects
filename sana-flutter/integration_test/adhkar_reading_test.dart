@@ -1,84 +1,17 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
 import 'package:sana/app.dart';
 import 'package:sana/core/app_initializer.dart';
-import 'package:sana/core/di/service_locator.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/controls/app_back_button.dart';
-import 'package:sana/features/adhkar/domain/services/adhkar_audio_player.dart';
 import 'package:sana/features/adhkar/presentation/views/adhkar_reader_view.dart';
-
-/// The flow only asserts that the controls drive the player, so the real
-/// player is replaced by a recording fake on the device run.
-final class _FakeAudioPlayer implements AdhkarAudioPlayer {
-  final StreamController<bool> _playingController =
-      StreamController<bool>.broadcast();
-  final StreamController<int> _currentIndexController =
-      StreamController<int>.broadcast();
-
-  int pauseCalls = 0;
-  int stopCalls = 0;
-  final List<({List<String> paths, int startIndex})> playCalls = [];
-
-  @override
-  Future<void> playItems(List<String> assetPaths, {int startIndex = 0}) async {
-    playCalls.add((paths: assetPaths, startIndex: startIndex));
-    _currentIndexController.add(startIndex);
-    _playingController.add(true);
-  }
-
-  @override
-  Future<void> pause() async {
-    pauseCalls++;
-    _playingController.add(false);
-  }
-
-  @override
-  Future<void> resume() async => _playingController.add(true);
-
-  @override
-  Future<void> stop() async {
-    stopCalls++;
-    _playingController.add(false);
-  }
-
-  @override
-  Stream<bool> get playingStream => _playingController.stream;
-
-  @override
-  Stream<int> get currentIndexStream => _currentIndexController.stream;
-
-  @override
-  Stream<bool> get completedStream => Stream<bool>.empty();
-
-  @override
-  Future<void> dispose() async {
-    await _playingController.close();
-    await _currentIndexController.close();
-  }
-}
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  late _FakeAudioPlayer audio;
-
-  setUpAll(() async {
-    await AppInitializer.initialize();
-    audio = _FakeAudioPlayer();
-    await getIt.unregister<AdhkarAudioPlayer>();
-    getIt.registerLazySingleton<AdhkarAudioPlayer>(() => audio);
-  });
-
-  setUp(() {
-    audio.playCalls.clear();
-    audio.pauseCalls = 0;
-    audio.stopCalls = 0;
-  });
+  setUpAll(AppInitializer.initialize);
 
   Future<void> launchApp(WidgetTester tester) async {
     await tester.pumpWidget(const App());
@@ -157,25 +90,6 @@ void main() {
     // Restore the default step so a re-run starts clean.
     await tester.tapAt(tester.getRect(find.byType(Slider)).center);
     await tester.pumpAndSettle();
-
-    await returnHome(tester);
-  });
-
-  testWidgets('audio playback starts, pauses, and stops', (tester) async {
-    await launchApp(tester);
-    await openCategory(tester, AppIcons.morning);
-
-    await tester.tap(find.byKey(const ValueKey('adhkar_playback_chip')));
-    await tester.pumpAndSettle();
-    expect(audio.playCalls, hasLength(1));
-
-    await tester.tap(find.byKey(const ValueKey('adhkar_playback_chip')));
-    await tester.pumpAndSettle();
-    expect(audio.pauseCalls, 1);
-
-    await tester.tap(find.byKey(const ValueKey('adhkar_next')));
-    await tester.pumpAndSettle();
-    expect(audio.stopCalls, greaterThan(0));
 
     await returnHome(tester);
   });

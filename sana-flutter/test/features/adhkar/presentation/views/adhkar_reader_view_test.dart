@@ -27,7 +27,6 @@ import 'package:sana/features/adhkar/presentation/views/adhkar_reader_view.dart'
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_button.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_item.dart';
 
-import '../../../../helpers/fake_adhkar_audio_player.dart';
 import '../../../../helpers/pump_app.dart';
 
 const _categoryKey = 'morning_evening';
@@ -43,7 +42,6 @@ const _items = [
     text: 'أصبحنا وأصبح الملك لله',
     targetCount: 2,
     description: 'من قالها حين يصبح كُفي',
-    audioAsset: 'assets/audio/azkar/morning-evening_01.mp3',
   ),
   AzkarItem(id: 2, text: 'اللهم بك أصبحنا', targetCount: 1),
 ];
@@ -90,11 +88,6 @@ GoRouter _router(
 );
 
 void main() {
-  late FakeAdhkarAudioPlayer audio;
-
-  setUp(() => audio = FakeAdhkarAudioPlayer());
-  tearDown(() => audio.dispose());
-
   Future<void> tapCounterAction(WidgetTester tester, String actionKey) async {
     await tester.tap(
       find.byKey(const ValueKey('adhkar_counter_actions')).first,
@@ -117,7 +110,6 @@ void main() {
             categories: const [_category],
           ),
       settingsRepository: FakeAdhkarSettingsRepository(),
-      audioPlayer: audio,
       hapticFeedback: (_) async {},
       customRepository: custom,
     );
@@ -340,33 +332,6 @@ void main() {
       '«الفضل: من قالها حين يصبح كُفي»',
     );
     expect(find.text('تم النسخ'), findsNothing);
-  });
-
-  testWidgets('the audio action shows for audio items and toggles playback', (
-    tester,
-  ) async {
-    await pumpView(tester, await loadedCubit());
-
-    await tapCounterAction(tester, 'adhkar_playback_0');
-    expect(audio.playCalls, hasLength(1));
-    expect(audio.playCalls.single.startIndex, 0);
-
-    audio.emitPlaying(true);
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(const ValueKey('adhkar_counter_actions')).first,
-    );
-    await tester.pumpAndSettle();
-    expect(find.byIcon(AppIcons.pause), findsOneWidget);
-
-    await tester.tap(find.byIcon(AppIcons.close));
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(const ValueKey('adhkar_counter_actions')).at(1),
-    );
-    await tester.pumpAndSettle();
-    // The second item has no audio: no control.
-    expect(find.byKey(const ValueKey('adhkar_playback_1')), findsNothing);
   });
 
   testWidgets('options opens the menu with settings and edit', (tester) async {

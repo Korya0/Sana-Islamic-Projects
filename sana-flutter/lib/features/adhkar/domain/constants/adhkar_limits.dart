@@ -13,7 +13,6 @@ abstract final class AdhkarLimits {
   /// Longest accepted custom category name (spec Part 3).
   static const int customCategoryNameMax = 50;
 
-  /// Categories that may hold reminders at once (spec Part 4); the
-  /// combined morning/evening category counts once.
+  /// Categories that may hold reminders at once (spec Part 4).
   static const int reminderCategoryMax = 5;
 }

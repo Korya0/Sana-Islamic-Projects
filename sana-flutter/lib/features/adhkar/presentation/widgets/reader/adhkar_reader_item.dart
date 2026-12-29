@@ -9,21 +9,19 @@ import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_bar.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_card.dart';
 
-/// One zikr in the reading list: its own counter, decrement, reset, copy, and
-/// audio control inside the shared card. A completed card stays in place,
-/// dimmed with its check, and keeps counting above the target.
+/// One zikr in the reading list: its own counter, decrement, reset, and copy
+/// inside the shared card. A completed card stays in place, dimmed with its
+/// check, and keeps counting above the target.
 class AdhkarReaderItem extends StatelessWidget {
   const AdhkarReaderItem({
     required this.item,
     required this.index,
     required this.count,
     required this.fontSize,
-    required this.isPlaying,
     required this.onIncrement,
     required this.onDecrement,
     required this.onReset,
     required this.onCopy,
-    required this.onToggleAudio,
     super.key,
   });
 
@@ -31,13 +29,11 @@ class AdhkarReaderItem extends StatelessWidget {
   final int index;
   final int count;
   final double fontSize;
-  final bool isPlaying;
 
   final VoidCallback onIncrement;
   final VoidCallback onDecrement;
   final VoidCallback onReset;
   final VoidCallback onCopy;
-  final VoidCallback onToggleAudio;
 
   bool get isComplete => count >= item.targetCount;
 
@@ -66,15 +62,6 @@ class AdhkarReaderItem extends StatelessWidget {
               label: context.l10n.adhkarCopy,
               onPressed: onCopy,
             ),
-            if (item.audioAsset != null)
-              AdhkarCounterAction(
-                key: ValueKey('adhkar_playback_$index'),
-                icon: isPlaying ? AppIcons.pause : AppIcons.play,
-                label: isPlaying
-                    ? context.l10n.adhkarPauseAudio
-                    : context.l10n.adhkarPlayAudio,
-                onPressed: onToggleAudio,
-              ),
           ],
         ),
       ),

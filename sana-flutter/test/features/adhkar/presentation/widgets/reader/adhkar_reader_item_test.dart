@@ -11,44 +11,39 @@ import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_i
 import '../../../../../helpers/pump_app.dart';
 
 void main() {
-  const item = AzkarItem(
-    id: 7,
-    text: 'سبحان الله وبحمده',
-    targetCount: 3,
-    audioAsset: 'assets/audio/azkar/a.mp3',
-  );
+  const item = AzkarItem(id: 7, text: 'سبحان الله وبحمده', targetCount: 3);
 
   var increments = 0;
   var copies = 0;
-  var audioToggles = 0;
 
-  Widget buildItem({int count = 0, bool isPlaying = false}) => Center(
+  Widget buildItem({int count = 0}) => Center(
     child: AdhkarReaderItem(
       item: item,
       index: 0,
       count: count,
       fontSize: AppSpacing.f24,
-      isPlaying: isPlaying,
       onIncrement: () => increments++,
       onDecrement: () {},
       onReset: () {},
       onCopy: () => copies++,
-      onToggleAudio: () => audioToggles++,
     ),
   );
 
   setUp(() {
     increments = 0;
     copies = 0;
-    audioToggles = 0;
   });
 
   testWidgets('the card carries its own counter and actions', (tester) async {
     await pumpApp(tester, buildItem());
 
     expect(find.byType(AdhkarCounterBar), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('adhkar_counter_actions')));
+    await tester.pumpAndSettle();
+
     expect(find.byIcon(AppIcons.copy), findsOneWidget);
-    expect(find.byIcon(AppIcons.play), findsOneWidget);
+    expect(find.byKey(const ValueKey('adhkar_copy_0')), findsOneWidget);
   });
 
   testWidgets('tapping the body counts the item', (tester) async {
@@ -69,12 +64,5 @@ void main() {
     );
     expect(fade.opacity, AppConstants.half50);
     expect(find.byType(AdhkarCounterBar), findsOneWidget);
-  });
-
-  testWidgets('playing audio swaps the action icon to pause', (tester) async {
-    await pumpApp(tester, buildItem(isPlaying: true));
-
-    expect(find.byIcon(AppIcons.pause), findsOneWidget);
-    expect(find.byIcon(AppIcons.play), findsNothing);
   });
 }

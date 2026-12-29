@@ -86,6 +86,45 @@ void main() {
       );
     });
 
+    testWidgets(
+      'covers the bottom navigation bar when opened from nested navigation',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 480);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+
+        await pumpApp(
+          tester,
+          Scaffold(
+            body: Navigator(
+              onGenerateRoute: (_) => MaterialPageRoute<void>(
+                builder: (context) => TextButton(
+                  onPressed: () => AppBottomSheet.show<void>(
+                    context,
+                    title: 'Sheet title',
+                    body: const Text('Body'),
+                  ),
+                  child: const Text('Open sheet'),
+                ),
+              ),
+            ),
+            bottomNavigationBar: const SizedBox(
+              height: 64,
+              child: Text('Bottom navigation'),
+            ),
+          ),
+        );
+        await tester.tap(find.text('Open sheet'));
+        await tester.pumpAndSettle();
+
+        expect(
+          tester.getRect(find.byType(Material).last).bottom,
+          closeTo(480, 0.01),
+        );
+        expect(find.text('Bottom navigation'), findsOneWidget);
+      },
+    );
+
     testWidgets('the save action follows a live enabled state', (tester) async {
       final enabled = ValueNotifier<bool>(false);
       addTearDown(enabled.dispose);
