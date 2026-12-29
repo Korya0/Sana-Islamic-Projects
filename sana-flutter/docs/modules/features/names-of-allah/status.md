@@ -27,4 +27,6 @@
   - 2026-12-28: moved Previous/Next into the detail hero card around the selected name and removed the numeric ID from the card. The separate nav bar above the card was removed.
   - 2026-12-28: standardized shared error/empty-state layout across features: vertical icon/title and action below, spaced to the available viewport without adding scroll when content fits.
   - 2026-12-28: organized all nine view/state captures in light and dark themes under `screenshots/asma/`; added preview and showcase references to the feature and project READMEs.
+  - 2026-12-29: the 99 Names grid now sits inside a single full-height `AppCard`, mirroring the Adhkar home section card — screen padding wraps the card, the grid inside has zero padding (Adhkar's `s6` horizontal inset, no top/bottom padding) so it scrolls and clips at the card border. The raw zero insets in both grids' card padding now use `AppConstants.p0`. Verified with `flutter analyze` and the Names of Allah view tests (including a tall-grid internal-scroll case) plus the Adhkar home section tests; screenshots need recapturing.
+  - 2026-12-29: skeleton grid cells no longer show the faint corner number (hidden while loading via `showNumber`); loaded cells keep the watermark, covered by the loading and loaded view tests.
 - **Resume command:** Read `docs/modules/features/names-of-allah/status.md` and `spec.md`

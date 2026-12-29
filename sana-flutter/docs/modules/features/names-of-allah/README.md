@@ -38,7 +38,7 @@ flowchart TD
 The grid and detail routes each create their own `NamesOfAllahCubit` (factory). The Home never imports the feature: `app_router.dart` composes the Home section and wires the tap.
 
 ## State & UI
-- Grid: `Initial`/`Loading` (bones-only skeleton), `Loaded` (grid, or empty-search state with a clear button), `Error` (retry).
+- Grid: `Initial`/`Loading` (bones-only skeleton), `Loaded` (grid inside a single full-height `AppCard` that mirrors the Adhkar home section card, or empty-search state with a clear button), `Error` (retry).
 - Detail: the same states plus a not-found state for an unknown or missing id; Previous is disabled on 1 and Next on 99; related chips switch names in place.
 - Back exits the detail route (falling back to Home if opened directly); Previous and Next are inside the hero card around the selected name, and related-name navigation replaces the shown name without adding detail routes to the back stack.
 - The URL follows the shown name while one detail Cubit remains alive.

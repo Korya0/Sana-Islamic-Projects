@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
@@ -144,9 +145,9 @@ class _CategoriesContent extends StatelessWidget {
       // separators off the frame).
       padding: const EdgeInsetsDirectional.fromSTEB(
         AppSpacing.s6,
-        0,
+        AppConstants.p0,
         AppSpacing.s6,
-        0,
+        AppConstants.p0,
       ),
       child: AdhkarHomeGrid(
         categories: orderCategoriesByFavorites(categories, pinned),

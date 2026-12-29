@@ -5,7 +5,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/error/result.dart';
+import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
+import 'package:sana/core/widgets/app_card.dart';
 import 'package:sana/core/widgets/app_skeleton.dart';
 import 'package:sana/features/names_of_allah/data/models/name_of_allah_model.dart';
 import 'package:sana/features/names_of_allah/presentation/cubit/names_of_allah_cubit.dart';
@@ -48,6 +50,8 @@ void main() {
     // Bones only: the skeleton must not read as real content.
     expect(find.text('الرحمن'), findsNothing);
     expect(find.text('ذو الرحمة الواسعة'), findsNothing);
+    // The corner number watermark does not appear while loading.
+    expect(find.text('1'), findsNothing);
     completer.complete(const Success(sampleNames));
     await tester.pumpAndSettle();
   });
@@ -125,6 +129,35 @@ void main() {
     expect(find.text('الأوَّلُ'), findsOneWidget);
   });
 
+  testWidgets('names grid sits inside a single AppCard', (tester) async {
+    final cubit = NamesOfAllahCubit(FakeNamesOfAllahRepository());
+    addTearDown(cubit.close);
+    await cubit.load();
+
+    await pumpNamesView(tester, cubit);
+
+    expect(find.byType(AppCard), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AppCard),
+        matching: find.byType(GridView),
+      ),
+      findsOneWidget,
+    );
+    // The grid reaches the card border: no padding of its own, and the
+    // card grows past it only by the AppCard frame margin (top + bottom).
+    final gridView = tester.widget<GridView>(find.byType(GridView));
+    expect(gridView.padding, EdgeInsets.zero);
+    expect(
+      tester.getSize(find.byType(AppCard)).height -
+          tester.getSize(find.byType(GridView)).height,
+      closeTo((AppSpacing.s4 + AppSpacing.bw1) * 2, AppConstants.blank10),
+    );
+    // Loaded cells keep their corner number watermark.
+    expect(find.text('1'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+  });
+
   testWidgets('short grid does not scroll needlessly', (tester) async {
     final cubit = NamesOfAllahCubit(FakeNamesOfAllahRepository());
     addTearDown(cubit.close);
@@ -141,6 +174,52 @@ void main() {
           .first,
     );
     expect(scrollable.position.extentAfter, 0);
+  });
+
+  testWidgets('tall grid scrolls inside the card to the last name', (
+    tester,
+  ) async {
+    const lastIndex = 39;
+    final names = List<NameOfAllahModel>.generate(
+      lastIndex + 1,
+      (index) => NameOfAllahModel(
+        id: index + 1,
+        name: 'اسم $index',
+        nameArabic: 'اسمٌ $index',
+        meaning: 'معنى $index',
+        explanation: '',
+        quranEvidence: const [],
+        hadithEvidence: const [],
+        scholarlyStatements: const [],
+        relatedNames: const [],
+      ),
+    );
+    final cubit = NamesOfAllahCubit(FakeNamesOfAllahRepository(names: names));
+    addTearDown(cubit.close);
+    await cubit.load();
+
+    await pumpNamesView(tester, cubit);
+
+    final scrollable = tester.state<ScrollableState>(
+      find
+          .descendant(
+            of: find.byType(GridView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(scrollable.position.extentAfter, greaterThan(0));
+
+    scrollable.position.jumpTo(scrollable.position.maxScrollExtent);
+    await tester.pump();
+
+    expect(scrollable.position.extentAfter, 0);
+    final lastText = find.text('اسمٌ $lastIndex');
+    expect(lastText, findsOneWidget);
+    final cardRect = tester.getRect(find.byType(AppCard));
+    final lastRect = tester.getRect(lastText);
+    expect(lastRect.top, greaterThanOrEqualTo(cardRect.top));
+    expect(lastRect.bottom, lessThanOrEqualTo(cardRect.bottom));
   });
 
   testWidgets('keyboard inset does not shrink grid card or cause overflow', (

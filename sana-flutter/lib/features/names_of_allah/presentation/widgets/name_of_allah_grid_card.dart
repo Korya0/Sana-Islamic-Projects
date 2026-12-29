@@ -18,6 +18,7 @@ class NameOfAllahGridCard extends StatelessWidget {
     required this.onTap,
     this.hasEndDivider = false,
     this.hasBottomDivider = false,
+    this.showNumber = true,
     super.key,
   });
 
@@ -25,6 +26,10 @@ class NameOfAllahGridCard extends StatelessWidget {
   final VoidCallback onTap;
   final bool hasEndDivider;
   final bool hasBottomDivider;
+
+  /// Whether the faint corner number shows; hidden while the grid bones
+  /// its skeleton cells so no number is boned in place of real content.
+  final bool showNumber;
 
   @override
   Widget build(BuildContext context) {
@@ -62,22 +67,23 @@ class NameOfAllahGridCard extends StatelessWidget {
         ),
         // The order number as a faint corner watermark, never a badge that
         // pushes the name off the start edge.
-        PositionedDirectional(
-          end: AppSpacing.s8,
-          bottom: AppSpacing.s4,
-          child: IgnorePointer(
-            child: ExcludeSemantics(
-              child: Text(
-                '${item.id}',
-                style: AppTextStyles.font48W800Primary(context).copyWith(
-                  color: context.colors.primary.withValues(
-                    alpha: AppConstants.opacity12,
+        if (showNumber)
+          PositionedDirectional(
+            end: AppSpacing.s8,
+            bottom: AppSpacing.s4,
+            child: IgnorePointer(
+              child: ExcludeSemantics(
+                child: Text(
+                  '${item.id}',
+                  style: AppTextStyles.font48W800Primary(context).copyWith(
+                    color: context.colors.primary.withValues(
+                      alpha: AppConstants.opacity12,
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
         if (hasEndDivider)
           PositionedDirectional(
             top: AppSpacing.s8,
