@@ -30,6 +30,7 @@ Format: item — verdict — reason — date — source feature/spec.
 - Built-in Tasbih counter per name (`C-08`) — Out — belongs to the dedicated `Tasbih` feature — 2026-12-19 — `modules/features/names-of-allah/spec.md`
 - Daily Name notification / home-screen widget (`C-09`) — Out — developer excluded notifications and widget — 2026-12-19 — `modules/features/names-of-allah/spec.md`
 - Copy action (`C-04`) — Out — developer removed copy from Names of Allah — 2026-12-19 — `modules/features/names-of-allah/spec.md`
+- `AppPrevNextBar` delete-or-reuse decision — Later — no callers after the names detail screen was deleted (2026-12-29); kept in core in case adhkar navigation reuses it — 2026-12-29 — `modules/features/names-of-allah/status.md`
 
 ## From tasbih enhancements (Stage B, 2026-12-19)
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 
 import '../../../helpers/pump_app.dart';
@@ -35,13 +36,14 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('reserves the system bottom inset outside the scroll', (
+    testWidgets('keeps the system bottom inset inside the scroll padding', (
       tester,
     ) async {
+      const bottomInset = 24.0;
       tester.view.physicalSize = const Size(320, 480);
       tester.view.devicePixelRatio = 1;
-      tester.view.padding = const FakeViewPadding(bottom: 24);
-      tester.view.viewPadding = const FakeViewPadding(bottom: 24);
+      tester.view.padding = const FakeViewPadding(bottom: bottomInset);
+      tester.view.viewPadding = const FakeViewPadding(bottom: bottomInset);
       addTearDown(tester.view.reset);
 
       await pumpApp(
@@ -60,10 +62,27 @@ void main() {
       await tester.tap(find.text('Open sheet'));
       await tester.pumpAndSettle();
 
-      // screenBottom = 24 inset + 16 gap, reserved below the scrollable.
+      // The clearance (inset + s16 gap, plus the usual s16 scroll padding)
+      // is the scrollable's own bottom padding, so the scroll viewport
+      // itself reaches the sheet's bottom edge.
+      final scrollView = tester.widget<SingleChildScrollView>(
+        find.byType(SingleChildScrollView),
+      );
+      // AppBottomSheet always sets the scroll padding, so it is non-null.
+      expect(
+        scrollView.padding!.resolve(TextDirection.rtl).bottom,
+        closeTo(bottomInset + AppSpacing.s16 * 2, 0.01),
+      );
       expect(
         tester.getRect(find.byType(SingleChildScrollView)).bottom,
-        lessThanOrEqualTo(480 - 24),
+        closeTo(tester.getRect(find.byType(Material).last).bottom, 0.01),
+      );
+      // Outcome: at rest the body ends the same clearance above the
+      // sheet's bottom edge as the old below-viewport spacer gave.
+      expect(
+        tester.getRect(find.byType(Material).last).bottom -
+            tester.getRect(find.text('Body')).bottom,
+        closeTo(bottomInset + AppSpacing.s16 * 2, 0.01),
       );
     });
 

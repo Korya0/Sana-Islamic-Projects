@@ -3,35 +3,46 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_gap.dart';
+import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/features/names_of_allah/data/models/name_of_allah_model.dart';
+import 'package:sana/features/names_of_allah/presentation/utils/name_detail_related_resolver.dart';
 import 'package:sana/features/names_of_allah/presentation/widgets/detail/name_detail_hero_card.dart';
 import 'package:sana/features/names_of_allah/presentation/widgets/detail/name_detail_related_names.dart';
 import 'package:sana/features/names_of_allah/presentation/widgets/detail/name_detail_sections.dart';
 
-/// The hero card and optional detail sections for one selected name.
-class NameDetailLoadedContent extends StatelessWidget {
-  const NameDetailLoadedContent({
+/// All data of one Name of Allah in a scrollable bottom sheet: the name
+/// and its short meaning, then every non-empty evidence section. Related
+/// names are resolved for display only — the sheet never navigates.
+class NameDetailSheet extends StatelessWidget {
+  const NameDetailSheet({
     required this.item,
-    required this.relatedTargets,
-    required this.onSelectId,
-    required this.onPrevious,
-    required this.onNext,
-    this.previousLabel,
-    this.nextLabel,
+    required this.allNames,
     super.key,
   });
 
   final NameOfAllahModel item;
-  final List<NameOfAllahModel> relatedTargets;
-  final ValueChanged<int> onSelectId;
-  final VoidCallback? onPrevious;
-  final VoidCallback? onNext;
-  final String? previousLabel;
-  final String? nextLabel;
+  final List<NameOfAllahModel> allNames;
+
+  /// Opens the details of [item] as a bottom sheet over the grid.
+  static Future<void> show(
+    BuildContext context, {
+    required NameOfAllahModel item,
+    required List<NameOfAllahModel> allNames,
+  }) {
+    return AppBottomSheet.show<void>(
+      context,
+      title: item.nameArabic,
+      body: NameDetailSheet(item: item, allNames: allNames),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final relatedTargets = NameDetailRelatedResolver.resolve(
+      allNames,
+      item.relatedNames,
+    );
     final sections = <Widget>[
       if (item.explanation.isNotEmpty)
         NameDetailTextSection(
@@ -59,20 +70,14 @@ class NameDetailLoadedContent extends StatelessWidget {
         NameDetailRelatedNames(
           title: l10n.namesOfAllahRelatedNamesLabel,
           targets: relatedTargets,
-          onTap: (target) => onSelectId(target.id),
         ),
     ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        NameDetailHeroCard(
-          item: item,
-          onPrevious: onPrevious,
-          onNext: onNext,
-          previousLabel: previousLabel,
-          nextLabel: nextLabel,
-        ),
+        NameDetailHeroCard(item: item),
         for (final section in sections) ...[
           const AppGap(AppSpacing.s12),
           section,

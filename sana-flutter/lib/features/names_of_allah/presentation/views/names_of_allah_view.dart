@@ -2,14 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:sana/core/router/app_navigation_extensions.dart';
-import 'package:sana/core/router/features/names_of_allah_router.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/states/app_state_content.dart';
 import 'package:sana/features/names_of_allah/presentation/cubit/names_of_allah_cubit.dart';
 import 'package:sana/features/names_of_allah/presentation/cubit/names_of_allah_state.dart';
+import 'package:sana/features/names_of_allah/presentation/widgets/detail/name_detail_sheet.dart';
 import 'package:sana/features/names_of_allah/presentation/widgets/names_of_allah_grid.dart';
 import 'package:sana/features/names_of_allah/presentation/widgets/names_of_allah_top_bar.dart';
 
@@ -81,7 +80,7 @@ class _NamesOfAllahViewState extends State<NamesOfAllahView> {
               ),
             ),
           ),
-          NamesOfAllahLoaded(:final filteredNames) =>
+          NamesOfAllahLoaded(:final allNames, :final filteredNames) =>
             filteredNames.isEmpty
                 ? Padding(
                     padding: screenPadding,
@@ -98,11 +97,10 @@ class _NamesOfAllahViewState extends State<NamesOfAllahView> {
                     names: filteredNames,
                     padding: screenPadding,
                     onNameTap: (item) => unawaited(
-                      context.pushNamed(
-                        NamesOfAllahRoutes.namesOfAllahDetailName,
-                        pathParameters: {
-                          NamesOfAllahRoutes.idParam: '${item.id}',
-                        },
+                      NameDetailSheet.show(
+                        context,
+                        item: item,
+                        allNames: allNames,
                       ),
                     ),
                   ),

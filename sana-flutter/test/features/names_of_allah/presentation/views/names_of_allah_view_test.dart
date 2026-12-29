@@ -12,6 +12,8 @@ import 'package:sana/core/widgets/app_skeleton.dart';
 import 'package:sana/features/names_of_allah/data/models/name_of_allah_model.dart';
 import 'package:sana/features/names_of_allah/presentation/cubit/names_of_allah_cubit.dart';
 import 'package:sana/features/names_of_allah/presentation/views/names_of_allah_view.dart';
+import 'package:sana/features/names_of_allah/presentation/widgets/detail/name_detail_sheet.dart';
+import 'package:sana/features/names_of_allah/presentation/widgets/name_of_allah_grid_card.dart';
 
 import '../../../../helpers/pump_app.dart';
 import '../../helpers/fake_names_repository.dart';
@@ -246,5 +248,142 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(tester.getSize(find.byType(GridView)).height, initialHeight);
+  });
+
+  Future<void> openFirstNameSheet(
+    WidgetTester tester,
+    List<NameOfAllahModel> names, {
+    double textScale = 1.0,
+  }) async {
+    final cubit = NamesOfAllahCubit(FakeNamesOfAllahRepository(names: names));
+    addTearDown(cubit.close);
+    await cubit.load();
+
+    await pumpNamesView(tester, cubit, textScale: textScale);
+    await tester.tap(find.byType(NameOfAllahGridCard).first);
+    await tester.pumpAndSettle();
+  }
+
+  Finder inSheet(String text) => find.descendant(
+    of: find.byType(NameDetailSheet),
+    matching: find.text(text),
+  );
+
+  testWidgets('tapping a name opens the details sheet and closes', (
+    tester,
+  ) async {
+    await openFirstNameSheet(tester, sampleDetailNames);
+
+    expect(find.byType(NameDetailSheet), findsOneWidget);
+    expect(find.byKey(const ValueKey('names_next')), findsNothing);
+    expect(find.byKey(const ValueKey('names_previous')), findsNothing);
+    expect(inSheet('المعنى المختصر'), findsOneWidget);
+    expect(inSheet('الذي ليس قبله شيء'), findsOneWidget);
+    expect(inSheet('الشرح'), findsOneWidget);
+    expect(inSheet('شرح الاسم الأول'), findsOneWidget);
+    expect(inSheet('هُوَ الْأَوَّلُ وَالْآخِرُ'), findsOneWidget);
+    expect(inSheet('سورة الحديد، الآية: ٣'), findsOneWidget);
+    expect(inSheet('اللَّهم أنت الأول فليس قبلك شيء'), findsOneWidget);
+    expect(inSheet('أخرجه مسلم'), findsOneWidget);
+    expect(inSheet('قول ابن القيم'), findsOneWidget);
+    expect(inSheet('أسماء مرتبطة'), findsOneWidget);
+    expect(inSheet('الآخِرُ'), findsOneWidget);
+
+    await tester.tap(find.byIcon(AppIcons.close));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NameDetailSheet), findsNothing);
+    expect(find.byType(NameOfAllahGridCard), findsWidgets);
+  });
+
+  testWidgets('related chip in the sheet does not navigate', (tester) async {
+    await openFirstNameSheet(tester, sampleDetailNames);
+
+    final chip = inSheet('الآخِرُ');
+    await tester.ensureVisible(chip);
+    await tester.pumpAndSettle();
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+
+    // Still the first name: the sheet never switches names.
+    expect(find.byType(NameDetailSheet), findsOneWidget);
+    expect(inSheet('شرح الاسم الأول'), findsOneWidget);
+    expect(inSheet('الذي ليس بعده شيء'), findsNothing);
+  });
+
+  testWidgets('sheet resolves related names with different hamza spelling', (
+    tester,
+  ) async {
+    const names = [
+      NameOfAllahModel(
+        id: 1,
+        name: 'اللطيف',
+        nameArabic: 'اللَّطِيفُ',
+        meaning: 'الرفيق بعباده',
+        explanation: 'شرح اللطيف',
+        quranEvidence: [],
+        hadithEvidence: [],
+        scholarlyStatements: [],
+        relatedNames: ['الرؤوف'],
+      ),
+      NameOfAllahModel(
+        id: 2,
+        name: 'الآخر',
+        nameArabic: 'الآخِرُ',
+        meaning: 'الذي ليس بعده شيء',
+        explanation: 'شرح الآخر',
+        quranEvidence: [],
+        hadithEvidence: [],
+        scholarlyStatements: [],
+        relatedNames: [],
+      ),
+      NameOfAllahModel(
+        id: 3,
+        name: 'الرءوف',
+        nameArabic: 'الرَّؤُوفُ',
+        meaning: 'شديد الرحمة',
+        explanation: 'شرح الرؤوف',
+        quranEvidence: [],
+        hadithEvidence: [],
+        scholarlyStatements: [],
+        relatedNames: [],
+      ),
+    ];
+
+    await openFirstNameSheet(tester, names);
+
+    expect(inSheet('الرَّؤُوفُ'), findsOneWidget);
+  });
+
+  testWidgets('details sheet holds up at 200% text scale', (tester) async {
+    await openFirstNameSheet(tester, sampleDetailNames, textScale: 2.0);
+
+    expect(find.byType(NameDetailSheet), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('sheet hides every optional section when the name has none', (
+    tester,
+  ) async {
+    const bare = NameOfAllahModel(
+      id: 1,
+      name: 'الأول',
+      nameArabic: 'الأوَّلُ',
+      meaning: 'الذي ليس قبله شيء',
+      explanation: '',
+      quranEvidence: [],
+      hadithEvidence: [],
+      scholarlyStatements: [],
+      relatedNames: [],
+    );
+
+    await openFirstNameSheet(tester, const [bare]);
+
+    expect(inSheet('الذي ليس قبله شيء'), findsOneWidget);
+    expect(inSheet('الشرح'), findsNothing);
+    expect(inSheet('الأدلة من القرآن الكريم'), findsNothing);
+    expect(inSheet('الأدلة من السنة النبوية'), findsNothing);
+    expect(inSheet('أقوال العلماء'), findsNothing);
+    expect(inSheet('أسماء مرتبطة'), findsNothing);
   });
 }

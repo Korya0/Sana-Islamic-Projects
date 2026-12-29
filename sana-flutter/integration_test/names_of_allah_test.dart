@@ -5,15 +5,13 @@ import 'package:integration_test/integration_test.dart';
 import 'package:sana/app.dart';
 import 'package:sana/core/app_initializer.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
-import 'package:sana/core/widgets/controls/app_pressable.dart';
-import 'package:sana/features/names_of_allah/presentation/widgets/detail/name_detail_hero_card.dart';
-import 'package:sana/features/names_of_allah/presentation/widgets/detail/name_detail_related_names.dart';
+import 'package:sana/features/names_of_allah/presentation/widgets/detail/name_detail_sheet.dart';
 import 'package:sana/features/names_of_allah/presentation/widgets/name_of_allah_grid_card.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('home -> grid -> search -> detail -> prev/next -> related name', (
+  testWidgets('home -> grid -> search -> name tap opens details sheet', (
     tester,
   ) async {
     await AppInitializer.initialize();
@@ -32,41 +30,23 @@ void main() {
     await tester.tap(find.byType(NameOfAllahGridCard).first);
     await tester.pumpAndSettle();
 
-    // Sequential navigation: Previous is disabled on the first name.
-    expect(
-      tester
-          .widget<AppPressable>(find.byKey(const ValueKey('names_previous')))
-          .onPressed,
-      isNull,
-    );
-    await tester.tap(find.byKey(const ValueKey('names_next')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('names_previous')));
-    await tester.pumpAndSettle();
-
-    // Related name chip opens that name.
-    final chip = find
-        .descendant(
-          of: find.byType(NameDetailRelatedNames),
-          matching: find.byType(AppPressable),
-        )
-        .first;
-    await tester.ensureVisible(chip);
-    await tester.pumpAndSettle();
-    final chipLabel = tester
-        .widget<Text>(
-          find.descendant(of: chip, matching: find.byType(Text)).first,
-        )
-        .data!;
-    await tester.tap(chip);
-    await tester.pumpAndSettle();
-
+    // The details live in a bottom sheet: the explanation section is
+    // there, and there is no previous/next navigation between names.
+    expect(find.byType(NameDetailSheet), findsOneWidget);
     expect(
       find.descendant(
-        of: find.byType(NameDetailHeroCard),
-        matching: find.text(chipLabel),
+        of: find.byType(NameDetailSheet),
+        matching: find.text('الشرح'),
       ),
       findsOneWidget,
     );
+    expect(find.byKey(const ValueKey('names_next')), findsNothing);
+    expect(find.byKey(const ValueKey('names_previous')), findsNothing);
+
+    await tester.tap(find.byIcon(AppIcons.close));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NameDetailSheet), findsNothing);
+    expect(find.byType(NameOfAllahGridCard), findsOneWidget);
   });
 }

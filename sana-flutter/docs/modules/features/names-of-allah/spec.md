@@ -31,18 +31,20 @@ Provide an offline, authentic Arabic experience for browsing, searching, and ref
 
 ## Part 2: Name details & navigation
 
+**Amended 2026-12-29 (developer):** this whole part is superseded — the detail screen, its route, and the previous/next + related-name navigation are deleted. Tapping a name in the grid opens `NameDetailSheet`, a bottom sheet holding all of that name's data (meaning, explanation, Quran/Hadith evidence, scholarly statements, related names for display) in organized sections, over the untouched grid.
+
 ### Detail screen content
-- [x] Tapping any name card opens the dedicated Name Detail screen with the unified app bar showing the selected name.
+- [x] Tapping any name card opens the dedicated Name Detail screen with the unified app bar showing the selected name. **Superseded 2026-12-29:** opens the details sheet instead (see amendment above).
 - [x] On the Name Detail screen, the user sees the diacritized Arabic name, its number, its short meaning, and the full explanation.
 - [x] When Quranic evidence is present for the name, the user sees each verse rendered in the Quranic font (`AmiriQuran`) along with its surah and verse number.
 - [x] When Hadith evidence is present for the name, the user sees each hadith and its source/takhrij; when absent, the section is hidden.
 - [x] When scholarly statements are present for the name, the user sees them in a dedicated section; when absent, the section is hidden.
-- [x] When related names are present, the user sees them as tappable chips; tapping a related name navigates to that name's detail view.
+- [x] When related names are present, the user sees them as tappable chips; tapping a related name navigates to that name's detail view. **Superseded 2026-12-29:** chips are display-only in the sheet.
 - [x] Book metadata (book title, chapter, page number, and Shamela URL) is never displayed anywhere in the UI.
 
 ### Sequential navigation
-- [x] On the Name Detail screen, the user sees Previous and Next controls to move sequentially between names (1 through 99) without returning to the grid. **Amended 2026-12-28 (developer):** the controls are inside the top name card, around the selected name in the center and each label previewing the name it opens; the separate bar above the card and the numeric ID before the name were removed.
-- [x] On the first name (1), the Previous control is disabled; on the last name (99), the Next control is disabled.
+- [x] On the Name Detail screen, the user sees Previous and Next controls to move sequentially between names (1 through 99) without returning to the grid. **Amended 2026-12-28 (developer):** the controls are inside the top name card, around the selected name in the center and each label previewing the name it opens; the separate bar above the card and the numeric ID before the name were removed. **Superseded 2026-12-29:** previous/next controls deleted with the detail screen.
+- [x] On the first name (1), the Previous control is disabled; on the last name (99), the Next control is disabled. **Superseded 2026-12-29:** no previous/next controls remain to disable.
 
 ---
 
@@ -55,10 +57,10 @@ Provide an offline, authentic Arabic experience for browsing, searching, and ref
 ## Part 4: Quality assurance
 - [x] Cubits, repositories, and validators are covered by unit tests.
 - [x] Every view state (loading, empty search, error, content) has a widget test, including the no-needless-scroll check.
-- [x] Integration tests cover the key flows (Home -> Names grid -> Search -> Detail -> Prev/Next -> Related name).
+- [x] Integration tests cover the key flows (Home -> Names grid -> Search -> Details sheet). **Amended 2026-12-29 (developer):** the prev/next and related-navigation steps were replaced by opening and closing the sheet.
 - [x] Verified across supported screen sizes, orientations, dark/light themes, RTL layout, and text scale up to 2.0.
 - [x] Verified animation and motion, including transitions and gestures.
-- [x] Screenshots captured for every view and state in light and dark themes, stored under `screenshots/asma/`.
+- [x] Screenshots captured for every view and state in light and dark themes, stored under `screenshots/asma/`. **Amended 2026-12-29 (developer):** pending recapture after the details-sheet conversion.
 - [x] Feature README and related docs reviewed before closing.
 
 ---
