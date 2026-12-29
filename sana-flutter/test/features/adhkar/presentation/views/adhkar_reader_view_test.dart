@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -83,12 +82,8 @@ GoRouter _router(
 );
 
 void main() {
-  Future<void> tapCounterAction(WidgetTester tester, String actionKey) async {
-    await tester.tap(
-      find.byKey(const ValueKey('adhkar_counter_actions')).first,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(ValueKey(actionKey)));
+  Future<void> tapResetAction(WidgetTester tester) async {
+    await tester.tap(find.byKey(const ValueKey('adhkar_reset_0')));
     await tester.pumpAndSettle();
   }
 
@@ -253,13 +248,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(counterText(tester), '٢ / ٣');
 
-    await tapCounterAction(tester, 'adhkar_reset');
+    await tapResetAction(tester);
     expect(find.text('تصفير العداد؟'), findsOneWidget);
     await tester.tap(find.byIcon(AppIcons.close));
     await tester.pumpAndSettle();
     expect(counterText(tester), '٢ / ٣');
 
-    await tapCounterAction(tester, 'adhkar_reset');
+    await tapResetAction(tester);
     await tester.tap(find.text('تصفير'));
     await tester.pumpAndSettle();
     expect(counterText(tester), '٠ / ٣');
@@ -290,39 +285,6 @@ void main() {
 
     expect(find.byKey(const ValueKey('adhkar_previous')), findsNothing);
     expect(find.byKey(const ValueKey('adhkar_next')), findsNothing);
-  });
-
-  testWidgets('copy chip copies the formatted zikr text', (tester) async {
-    final calls = <MethodCall>[];
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      SystemChannels.platform,
-      (call) async {
-        calls.add(call);
-        return null;
-      },
-    );
-    addTearDown(
-      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        SystemChannels.platform,
-        null,
-      ),
-    );
-
-    await pumpView(tester, await loadedCubit());
-    await tapCounterAction(tester, 'adhkar_copy_0');
-
-    final copied =
-        (calls
-                    .firstWhere((call) => call.method == 'Clipboard.setData')
-                    .arguments
-                as Map<Object?, Object?>)['text']
-            as String;
-    expect(
-      copied,
-      '«أذكار الصباح والمساء»\n\n'
-      '«أصبحنا وأصبح الملك لله»',
-    );
-    expect(find.text('تم النسخ'), findsNothing);
   });
 
   testWidgets('options opens the menu with settings and edit', (tester) async {

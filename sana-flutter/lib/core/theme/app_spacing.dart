@@ -41,11 +41,13 @@ abstract final class AppSpacing {
   static const double w72 = 72;
   static const double w88 = 88;
   static const double w150 = 150;
+  static const double s240 = 240;
   static const double icon40 = 40;
   static const double bw1 = 1;
   static const double bw1_5 = 1.5;
   static const double bw2 = 2;
   static const double bw4 = 4;
+  static const double bw14 = 14;
 
   // Minimum touch target (accessibility), a dimension like the rest
   static const double tap48 = 48;

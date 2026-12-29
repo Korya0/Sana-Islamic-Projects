@@ -5,7 +5,7 @@ import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
-import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_bar.dart';
+import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_tap.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_item.dart';
 
 import '../../../../../helpers/pump_app.dart';
@@ -14,7 +14,6 @@ void main() {
   const item = AzkarItem(id: 7, text: 'سبحان الله وبحمده', targetCount: 3);
 
   var increments = 0;
-  var copies = 0;
 
   Widget buildItem({int count = 0}) => Center(
     child: AdhkarReaderItem(
@@ -25,25 +24,22 @@ void main() {
       onIncrement: () => increments++,
       onDecrement: () {},
       onReset: () {},
-      onCopy: () => copies++,
     ),
   );
 
   setUp(() {
     increments = 0;
-    copies = 0;
   });
 
   testWidgets('the card carries its own counter and actions', (tester) async {
-    await pumpApp(tester, buildItem());
+    await pumpApp(tester, buildItem(count: 1));
 
-    expect(find.byType(AdhkarCounterBar), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('adhkar_counter_actions')));
-    await tester.pumpAndSettle();
-
-    expect(find.byIcon(AppIcons.copy), findsOneWidget);
-    expect(find.byKey(const ValueKey('adhkar_copy_0')), findsOneWidget);
+    expect(find.byType(AdhkarCounterTap), findsOneWidget);
+    expect(find.byKey(const ValueKey('adhkar_reset_0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('adhkar_decrement')), findsOneWidget);
+    expect(find.byIcon(AppIcons.moreVertical), findsNothing);
+    expect(find.byIcon(AppIcons.copy), findsNothing);
+    expect(find.byIcon(AppIcons.share), findsNothing);
   });
 
   testWidgets('tapping the body counts the item', (tester) async {
@@ -63,6 +59,6 @@ void main() {
       find.byType(AnimatedOpacity).first,
     );
     expect(fade.opacity, AppConstants.half50);
-    expect(find.byType(AdhkarCounterBar), findsOneWidget);
+    expect(find.byType(AdhkarCounterTap), findsOneWidget);
   });
 }

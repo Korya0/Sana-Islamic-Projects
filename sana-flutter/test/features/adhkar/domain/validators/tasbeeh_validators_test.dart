@@ -15,9 +15,9 @@ void main() {
     expect(TasbeehValidators.hasEnoughLetters('س ب ح'), isTrue);
   });
 
-  test('text is capped at 500 characters', () {
-    expect(TasbeehValidators.fitsMaxLength('ا' * 500), isTrue);
-    expect(TasbeehValidators.fitsMaxLength('ا' * 501), isFalse);
+  test('text is capped at 300 characters', () {
+    expect(TasbeehValidators.fitsMaxLength('ا' * 300), isTrue);
+    expect(TasbeehValidators.fitsMaxLength('ا' * 301), isFalse);
   });
 
   test('duplicates ignore extra whitespace', () {

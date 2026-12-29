@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -11,7 +11,6 @@ import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
-import 'package:sana/core/utils/clipboard_copy.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/app_gap.dart';
@@ -21,11 +20,8 @@ import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
 import 'package:sana/core/widgets/states/app_state_content.dart';
-import 'package:sana/features/adhkar/domain/constants/adhkar_quran_text.dart';
-import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_state.dart';
-import 'package:sana/features/adhkar/presentation/utils/adhkar_copy_text.dart';
 import 'package:sana/features/adhkar/presentation/utils/reading_font_sizes.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_menu_tile.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_progress_strip.dart';
@@ -273,7 +269,6 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
                       onIncrement: () => cubit.incrementAt(index),
                       onDecrement: () => cubit.decrementAt(index),
                       onReset: () => cubit.resetAt(index),
-                      onCopy: () => unawaited(_copy(context, item)),
                     );
                   },
                 ),
@@ -283,29 +278,6 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
         ),
       ],
     );
-  }
-
-  Future<void> _copy(BuildContext context, AzkarItem item) async {
-    final state = context.read<ReaderCubit>().state;
-    final categoryTitle = state is ReaderLoaded ? state.categoryTitle : '';
-    final zikrText = switch (item.prefix) {
-      AzkarItemPrefix.bismillah => '${AdhkarQuranText.bismillah}\n${item.text}',
-      AzkarItemPrefix.istiadha => '${AdhkarQuranText.istiadha}\n${item.text}',
-      AzkarItemPrefix.none => item.text,
-    };
-    final text = buildAdhkarCopyText(
-      categoryTitle: categoryTitle,
-      zikrText: zikrText,
-    );
-    final copied = await copyTextToClipboard(text);
-    if (!context.mounted) return;
-    if (!copied) {
-      AppToast.show(
-        context,
-        context.l10n.adhkarCopyError,
-        type: AppToastType.error,
-      );
-    }
   }
 
   Future<void> _handleExit(BuildContext context) async {

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/theme/app_spacing.dart';
@@ -19,23 +20,25 @@ import 'package:sana/core/widgets/overlays/app_toast.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_progress.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
-import 'package:sana/features/adhkar/presentation/utils/dhikr_preview.dart';
-import 'package:sana/features/adhkar/presentation/utils/reading_font_sizes.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_state.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh_reminder/tasbeeh_reminder_cubit.dart';
+import 'package:sana/features/adhkar/presentation/utils/dhikr_preview.dart';
+import 'package:sana/features/adhkar/presentation/utils/reading_font_sizes.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_card.dart';
 import 'package:sana/features/adhkar/presentation/widgets/settings/adhkar_settings_sheet.dart';
-import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_item_card.dart';
+import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_bead_string.dart';
+import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_focused_header.dart';
+import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_item_actions_sheet.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_options_sheet.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_preset_chips.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_reminder_section.dart';
-import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_stats_row.dart';
+import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_stats_capsule.dart';
 
-/// Tasbeeh screen (spec Part 2): the shared header, compact daily stats, the
-/// focused reading card, and the shared counter bar with edit/delete. The
-/// screen itself never scrolls; long text scrolls in the card. Like the
-/// reader, it owns the volume-button interception lifetime while on screen
-/// (spec Part 5).
+/// Living Tasbeeh screen: compact daily stats, a focused scrollable dhikr
+/// header flanked by previous/next navigation arrows, and a tactile
+/// interactive curved prayer-bead loop where dragging/pulling forward counts
+/// up and pulling backward counts down (no `+`/`-` buttons). Like the reader,
+/// it owns the volume-button interception lifetime while on screen.
 class TasbeehView extends StatefulWidget {
   const TasbeehView({
     required this.onListPressed,
@@ -128,63 +131,138 @@ class _TasbeehViewState extends State<TasbeehView> {
           ),
           body: switch (state) {
             TasbeehLoading() => const _TasbeehSkeleton(),
-            TasbeehLoaded loaded => _buildCards(context, loaded),
+            TasbeehLoaded loaded => _buildContent(context, loaded),
           },
         );
       },
     );
   }
 
-  Widget _buildCards(BuildContext context, TasbeehLoaded state) {
+  Widget _buildContent(BuildContext context, TasbeehLoaded state) {
     final fontSize = ReadingFontSizes.scale[state.settings.fontSizeStep];
-    return CustomScrollView(
-      slivers: [
-        SliverPadding(
-          padding: EdgeInsetsDirectional.fromSTEB(
-            context.screenPaddingX,
-            AppSpacing.s8,
-            context.screenPaddingX,
-            context.screenBottom,
-          ),
-          sliver: SliverMainAxisGroup(
-            slivers: [
-              if (state.progress.hasStatistics) ...[
-                SliverToBoxAdapter(
-                  child: TasbeehStatsCard(progress: state.progress),
-                ),
-                const SliverToBoxAdapter(child: AppGap(AppSpacing.s12)),
-              ],
-              if (state.items.isEmpty)
-                SliverToBoxAdapter(
-                  child: TasbeehPresetChips(
-                    onPresetSelected: (text) =>
-                        unawaited(_addPreset(context, text)),
-                    onCreatePressed: widget.onCreatePressed,
-                  ),
-                )
-              else
-                SliverList.separated(
-                  itemCount: state.items.length,
-                  separatorBuilder: (_, _) => const AppGap(AppSpacing.s12),
-                  itemBuilder: (context, index) {
-                    final item = state.items[index];
-                    return TasbeehItemCard(
-                      key: ValueKey('tasbeeh_item_${item.id}'),
-                      item: item,
-                      fontSize: fontSize,
-                      onIncrement: () => _cubit.incrementAt(item.id),
-                      onDecrement: () => _cubit.decrementAt(item.id),
-                      onReset: () => _cubit.resetAt(item.id),
-                      onEdit: () => widget.onEditPressed(item),
-                      onDelete: () => widget.onDeletePressed(item),
-                    );
-                  },
-                ),
-            ],
-          ),
+    final horizontalPadding = context.screenPaddingX;
+
+    if (state.items.isEmpty) {
+      return SingleChildScrollView(
+        padding: EdgeInsetsDirectional.fromSTEB(
+          horizontalPadding,
+          AppSpacing.s8,
+          horizontalPadding,
+          context.screenBottom,
         ),
-      ],
+        child: Column(
+          children: [
+            if (state.progress.hasStatistics) ...[
+              TasbeehStatsCapsule(progress: state.progress),
+              const AppGap(AppSpacing.s16),
+            ],
+            TasbeehPresetChips(
+              onPresetSelected: (text) => unawaited(_addPreset(context, text)),
+              onCreatePressed: widget.onCreatePressed,
+            ),
+          ],
+        ),
+      );
+    }
+
+    final currentItem = state.selected ?? state.items.first;
+    final currentIndex = state.items.indexWhere(
+      (element) => element.id == currentItem.id,
     );
+    final safeIndex = currentIndex < 0 ? 0 : currentIndex;
+    final hasPrev = safeIndex > 0;
+    final hasNext = safeIndex < state.items.length - 1;
+
+    return Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(
+        horizontalPadding,
+        AppSpacing.s8,
+        horizontalPadding,
+        context.screenBottom,
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final maxTextHeight = constraints.maxHeight * AppConstants.half50;
+          return Stack(
+            children: [
+              // Layer 1: Living sebha anchored cleanly at the bottom at full
+              // size â€” never shrunk or pushed off when text is long.
+              Positioned.fill(
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: FractionallySizedBox(
+                    heightFactor: AppConstants.ratio72,
+                    widthFactor: AppConstants.p1,
+                    child: TasbeehBeadString(
+                      key: ValueKey('tasbeeh_bead_string_${currentItem.id}'),
+                      interactiveKey: ValueKey(
+                        'tasbeeh_count_area_${currentItem.id}',
+                      ),
+                      doneBadgeKey: const ValueKey('adhkar_counter_done'),
+                      count: currentItem.count,
+                      targetCount: currentItem.targetCount,
+                      onIncrement: () => _cubit.incrementAt(currentItem.id),
+                      onDecrement: () => _cubit.decrementAt(currentItem.id),
+                    ),
+                  ),
+                ),
+              ),
+              // Layer 2: Floating stats capsule + natural-height dhikr header.
+              // Long text flows naturally over the upper space of the sebha
+              // and only scrolls if it exceeds half the screen height.
+              Align(
+                alignment: Alignment.topCenter,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (state.progress.hasStatistics) ...[
+                      TasbeehStatsCapsule(progress: state.progress),
+                      const AppGap(AppSpacing.s16),
+                    ],
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxHeight: maxTextHeight),
+                      child: TasbeehFocusedHeader(
+                        item: currentItem,
+                        total: state.items.length,
+                        fontSize: fontSize,
+                        onTextPressed: () =>
+                            unawaited(_openItemActions(context, currentItem)),
+                        onPreviousPressed: hasPrev
+                            ? () => unawaited(
+                                _cubit.select(state.items[safeIndex - 1].id),
+                              )
+                            : null,
+                        onNextPressed: hasNext
+                            ? () => unawaited(
+                                _cubit.select(state.items[safeIndex + 1].id),
+                              )
+                            : null,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _openItemActions(BuildContext context, TasbeehItem item) async {
+    TasbeehItemAction? action;
+    await _cubit.withVolumeCovered(() async {
+      action = await TasbeehItemActionsSheet.show(context, itemText: item.text);
+    });
+    if (!context.mounted) return;
+    switch (action) {
+      case TasbeehItemAction.edit:
+        widget.onEditPressed(item);
+      case TasbeehItemAction.delete:
+        widget.onDeletePressed(item);
+      case null:
+        break;
+    }
   }
 
   Future<void> _addPreset(BuildContext context, String text) async {
@@ -288,7 +366,6 @@ class _TasbeehViewState extends State<TasbeehView> {
 class _TasbeehSkeleton extends StatelessWidget {
   const _TasbeehSkeleton();
 
-  static const int _bonesItems = 2;
   static const TasbeehProgress _bonesProgress = TasbeehProgress(
     todayCount: 3,
     bestDayCount: 5,
@@ -303,12 +380,25 @@ class _TasbeehSkeleton extends StatelessWidget {
         padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
         child: Column(
           children: [
-            const TasbeehStatsCard(progress: _bonesProgress),
-            const AppGap(AppSpacing.s12),
-            for (var index = 0; index < _bonesItems; index++) ...[
-              if (index > 0) const AppGap(AppSpacing.s12),
-              AdhkarReaderCard(text: sample, fontSize: AppSpacing.f24),
-            ],
+            const TasbeehStatsCapsule(progress: _bonesProgress),
+            const AppGap(AppSpacing.s16),
+            AdhkarReaderCard(text: sample, fontSize: AppSpacing.f24),
+            const AppGap(AppSpacing.s24),
+            Expanded(
+              child: Center(
+                child: Container(
+                  width: 240,
+                  height: 240,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: context.colors.trackColor,
+                      width: AppSpacing.bw14,
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),

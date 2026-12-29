@@ -17,7 +17,7 @@ void main() {
           child: AdhkarReaderItem(
             item: const AzkarItem(
               id: 14,
-              text: 'اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ',
+              text: '╪º┘ä┘ä┘Ä┘æ┘ç┘Å ┘ä╪º┘Ä ╪Ñ┘É┘ä┘Ä┘ç┘Ä ╪Ñ┘É┘ä╪º┘Ä┘æ ┘ç┘Å┘ê┘Ä',
               targetCount: 1,
               type: AzkarItemType.quran,
               prefix: AzkarItemPrefix.istiadha,
@@ -30,16 +30,15 @@ void main() {
             onIncrement: () {},
             onDecrement: () {},
             onReset: () {},
-            onCopy: () {},
           ),
         ),
       );
 
-      expect(find.textContaining('٢٥٥'), findsOneWidget);
-      expect(find.textContaining('﴿'), findsNothing);
-      expect(find.textContaining('﴾'), findsNothing);
+      expect(find.textContaining('┘ó┘Ñ┘Ñ'), findsOneWidget);
+      expect(find.textContaining('∩┤┐'), findsNothing);
+      expect(find.textContaining('∩┤╛'), findsNothing);
       expect(
-        find.text('أَعُوذُ بِاللَّهِ مِنَ الشَّيطَانِ الرَّجِيمِ'),
+        find.text('╪ú┘Ä╪╣┘Å┘ê╪░┘Å ╪¿┘É╪º┘ä┘ä┘Ä┘æ┘ç┘É ┘à┘É┘å┘Ä ╪º┘ä╪┤┘Ä┘æ┘è╪╖┘Ä╪º┘å┘É ╪º┘ä╪▒┘Ä┘æ╪¼┘É┘è┘à┘É'),
         findsOneWidget,
       );
       expect(find.byType(QuranSurahBanner), findsOneWidget);

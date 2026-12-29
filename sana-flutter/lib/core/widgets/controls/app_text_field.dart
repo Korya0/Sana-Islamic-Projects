@@ -22,6 +22,7 @@ class AppTextField extends StatelessWidget {
     this.inputFormatters,
     this.maxLines,
     this.minLines,
+    this.maxLength,
     this.autofocus = false,
   });
 
@@ -43,6 +44,7 @@ class AppTextField extends StatelessWidget {
   final List<TextInputFormatter>? inputFormatters;
   final int? maxLines;
   final int? minLines;
+  final int? maxLength;
   final bool autofocus;
 
   @override
@@ -64,6 +66,7 @@ class AppTextField extends StatelessWidget {
       style: AppTextStyles.font14W500Primary(context),
       maxLines: maxLines,
       minLines: minLines,
+      maxLength: maxLength,
       decoration: InputDecoration(
         // A widget label (unlike labelText) can mix styles, which the red
         // required mark needs; the decorator floats it the same way.
@@ -86,6 +89,7 @@ class AppTextField extends StatelessWidget {
         labelStyle: AppTextStyles.font14W500Secondary(context),
         hintStyle: AppTextStyles.font14W500Secondary(context),
         errorStyle: AppTextStyles.font12W700Error(context),
+        counterStyle: AppTextStyles.font12W500Secondary(context),
         contentPadding: const EdgeInsetsDirectional.symmetric(
           horizontal: AppSpacing.s16,
           vertical: AppSpacing.s12,

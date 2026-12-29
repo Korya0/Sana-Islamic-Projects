@@ -12,12 +12,10 @@ import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_section_header.dart';
 import 'package:sana/core/widgets/app_skeleton.dart';
 import 'package:sana/core/widgets/controls/app_icon_button.dart';
-import 'package:sana/features/adhkar/domain/entities/tasbeeh_progress.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_state.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_preset_chips.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_saved_card.dart';
-import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_stats_row.dart';
 
 /// Tasbeeh section for the adhkar tab (spec Part 2): the section header with
 /// the options action, then the presets or the saved gauge card - always
@@ -41,13 +39,6 @@ class TasbeehHomeSection extends StatefulWidget {
 }
 
 class _TasbeehHomeSectionState extends State<TasbeehHomeSection> {
-  // Fake values for the loading bones only.
-  static const TasbeehProgress _skeletonProgress = TasbeehProgress(
-    todayCount: 3,
-    bestDayCount: 5,
-    streakDays: 2,
-  );
-
   late final AppLifecycleListener _lifecycleListener;
 
   @override
@@ -82,9 +73,6 @@ class _TasbeehHomeSectionState extends State<TasbeehHomeSection> {
       },
       builder: (context, state) {
         final selected = state is TasbeehLoaded ? state.selected : null;
-        final progress = state is TasbeehLoaded
-            ? state.progress
-            : _skeletonProgress;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -100,31 +88,17 @@ class _TasbeehHomeSectionState extends State<TasbeehHomeSection> {
             ),
             const AppGap(AppSpacing.s8),
             if (state is TasbeehLoading)
-              AppSkeleton(
-                child: Column(
-                  children: [
-                    TasbeehStatsCard(progress: progress),
-                    const AppGap(AppSpacing.s8),
-                    TasbeehPresetChips(onPresetSelected: (_) {}),
-                  ],
-                ),
+              AppSkeleton(child: TasbeehPresetChips(onPresetSelected: (_) {}))
+            else if (selected == null)
+              TasbeehPresetChips(
+                onPresetSelected: widget.onPresetSelected,
+                onCreatePressed: widget.onCreatePressed,
               )
-            else ...[
-              if (progress.hasStatistics) ...[
-                TasbeehStatsCard(progress: progress),
-                const AppGap(AppSpacing.s8),
-              ],
-              if (selected == null)
-                TasbeehPresetChips(
-                  onPresetSelected: widget.onPresetSelected,
-                  onCreatePressed: widget.onCreatePressed,
-                )
-              else
-                TasbeehSavedCard(
-                  item: selected,
-                  onContinuePressed: widget.onContinuePressed,
-                ),
-            ],
+            else
+              TasbeehSavedCard(
+                item: selected,
+                onContinuePressed: widget.onContinuePressed,
+              ),
           ],
         );
       },

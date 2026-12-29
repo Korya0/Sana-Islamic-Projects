@@ -12,12 +12,9 @@ import 'package:sana/core/widgets/controls/app_icon_button.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
-import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_action.dart';
-import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_actions_sheet.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_tap.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_quran_block.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_card.dart';
-import 'package:sana/features/adhkar/presentation/widgets/share/adhkar_image_share.dart';
 
 /// One zikr in the reading list: compact counter + visible actions.
 class AdhkarReaderItem extends StatelessWidget {
@@ -29,7 +26,6 @@ class AdhkarReaderItem extends StatelessWidget {
     required this.onIncrement,
     required this.onDecrement,
     required this.onReset,
-    required this.onCopy,
     super.key,
   });
 
@@ -41,50 +37,20 @@ class AdhkarReaderItem extends StatelessWidget {
   final VoidCallback onIncrement;
   final VoidCallback onDecrement;
   final VoidCallback onReset;
-  final VoidCallback onCopy;
 
   bool get isComplete => count >= item.targetCount;
 
-  Future<void> _openActions(BuildContext context) async {
-    final canAdjust = count > 0;
-    final action = await AdhkarCounterActionsSheet.show(
+  Future<void> _confirmReset(BuildContext context) async {
+    if (count <= 0) return;
+    final confirmed = await AppDialog.showConfirm(
       context,
-      actions: [
-        AdhkarCounterAction(
-          key: const ValueKey('adhkar_reset_action'),
-          icon: AppIcons.refresh,
-          label: context.l10n.adhkarResetCounter,
-          onPressed: canAdjust
-              ? () async {
-                  final confirmed = await AppDialog.showConfirm(
-                    context,
-                    title: context.l10n.adhkarResetCounterTitle,
-                    message: context.l10n.adhkarResetCounterMessage,
-                    confirmLabel: context.l10n.adhkarResetCounterConfirm,
-                    closeTooltip: context.l10n.close,
-                    isDestructive: true,
-                  );
-                  if (confirmed) onReset();
-                }
-              : null,
-        ),
-        AdhkarCounterAction(
-          key: ValueKey('adhkar_copy_$index'),
-          icon: AppIcons.copy,
-          label: context.l10n.adhkarCopy,
-          onPressed: onCopy,
-        ),
-        AdhkarCounterAction(
-          key: ValueKey('adhkar_share_$index'),
-          icon: AppIcons.share,
-          label: context.l10n.quranShareAction,
-          onPressed: () =>
-              unawaited(showAdhkarItemImageShare(context, item: item)),
-        ),
-      ],
+      title: context.l10n.adhkarResetCounterTitle,
+      message: context.l10n.adhkarResetCounterMessage,
+      confirmLabel: context.l10n.adhkarResetCounterConfirm,
+      closeTooltip: context.l10n.close,
+      isDestructive: true,
     );
-    if (!context.mounted) return;
-    action?.onPressed?.call();
+    if (confirmed) onReset();
   }
 
   @override
@@ -127,16 +93,18 @@ class AdhkarReaderItem extends StatelessWidget {
               ),
             ),
             AppIconButton(
+              key: ValueKey('adhkar_reset_$index'),
+              icon: AppIcons.refresh,
+              tooltip: context.l10n.adhkarResetCounter,
+              onPressed: count > 0
+                  ? () => unawaited(_confirmReset(context))
+                  : null,
+            ),
+            AppIconButton(
               key: const ValueKey('adhkar_decrement'),
               icon: AppIcons.minus,
               tooltip: context.l10n.adhkarDecrementOne,
               onPressed: count > 0 ? onDecrement : null,
-            ),
-            AppIconButton(
-              key: ValueKey('adhkar_actions_$index'),
-              icon: AppIcons.moreVertical,
-              tooltip: context.l10n.adhkarOptions,
-              onPressed: () => unawaited(_openActions(context)),
             ),
           ],
         ),

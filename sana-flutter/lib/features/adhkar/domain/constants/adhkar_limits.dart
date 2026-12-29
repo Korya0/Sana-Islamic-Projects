@@ -14,8 +14,8 @@ abstract final class AdhkarLimits {
   /// (spec Part 2 line 71).
   static const int tasbeehGaugeWrap = 1000;
 
-  /// Longest accepted tasbeeh text (spec Part 2 line 75).
-  static const int tasbeehTextMax = 500;
+  /// Longest accepted tasbeeh text.
+  static const int tasbeehTextMax = 300;
 
   /// Longest accepted custom category name (spec Part 3).
   static const int customCategoryNameMax = 50;

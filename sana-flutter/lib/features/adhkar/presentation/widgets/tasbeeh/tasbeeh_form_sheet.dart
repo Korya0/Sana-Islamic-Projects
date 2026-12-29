@@ -196,6 +196,7 @@ class _TasbeehFormBodyState extends State<_TasbeehFormBody> {
             labelText: context.l10n.tasbeehTextLabel,
             maxLines: AppConstants.max5,
             minLines: AppConstants.max5,
+            maxLength: AdhkarLimits.tasbeehTextMax,
             errorText: _textError,
             inputFormatters: AppInputFormatters.arabicText(
               maxLength: AdhkarLimits.tasbeehTextMax,
