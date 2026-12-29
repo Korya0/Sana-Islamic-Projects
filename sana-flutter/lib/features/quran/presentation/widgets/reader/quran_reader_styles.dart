@@ -60,11 +60,18 @@ TopBottomQuranStyle buildQuranTopBottomStyle(
   );
 }
 
-AyahMenuStyle buildQuranAyahMenuStyle(BuildContext context, bool isDark) {
+AyahMenuStyle buildQuranAyahMenuStyle(
+  BuildContext context,
+  bool isDark, {
+  void Function(AyahModel ayah)? onSharePressed,
+}) {
   final colors = context.colors;
   final l10n = context.l10n;
   return AyahMenuStyle.defaults(isDark: isDark, context: context).copyWith(
     showPlayAllButton: false,
+    showShareButton: onSharePressed != null,
+    shareButtonLabel: l10n.quranShare,
+    onSharePressed: onSharePressed,
     iconSize: AppSpacing.icon20,
     playButtonLabel: l10n.quranAudio,
     tafsirButtonLabel: l10n.quranTafsir,

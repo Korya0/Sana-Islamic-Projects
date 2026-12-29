@@ -654,4 +654,29 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get microphoneSettingsError => 'تعذّر فتح إعدادات إذن الميكروفون';
+
+  @override
+  String get quranShare => 'مشاركة';
+
+  @override
+  String get quranShareSheetTitle => 'مشاركة الآية كصورة';
+
+  @override
+  String get quranShareAction => 'مشاركة الصورة';
+
+  @override
+  String get quranShareThemeLight => 'فاتح';
+
+  @override
+  String get quranShareThemeDark => 'داكن';
+
+  @override
+  String get quranShareOverflowWarning =>
+      'الآيات المختارة أطول من مساحة الصورة الواحدة. قلّل عدد الآيات لتتمكن من المشاركة.';
+
+  @override
+  String get quranShareExportError => 'تعذّر إنشاء الصورة أو مشاركتها';
+
+  @override
+  String get quranShareFilePrefix => 'sana_ayah';
 }

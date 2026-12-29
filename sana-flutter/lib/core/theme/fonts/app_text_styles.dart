@@ -139,4 +139,19 @@ abstract final class AppTextStyles {
         height: AppConstants.lh16,
         color: context.colors.textPrimary,
       );
+
+  /// Quranic share-card text measured and rendered at [fontSize] on a fixed
+  /// logical canvas.
+  static TextStyle quranShareText({
+    required double fontSize,
+    required double height,
+    Color? color,
+  }) => _quran.copyWith(fontSize: fontSize, height: height, color: color);
+
+  /// Surah banner title inside the fixed-canvas Quran share card.
+  static TextStyle quranShareSurahTitle(
+    BuildContext context, {
+    required double fontSize,
+    required Color color,
+  }) => font20W700Primary(context).copyWith(fontSize: fontSize, color: color);
 }
