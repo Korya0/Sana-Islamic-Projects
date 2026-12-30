@@ -31,9 +31,7 @@ class TasbeehStatsCapsule extends StatelessWidget {
             : colors.secondaryScaffoldBackgroundColor,
         borderRadius: BorderRadius.circular(AppRadius.r24),
         border: Border.all(
-          color: isDark
-              ? const Color(0xFF3A362B)
-              : colors.dividerColor,
+          color: isDark ? const Color(0xFF3A362B) : colors.dividerColor,
           width: AppSpacing.bw1,
         ),
       ),
@@ -85,7 +83,7 @@ class _CapsuleDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: 1,
-      height: 16,
+      height: AppSpacing.s32,
       margin: const EdgeInsets.symmetric(horizontal: AppSpacing.s8),
       color: isDark ? const Color(0xFF3A362B) : context.colors.dividerColor,
     );
@@ -109,27 +107,34 @@ class _CapsuleCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Row(
+    return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 13, color: iconColor),
-        const SizedBox(width: 4),
-        Flexible(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.font12W500Secondary(context).copyWith(
-              color: isDark
-                  ? const Color(0xFFD0CEC6)
-                  : context.colors.textSecondary,
-              fontSize: 11.5,
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 13, color: iconColor),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: AppTextStyles.font12W500Secondary(context).copyWith(
+                  color: isDark
+                      ? const Color(0xFFD0CEC6)
+                      : context.colors.textSecondary,
+                  fontSize: 11.5,
+                ),
+              ),
             ),
-          ),
+          ],
         ),
-        const SizedBox(width: 4),
+        const SizedBox(height: 2),
         AppNumberText(
           value,
+          textAlign: TextAlign.center,
           style: AppTextStyles.font12W700Primary(context).copyWith(
             color: isDark ? Colors.white : context.colors.textPrimary,
             fontSize: 12.5,
