@@ -3,11 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-
 import 'package:sana/core/di/service_locator.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
+import 'package:sana/core/theme/icons/app_icons.dart';
+import 'package:sana/core/widgets/controls/app_text_button.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
@@ -26,12 +27,11 @@ import 'package:sana/features/adhkar/presentation/cubits/reader/reader_cubit.dar
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_state.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reminder/reminder_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reminder/reminder_state.dart';
-import 'package:sana/features/adhkar/presentation/widgets/reminder/reminder_sheet.dart';
 import 'package:sana/features/adhkar/presentation/cubits/settings/reading_settings_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/settings/reading_settings_state.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
-import 'package:sana/features/adhkar/presentation/cubits/tasbeeh_reminder/tasbeeh_reminder_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_state.dart';
+import 'package:sana/features/adhkar/presentation/cubits/tasbeeh_reminder/tasbeeh_reminder_cubit.dart';
 import 'package:sana/features/adhkar/presentation/views/adhkar_reader_view.dart';
 import 'package:sana/features/adhkar/presentation/views/category_editor_view.dart';
 import 'package:sana/features/adhkar/presentation/views/tasbeeh_view.dart';
@@ -39,6 +39,7 @@ import 'package:sana/features/adhkar/presentation/widgets/adhkar_home_section/ad
 import 'package:sana/features/adhkar/presentation/widgets/adhkar_home_section/adhkar_home_options_sheet.dart';
 import 'package:sana/features/adhkar/presentation/widgets/adhkar_home_section/adhkar_home_section.dart';
 import 'package:sana/features/adhkar/presentation/widgets/editor/zikr_form_sheet.dart';
+import 'package:sana/features/adhkar/presentation/widgets/reminder/reminder_sheet.dart';
 import 'package:sana/features/adhkar/presentation/widgets/settings/adhkar_settings_sheet.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_form_sheet.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_home_section.dart';
@@ -545,6 +546,17 @@ Future<void> _showTasbeehItems(BuildContext context, TasbeehCubit cubit) async {
       context,
       title: context.l10n.tasbeehList,
       closeTooltip: context.l10n.adhkarBack,
+      trailingActions: [
+        AppTextButton(
+          buttonKey: const ValueKey('tasbeeh_list_create_button'),
+          label: context.l10n.tasbeehCreate,
+          leadingIcon: AppIcons.add,
+          onPressed: () {
+            context.pop();
+            unawaited(_showTasbeehForm(context, cubit));
+          },
+        ),
+      ],
       body: BlocProvider<TasbeehCubit>.value(
         value: cubit,
         child: BlocBuilder<TasbeehCubit, TasbeehState>(

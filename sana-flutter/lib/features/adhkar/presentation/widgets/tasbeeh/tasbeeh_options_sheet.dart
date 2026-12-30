@@ -53,7 +53,7 @@ class TasbeehOptionsSheet extends StatelessWidget {
         const AppDivider(),
         AdhkarMenuTile(
           key: const ValueKey('tasbeeh_menu_list'),
-          icon: AppIcons.listCheck,
+          icon: AppIcons.listAdd,
           label: context.l10n.tasbeehList,
           onPressed: action(TasbeehOptionsAction.list),
         ),

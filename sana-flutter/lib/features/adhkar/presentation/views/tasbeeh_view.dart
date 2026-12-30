@@ -29,7 +29,6 @@ import 'package:sana/features/adhkar/presentation/widgets/settings/adhkar_settin
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_bead_string.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_focused_header.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_item_actions_sheet.dart';
-import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_options_sheet.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_preset_chips.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_reminder_section.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_stats_capsule.dart';
@@ -122,11 +121,11 @@ class _TasbeehViewState extends State<TasbeehView> {
             backTooltip: context.l10n.adhkarBack,
             onBackPressed: () => context.popOrHome(),
             trailing: AppIconButton(
-              icon: AppIcons.more,
-              tooltip: context.l10n.adhkarOptions,
+              icon: AppIcons.settings,
+              tooltip: context.l10n.adhkarSettingsTitle,
               color: context.colors.iconBrand,
               alignment: AlignmentDirectional.centerEnd,
-              onPressed: () => unawaited(_openMenu(context)),
+              onPressed: () => unawaited(_openSettings(context)),
             ),
           ),
           body: switch (state) {
@@ -152,10 +151,26 @@ class _TasbeehViewState extends State<TasbeehView> {
         ),
         child: Column(
           children: [
-            if (state.progress.hasStatistics) ...[
-              TasbeehStatsCapsule(progress: state.progress),
-              const AppGap(AppSpacing.s16),
-            ],
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                AppIconButton(
+                  icon: AppIcons.clock,
+                  tooltip: context.l10n.reminderSheetTitle,
+                  color: context.colors.iconBrand,
+                  onPressed: () => unawaited(_openTasbeehReminder(context)),
+                ),
+                if (state.progress.hasStatistics)
+                  TasbeehStatsCapsule(progress: state.progress),
+                AppIconButton(
+                  icon: AppIcons.listAdd,
+                  tooltip: context.l10n.tasbeehList,
+                  color: context.colors.iconBrand,
+                  onPressed: widget.onListPressed,
+                ),
+              ],
+            ),
+            const AppGap(AppSpacing.s16),
             TasbeehPresetChips(
               onPresetSelected: (text) => unawaited(_addPreset(context, text)),
               onCreatePressed: widget.onCreatePressed,
@@ -215,10 +230,27 @@ class _TasbeehViewState extends State<TasbeehView> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (state.progress.hasStatistics) ...[
-                      TasbeehStatsCapsule(progress: state.progress),
-                      const AppGap(AppSpacing.s16),
-                    ],
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        AppIconButton(
+                          icon: AppIcons.clock,
+                          tooltip: context.l10n.reminderSheetTitle,
+                          color: context.colors.iconBrand,
+                          onPressed: () =>
+                              unawaited(_openTasbeehReminder(context)),
+                        ),
+                        if (state.progress.hasStatistics)
+                          TasbeehStatsCapsule(progress: state.progress),
+                        AppIconButton(
+                          icon: AppIcons.listAdd,
+                          tooltip: context.l10n.tasbeehList,
+                          color: context.colors.iconBrand,
+                          onPressed: widget.onListPressed,
+                        ),
+                      ],
+                    ),
+                    const AppGap(AppSpacing.s16),
                     ConstrainedBox(
                       constraints: BoxConstraints(maxHeight: maxTextHeight),
                       child: TasbeehFocusedHeader(
@@ -269,30 +301,6 @@ class _TasbeehViewState extends State<TasbeehView> {
     final result = await context.read<TasbeehCubit>().addPreset(text);
     if (result is FailureResult<void> && context.mounted) {
       AppToast.showError(context, result.failure);
-    }
-  }
-
-  Future<void> _openMenu(BuildContext context) async {
-    final cubit = context.read<TasbeehCubit>();
-    TasbeehOptionsAction? action;
-    await cubit.withVolumeCovered(() async {
-      action = await TasbeehOptionsSheet.show(
-        context,
-        isEnabled: cubit.state is TasbeehLoaded,
-      );
-    });
-    if (!context.mounted) return;
-    switch (action) {
-      case TasbeehOptionsAction.reminder:
-        await _openTasbeehReminder(context);
-      case TasbeehOptionsAction.settings:
-        await _openSettings(context);
-      case TasbeehOptionsAction.list:
-        widget.onListPressed();
-      case TasbeehOptionsAction.create:
-        widget.onCreatePressed();
-      case null:
-        break;
     }
   }
 

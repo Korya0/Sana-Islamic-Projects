@@ -14,7 +14,7 @@ import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_button.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_item_actions_sheet.dart';
 
-/// Saved tasbeeh list (spec Part 2, «قائمة السبح»): selecting an item switches
+/// Saved tasbeeh list (spec Part 2, A�U,OO�U.Oc OU,O3O"O-A�): selecting an item switches
 /// the counter in place; each item opens its edit/delete actions from a menu.
 /// The list is bounded to about five and a half items and scrolls inside its card.
 class TasbeehItemsSheet extends StatelessWidget {
