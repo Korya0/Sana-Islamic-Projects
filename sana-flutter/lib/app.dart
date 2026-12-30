@@ -38,8 +38,11 @@ class App extends StatelessWidget {
                 value: SystemUiOverlayStyle(
                   statusBarColor: AppColorsCommon.transparent,
                   systemNavigationBarColor: AppColorsCommon.transparent,
+                  systemNavigationBarDividerColor: AppColorsCommon.transparent,
                   statusBarIconBrightness: barIcons,
                   systemNavigationBarIconBrightness: barIcons,
+                  systemNavigationBarContrastEnforced: false,
+                  systemStatusBarContrastEnforced: false,
                 ),
                 child: context.tapToUnfocus(child ?? const SizedBox.shrink()),
               ),
