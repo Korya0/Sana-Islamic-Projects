@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
@@ -27,7 +28,7 @@ abstract final class AppBottomSheet {
   }) {
     Widget header(bool enabled) => AppSheetHeader(
       title: title,
-      onDismiss: onClose ?? () => Navigator.pop(context),
+      onDismiss: onClose ?? context.popRoot,
       onSave: onSave,
       saveText: saveText,
       isSaveEnabled: enabled,

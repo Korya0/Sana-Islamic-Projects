@@ -552,7 +552,7 @@ Future<void> _showTasbeehItems(BuildContext context, TasbeehCubit cubit) async {
           label: context.l10n.tasbeehCreate,
           leadingIcon: AppIcons.add,
           onPressed: () {
-            context.pop();
+            Navigator.of(context, rootNavigator: true).pop();
             unawaited(_showTasbeehForm(context, cubit));
           },
         ),

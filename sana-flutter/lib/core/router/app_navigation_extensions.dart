@@ -10,6 +10,11 @@ extension AppNavigationContextX on BuildContext {
 
   void pop<T>([T? result]) => GoRouter.of(this).pop(result);
 
+  /// Pops the nearest root-navigator route (dialogs/sheets opened with
+  /// `useRootNavigator: true`), not the go_router page stack.
+  void popRoot<T>([T? result]) =>
+      Navigator.of(this, rootNavigator: true).pop(result);
+
   void popOrGo(String location) {
     if (canPop) {
       pop();
