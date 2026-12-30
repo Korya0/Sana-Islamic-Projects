@@ -237,13 +237,15 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
     final fontSize = ReadingFontSizes.scale[state.settings.fontSizeStep];
     return Column(
       children: [
-        AdhkarProgressStrip(
-          total: state.items.length,
-          currentIndex: state.currentIndex,
-          isDone: (index) =>
-              state.counts[index] >= state.items[index].targetCount,
+        ColoredBox(
+          color: context.colors.secondaryScaffoldBackgroundColor,
+          child: AdhkarProgressStrip(
+            total: state.items.length,
+            currentIndex: state.currentIndex,
+            isDone: (index) =>
+                state.counts[index] >= state.items[index].targetCount,
+          ),
         ),
-        const AppDivider(),
         Expanded(
           child: CustomScrollView(
             controller: _scrollController,
