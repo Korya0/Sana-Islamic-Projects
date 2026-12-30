@@ -83,6 +83,7 @@ One name per concept, used in code and docs:
 - `Override: repository reads returning a bare entity` -> `AdhkarSettingsRepository.readSettings` returns `ReadingSettings` (defaults on any failure), not `Result` -> a read never fails from the caller's point of view; writes still return `Result`
 
 ## Known gotchas (add a line each time an agent fails the same way)
+- Edge-to-edge system bars: keep status/navigation bar colors transparent and also set `systemNavigationBarDividerColor` transparent + `systemNavigationBarContrastEnforced`/`systemStatusBarContrastEnforced` to `false` in the root `AnnotatedRegion<SystemUiOverlayStyle>`; otherwise Android may draw a contrast scrim behind the nav bar (shows as a faint tint in dark mode, especially with 3-button nav).
 - `maxLines`/`minLines` in widgets are always `AppConstants` tokens (`max1`/`max2`/`max3`/`max5`), never raw numbers (`code-style.md` literal rule).
 - versionCode must be higher than the last published release (5) and increase on every upload; currently `1.0.0+6`.
 - Release signing reads the local `android/key.properties`; the upload keystore lives outside the repo. Never move it into the repo or commit it.
