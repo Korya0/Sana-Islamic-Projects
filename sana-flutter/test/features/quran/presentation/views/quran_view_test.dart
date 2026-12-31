@@ -35,10 +35,6 @@ class _FakeAppSettingsService implements AppSettingsService {
   @override
   Future<Result<void>> openLocationSettings() async =>
       const Success<void>(null);
-
-  @override
-  Future<Result<void>> openNotificationSettings() async =>
-      const Success<void>(null);
 }
 
 class _FakeInitializeQuranUseCase extends InitializeQuranUseCase {

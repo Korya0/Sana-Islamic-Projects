@@ -4,13 +4,11 @@ import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/utils/logging/app_logger.dart';
 
-/// Opens OS settings screens (app/location/notification). Not feature-specific.
+/// Opens OS settings screens (app/location). Not feature-specific.
 abstract interface class AppSettingsService {
   Future<Result<void>> openAppSettings();
 
   Future<Result<void>> openLocationSettings();
-
-  Future<Result<void>> openNotificationSettings();
 }
 
 final class DefaultAppSettingsService implements AppSettingsService {
@@ -52,11 +50,5 @@ final class DefaultAppSettingsService implements AppSettingsService {
       );
       return const FailureResult(LocationFailure());
     }
-  }
-
-  @override
-  Future<Result<void>> openNotificationSettings() async {
-    // Generic fallback: opens the app settings screen.
-    return openAppSettings();
   }
 }

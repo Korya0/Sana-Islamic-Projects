@@ -20,9 +20,6 @@ class _FakeAppSettingsService implements AppSettingsService {
 
   @override
   Future<Result<void>> openLocationSettings() async => const Success(null);
-
-  @override
-  Future<Result<void>> openNotificationSettings() async => const Success(null);
 }
 
 void main() {
