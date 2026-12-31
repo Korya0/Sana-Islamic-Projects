@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:sana/core/theme/app_spacing.dart';
+import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
 
 /// Icon-only control built on [AppPressable], the app's only tap widget:
@@ -37,7 +38,7 @@ class AppIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final glyph = Icon(icon, size: size, color: color);
     final mirroredGlyph =
-        flipForRtl && Directionality.of(context) == TextDirection.rtl
+        flipForRtl && context.directionality == TextDirection.rtl
         ? Transform.flip(flipX: true, child: glyph)
         : glyph;
     final button = MergeSemantics(

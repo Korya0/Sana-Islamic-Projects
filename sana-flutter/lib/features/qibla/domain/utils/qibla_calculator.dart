@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:sana/core/constants/app_constants.dart';
-import 'package:sana/core/utils/angle_utils.dart';
+import 'package:sana/core/utils/helpers/angle_utils.dart';
 import 'package:sana/features/qibla/domain/constants/qibla_geography_constants.dart';
 
 abstract final class QiblaCalculator {

@@ -1,10 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-enum AppLoggerStyle {
-  plain,
-  tagged,
-  minimal,
-}
+enum AppLoggerStyle { plain, tagged, minimal }
 
 class AppLogger {
   static const String _reset = '\x1B[0m';
@@ -17,26 +13,29 @@ class AppLogger {
   final bool _isDebug;
 
   AppLogger({this._style = AppLoggerStyle.tagged})
-      : _isDebug = bool.fromEnvironment('dart.vm.product') == false;
+    : _isDebug = bool.fromEnvironment('dart.vm.product') == false;
 
   String _color(String level) => switch (level) {
-        'DEBUG' => _debugColor,
-        'INFO' => _infoColor,
-        'WARN' => _warnColor,
-        'ERROR' => _errorColor,
-        _ => '',
-      };
+    'DEBUG' => _debugColor,
+    'INFO' => _infoColor,
+    'WARN' => _warnColor,
+    'ERROR' => _errorColor,
+    _ => '',
+  };
 
-  void _log(String level, String message,
-      {Object? error, StackTrace? stackTrace}) {
+  void _log(
+    String level,
+    String message, {
+    Object? error,
+    StackTrace? stackTrace,
+  }) {
     if (!_isDebug && level != 'ERROR' && level != 'WARN') return;
 
     final timestamp = DateTime.now().toString().substring(11, 19);
     final color = _color(level);
     final tag = switch (_style) {
       AppLoggerStyle.plain => '',
-      AppLoggerStyle.tagged =>
-          '$color[$timestamp] [$level]$_reset ',
+      AppLoggerStyle.tagged => '$color[$timestamp] [$level]$_reset ',
       AppLoggerStyle.minimal => '$color[$level]$_reset ',
     };
 

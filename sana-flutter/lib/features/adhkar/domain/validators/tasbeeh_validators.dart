@@ -1,4 +1,4 @@
-import 'package:sana/core/utils/text/arabic_text.dart';
+import 'package:sana/core/utils/helpers/arabic_text.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 
 /// Form rules for tasbeeh items (spec Parts 2 and 5): at least three Arabic

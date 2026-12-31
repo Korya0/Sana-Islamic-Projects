@@ -6,7 +6,7 @@ import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/utils/formatters/app_input_formatters.dart';
-import 'package:sana/core/utils/text/arabic_text.dart';
+import 'package:sana/core/utils/helpers/arabic_text.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/controls/app_text_field.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';

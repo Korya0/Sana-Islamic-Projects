@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:sana/core/utils/time/minutes_of_day.dart';
+import 'package:sana/core/utils/helpers/minutes_of_day.dart';
 
 /// Shows the time picker for a minutes-since-midnight [initial] value (or the
 /// current time when null) and returns the picked value in the same shape,

@@ -3,7 +3,7 @@ import 'dart:math' as math;
 
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_durations.dart';
-import 'package:sana/core/utils/angle_utils.dart';
+import 'package:sana/core/utils/helpers/angle_utils.dart';
 import 'package:sana/core/utils/logging/app_logger.dart';
 import 'package:sana/features/qibla/data/constants/qibla_data_constants.dart';
 import 'package:sana/features/qibla/data/data_sources/compass_local_data_source.dart';

@@ -28,25 +28,13 @@ class CounterFractionText extends StatelessWidget {
   static const String _separator = AdhkarLimits.counterSeparator;
   static const String _infinity = AdhkarLimits.counterInfinity;
 
-  String _formatCompact(BuildContext context, int value) {
-    final compact = AppNumberFormatter.compact(value);
-    final l10n = context.l10n;
-    final unit = switch (compact.unit) {
-      CompactNumberUnit.none => '',
-      CompactNumberUnit.thousand => l10n.appNumberThousand,
-      CompactNumberUnit.million => l10n.appNumberMillion,
-      CompactNumberUnit.billion => l10n.appNumberBillion,
-    };
-    if (unit.isEmpty) return compact.digits;
-    return '${compact.digits} $unit';
-  }
-
   @override
   Widget build(BuildContext context) {
-    final current = _formatCompact(context, currentCount);
+    final l10n = context.l10n;
+    final current = AppNumberFormatter.compactLocalized(l10n, currentCount);
     final target = targetCount == null
         ? _infinity
-        : _formatCompact(context, targetCount!);
+        : AppNumberFormatter.compactLocalized(l10n, targetCount!);
     final fullCurrent = AppNumberFormatter.full(currentCount);
     final semanticsLabel = targetCount == null
         ? fullCurrent

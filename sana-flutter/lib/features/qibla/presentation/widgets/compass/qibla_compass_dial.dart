@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/theme/app_theme.dart';
-import 'package:sana/core/utils/angle_utils.dart';
+import 'package:sana/core/utils/helpers/angle_utils.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/animations/app_animated_value.dart';
 import 'package:sana/features/qibla/presentation/constants/qibla_ui_constants.dart';

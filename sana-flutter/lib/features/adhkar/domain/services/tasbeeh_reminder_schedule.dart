@@ -1,5 +1,5 @@
 import 'package:sana/core/constants/app_durations.dart';
-import 'package:sana/core/utils/time/minutes_of_day.dart';
+import 'package:sana/core/utils/helpers/minutes_of_day.dart';
 
 /// When the next tasbih follow-up should be armed, or null when it must stay
 /// cancelled (the app was opened after the first reminder, or the follow-up

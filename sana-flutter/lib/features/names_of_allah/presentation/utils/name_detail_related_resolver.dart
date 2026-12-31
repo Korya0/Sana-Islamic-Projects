@@ -1,4 +1,4 @@
-import 'package:sana/core/utils/text/arabic_text.dart';
+import 'package:sana/core/utils/helpers/arabic_text.dart';
 import 'package:sana/features/names_of_allah/data/models/name_of_allah_model.dart';
 
 /// Resolves related-name labels to unique names in the loaded dataset.

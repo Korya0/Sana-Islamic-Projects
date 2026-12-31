@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sana/core/utils/angle_utils.dart';
+import 'package:sana/core/utils/helpers/angle_utils.dart';
 import 'package:sana/features/qibla/domain/constants/qibla_geography_constants.dart';
 import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
 import 'package:sana/features/qibla/domain/utils/qibla_calculator.dart';

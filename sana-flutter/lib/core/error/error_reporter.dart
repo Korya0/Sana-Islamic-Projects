@@ -33,7 +33,10 @@ class ErrorReporter {
   }
 
   Future<void> _sendRemote(
-    String message, Object? error, StackTrace? stackTrace, String level,
+    String message,
+    Object? error,
+    StackTrace? stackTrace,
+    String level,
   ) async {
     final remote = _remote;
     if (remote != null) {

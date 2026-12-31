@@ -69,14 +69,8 @@ void main() {
       Change(currentState: const _Tick(3), nextState: const _Idle()),
     );
 
-    expect(
-      captured.any((line) => line.contains('_Idle -> _Tick')),
-      isTrue,
-    );
-    expect(
-      captured.any((line) => line.contains('_Tick(3) -> _Idle')),
-      isTrue,
-    );
+    expect(captured.any((line) => line.contains('_Idle -> _Tick')), isTrue);
+    expect(captured.any((line) => line.contains('_Tick(3) -> _Idle')), isTrue);
   });
 
   test('still logs bloc errors', () {

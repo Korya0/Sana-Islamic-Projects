@@ -1,4 +1,4 @@
-import 'package:sana/core/utils/text/arabic_text.dart';
+import 'package:sana/core/utils/helpers/arabic_text.dart';
 import 'package:sana/features/adhkar/domain/constants/count_cooldown_limits.dart';
 
 /// Gates counter increments by a minimum gap between accepted counts

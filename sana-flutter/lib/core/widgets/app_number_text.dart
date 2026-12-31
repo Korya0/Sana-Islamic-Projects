@@ -28,16 +28,7 @@ class AppNumberText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final compact = AppNumberFormatter.compact(value);
-    final display = switch (compact.unit) {
-      CompactNumberUnit.none => compact.digits,
-      CompactNumberUnit.thousand =>
-        '${compact.digits} ${context.l10n.appNumberThousand}',
-      CompactNumberUnit.million =>
-        '${compact.digits} ${context.l10n.appNumberMillion}',
-      CompactNumberUnit.billion =>
-        '${compact.digits} ${context.l10n.appNumberBillion}',
-    };
+    final display = AppNumberFormatter.compactLocalized(context.l10n, value);
     return Semantics(
       label: semanticsLabel ?? AppNumberFormatter.full(value),
       excludeSemantics: true,

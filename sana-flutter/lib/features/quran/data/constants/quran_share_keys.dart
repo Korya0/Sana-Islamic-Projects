@@ -4,7 +4,7 @@ import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/services/share/image_share_constants.dart';
 import 'package:sana/core/theme/colors/colors_dark.dart';
 import 'package:sana/core/theme/colors/colors_light.dart';
-import 'package:sana/core/utils/text/arabic_text.dart';
+import 'package:sana/core/utils/helpers/arabic_text.dart';
 
 /// Constants, asset paths, MIME types, Mushaf colors, and layout bounds for
 /// single-image Quran ayah sharing.

@@ -1,3 +1,5 @@
+import 'package:sana/core/l10n/generated/app_localizations.dart';
+
 /// Display unit of a compact number (spec Part 1: compact display).
 enum CompactNumberUnit { none, thousand, million, billion }
 
@@ -94,6 +96,20 @@ abstract final class AppNumberFormatter {
       digits: arabicDigits('$number'),
       unit: CompactNumberUnit.none,
     );
+  }
+
+  /// Localized compact display string (e.g. `١٢٫٣ ألف`), or the plain
+  /// Arabic-Indic digits when the value is below 1,000.
+  static String compactLocalized(AppLocalizations l10n, int value) {
+    final compactNumber = compact(value);
+    final unit = switch (compactNumber.unit) {
+      CompactNumberUnit.none => '',
+      CompactNumberUnit.thousand => l10n.appNumberThousand,
+      CompactNumberUnit.million => l10n.appNumberMillion,
+      CompactNumberUnit.billion => l10n.appNumberBillion,
+    };
+    if (unit.isEmpty) return compactNumber.digits;
+    return '${compactNumber.digits} $unit';
   }
 
   /// Rounded half-up value in tenths of [unit] using integer arithmetic only.

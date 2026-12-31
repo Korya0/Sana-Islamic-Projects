@@ -1,4 +1,4 @@
-import 'package:sana/core/utils/text/arabic_text.dart';
+import 'package:sana/core/utils/helpers/arabic_text.dart';
 
 /// First [words] words of [text] with an ellipsis when it was cut, for the
 /// prev/next labels and the goal dialog. Whitespace is collapsed first.

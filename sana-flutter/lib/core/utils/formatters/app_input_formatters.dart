@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 
-import 'package:sana/core/utils/text/arabic_text.dart';
+import 'package:sana/core/utils/helpers/arabic_text.dart';
 
 /// Reusable input filters for common field rules, so every feature builds
 /// its fields from the same ones. Input formatters are Flutter types, which

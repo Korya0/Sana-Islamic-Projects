@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:sana/core/utils/clipboard_copy.dart';
+import 'package:sana/core/utils/helpers/clipboard_copy.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

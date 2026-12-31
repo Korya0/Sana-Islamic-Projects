@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:sana/core/error/result.dart';
-import 'package:sana/core/utils/text/arabic_text.dart';
+import 'package:sana/core/utils/helpers/arabic_text.dart';
 import 'package:sana/features/names_of_allah/data/models/name_of_allah_model.dart';
 import 'package:sana/features/names_of_allah/data/repositories/names_of_allah_repository.dart';
 import 'package:sana/features/names_of_allah/presentation/cubit/names_of_allah_state.dart';

@@ -1,4 +1,4 @@
-import 'package:sana/core/utils/time/minutes_of_day.dart';
+import 'package:sana/core/utils/helpers/minutes_of_day.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 
 /// One saved reminder schedule (spec Part 4): a category, a local time,

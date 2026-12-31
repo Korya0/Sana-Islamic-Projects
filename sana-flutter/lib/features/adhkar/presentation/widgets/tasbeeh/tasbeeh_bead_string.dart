@@ -165,18 +165,8 @@ class _TasbeehBeadStringState extends State<TasbeehBeadString>
     _shiftController.forward(from: 0);
   }
 
-  String _formatCompact(BuildContext context, int value) {
-    final compact = AppNumberFormatter.compact(value);
-    final l10n = context.l10n;
-    final unit = switch (compact.unit) {
-      CompactNumberUnit.none => '',
-      CompactNumberUnit.thousand => l10n.appNumberThousand,
-      CompactNumberUnit.million => l10n.appNumberMillion,
-      CompactNumberUnit.billion => l10n.appNumberBillion,
-    };
-    if (unit.isEmpty) return compact.digits;
-    return '${compact.digits} $unit';
-  }
+  String _formatCompact(BuildContext context, int value) =>
+      AppNumberFormatter.compactLocalized(context.l10n, value);
 
   @override
   Widget build(BuildContext context) {

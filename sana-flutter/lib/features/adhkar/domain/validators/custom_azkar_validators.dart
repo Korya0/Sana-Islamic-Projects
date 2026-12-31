@@ -1,4 +1,4 @@
-import 'package:sana/core/utils/text/arabic_text.dart';
+import 'package:sana/core/utils/helpers/arabic_text.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 
 /// Form rules for custom azkar categories and items (spec Parts 3 and 5),
