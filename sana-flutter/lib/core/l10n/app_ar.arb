@@ -302,9 +302,9 @@
       }
     }
   },
-  "themeModeTitle": "اختيار السمة",
+  "themeModeTitle": "اختيار المظهر",
   "themeModeLight": "فاتح",
   "themeModeDark": "داكن",
-  "themeModeSystem": "نظام الجهاز",
+  "themeModeSystem": "النظام",
   "settingsTitle": "الإعدادات"
 }

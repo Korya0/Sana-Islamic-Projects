@@ -7,11 +7,10 @@ import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
+import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
-import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
-import 'package:sana/core/theme/fonts/app_text_styles.dart';
 
 class SettingsView extends StatelessWidget {
   const SettingsView({super.key});
@@ -48,54 +47,20 @@ class _ThemeModeTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ThemeCubit, ThemeMode>(
-      builder: (context, mode) {
-        return AppPressable(
-          onPressed: () => _openThemeModeSheet(context),
-          child: Padding(
-            padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.s16),
-            child: Row(
-              children: [
-                Icon(
-                  _iconFor(mode),
-                  size: AppSpacing.icon24,
-                  color: context.colors.iconBrand,
-                ),
-                const AppGap.horizontal(AppSpacing.s12),
-                Expanded(
-                  child: Text(
-                    context.l10n.settingsTitle,
-                    maxLines: AppConstants.max1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.start,
-                    style: AppTextStyles.font16W700Primary(context),
-                  ),
-                ),
-                const AppGap.horizontal(AppSpacing.s12),
-                Icon(
-                  _modeIcon(mode),
-                  size: AppSpacing.icon24,
-                  color: context.colors.textSecondary,
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+    return AppPressable(
+      onPressed: () => _openThemeModeSheet(context),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.s16),
+        child: Text(
+          context.l10n.themeModeTitle,
+          maxLines: AppConstants.max1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.start,
+          style: AppTextStyles.font16W700Primary(context),
+        ),
+      ),
     );
   }
-
-  IconData _iconFor(ThemeMode mode) => switch (mode) {
-    ThemeMode.light => AppIcons.themeLight,
-    ThemeMode.dark => AppIcons.themeDark,
-    ThemeMode.system => AppIcons.themeSystem,
-  };
-
-  IconData _modeIcon(ThemeMode mode) => switch (mode) {
-    ThemeMode.light => AppIcons.themeLight,
-    ThemeMode.dark => AppIcons.themeDark,
-    ThemeMode.system => AppIcons.themeSystem,
-  };
 }
 
 class _ThemeModeOptions extends StatelessWidget {
@@ -110,19 +75,16 @@ class _ThemeModeOptions extends StatelessWidget {
           children: [
             _OptionRow(
               mode: ThemeMode.light,
-              icon: AppIcons.themeLight,
               label: context.l10n.themeModeLight,
               selected: mode == ThemeMode.light,
             ),
             _OptionRow(
               mode: ThemeMode.dark,
-              icon: AppIcons.themeDark,
               label: context.l10n.themeModeDark,
               selected: mode == ThemeMode.dark,
             ),
             _OptionRow(
               mode: ThemeMode.system,
-              icon: AppIcons.themeSystem,
               label: context.l10n.themeModeSystem,
               selected: mode == ThemeMode.system,
             ),
@@ -136,13 +98,11 @@ class _ThemeModeOptions extends StatelessWidget {
 class _OptionRow extends StatelessWidget {
   const _OptionRow({
     required this.mode,
-    required this.icon,
     required this.label,
     required this.selected,
   });
 
   final ThemeMode mode;
-  final IconData icon;
   final String label;
   final bool selected;
 
@@ -157,12 +117,6 @@ class _OptionRow extends StatelessWidget {
         padding: EdgeInsetsDirectional.symmetric(vertical: AppSpacing.s12),
         child: Row(
           children: [
-            Icon(
-              icon,
-              size: AppSpacing.icon24,
-              color: context.colors.iconBrand,
-            ),
-            const AppGap.horizontal(AppSpacing.s12),
             Expanded(
               child: Text(
                 label,

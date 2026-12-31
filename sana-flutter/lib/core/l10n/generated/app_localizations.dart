@@ -1417,7 +1417,7 @@ abstract class AppLocalizations {
   /// No description provided for @themeModeTitle.
   ///
   /// In ar, this message translates to:
-  /// **'اختيار السمة'**
+  /// **'اختيار المظهر'**
   String get themeModeTitle;
 
   /// No description provided for @themeModeLight.
@@ -1435,7 +1435,7 @@ abstract class AppLocalizations {
   /// No description provided for @themeModeSystem.
   ///
   /// In ar, this message translates to:
-  /// **'نظام الجهاز'**
+  /// **'النظام'**
   String get themeModeSystem;
 
   /// No description provided for @settingsTitle.

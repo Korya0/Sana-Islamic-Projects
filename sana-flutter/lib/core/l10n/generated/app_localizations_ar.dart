@@ -710,7 +710,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get themeModeTitle => 'اختيار السمة';
+  String get themeModeTitle => 'اختيار المظهر';
 
   @override
   String get themeModeLight => 'فاتح';
@@ -719,7 +719,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get themeModeDark => 'داكن';
 
   @override
-  String get themeModeSystem => 'نظام الجهاز';
+  String get themeModeSystem => 'النظام';
 
   @override
   String get settingsTitle => 'الإعدادات';
