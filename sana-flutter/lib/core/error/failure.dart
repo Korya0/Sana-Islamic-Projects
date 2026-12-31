@@ -10,6 +10,7 @@ abstract final class FailureCodes {
   static const microphoneSettings = 'microphone_settings';
   static const quranInit = 'quran_init';
   static const quranShare = 'quran_share';
+  static const share = 'share';
 }
 
 sealed class Failure {
@@ -115,8 +116,8 @@ final class ShareFailure extends Failure {
   const ShareFailure();
 
   @override
-  String get code => FailureCodes.quranShare;
+  String get code => FailureCodes.share;
 
   @override
-  String message(AppLocalizations l10n) => l10n.quranShareExportError;
+  String message(AppLocalizations l10n) => l10n.imageShareExportError;
 }

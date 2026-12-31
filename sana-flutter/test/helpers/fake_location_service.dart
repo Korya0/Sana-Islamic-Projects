@@ -11,7 +11,7 @@ class FakeLocationService implements LocationService {
   Result<LocationFix> currentLocation = Success(
     LocationFix(latitude: 30.0444, longitude: 31.2357, takenAt: DateTime(2026)),
   );
-  final locationController = StreamController<LocationFix>.broadcast();
+  final locationController = StreamController<Result<LocationFix>>.broadcast();
 
   @override
   Future<Result<LocationPermissionStatus>> checkPermission() async =>
@@ -29,7 +29,7 @@ class FakeLocationService implements LocationService {
   Future<Result<LocationFix>> getCurrentLocation() async => currentLocation;
 
   @override
-  Stream<LocationFix> watchLocation() => locationController.stream;
+  Stream<Result<LocationFix>> watchLocation() => locationController.stream;
 
   @override
   Future<Result<void>> openAppSettings() async => const Success(null);

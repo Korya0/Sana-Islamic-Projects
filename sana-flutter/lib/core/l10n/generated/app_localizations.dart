@@ -1396,6 +1396,12 @@ abstract class AppLocalizations {
   /// **'مشاركة كصورة'**
   String get imageShareSheetTitle;
 
+  /// No description provided for @imageShareExportError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر إنشاء الصورة أو مشاركتها'**
+  String get imageShareExportError;
+
   /// No description provided for @namesOfAllahDetailTitle.
   ///
   /// In ar, this message translates to:

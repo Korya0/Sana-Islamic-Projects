@@ -21,7 +21,7 @@ class EditorItemActionsSheet extends StatelessWidget {
     return AppBottomSheet.show<EditorItemAction>(
       context,
       title: context.l10n.adhkarOptions,
-      closeTooltip: context.l10n.adhkarBack,
+      closeTooltip: context.l10n.back,
       body: const EditorItemActionsSheet(),
     );
   }

@@ -13,15 +13,20 @@ class LocationLocalDataSourceImpl implements LocationLocalDataSource {
       QiblaLocation(latitude: fix.latitude, longitude: fix.longitude);
 
   @override
-  Future<QiblaLocation> getCurrentLocation() async {
+  Future<Result<QiblaLocation>> getCurrentLocation() async {
     final result = await _locationService.getCurrentLocation();
     return switch (result) {
-      Success(:final value) => _toLocation(value),
-      FailureResult(:final failure) => throw failure,
+      Success(:final value) => Success(_toLocation(value)),
+      FailureResult(:final failure) => FailureResult(failure),
     };
   }
 
   @override
-  Stream<QiblaLocation> onLocationChanged() =>
-      _locationService.watchLocation().map(_toLocation);
+  Stream<Result<QiblaLocation>> onLocationChanged() =>
+      _locationService.watchLocation().map(
+        (result) => switch (result) {
+          Success(:final value) => Success(_toLocation(value)),
+          FailureResult(:final failure) => FailureResult(failure),
+        },
+      );
 }

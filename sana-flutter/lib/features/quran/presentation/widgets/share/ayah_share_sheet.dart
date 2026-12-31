@@ -131,7 +131,7 @@ class _AyahShareSheetState extends State<AyahShareSheet> {
                 children: [
                   Expanded(
                     child: _ThemeChoiceTile(
-                      label: l10n.quranShareThemeLight,
+                      label: l10n.themeModeLight,
                       isSelected: !state.isDark,
                       onPressed: () =>
                           context.read<AyahShareCubit>().setDarkMode(false),
@@ -140,7 +140,7 @@ class _AyahShareSheetState extends State<AyahShareSheet> {
                   const SizedBox(width: AppSpacing.s8),
                   Expanded(
                     child: _ThemeChoiceTile(
-                      label: l10n.quranShareThemeDark,
+                      label: l10n.themeModeDark,
                       isSelected: state.isDark,
                       onPressed: () =>
                           context.read<AyahShareCubit>().setDarkMode(true),

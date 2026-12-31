@@ -30,7 +30,7 @@ TasbeehReminderContent tasbeehReminderContent(BuildContext context) {
     title: l10n.tasbeehReminderNotificationTitle,
     body: l10n.tasbeehReminderNotificationBody,
     followUpTitle: l10n.tasbeehReminderFollowUpTitle,
-    followUpBody: l10n.tasbeehReminderFollowUpBody,
+    followUpBody: l10n.tasbeehReminderNotificationBody,
   );
 }
 
@@ -42,7 +42,7 @@ Future<void> showTasbeehReminderPermissionSheet(
 ) => AppBottomSheet.show<void>(
   context,
   title: context.l10n.reminderSheetTitle,
-  closeTooltip: context.l10n.adhkarBack,
+  closeTooltip: context.l10n.back,
   body: BlocListener<TasbeehReminderCubit, TasbeehReminderState>(
     bloc: cubit,
     listenWhen: (previous, current) =>
@@ -92,7 +92,7 @@ Future<void> showTasbeehReminderSheet(
   await AppBottomSheet.show<void>(
     context,
     title: context.l10n.tasbeehReminderLabel,
-    closeTooltip: context.l10n.adhkarBack,
+    closeTooltip: context.l10n.back,
     saveText: context.l10n.save,
     saveEnabled: saveEnabled,
     onSave: () => unawaited(_saveTasbeehReminder(context, sectionKey)),

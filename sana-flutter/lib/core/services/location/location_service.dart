@@ -13,7 +13,7 @@ abstract interface class LocationService {
 
   Future<Result<LocationFix>> getCurrentLocation();
 
-  Stream<LocationFix> watchLocation();
+  Stream<Result<LocationFix>> watchLocation();
 
   Future<Result<void>> openAppSettings();
 

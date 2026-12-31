@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/features/names_of_allah/data/models/name_of_allah_model.dart';
 import 'package:sana/features/names_of_allah/presentation/cubit/names_of_allah_cubit.dart';
@@ -37,7 +38,7 @@ void main() {
 
       await cubit.load();
 
-      expect(cubit.state, const NamesOfAllahError());
+      expect(cubit.state, const NamesOfAllahError(UnknownFailure()));
     });
 
     test('search filters by un-diacritized name and meaning', () async {

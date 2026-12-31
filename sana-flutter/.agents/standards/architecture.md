@@ -68,7 +68,7 @@ There is no single official standard for GetIt layout, so this is a community-pr
 - Stricter alternative (multi-package monorepos, Very Good Ventures): all route definitions in the app layer and features report events via callbacks. Choose it per project in `project.md` if features must be fully isolated.
 
 ## Errors across layers
-- Repositories and services return `Result<T>`: `Success<T>` / `FailureResult<T>`, consumed with pattern matching. Failures extend a sealed `Failure`: `CacheFailure`, `NetworkFailure`, `PermissionFailure`, `LocationFailure`, `GeneralFailure`, `UnknownFailure` (extend as needed).
+- Repositories and services return `Result<T>`: `Success<T>` / `FailureResult<T>`, consumed with pattern matching. Failures extend a sealed `Failure` (for example `UnknownFailure`, `NetworkFailure`, `ValidationFailure`, `LocationFailure`, `LocationPermissionFailure`, `MicrophonePermissionFailure`, `MicrophoneSettingsFailure`, `QuranInitFailure`, `QuranShareFailure`, `ShareFailure`; extend as needed).
 - The data boundary catches, logs, and converts to `Failure`. Cubits translate a failure to a state and do not log. Views map the failure to localized text (l10n needs `BuildContext`, so states carry the failure or a code, not final user text). A raw exception never reaches an upper layer.
 - Logging rules: `code-style.md`.
 

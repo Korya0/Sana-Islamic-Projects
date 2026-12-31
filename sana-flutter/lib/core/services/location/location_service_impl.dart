@@ -90,7 +90,7 @@ class LocationServiceImpl implements LocationService {
   }
 
   @override
-  Stream<LocationFix> watchLocation() async* {
+  Stream<Result<LocationFix>> watchLocation() async* {
     var reconnects = 0;
     while (true) {
       var converted = false;
@@ -108,24 +108,26 @@ class LocationServiceImpl implements LocationService {
           converted = true;
           throw const LocationFailure();
         })) {
-          yield fix;
+          yield Success(fix);
         }
         return;
-      } on Failure {
+      } on Failure catch (failure) {
         if (!converted ||
             reconnects >= LocationConstants.maxWatchReconnectAttempts) {
-          rethrow;
+          yield FailureResult(failure);
+          return;
         }
         await Future<void>.delayed(_watchReconnectDelays[reconnects]);
         reconnects++;
-      } catch (error, stackTrace) {
+      } on Object catch (error, stackTrace) {
         logger.error(
           'LocationService: watchLocation failed',
           error: error,
           stackTrace: stackTrace,
         );
         if (reconnects >= LocationConstants.maxWatchReconnectAttempts) {
-          throw const LocationFailure();
+          yield const FailureResult(LocationFailure());
+          return;
         }
         await Future<void>.delayed(_watchReconnectDelays[reconnects]);
         reconnects++;

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/constants/app_durations.dart';
-import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/location/location_service.dart';
 import 'package:sana/core/utils/logging/app_logger.dart';
@@ -248,33 +247,33 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
     _locationSubscription = repository.getLocationStream().listen(
       (result) async {
         if (isClosed) return;
-        if (result is FailureResult) return;
-        if (_isRecalculating) return;
+        switch (result) {
+          case FailureResult(:final failure):
+            emit(QiblaFailed(failure));
+            return;
+          case Success(:final value):
+            if (_isRecalculating) return;
+            _isRecalculating = true;
+            try {
+              // Compute bearing directly from the streamed coordinates instead of
+              // triggering a new one-shot GPS request.
+              final bearing = QiblaCalculator.calculateBearing(
+                latitude: value.latitude,
+                longitude: value.longitude,
+              );
+              if (isClosed) return;
 
-        _isRecalculating = true;
-        try {
-          // Compute bearing directly from the streamed coordinates instead of
-          // triggering a new one-shot GPS request.
-          final qiblaLocation = (result as Success<QiblaLocation>).value;
-          final bearing = QiblaCalculator.calculateBearing(
-            latitude: qiblaLocation.latitude,
-            longitude: qiblaLocation.longitude,
-          );
-          if (isClosed) return;
-
-          final currentState = state;
-          if (currentState is! QiblaCompass) return;
-          final current = currentState.entity;
-          emit(
-            QiblaCompass(
-              entity: current.copyWith(
-                direction: bearing,
-                location: qiblaLocation,
-              ),
-            ),
-          );
-        } finally {
-          _isRecalculating = false;
+              final currentState = state;
+              if (currentState is! QiblaCompass) return;
+              final current = currentState.entity;
+              emit(
+                QiblaCompass(
+                  entity: current.copyWith(direction: bearing, location: value),
+                ),
+              );
+            } finally {
+              _isRecalculating = false;
+            }
         }
       },
       onError: (Object error, StackTrace stackTrace) =>
@@ -283,7 +282,6 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
   }
 
   void _handleStreamError(String source, Object error, StackTrace stackTrace) {
-    if (error is Failure) return;
     _logger.error(
       'QiblaCubit: $source stream failed',
       error: error,
@@ -291,21 +289,14 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
     );
   }
 
-  Future<void> openAppSettings() =>
-      _openSettings(repository.openAppSettings, 'openAppSettings');
+  Future<void> openAppSettings() => _openSettings(repository.openAppSettings);
 
   Future<void> openLocationSettings() =>
-      _openSettings(repository.openLocationSettings, 'openLocationSettings');
+      _openSettings(repository.openLocationSettings);
 
-  Future<void> _openSettings(
-    Future<Result<void>> Function() action,
-    String label,
-  ) async {
+  Future<void> _openSettings(Future<Result<void>> Function() action) async {
     if (isClosed) return;
-    final result = await action();
-    if (result case FailureResult(:final failure)) {
-      _logger.error('QiblaCubit: $label failed', error: failure.code);
-    }
+    await action();
   }
 
   Future<void> _cancelSubscriptions() {

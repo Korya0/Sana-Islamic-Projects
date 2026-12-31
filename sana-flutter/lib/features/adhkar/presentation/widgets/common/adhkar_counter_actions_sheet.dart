@@ -19,7 +19,7 @@ class AdhkarCounterActionsSheet extends StatelessWidget {
     return AppBottomSheet.show<AdhkarCounterAction>(
       context,
       title: context.l10n.adhkarOptions,
-      closeTooltip: context.l10n.adhkarBack,
+      closeTooltip: context.l10n.back,
       body: AdhkarCounterActionsSheet(actions: actions),
     );
   }

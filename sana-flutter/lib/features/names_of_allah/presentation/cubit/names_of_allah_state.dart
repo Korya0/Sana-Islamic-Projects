@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'package:sana/core/error/failure.dart';
 import 'package:sana/features/names_of_allah/data/models/name_of_allah_model.dart';
 
 @immutable
@@ -43,5 +44,15 @@ final class NamesOfAllahLoaded extends NamesOfAllahState {
 }
 
 final class NamesOfAllahError extends NamesOfAllahState {
-  const NamesOfAllahError();
+  const NamesOfAllahError(this.failure);
+
+  final Failure failure;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is NamesOfAllahError && failure == other.failure;
+
+  @override
+  int get hashCode => failure.hashCode;
 }

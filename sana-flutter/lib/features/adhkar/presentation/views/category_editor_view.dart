@@ -66,7 +66,7 @@ class _CategoryEditorViewState extends State<CategoryEditorView> {
           child: Scaffold(
             appBar: AppTopBar(
               title: _title(context, ready),
-              backTooltip: context.l10n.adhkarBack,
+              backTooltip: context.l10n.back,
               onBackPressed: () => _handleClose(context),
               trailing: AppTextButton(
                 label: context.l10n.save,
@@ -146,7 +146,7 @@ class _CategoryEditorViewState extends State<CategoryEditorView> {
             ),
             const AppGap.horizontal(AppSpacing.s8),
             AppTextButton(
-              label: context.l10n.categoryEditorAddZikr,
+              label: context.l10n.adhkarAddCategory,
               buttonKey: const ValueKey('category_editor_add_item'),
               leadingIcon: AppIcons.add,
               textStyle: AppTextStyles.font12W700Brand(context),
@@ -210,7 +210,7 @@ class _CategoryEditorViewState extends State<CategoryEditorView> {
       );
     }
     if (!ArabicText.hasLetters(name)) {
-      return context.l10n.categoryEditorNameTooShort;
+      return context.l10n.textTooShort;
     }
     if (ArabicText.isDuplicate(name, state.existingNames)) {
       return context.l10n.categoryEditorNameDuplicate;

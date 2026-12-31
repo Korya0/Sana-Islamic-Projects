@@ -32,9 +32,9 @@ abstract final class ZikrFormSheet {
     return AppBottomSheet.show<AzkarItem>(
       context,
       title: initialItem == null
-          ? context.l10n.zikrFormCreateTitle
-          : context.l10n.zikrFormEditTitle,
-      closeTooltip: context.l10n.adhkarBack,
+          ? context.l10n.adhkarAddCategory
+          : context.l10n.categoryEditorEditItem,
+      closeTooltip: context.l10n.back,
       saveText: context.l10n.save,
       saveKey: const ValueKey('zikr_form_save'),
       saveEnabled: saveEnabled,
@@ -172,7 +172,7 @@ class _ZikrFormBodyState extends State<_ZikrFormBody> {
             AppTextField(
               key: const ValueKey('zikr_form_target_field'),
               controller: _targetController,
-              labelText: context.l10n.zikrFormTargetLabel,
+              labelText: context.l10n.tasbeehTargetLabel,
               keyboardType: TextInputType.number,
               errorText: _targetError,
               inputFormatters: AppInputFormatters.digits(

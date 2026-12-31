@@ -112,6 +112,12 @@ final class AdhkarRepositoryImpl implements AdhkarRepository {
       final customCategory = custom.customCategoryFor(categoryKey);
       if (customCategory != null) return Success(customCategory.items);
       final bundled = await _bundledItemsFor(categoryKey);
+      if (bundled == null) {
+        _logger?.error(
+          'AdhkarRepository: unknown adhkar category $categoryKey',
+        );
+        return const FailureResult<List<AzkarItem>>(UnknownFailure());
+      }
       final edit = custom.builtInEditFor(categoryKey);
       return Success(edit == null ? bundled : _applyEdit(bundled, edit));
     } on Object catch (error, stackTrace) {
@@ -124,22 +130,25 @@ final class AdhkarRepositoryImpl implements AdhkarRepository {
     }
   }
 
-  Future<List<AzkarItem>> _bundledItemsFor(String categoryKey) async {
+  Future<List<AzkarItem>?> _bundledItemsFor(String categoryKey) async {
     final surahNumber = AzkarSurah.numberFromKey(categoryKey);
     if (surahNumber != null) return _quranItemsFor(surahNumber);
     final itemIds = await _itemIdsFor(categoryKey);
-    if (itemIds == null) {
-      throw FormatException('Unknown adhkar category: $categoryKey');
-    }
+    if (itemIds == null) return null;
     final itemsById = await _dataSource.loadItemsById();
-    return [
-      for (final id in itemIds)
-        itemsById[id] ??
-            (throw FormatException('Missing adhkar item $id in $categoryKey')),
-    ];
+    final items = <AzkarItem>[];
+    for (final id in itemIds) {
+      final item = itemsById[id];
+      if (item == null) {
+        _logger?.error('AdhkarRepository: missing item $id in $categoryKey');
+        return null;
+      }
+      items.add(item);
+    }
+    return items;
   }
 
-  Future<List<AzkarItem>> _quranItemsFor(int surahNumber) async {
+  Future<List<AzkarItem>?> _quranItemsFor(int surahNumber) async {
     final surahs = await _dataSource.loadQuranSurahs();
     for (final surah in surahs) {
       if (surah.number != surahNumber) continue;
@@ -148,7 +157,10 @@ final class AdhkarRepositoryImpl implements AdhkarRepository {
           dua.toItem(surahNumber: surah.number, surahName: surah.name),
       ];
     }
-    throw FormatException('Unknown surah category: quran-$surahNumber');
+    _logger?.error(
+      'AdhkarRepository: unknown surah category quran-$surahNumber',
+    );
+    return null;
   }
 
   /// Ordered item ids of a bundled built-in or collection category, or null

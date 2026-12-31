@@ -186,7 +186,7 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
         child: Scaffold(
           appBar: AppTopBar(
             title: state is ReaderLoaded ? state.categoryTitle : '',
-            backTooltip: context.l10n.adhkarBack,
+            backTooltip: context.l10n.back,
             onBackPressed: () => unawaited(_handleExit(context)),
             trailing: AppIconButton(
               icon: AppIcons.more,
@@ -218,7 +218,7 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
             child: AppStateContent(
               icon: AppIcons.empty,
               title: context.l10n.adhkarEmptyItems,
-              buttonLabel: context.l10n.adhkarBack,
+              buttonLabel: context.l10n.back,
               onPressed: () => context.pop(),
             ),
           );
@@ -336,7 +336,7 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
     return AppBottomSheet.show<_MenuAction>(
       context,
       title: context.l10n.adhkarOptions,
-      closeTooltip: context.l10n.adhkarBack,
+      closeTooltip: context.l10n.back,
       body: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -365,7 +365,7 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
           AdhkarMenuTile(
             key: const ValueKey('reader_menu_edit'),
             icon: AppIcons.edit,
-            label: context.l10n.categoryMenuEdit,
+            label: context.l10n.categoryEditorEditTitle,
             onPressed: () => context.pop(_MenuAction.edit),
           ),
           if (isCustom) ...[

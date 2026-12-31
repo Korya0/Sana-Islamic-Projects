@@ -404,7 +404,7 @@ Future<void> showTasbeehItems(BuildContext context, TasbeehCubit cubit) async {
     await AppBottomSheet.show<void>(
       context,
       title: context.l10n.tasbeehList,
-      closeTooltip: context.l10n.adhkarBack,
+      closeTooltip: context.l10n.back,
       trailingActions: [
         AppTextButton(
           buttonKey: const ValueKey('tasbeeh_list_create_button'),

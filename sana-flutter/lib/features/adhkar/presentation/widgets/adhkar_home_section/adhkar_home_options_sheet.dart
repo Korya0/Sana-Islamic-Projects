@@ -19,7 +19,7 @@ class AdhkarHomeOptionsSheet extends StatelessWidget {
     return AppBottomSheet.show<AdhkarHomeOptionsAction>(
       context,
       title: context.l10n.adhkarOptions,
-      closeTooltip: context.l10n.adhkarBack,
+      closeTooltip: context.l10n.back,
       body: const AdhkarHomeOptionsSheet(),
     );
   }

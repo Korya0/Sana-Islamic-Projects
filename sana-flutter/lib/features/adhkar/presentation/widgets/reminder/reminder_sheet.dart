@@ -37,7 +37,7 @@ abstract final class ReminderSheet {
     return AppBottomSheet.show<void>(
       context,
       title: context.l10n.reminderSheetTitle,
-      closeTooltip: context.l10n.adhkarBack,
+      closeTooltip: context.l10n.back,
       saveText: context.l10n.save,
       saveEnabled: saveEnabled,
       onSave: () {
@@ -66,7 +66,7 @@ abstract final class ReminderSheet {
       AppBottomSheet.show<void>(
         context,
         title: context.l10n.reminderSheetTitle,
-        closeTooltip: context.l10n.adhkarBack,
+        closeTooltip: context.l10n.back,
         body: BlocListener<ReminderCubit, ReminderState>(
           bloc: cubit,
           listenWhen: (previous, current) =>

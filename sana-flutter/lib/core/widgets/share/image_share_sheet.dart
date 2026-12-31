@@ -145,7 +145,7 @@ class _ImageShareSheetState extends State<ImageShareSheet> {
           children: [
             Expanded(
               child: _ThemeChoiceTile(
-                label: l10n.quranShareThemeLight,
+                label: l10n.themeModeLight,
                 isSelected: !_isDark,
                 onPressed: () => setState(() => _isDark = false),
               ),
@@ -153,7 +153,7 @@ class _ImageShareSheetState extends State<ImageShareSheet> {
             const SizedBox(width: AppSpacing.s8),
             Expanded(
               child: _ThemeChoiceTile(
-                label: l10n.quranShareThemeDark,
+                label: l10n.themeModeDark,
                 isSelected: _isDark,
                 onPressed: () => setState(() => _isDark = true),
               ),

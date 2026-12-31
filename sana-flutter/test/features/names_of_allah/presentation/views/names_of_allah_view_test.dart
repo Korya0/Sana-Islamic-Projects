@@ -67,7 +67,7 @@ void main() {
     await pumpNamesView(tester, cubit, settle: false);
     await tester.pumpAndSettle();
 
-    expect(find.text('تعذّر تحميل أسماء الله الحسنى'), findsOneWidget);
+    expect(find.text('حدث خطأ غير متوقع'), findsOneWidget);
     repo.shouldFail = false;
     await tester.tap(find.text('إعادة المحاولة'));
     await tester.pumpAndSettle();

@@ -60,7 +60,7 @@ abstract final class TasbeehFormSheet {
     return AppBottomSheet.show<void>(
       context,
       title: title,
-      closeTooltip: context.l10n.adhkarBack,
+      closeTooltip: context.l10n.back,
       saveText: context.l10n.save,
       saveEnabled: saveEnabled,
       onSave: () {

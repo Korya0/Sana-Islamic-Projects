@@ -27,8 +27,8 @@ final class NamesOfAllahCubit extends Cubit<NamesOfAllahState> {
             searchQuery: _pendingQuery,
           ),
         );
-      case FailureResult<List<NameOfAllahModel>>():
-        emit(const NamesOfAllahError());
+      case FailureResult<List<NameOfAllahModel>>(:final failure):
+        emit(NamesOfAllahError(failure));
     }
   }
 

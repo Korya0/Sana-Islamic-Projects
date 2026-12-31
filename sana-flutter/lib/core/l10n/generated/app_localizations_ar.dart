@@ -699,6 +699,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get imageShareSheetTitle => 'مشاركة كصورة';
 
   @override
+  String get imageShareExportError => 'تعذّر إنشاء الصورة أو مشاركتها';
+
+  @override
   String get namesOfAllahDetailTitle => 'تفاصيل الاسم';
 
   @override

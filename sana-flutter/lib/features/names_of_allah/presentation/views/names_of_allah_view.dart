@@ -69,12 +69,12 @@ class _NamesOfAllahViewState extends State<NamesOfAllahView> {
             padding: screenPadding,
             onNameTap: (_) {},
           ),
-          NamesOfAllahError() => Padding(
+          NamesOfAllahError(:final failure) => Padding(
             padding: screenPadding,
             child: Center(
               child: AppStateContent.error(
                 context,
-                title: l10n.namesOfAllahLoadError,
+                title: failure.message(l10n),
                 retryLabel: l10n.namesOfAllahRetry,
                 onRetry: cubit.load,
               ),

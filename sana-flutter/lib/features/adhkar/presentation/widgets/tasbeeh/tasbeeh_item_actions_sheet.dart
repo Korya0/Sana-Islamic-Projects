@@ -21,7 +21,7 @@ class TasbeehItemActionsSheet extends StatelessWidget {
     return AppBottomSheet.show<TasbeehItemAction>(
       context,
       title: context.l10n.adhkarOptions,
-      closeTooltip: context.l10n.adhkarBack,
+      closeTooltip: context.l10n.back,
       body: const TasbeehItemActionsSheet(),
     );
   }

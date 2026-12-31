@@ -43,8 +43,8 @@ void main() {
       ),
     );
 
-    expect(find.text(l10n.quranShareThemeLight), findsOneWidget);
-    expect(find.text(l10n.quranShareThemeDark), findsOneWidget);
+    expect(find.text(l10n.themeModeLight), findsOneWidget);
+    expect(find.text(l10n.themeModeDark), findsOneWidget);
     expect(find.text(l10n.quranShareOverflowWarning), findsNothing);
 
     final button = tester.widget<AppButton>(find.byType(AppButton));
@@ -65,7 +65,7 @@ void main() {
       textScaler: const TextScaler.linear(2.0),
     );
 
-    await tester.tap(find.text(l10n.quranShareThemeDark));
+    await tester.tap(find.text(l10n.themeModeDark));
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);

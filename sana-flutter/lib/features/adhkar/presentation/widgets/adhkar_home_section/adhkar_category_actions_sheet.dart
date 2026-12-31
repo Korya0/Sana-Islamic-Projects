@@ -35,7 +35,7 @@ class AdhkarCategoryActionsSheet extends StatelessWidget {
     return AppBottomSheet.show<AdhkarCategoryAction>(
       context,
       title: context.l10n.adhkarOptions,
-      closeTooltip: context.l10n.adhkarBack,
+      closeTooltip: context.l10n.back,
       body: AdhkarCategoryActionsSheet(
         isFavorite: isFavorite,
         isCustom: isCustom,
@@ -72,7 +72,7 @@ class AdhkarCategoryActionsSheet extends StatelessWidget {
         AdhkarMenuTile(
           key: const ValueKey('adhkar_edit_action'),
           icon: AppIcons.edit,
-          label: context.l10n.categoryMenuEdit,
+          label: context.l10n.categoryEditorEditTitle,
           onPressed: () => Navigator.pop(context, AdhkarCategoryAction.edit),
         ),
         if (isCustom) ...[

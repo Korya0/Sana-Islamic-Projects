@@ -72,7 +72,7 @@ class NotificationPermissionContent extends StatelessWidget {
         if (!permissionGranted && permissionRequested)
           ReminderNotice(
             message: context.l10n.reminderPermissionFromSettings,
-            action: context.l10n.reminderOpenSettings,
+            action: context.l10n.openSettings,
             onPressed: onOpenSettings,
           ),
         if (!exactAlarmsAvailable)
@@ -85,7 +85,7 @@ class NotificationPermissionContent extends StatelessWidget {
         if (!batteryExempt && permissionGranted)
           ReminderNotice(
             message: context.l10n.reminderBatteryGuidance,
-            action: context.l10n.reminderOpenSettings,
+            action: context.l10n.openSettings,
             onPressed: onRequestBatteryExemption,
           ),
       ],

@@ -48,7 +48,7 @@ void main() {
     expect(find.text(l10n.adhkarOptions), findsOneWidget);
     expect(find.text(l10n.adhkarFavoritePin), findsOneWidget);
     expect(find.text(l10n.reminderSheetTitle), findsOneWidget);
-    expect(find.text(l10n.categoryMenuEdit), findsOneWidget);
+    expect(find.text(l10n.categoryEditorEditTitle), findsOneWidget);
     expect(find.text(l10n.categoryMenuDelete), findsNothing);
     expect(find.text(l10n.categoryMenuRestore), findsNothing);
   });

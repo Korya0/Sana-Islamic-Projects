@@ -45,7 +45,7 @@ class AdhkarSettingsSheet extends StatefulWidget {
     return AppBottomSheet.show<void>(
       context,
       title: context.l10n.adhkarSettingsTitle,
-      closeTooltip: context.l10n.adhkarBack,
+      closeTooltip: context.l10n.back,
       body: AdhkarSettingsSheet(
         settings: settings,
         onChanged: (changed) async {

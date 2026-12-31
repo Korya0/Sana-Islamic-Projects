@@ -135,10 +135,12 @@ void main() {
 
       final future = repo.getLocationStream().first;
       locationService.locationController.add(
-        LocationFix(
-          latitude: 21.4225,
-          longitude: 39.8262,
-          takenAt: DateTime(2026),
+        Success(
+          LocationFix(
+            latitude: 21.4225,
+            longitude: 39.8262,
+            takenAt: DateTime(2026),
+          ),
         ),
       );
 

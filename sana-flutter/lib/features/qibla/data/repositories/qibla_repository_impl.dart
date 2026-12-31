@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/location/location_service.dart';
@@ -47,14 +49,19 @@ class QiblaRepositoryImpl implements QiblaRepository {
   @override
   Future<Result<QiblaEntity>> calculateQiblaDirection() async {
     try {
-      final location = await locationDataSource.getCurrentLocation();
-      final bearing = QiblaCalculator.calculateBearing(
-        latitude: location.latitude,
-        longitude: location.longitude,
-      );
-      return Success(QiblaEntity(direction: bearing, location: location));
-    } on Failure catch (failure) {
-      return FailureResult(failure);
+      final result = await locationDataSource.getCurrentLocation();
+      return switch (result) {
+        Success(:final value) => Success(
+          QiblaEntity(
+            direction: QiblaCalculator.calculateBearing(
+              latitude: value.latitude,
+              longitude: value.longitude,
+            ),
+            location: value,
+          ),
+        ),
+        FailureResult(:final failure) => FailureResult(failure),
+      };
     } on Object catch (error, stackTrace) {
       _logError('calculateQiblaDirection', error, stackTrace);
       return const FailureResult(LocationFailure());
@@ -63,11 +70,11 @@ class QiblaRepositoryImpl implements QiblaRepository {
 
   @override
   Stream<Result<CompassSensorData>> getCompassStream() =>
-      _guard(compassDataSource.onCompassChanged());
+      _guard(compassDataSource.onCompassChanged(), UnknownFailure.new);
 
   @override
   Stream<Result<QiblaLocation>> getLocationStream() =>
-      _guard(locationDataSource.onLocationChanged());
+      _guardResult(locationDataSource.onLocationChanged(), LocationFailure.new);
 
   @override
   Future<Result<void>> openAppSettings() => locationService.openAppSettings();
@@ -76,10 +83,39 @@ class QiblaRepositoryImpl implements QiblaRepository {
   Future<Result<void>> openLocationSettings() =>
       locationService.openLocationSettings();
 
-  /// Maps [source] values to [Success]; stream errors flow to the listener's
-  /// `onError` (which logs them) instead of being swallowed mid-stream.
-  Stream<Result<T>> _guard<T>(Stream<T> source) =>
-      source.map<Result<T>>(Success.new);
+  /// Maps [source] values to [Success] and converts stream errors into
+  /// [FailureResult] so no raw exception crosses the repository boundary.
+  Stream<Result<T>> _guard<T>(
+    Stream<T> source,
+    Failure Function() fallbackFailure,
+  ) {
+    return source.transform(
+      StreamTransformer<T, Result<T>>.fromHandlers(
+        handleData: (value, sink) => sink.add(Success<T>(value)),
+        handleError: (Object error, StackTrace stackTrace, sink) {
+          _logError('stream', error, stackTrace);
+          sink.add(FailureResult<T>(fallbackFailure()));
+        },
+      ),
+    );
+  }
+
+  /// Passes through [Result] values and converts unexpected stream errors into
+  /// [FailureResult] so no raw exception crosses the repository boundary.
+  Stream<Result<T>> _guardResult<T>(
+    Stream<Result<T>> source,
+    Failure Function() fallbackFailure,
+  ) {
+    return source.transform(
+      StreamTransformer<Result<T>, Result<T>>.fromHandlers(
+        handleData: (value, sink) => sink.add(value),
+        handleError: (Object error, StackTrace stackTrace, sink) {
+          _logError('stream', error, stackTrace);
+          sink.add(FailureResult<T>(fallbackFailure()));
+        },
+      ),
+    );
+  }
 
   void _logError(String operation, Object error, StackTrace stackTrace) {
     _logger.error(

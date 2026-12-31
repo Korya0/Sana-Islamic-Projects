@@ -110,7 +110,7 @@ class _TasbeehViewState extends State<TasbeehView> {
         return Scaffold(
           appBar: AppTopBar(
             title: context.l10n.tasbeehTitle,
-            backTooltip: context.l10n.adhkarBack,
+            backTooltip: context.l10n.back,
             onBackPressed: () => context.popOrHome(),
             trailing: AppIconButton(
               icon: AppIcons.settings,

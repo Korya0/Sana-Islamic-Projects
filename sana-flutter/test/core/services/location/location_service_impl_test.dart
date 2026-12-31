@@ -143,10 +143,11 @@ void main() {
     );
     platform.watchFactory = () => Stream<LocationFix>.value(fix);
 
-    final fixes = await service.watchLocation().toList();
+    final results = await service.watchLocation().toList();
 
-    expect(fixes, hasLength(1));
-    expect(fixes.first.longitude, 46.6753);
+    expect(results, hasLength(1));
+    expect(results.first, isA<Success<LocationFix>>());
+    expect((results.first as Success<LocationFix>).value.longitude, 46.6753);
   });
 
   test('watchLocation reconnects after a transient stream error', () async {
@@ -160,13 +161,15 @@ void main() {
       longitude: 46.6753,
       takenAt: DateTime(2026, 12, 18),
     );
-    final firstFix = service.watchLocation().first;
+    final firstResult = service.watchLocation().first;
 
     first.addError(Exception('temporary'));
     // Buffered until the service reconnects after its retry delay.
     second.add(fix);
 
-    expect(await firstFix.timeout(const Duration(seconds: 2)), fix);
+    final result = await firstResult.timeout(const Duration(seconds: 2));
+    expect(result, isA<Success<LocationFix>>());
+    expect((result as Success<LocationFix>).value, fix);
 
     await first.close();
     await second.close();
