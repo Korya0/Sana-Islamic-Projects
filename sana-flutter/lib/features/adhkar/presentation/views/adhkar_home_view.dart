@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
@@ -12,7 +12,7 @@ class AdhkarHomeView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      body: Padding(
+      body: SingleChildScrollView(
         padding: EdgeInsetsDirectional.fromSTEB(
           AppSpacing.s16,
           context.topPadding + AppSpacing.s16,

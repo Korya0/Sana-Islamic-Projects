@@ -1,19 +1,35 @@
-/// One adhkar category as shown in the home grid (spec Part 1).
+/// Where an [AzkarCategory] comes from, so the home can group it.
+enum AzkarCategoryKind {
+  builtIn,
+  collection,
+  quran,
+  custom,
+}
+
+/// One adhkar category (spec Part 1 and `spec-azkary.md`).
 class AzkarCategory {
   const AzkarCategory({
     required this.key,
     required this.title,
     required this.cardTitle,
+    this.kind = AzkarCategoryKind.builtIn,
+    this.groupId,
   });
 
-  /// Stable bundled slug, e.g. `morning`; also the JSON file name.
+  /// Stable bundled id, e.g. `cat-001` or `quran-1`, or the custom key.
   final String key;
 
   /// Full category name, e.g. inside the reader and copied text.
   final String title;
 
-  /// Short name shown on the home card.
+  /// Short name shown on cards and shortcuts.
   final String cardTitle;
+
+  /// Which library section the category belongs to.
+  final AzkarCategoryKind kind;
+
+  /// Group id inside حصن المسلم (`daily`, `sleep`, ...), null otherwise.
+  final String? groupId;
 
   @override
   bool operator ==(Object other) =>
@@ -21,10 +37,12 @@ class AzkarCategory {
       other is AzkarCategory &&
           other.key == key &&
           other.title == title &&
-          other.cardTitle == cardTitle;
+          other.cardTitle == cardTitle &&
+          other.kind == kind &&
+          other.groupId == groupId;
 
   @override
-  int get hashCode => Object.hash(key, title, cardTitle);
+  int get hashCode => Object.hash(key, title, cardTitle, kind, groupId);
 
   @override
   String toString() => 'AzkarCategory(key: $key, title: $title)';

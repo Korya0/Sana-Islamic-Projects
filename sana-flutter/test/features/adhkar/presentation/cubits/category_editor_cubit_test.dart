@@ -23,8 +23,8 @@ void main() {
     cardTitle: 'الاستيقاظ',
   );
   const bundledItems = [
-    AzkarItem(id: 1, text: 'ذكر أول', targetCount: 3),
-    AzkarItem(id: 2, text: 'ذكر ثانٍ', targetCount: 5),
+    AzkarItem(id: '1', text: 'ذكر أول', targetCount: 3),
+    AzkarItem(id: '2', text: 'ذكر ثانٍ', targetCount: 5),
   ];
   const customData = CustomAzkarData(
     customCategories: [
@@ -34,7 +34,7 @@ void main() {
           title: 'أذكاري',
           cardTitle: 'أذكاري',
         ),
-        items: [AzkarItem(id: 1, text: 'ذكر خاص', targetCount: 4)],
+        items: [AzkarItem(id: '1', text: 'ذكر خاص', targetCount: 4)],
       ),
     ],
   );
@@ -84,7 +84,7 @@ void main() {
       cubit.updateName('أذكاري');
       expect(cubit.state.asReady.canSave, isFalse);
 
-      cubit.addItem(const AzkarItem(id: 0, text: 'ذكر خاص', targetCount: 4));
+      cubit.addItem(const AzkarItem(id: '', text: 'ذكر خاص', targetCount: 4));
       expect(cubit.state.asReady.canSave, isTrue);
 
       cubit.updateName('أذكار النوم'); // a bundled duplicate
@@ -97,15 +97,15 @@ void main() {
       await loadEditor(cubit);
       cubit.updateName('أذكاري');
 
-      cubit.addItem(const AzkarItem(id: 0, text: 'ذكر خاص', targetCount: 4));
-      cubit.addItem(const AzkarItem(id: 0, text: 'ذكر تانٍ', targetCount: 2));
+      cubit.addItem(const AzkarItem(id: '', text: 'ذكر خاص', targetCount: 4));
+      cubit.addItem(const AzkarItem(id: '', text: 'ذكر تانٍ', targetCount: 2));
 
       final ready = cubit.state.asReady;
       expect(ready.items, hasLength(2));
-      expect(ready.items.first.item.id, 1);
-      expect(ready.items.last.item.id, 2);
+      expect(ready.items.first.item.id, '1');
+      expect(ready.items.last.item.id, '2');
 
-      cubit.addItem(const AzkarItem(id: 0, text: 'سب', targetCount: 1));
+      cubit.addItem(const AzkarItem(id: '', text: 'سب', targetCount: 1));
       expect(cubit.state.asReady.canSave, isFalse);
       expect(cubit.state.asReady.items, hasLength(3));
     });
@@ -116,7 +116,7 @@ void main() {
       addTearDown(cubit.close);
       await loadEditor(cubit);
       cubit.updateName('أذكار جديدة');
-      cubit.addItem(const AzkarItem(id: 0, text: 'ذكر خاص', targetCount: 4));
+      cubit.addItem(const AzkarItem(id: '', text: 'ذكر خاص', targetCount: 4));
 
       final result = await cubit.save();
 
@@ -155,11 +155,11 @@ void main() {
       expect(cubit.state.asReady.canSave, isTrue);
 
       cubit.updateItem(
-        const AzkarItem(id: 1, text: 'ذكر معدل', targetCount: 9),
+        const AzkarItem(id: '1', text: 'ذكر معدل', targetCount: 9),
       );
       expect(cubit.state.asReady.items.single.item.text, 'ذكر معدل');
 
-      cubit.removeItem(1);
+      cubit.removeItem('1');
       expect(cubit.state.asReady.items, isEmpty);
       expect(cubit.state.asReady.canSave, isFalse); // no items left
     });
@@ -238,11 +238,11 @@ void main() {
       addTearDown(cubit.close);
       await loadEditor(cubit, categoryKey: 'sleep');
 
-      cubit.removeItem(1);
+      cubit.removeItem('1');
       expect(cubit.state.asReady.items, hasLength(2));
 
       cubit.updateItem(
-        const AzkarItem(id: 1, text: 'نص مختلف', targetCount: 30),
+        const AzkarItem(id: '1', text: 'نص مختلف', targetCount: 30),
       );
       final edited = cubit.state.asReady.items.first;
       expect(edited.item.text, 'ذكر أول'); // text stays
@@ -255,10 +255,10 @@ void main() {
       addTearDown(cubit.close);
       await loadEditor(cubit, categoryKey: 'sleep');
 
-      cubit.addItem(const AzkarItem(id: 0, text: 'ذكر مضاف', targetCount: 2));
+      cubit.addItem(const AzkarItem(id: '', text: 'ذكر مضاف', targetCount: 2));
       final added = cubit.state.asReady.items.last;
       expect(added.isOriginal, isFalse);
-      expect(added.item.id, 3);
+      expect(added.item.id, '3');
 
       cubit.updateItem(
         AzkarItem(id: added.item.id, text: 'ذكر مضاف معدل', targetCount: 5),
@@ -274,24 +274,24 @@ void main() {
       addTearDown(cubit.close);
       await loadEditor(cubit, categoryKey: 'sleep');
 
-      cubit.updateItem(const AzkarItem(id: 1, text: '', targetCount: 10));
-      cubit.addItem(const AzkarItem(id: 0, text: 'ذكر مضاف', targetCount: 2));
+      cubit.updateItem(const AzkarItem(id: '1', text: '', targetCount: 10));
+      cubit.addItem(const AzkarItem(id: '', text: 'ذكر مضاف', targetCount: 2));
       cubit.move(2, 0); // the added item goes first
 
       final result = await cubit.save();
 
       expect(result, isA<Success<void>>());
       final edit = customRepository.saved.builtInEditFor('sleep')!;
-      expect(edit.targetOverrides, {1: 10});
+      expect(edit.targetOverrides, {'1': 10});
       expect(edit.addedItems.single.text, 'ذكر مضاف');
-      expect(edit.orderedIds, [3, 1, 2]);
+      expect(edit.orderedIds, ['3', '1', '2']);
     });
 
     test('restore clears the stored edit', () async {
       customRepository = FakeCustomAzkarRepository(
         saved: const CustomAzkarData(
           builtInEdits: {
-            'sleep': BuiltInEdit(targetOverrides: {1: 50}),
+            'sleep': BuiltInEdit(targetOverrides: {'1': 50}),
           },
         ),
       );
@@ -299,8 +299,8 @@ void main() {
         categories: const [bundled],
         itemsByKey: const {
           'sleep': [
-            AzkarItem(id: 1, text: 'ذكر أول', targetCount: 50),
-            AzkarItem(id: 2, text: 'ذكر ثانٍ', targetCount: 5),
+            AzkarItem(id: '1', text: 'ذكر أول', targetCount: 50),
+            AzkarItem(id: '2', text: 'ذكر ثانٍ', targetCount: 5),
           ],
         },
       );
@@ -323,7 +323,7 @@ void main() {
 
       cubit.move(0, 1); // the first item lands after the second
 
-      expect(cubit.state.asReady.items.map((e) => e.item.id), [2, 1]);
+      expect(cubit.state.asReady.items.map((e) => e.item.id), ['2', '1']);
       expect(cubit.state.asReady.canSave, isTrue);
     });
 

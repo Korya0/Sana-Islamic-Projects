@@ -1,0 +1,182 @@
+{
+  "shelves": [
+    {
+      "id": "ruqyah",
+      "title": "الرقية الشرعية",
+      "categories": [
+        {
+          "id": "ruqyah-cat-1",
+          "title": "الرُّقية الشرعية من القرآن الكريم",
+          "itemIds": [
+            "ruqyah-01",
+            "ruqyah-02",
+            "ruqyah-03",
+            "ruqyah-04",
+            "ruqyah-05",
+            "ruqyah-06",
+            "ruqyah-07",
+            "ruqyah-08"
+          ]
+        },
+        {
+          "id": "ruqyah-cat-2",
+          "title": "الرُّقية الشرعية من السنة النبوية",
+          "itemIds": [
+            "ruqyah-09",
+            "ruqyah-10",
+            "ruqyah-11",
+            "ruqyah-12",
+            "ruqyah-13",
+            "ruqyah-14",
+            "ruqyah-15",
+            "ruqyah-16",
+            "ruqyah-17",
+            "ruqyah-18",
+            "ruqyah-19",
+            "ruqyah-20",
+            "ruqyah-21",
+            "ruqyah-22",
+            "ruqyah-23",
+            "ruqyah-24",
+            "ruqyah-25",
+            "ruqyah-26",
+            "ruqyah-27",
+            "ruqyah-28",
+            "ruqyah-29",
+            "ruqyah-30",
+            "ruqyah-31",
+            "ruqyah-32",
+            "ruqyah-33"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "duas",
+      "title": "أدعية جامعة",
+      "categories": [
+        {
+          "id": "dua-jawami",
+          "title": "جوامع الدعاء",
+          "itemIds": [
+            "jawami-01",
+            "jawami-02",
+            "jawami-03",
+            "jawami-04",
+            "jawami-05",
+            "jawami-06",
+            "jawami-07",
+            "jawami-08",
+            "jawami-09",
+            "jawami-10",
+            "jawami-11",
+            "jawami-12",
+            "jawami-13",
+            "jawami-14",
+            "jawami-15",
+            "jawami-16",
+            "jawami-17",
+            "jawami-18",
+            "jawami-19",
+            "jawami-20",
+            "jawami-21"
+          ]
+        },
+        {
+          "id": "dua-anbiya",
+          "title": "أدعية الأنبياء",
+          "itemIds": [
+            "quran-7-23",
+            "quran-11-47",
+            "quran-71-26-28",
+            "quran-2-127-128",
+            "quran-14-38",
+            "quran-14-40",
+            "quran-14-41",
+            "quran-26-83-89",
+            "quran-26-169",
+            "quran-29-30",
+            "quran-12-101",
+            "quran-7-89",
+            "quran-28-16",
+            "quran-20-25-28",
+            "quran-7-151",
+            "quran-7-155",
+            "quran-21-83",
+            "quran-27-19",
+            "quran-21-87",
+            "quran-3-38",
+            "quran-19-4-5",
+            "quran-21-89"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "family",
+      "title": "أدعية الأهل",
+      "categories": [
+        {
+          "id": "family-parents",
+          "title": "للأم والأب",
+          "itemIds": [
+            "parents-01",
+            "parents-02",
+            "parents-03",
+            "parents-04",
+            "parents-05"
+          ]
+        },
+        {
+          "id": "family-parents-deceased",
+          "title": "للأم والأب بعد الوفاة",
+          "itemIds": [
+            "parents-deceased-01",
+            "parents-deceased-02"
+          ]
+        },
+        {
+          "id": "family-children",
+          "title": "للأولاد والبنات",
+          "itemIds": [
+            "children-01",
+            "children-02",
+            "children-03",
+            "children-04",
+            "children-05",
+            "children-06",
+            "children-07",
+            "children-08",
+            "children-09",
+            "children-10",
+            "children-11"
+          ]
+        },
+        {
+          "id": "family-offspring",
+          "title": "لطلب الذرية الصالحة",
+          "itemIds": [
+            "offspring-01",
+            "offspring-02",
+            "offspring-03",
+            "offspring-04"
+          ]
+        },
+        {
+          "id": "family-home",
+          "title": "للزوجين والأهل",
+          "itemIds": [
+            "home-01",
+            "home-02",
+            "home-03",
+            "home-04",
+            "home-05",
+            "home-06",
+            "home-07",
+            "home-08"
+          ]
+        }
+      ]
+    }
+  ]
+}

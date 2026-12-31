@@ -695,3 +695,9 @@
   `C:\Sana-Islamic-Projects\chat.md` (pinned cycle + current reply).
 - Old reference: `D:\flutter_workspace\flutter_Projects\muslim_app\docs\modules\features\azkar\spec.md`.
 - Run/analyze/test (later stages): `dart format .`, `flutter analyze`, `flutter test` in `sana-flutter`.
+
+## 2026-12-30 — Azkary content and home navigation change
+- Source evaluated: `alheekmahlib/azkary` (commit `e6e82ccf7eb40fb67eb9118b11b413f22cbda0ae`), assets in `C:/Sana-Islamic-Projects/azkary/assets/content/`; `tib.json` deleted at the developer's request.
+- Developer decisions recorded in `discovery.md` (round 2026-12-30): full replacement (11 groups / 133 categories / 274 items + 3 collections + 29 surahs / 56 duas), remove `source`/`virtue`/`grading`, merge `corrected`, Uthmani text for Quran items, string Azkary ids, home = quick shortcuts (7 defaults) + "إضافة ذكر" cell + five section cards with bottom sheets.
+- Drafted `spec-azkary.md` (Gate 1 pending) and master `plan-azkary.md` (Gate 2 split pending, phases A1-A3). No code or asset changes in the app yet.
+- Next: developer confirms Gate 1 (Open Questions AG-1..AG-4) and the phase split, then write `plan-azkary-a1.md` and implement A1.

@@ -264,7 +264,11 @@ class _EditorSkeleton extends StatelessWidget {
             if (index > 0) const AppGap(AppSpacing.s8),
             EditorItemTile(
               entry: EditorItem(
-                item: AzkarItem(id: index + 1, text: sample, targetCount: 1),
+                item: AzkarItem(
+                  id: '${index + 1}',
+                  text: sample,
+                  targetCount: 1,
+                ),
                 isOriginal: false,
               ),
               dragIndex: index,

@@ -16,17 +16,17 @@ void main() {
             'title': 'أذكار الصباح',
             'items': [
               {'id': 1, 'text': 'سبحان الله', 'targetCount': 33},
-              {'id': 2, 'text': 'الحمد لله', 'targetCount': 7},
+              {'id': 'custom-2', 'text': 'الحمد لله', 'targetCount': 7},
             ],
           },
         ],
         'builtInEdits': {
-          'morning_evening': {
-            'targetOverrides': {'3': 100},
+          'cat-001': {
+            'targetOverrides': {'hisn-003': 100},
             'addedItems': [
               {'id': 900, 'text': 'الله أكبر', 'targetCount': 5},
             ],
-            'orderedIds': [3, 900, 1],
+            'orderedIds': ['hisn-003', 900, 'hisn-001'],
           },
         },
       });
@@ -39,17 +39,21 @@ void main() {
           key: 'custom_1',
           title: 'أذكار الصباح',
           cardTitle: 'أذكار الصباح',
+          kind: AzkarCategoryKind.custom,
         ),
       );
       expect(custom.items, hasLength(2));
+      expect(custom.items.first.id, '1');
       expect(custom.items.first.text, 'سبحان الله');
+      expect(custom.items.last.id, 'custom-2');
       expect(custom.items.last.targetCount, 7);
 
-      final edit = model.builtInEdits['morning_evening'];
+      final edit = model.builtInEdits['cat-001'];
       expect(edit, isNotNull);
-      expect(edit!.targetOverrides, {3: 100});
+      expect(edit!.targetOverrides, {'hisn-003': 100});
+      expect(edit.addedItems.single.id, '900');
       expect(edit.addedItems.single.text, 'الله أكبر');
-      expect(edit.orderedIds, [3, 900, 1]);
+      expect(edit.orderedIds, ['hisn-003', '900', 'hisn-001']);
     });
 
     test('corrupt whole shapes fall back to empty defaults', () {
@@ -89,7 +93,7 @@ void main() {
       expect(model.customCategories.single.category.cardTitle, 'صالحة');
     });
 
-    test('items without a positive id or non-empty text are skipped', () {
+    test('items without a usable id or non-empty text are skipped', () {
       final model = CustomAzkarDataModel.fromJson(const {
         'customCategories': [
           {
@@ -97,10 +101,11 @@ void main() {
             'title': 'أذكار',
             'items': [
               {'id': 1, 'text': 'سبحان الله', 'targetCount': 3},
+              {'id': 'hisn-001', 'text': 'ذكر', 'targetCount': 3},
               {'text': 'بلا معرّف', 'targetCount': 3},
               {'id': 0, 'text': 'صفر', 'targetCount': 3},
               {'id': -1, 'text': 'سالب', 'targetCount': 3},
-              {'id': 'x', 'text': 'ذكر', 'targetCount': 3},
+              {'id': '   ', 'text': 'معرّف فارغ', 'targetCount': 3},
               {'id': 2, 'text': '', 'targetCount': 3},
               {'id': 3, 'text': '   ', 'targetCount': 3},
               {'id': 4, 'text': 5, 'targetCount': 3},
@@ -110,7 +115,7 @@ void main() {
           },
         ],
         'builtInEdits': {
-          'morning_evening': {
+          'cat-001': {
             'addedItems': [
               {'id': 900, 'text': 'الله أكبر', 'targetCount': 5},
               {'id': 0, 'text': 'صفر', 'targetCount': 5},
@@ -120,15 +125,13 @@ void main() {
         },
       });
 
-      expect(model.customCategories.single.items.map((item) => item.id), [
-        1,
-        5,
-      ]);
       expect(
-        model.builtInEdits['morning_evening']!.addedItems.map(
-          (item) => item.id,
-        ),
-        [900],
+        model.customCategories.single.items.map((item) => item.id),
+        ['1', 'hisn-001', '5'],
+      );
+      expect(
+        model.builtInEdits['cat-001']!.addedItems.map((item) => item.id),
+        ['900'],
       );
     });
 
@@ -190,9 +193,9 @@ void main() {
     test('target overrides parse, skip invalid, and clamp', () {
       final model = CustomAzkarDataModel.fromJson({
         'builtInEdits': {
-          'morning_evening': {
+          'cat-001': {
             'targetOverrides': {
-              '3': 33,
+              'hisn-003': 33,
               'x': 10,
               '4': 0,
               '5': -2,
@@ -203,41 +206,42 @@ void main() {
               '10': AdhkarLimits.countCap + 1,
             },
           },
-          'after_prayer': 'not a map',
+          'cat-002': 'not a map',
           '': {
             'targetOverrides': {'1': 5},
           },
         },
       });
 
-      expect(model.builtInEdits['morning_evening']!.targetOverrides, {
-        3: 33,
-        6: 20000,
-        8: 2,
-        10: AdhkarLimits.countCap,
+      expect(model.builtInEdits['cat-001']!.targetOverrides, {
+        'hisn-003': 33,
+        'x': 10,
+        '6': 20000,
+        '8': 2,
+        '10': AdhkarLimits.countCap,
       });
-      expect(model.builtInEdits.containsKey('after_prayer'), isFalse);
+      expect(model.builtInEdits.containsKey('cat-002'), isFalse);
       expect(model.builtInEdits.containsKey(''), isFalse);
     });
 
-    test('orderedIds maps numeric lists and falls back to null', () {
+    test('orderedIds maps string and numeric lists and falls back to null', () {
       CustomAzkarDataModel parse(Object? ordered) {
         final edit = <String, dynamic>{};
         if (ordered != null) edit['orderedIds'] = ordered;
         return CustomAzkarDataModel.fromJson({
-          'builtInEdits': {'morning_evening': edit},
+          'builtInEdits': {'cat-001': edit},
         });
       }
 
-      expect(parse(null).builtInEdits['morning_evening']!.orderedIds, isNull);
-      expect(parse('nope').builtInEdits['morning_evening']!.orderedIds, isNull);
+      expect(parse(null).builtInEdits['cat-001']!.orderedIds, isNull);
+      expect(parse('nope').builtInEdits['cat-001']!.orderedIds, isNull);
       expect(
-        parse(const [1, 2.0, 3]).builtInEdits['morning_evening']!.orderedIds,
-        [1, 2, 3],
+        parse(const ['hisn-001', 2.0, 3]).builtInEdits['cat-001']!.orderedIds,
+        ['hisn-001', '3'],
       );
       expect(
-        parse(const [1, 'x', 3]).builtInEdits['morning_evening']!.orderedIds,
-        [1, 3],
+        parse(const [1, 'x', 'hisn-002']).builtInEdits['cat-001']!.orderedIds,
+        ['1', 'x', 'hisn-002'],
       );
     });
 
@@ -249,20 +253,21 @@ void main() {
               key: 'custom_1',
               title: 'أذكار الصباح',
               cardTitle: 'أذكار الصباح',
+              kind: AzkarCategoryKind.custom,
             ),
             items: [
-              AzkarItem(id: 1, text: 'سبحان الله', targetCount: 33),
-              AzkarItem(id: 2, text: 'الحمد لله', targetCount: 7),
+              AzkarItem(id: '1', text: 'سبحان الله', targetCount: 33),
+              AzkarItem(id: '2', text: 'الحمد لله', targetCount: 7),
             ],
           ),
         ],
         builtInEdits: {
-          'morning_evening': BuiltInEdit(
-            targetOverrides: {3: 100},
-            addedItems: [AzkarItem(id: 900, text: 'الله أكبر', targetCount: 5)],
-            orderedIds: [3, 900, 1],
+          'cat-001': BuiltInEdit(
+            targetOverrides: {'hisn-003': 100},
+            addedItems: [AzkarItem(id: '900', text: 'الله أكبر', targetCount: 5)],
+            orderedIds: ['hisn-003', '900', 'hisn-001'],
           ),
-          'after_prayer': BuiltInEdit(targetOverrides: {1: 2}),
+          'cat-002': BuiltInEdit(targetOverrides: {'hisn-001': 2}),
         },
       );
 
@@ -275,13 +280,14 @@ void main() {
       final items = category['items'] as List;
       expect((items.first as Map)['targetCount'], 33);
       expect((items.first as Map)['text'], 'سبحان الله');
+      expect((items.first as Map)['id'], '1');
       expect((items.last as Map).containsKey('id'), isTrue);
 
       final edits = json['builtInEdits'] as Map;
-      final morning = edits['morning_evening'] as Map;
-      expect(morning['targetOverrides'], {'3': 100});
-      expect(morning['orderedIds'], [3, 900, 1]);
-      final afterPrayer = edits['after_prayer'] as Map;
+      final morning = edits['cat-001'] as Map;
+      expect(morning['targetOverrides'], {'hisn-003': 100});
+      expect(morning['orderedIds'], ['hisn-003', '900', 'hisn-001']);
+      final afterPrayer = edits['cat-002'] as Map;
       expect(afterPrayer.containsKey('orderedIds'), isFalse);
 
       final restored = CustomAzkarDataModel.fromJson(json);

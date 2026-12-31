@@ -28,7 +28,7 @@ void main() {
 
   test('item equality covers quran fields', () {
     const quran = AzkarItem(
-      id: 14,
+      id: '14',
       text: 'اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ',
       targetCount: 1,
       type: AzkarItemType.quran,
@@ -37,7 +37,7 @@ void main() {
       ayahEnd: 255,
     );
     const plain = AzkarItem(
-      id: 14,
+      id: '14',
       text: 'اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ',
       targetCount: 1,
     );
@@ -46,7 +46,7 @@ void main() {
     expect(
       quran,
       const AzkarItem(
-        id: 14,
+        id: '14',
         text: 'اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ',
         targetCount: 1,
         type: AzkarItemType.quran,

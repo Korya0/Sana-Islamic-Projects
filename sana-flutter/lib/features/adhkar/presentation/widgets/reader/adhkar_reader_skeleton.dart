@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_gap.dart';
@@ -14,7 +13,7 @@ class AdhkarReaderSkeleton extends StatelessWidget {
   const AdhkarReaderSkeleton({super.key});
 
   // Fake values for the loading bones only.
-  static const int _items = 3;
+  static const int _items = 1;
   static const int _bonesCount = 0;
   static const int _bonesTarget = 1;
 

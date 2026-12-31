@@ -61,3 +61,31 @@ List<int>? intListOrNull(Object? raw) {
 /// Whether a persisted dhikr entry is usable: a positive id and some text.
 /// Entries without either are skipped on read.
 bool isUsableItem(int id, String text) => id > 0 && text.trim().isNotEmpty;
+
+/// Whether a persisted adhkar entry with a string id is usable: a non-empty
+/// id and some text. Entries without either are skipped on read.
+bool isUsableStringItem(String id, String text) =>
+    id.trim().isNotEmpty && text.trim().isNotEmpty;
+
+/// [raw] as a non-empty id string: a trimmed string, or an old positive
+/// integer id converted to its string form (`7` -> `'7'`); null otherwise.
+String? idString(Object? raw) {
+  if (raw is String) {
+    final trimmed = raw.trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
+  if (raw is int && raw > 0) return '$raw';
+  return null;
+}
+
+/// The id entries of a JSON list as strings (old integer ids convert to
+/// their string form), or null when [raw] is not a list.
+List<String>? stringListOrNull(Object? raw) {
+  if (raw is! List) return null;
+  final result = <String>[];
+  for (final entry in raw) {
+    final id = idString(entry);
+    if (id != null) result.add(id);
+  }
+  return result;
+}

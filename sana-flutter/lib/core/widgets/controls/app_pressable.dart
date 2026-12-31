@@ -70,9 +70,11 @@ class _AppPressableState extends State<AppPressable> {
               button: true,
               enabled: _enabled,
               child: AnimatedOpacity(
-                opacity: _pressed
-                    ? AppConstants.pressOpacity06
-                    : AppConstants.p1,
+                opacity: !_enabled
+                    ? AppConstants.opacity40
+                    : _pressed
+                        ? AppConstants.pressOpacity06
+                        : AppConstants.p1,
                 duration: context.shouldReduceMotion
                     ? Duration.zero
                     : AppDurations.ms100,

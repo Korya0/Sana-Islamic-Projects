@@ -8,7 +8,10 @@ import '../../../../helpers/fake_custom_azkar_repository.dart';
 import '../../../../helpers/fake_favorites_repository.dart';
 
 import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
+import 'package:sana/features/adhkar/domain/entities/azkar_group.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
+import 'package:sana/features/adhkar/domain/entities/azkar_shelf.dart';
+import 'package:sana/features/adhkar/domain/entities/azkar_surah.dart';
 import 'package:sana/features/adhkar/domain/entities/custom_azkar_data.dart';
 import 'package:sana/features/adhkar/domain/entities/favorite_categories_data.dart';
 import 'package:sana/features/adhkar/domain/repositories/adhkar_repository.dart';
@@ -256,7 +259,7 @@ void main() {
     final custom = FakeCustomAzkarRepository(
       saved: const CustomAzkarData(
         builtInEdits: {
-          'sleep': BuiltInEdit(targetOverrides: {1: 3}),
+          'sleep': BuiltInEdit(targetOverrides: {'1': 3}),
         },
       ),
     );
@@ -279,7 +282,7 @@ void main() {
     final custom = FakeCustomAzkarRepository(
       saved: const CustomAzkarData(
         builtInEdits: {
-          'sleep': BuiltInEdit(targetOverrides: {1: 3}),
+          'sleep': BuiltInEdit(targetOverrides: {'1': 3}),
         },
       ),
     );
@@ -313,4 +316,13 @@ final class _FlippableRepository implements AdhkarRepository {
   Future<Result<List<AzkarItem>>> getItems(String categoryKey) async {
     return const Success([]);
   }
+
+  @override
+  Future<Result<List<AzkarGroup>>> getGroups() async => const Success([]);
+
+  @override
+  Future<Result<List<AzkarShelf>>> getShelves() async => const Success([]);
+
+  @override
+  Future<Result<List<AzkarSurah>>> getQuranSurahs() async => const Success([]);
 }

@@ -45,15 +45,16 @@ void main() {
           key: 'custom_1',
           title: 'أذكار الصباح',
           cardTitle: 'أذكار الصباح',
+          kind: AzkarCategoryKind.custom,
         ),
-        items: [AzkarItem(id: 1, text: 'سبحان الله', targetCount: 33)],
+        items: [AzkarItem(id: '1', text: 'سبحان الله', targetCount: 33)],
       ),
     ],
     builtInEdits: {
-      'morning_evening': BuiltInEdit(
-        targetOverrides: {3: 100},
-        addedItems: [AzkarItem(id: 900, text: 'الله أكبر', targetCount: 5)],
-        orderedIds: [3, 900],
+      'cat-001': BuiltInEdit(
+        targetOverrides: {'hisn-003': 100},
+        addedItems: [AzkarItem(id: '900', text: 'الله أكبر', targetCount: 5)],
+        orderedIds: ['hisn-003', '900'],
       ),
     },
   );

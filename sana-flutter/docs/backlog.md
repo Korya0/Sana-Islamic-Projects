@@ -62,3 +62,12 @@ Format: item — verdict — reason — date — source feature/spec.
 - Unified Arabic field rule (letters+cap+duplicate) with cap parameter over shared `ArabicText` primitives (3 implementations; caps 50/500 stay) — Later — same triple rule three times — 2026-12-20 — adhkar duplication audit
 - Minor intra-file/small helpers: TasbeehCubit rolled-emit guard ×4, `byId`/title/existing-names/next-id lookups, domain list-equality, first-incomplete scan, day-key validity + minutes getters, stats-card hoist — Later — small repeated helpers — 2026-12-20 — adhkar duplication audit
 - Optional/low-priority: bordered-container decoration (5 sites), `AppStateContent.error` factory (3 sites), screen shell (4 views), permission-content arg pass-through (3 sites) — Later — repetition tolerated unless touched anyway — 2026-12-20 — adhkar duplication audit
+
+## From adhkar Azkary content change (2026-12-30)
+
+- Tib (الطب النبوي) content and screen from the Azkary library — Out — developer: the asset was deleted and is not part of the app — 2026-12-30 — `modules/features/adhkar/spec-azkary.md`
+- Adhkar `source` (references) field — Out — developer does not want it displayed or kept — 2026-12-30 — `modules/features/adhkar/spec-azkary.md`
+- Adhkar `virtue` (فضل الذكر) field — Out — developer does not want it displayed or kept — 2026-12-30 — `modules/features/adhkar/spec-azkary.md`
+- Splitting adhkar/categories files or lazy-loading the main adhkar content — Out — data is small; no benefit — 2026-12-30 — `modules/features/adhkar/spec-azkary.md`
+- Comparing the Azkary content with the old 5 categories text-by-text — Out — old content is not kept — 2026-12-30 — `modules/features/adhkar/spec-azkary.md`
+- Favorites feature beyond pinning — Out — developer does not want favorites — 2026-12-30 — `modules/features/adhkar/spec-azkary.md`

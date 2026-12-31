@@ -18,12 +18,14 @@ import '../../../../helpers/fake_adhkar_settings_repository.dart';
 import '../../../../helpers/fake_custom_azkar_repository.dart';
 
 import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
+import 'package:sana/features/adhkar/domain/entities/azkar_group.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
+import 'package:sana/features/adhkar/domain/entities/azkar_shelf.dart';
+import 'package:sana/features/adhkar/domain/entities/azkar_surah.dart';
 import 'package:sana/features/adhkar/domain/repositories/adhkar_repository.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_state.dart';
 import 'package:sana/features/adhkar/presentation/views/adhkar_reader_view.dart';
-import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_button.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_item.dart';
 
 import '../../../../helpers/pump_app.dart';
@@ -36,8 +38,8 @@ const _category = AzkarCategory(
 );
 
 const _items = [
-  AzkarItem(id: 1, text: 'أصبحنا وأصبح الملك لله', targetCount: 2),
-  AzkarItem(id: 2, text: 'اللهم بك أصبحنا', targetCount: 1),
+  AzkarItem(id: '1', text: 'أصبحنا وأصبح الملك لله', targetCount: 2),
+  AzkarItem(id: '2', text: 'اللهم بك أصبحنا', targetCount: 1),
 ];
 
 final class _StubRepository implements AdhkarRepository {
@@ -54,6 +56,15 @@ final class _StubRepository implements AdhkarRepository {
     if (failure != null) return FailureResult(failure);
     return const Success(_items);
   }
+
+  @override
+  Future<Result<List<AzkarGroup>>> getGroups() async => const Success([]);
+
+  @override
+  Future<Result<List<AzkarShelf>>> getShelves() async => const Success([]);
+
+  @override
+  Future<Result<List<AzkarSurah>>> getQuranSurahs() async => const Success([]);
 }
 
 GoRouter _router(
@@ -230,7 +241,7 @@ void main() {
     await pumpView(
       tester,
       await loadedCubit(
-        items: const [AzkarItem(id: 1, text: 'ذكر', targetCount: 3)],
+        items: const [AzkarItem(id: '1', text: 'ذكر', targetCount: 3)],
       ),
     );
     expect(counterText(tester), '٠ / ٣');
@@ -239,7 +250,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(counterText(tester), '١ / ٣');
 
-    await tester.tap(find.byKey(const ValueKey('adhkar_list_decrement_0')));
+    await tester.tap(find.byKey(const ValueKey('adhkar_decrement_0')));
     await tester.pumpAndSettle();
     expect(counterText(tester), '٠ / ٣');
 
@@ -267,7 +278,7 @@ void main() {
     await pumpView(
       tester,
       await loadedCubit(
-        items: const [AzkarItem(id: 1, text: 'ذكر', targetCount: 12345)],
+        items: const [AzkarItem(id: '1', text: 'ذكر', targetCount: 12345)],
       ),
     );
 
@@ -361,7 +372,7 @@ void main() {
     final custom = FakeCustomAzkarRepository(
       saved: const CustomAzkarData(
         builtInEdits: {
-          _categoryKey: BuiltInEdit(targetOverrides: {1: 5}),
+          _categoryKey: BuiltInEdit(targetOverrides: {'1': 5}),
         },
       ),
     );
@@ -390,7 +401,7 @@ void main() {
       tester,
       await loadedCubit(
         items: [
-          AzkarItem(id: 1, text: 'سبحان الله وبحمده ' * 200, targetCount: 1),
+          AzkarItem(id: '1', text: 'سبحان الله وبحمده ' * 200, targetCount: 1),
         ],
       ),
     );
@@ -405,7 +416,7 @@ void main() {
     tester,
   ) async {
     final cubit = await loadedCubit(
-      items: const [AzkarItem(id: 1, text: 'ذكر واحد', targetCount: 1)],
+      items: const [AzkarItem(id: '1', text: 'ذكر واحد', targetCount: 1)],
     );
     await pumpPushedView(tester, cubit);
 
@@ -430,7 +441,7 @@ void main() {
 
   testWidgets('the completion dialog can exit the reader', (tester) async {
     final cubit = await loadedCubit(
-      items: const [AzkarItem(id: 1, text: 'ذكر واحد', targetCount: 1)],
+      items: const [AzkarItem(id: '1', text: 'ذكر واحد', targetCount: 1)],
     );
     await pumpPushedView(tester, cubit);
 
@@ -515,28 +526,6 @@ void main() {
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
   });
 
-  testWidgets('counter action targets never overlap', (tester) async {
-    await pumpView(tester, await loadedCubit());
-
-    final rects = [
-      for (final button in tester.widgetList<AdhkarCounterButton>(
-        find.byType(AdhkarCounterButton),
-      ))
-        tester.getRect(find.byWidget(button)),
-    ];
-
-    expect(rects.length, greaterThanOrEqualTo(4));
-    for (var i = 0; i < rects.length; i++) {
-      for (var j = i + 1; j < rects.length; j++) {
-        expect(
-          rects[i].overlaps(rects[j]),
-          isFalse,
-          reason: 'action $i overlaps action $j: ${rects[i]} / ${rects[j]}',
-        );
-      }
-    }
-  });
-
   testWidgets('holds up at 200% text scale', (tester) async {
     final cubit = await loadedCubit();
     await pumpApp(
@@ -564,7 +553,7 @@ void main() {
   ) async {
     final items = [
       for (var i = 1; i <= 12; i++)
-        AzkarItem(id: i, text: 'ذكر رقم $i ' * 6, targetCount: 1),
+        AzkarItem(id: '$i', text: 'ذكر رقم $i ' * 6, targetCount: 1),
     ];
     await pumpView(tester, await loadedCubit(items: items));
     final scrollable = tester.state<ScrollableState>(

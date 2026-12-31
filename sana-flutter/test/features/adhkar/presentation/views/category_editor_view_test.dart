@@ -25,8 +25,8 @@ void main() {
     cardTitle: 'النوم',
   );
   const bundledItems = [
-    AzkarItem(id: 1, text: 'ذكر أول', targetCount: 3),
-    AzkarItem(id: 2, text: 'ذكر ثانٍ', targetCount: 5),
+    AzkarItem(id: '1', text: 'ذكر أول', targetCount: 3),
+    AzkarItem(id: '2', text: 'ذكر ثانٍ', targetCount: 5),
   ];
 
   late FakeCustomAzkarRepository customRepository;
@@ -145,7 +145,7 @@ void main() {
 
   testWidgets('add and edit actions reach the callbacks', (tester) async {
     final cubit = await pumpEditor(tester);
-    cubit.addItem(const AzkarItem(id: 0, text: 'ذكر مضاف', targetCount: 2));
+    cubit.addItem(const AzkarItem(id: '', text: 'ذكر مضاف', targetCount: 2));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('category_editor_add_item')));
@@ -160,8 +160,8 @@ void main() {
 
   testWidgets('remove deletes the item from the draft', (tester) async {
     final cubit = await pumpEditor(tester);
-    cubit.addItem(const AzkarItem(id: 0, text: 'ذكر مضاف', targetCount: 2));
-    cubit.addItem(const AzkarItem(id: 0, text: 'ذكر ثانٍ', targetCount: 3));
+    cubit.addItem(const AzkarItem(id: '', text: 'ذكر مضاف', targetCount: 2));
+    cubit.addItem(const AzkarItem(id: '', text: 'ذكر ثانٍ', targetCount: 3));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('editor_item_actions')).first);
@@ -205,7 +205,7 @@ void main() {
     await gesture.up();
     await tester.pumpAndSettle();
 
-    expect((cubit.state as CategoryEditorReady).items.first.item.id, 2);
+    expect((cubit.state as CategoryEditorReady).items.first.item.id, '2');
   });
 
   testWidgets('dragging the row body scrolls without reordering', (
@@ -213,7 +213,7 @@ void main() {
   ) async {
     final cubit = await pumpEditor(tester, categoryKey: 'sleep');
     for (var i = 0; i < 20; i++) {
-      cubit.addItem(AzkarItem(id: 0, text: 'ذكر رقم $i', targetCount: 2));
+      cubit.addItem(AzkarItem(id: '', text: 'ذكر رقم $i', targetCount: 2));
     }
     await tester.pumpAndSettle();
 
@@ -251,7 +251,7 @@ void main() {
     expect((cubit.state as CategoryEditorReady).canSave, isFalse);
 
     cubit.updateName('أذكاري');
-    cubit.addItem(const AzkarItem(id: 0, text: 'ذكر خاص', targetCount: 2));
+    cubit.addItem(const AzkarItem(id: '', text: 'ذكر خاص', targetCount: 2));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('category_editor_save')));
@@ -265,7 +265,7 @@ void main() {
   ) async {
     final cubit = await pumpEditor(tester);
     cubit.updateName('أذكاري');
-    cubit.addItem(const AzkarItem(id: 0, text: 'ذكر خاص', targetCount: 2));
+    cubit.addItem(const AzkarItem(id: '', text: 'ذكر خاص', targetCount: 2));
     await tester.pumpAndSettle();
 
     final save = find.byKey(const ValueKey('category_editor_save'));
@@ -281,7 +281,7 @@ void main() {
   ) async {
     final cubit = await pumpEditor(tester);
     cubit.updateName('أذكاري');
-    cubit.addItem(const AzkarItem(id: 0, text: 'ذكر خاص', targetCount: 2));
+    cubit.addItem(const AzkarItem(id: '', text: 'ذكر خاص', targetCount: 2));
     await tester.pumpAndSettle();
     customRepository.writeFailure = const UnknownFailure();
 

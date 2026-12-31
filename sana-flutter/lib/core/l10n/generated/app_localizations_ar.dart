@@ -58,6 +58,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhkarAddCategory => 'إضافة ذكر';
 
   @override
+  String get adhkarHisnMuslim => 'حصن المسلم';
+
+  @override
+  String get adhkarRuqyah => 'الرقية الشرعية';
+
+  @override
+  String get adhkarComprehensiveDuas => 'أدعية جامعة';
+
+  @override
+  String get adhkarFamilyDuas => 'أدعية الأهل';
+
+  @override
+  String get adhkarQuranDuas => 'الأدعية القرآنية';
+
+  @override
+  String get adhkarMyCategoriesTitle => 'أذكاري';
+
+  @override
   String get adhkarFavoritePin => 'تثبيت في الرئيسية';
 
   @override

@@ -34,12 +34,13 @@ class AzkarItem {
     this.type = AzkarItemType.dhikr,
     this.prefix = AzkarItemPrefix.none,
     this.surahNumber,
+    this.surahName,
     this.ayahEnd,
     this.showSurahHeader = false,
   });
 
-  /// Globally unique bundled id (1..96 in bundled order).
-  final int id;
+  /// Globally unique bundled id, e.g. `hisn-001` (Azkary string ids).
+  final String id;
 
   /// Stored text, rendered unchanged (presentation lives in the data).
   final String text;
@@ -56,6 +57,9 @@ class AzkarItem {
   /// Surah number when [type] is Quran, for the header/reference.
   final int? surahNumber;
 
+  /// Surah name when [type] is Quran, for the reader header.
+  final String? surahName;
+
   /// Last ayah number shown as an end ornament for a Quran item.
   final int? ayahEnd;
 
@@ -68,6 +72,7 @@ class AzkarItem {
     AzkarItemType? type,
     AzkarItemPrefix? prefix,
     int? Function()? surahNumber,
+    String? Function()? surahName,
     int? Function()? ayahEnd,
     bool? showSurahHeader,
   }) => AzkarItem(
@@ -77,6 +82,7 @@ class AzkarItem {
     type: type ?? this.type,
     prefix: prefix ?? this.prefix,
     surahNumber: surahNumber == null ? this.surahNumber : surahNumber(),
+    surahName: surahName == null ? this.surahName : surahName(),
     ayahEnd: ayahEnd == null ? this.ayahEnd : ayahEnd(),
     showSurahHeader: showSurahHeader ?? this.showSurahHeader,
   );
@@ -91,6 +97,7 @@ class AzkarItem {
           other.type == type &&
           other.prefix == prefix &&
           other.surahNumber == surahNumber &&
+          other.surahName == surahName &&
           other.ayahEnd == ayahEnd &&
           other.showSurahHeader == showSurahHeader;
 
@@ -102,6 +109,7 @@ class AzkarItem {
     type,
     prefix,
     surahNumber,
+    surahName,
     ayahEnd,
     showSurahHeader,
   );

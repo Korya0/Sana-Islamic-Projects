@@ -190,6 +190,42 @@ abstract class AppLocalizations {
   /// **'إضافة ذكر'**
   String get adhkarAddCategory;
 
+  /// No description provided for @adhkarHisnMuslim.
+  ///
+  /// In ar, this message translates to:
+  /// **'حصن المسلم'**
+  String get adhkarHisnMuslim;
+
+  /// No description provided for @adhkarRuqyah.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقية الشرعية'**
+  String get adhkarRuqyah;
+
+  /// No description provided for @adhkarComprehensiveDuas.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدعية جامعة'**
+  String get adhkarComprehensiveDuas;
+
+  /// No description provided for @adhkarFamilyDuas.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدعية الأهل'**
+  String get adhkarFamilyDuas;
+
+  /// No description provided for @adhkarQuranDuas.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأدعية القرآنية'**
+  String get adhkarQuranDuas;
+
+  /// No description provided for @adhkarMyCategoriesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكاري'**
+  String get adhkarMyCategoriesTitle;
+
   /// No description provided for @adhkarFavoritePin.
   ///
   /// In ar, this message translates to:

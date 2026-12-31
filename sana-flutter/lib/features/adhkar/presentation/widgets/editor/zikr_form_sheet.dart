@@ -123,7 +123,7 @@ class _ZikrFormBodyState extends State<_ZikrFormBody> {
     Navigator.pop(
       context,
       AzkarItem(
-        id: widget.initialItem?.id ?? 0,
+        id: widget.initialItem?.id ?? '',
         text: ArabicText.normalize(_textController.text),
         // An empty target counts freely up to the shared cap.
         targetCount:

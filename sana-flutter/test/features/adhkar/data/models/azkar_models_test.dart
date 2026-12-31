@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:sana/features/adhkar/data/constants/azkar_category_keys.dart';
 import 'package:sana/features/adhkar/data/models/azkar_category_model.dart';
 import 'package:sana/features/adhkar/data/models/azkar_item_model.dart';
 import 'package:sana/features/adhkar/data/models/reading_settings_model.dart';
@@ -9,28 +8,31 @@ import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
 
 void main() {
   group('AzkarCategoryModel.fromJson', () {
-    test('parses key, title, and card_title', () {
+    test('parses id, title, group, and item ids', () {
       final model = AzkarCategoryModel.fromJson(const {
-        'key': 'morning_evening',
-        'title': 'Ø£Ø°ÙƒØ§Ø± Ø§Ù„ØµØ¨Ø§Ø­ ÙˆØ§Ù„Ù…Ø³Ø§Ø¡',
-        'card_title': 'Ø§Ù„ØµØ¨Ø§Ø­ ÙˆØ§Ù„Ù…Ø³Ø§Ø¡',
+        'id': 'cat-001',
+        'title': 'أذكار الصباح',
+        'group': 'daily',
+        'itemIds': ['hisn-001', 'hisn-002'],
       });
 
-      expect(model.key, 'morning_evening');
-      expect(model.title, 'Ø£Ø°ÙƒØ§Ø± Ø§Ù„ØµØ¨Ø§Ø­ ÙˆØ§Ù„Ù…Ø³Ø§Ø¡');
-      expect(model.cardTitle, 'Ø§Ù„ØµØ¨Ø§Ø­ ÙˆØ§Ù„Ù…Ø³Ø§Ø¡');
-      expect(
-        model.toJson()[AzkarCategoryKeys.cardTitleField],
-        'Ø§Ù„ØµØ¨Ø§Ø­ ÙˆØ§Ù„Ù…Ø³Ø§Ø¡',
-      );
+      expect(model.key, 'cat-001');
+      expect(model.title, 'أذكار الصباح');
+      expect(model.cardTitle, 'أذكار الصباح');
+      expect(model.groupId, 'daily');
+      expect(model.itemIds, ['hisn-001', 'hisn-002']);
     });
   });
 
   group('AzkarItemModel.fromJson', () {
     test('missing count defaults to one repetition', () {
-      final model = AzkarItemModel.fromJson(const {'id': 5, 'text': 'Ø°ÙƒØ±'});
+      final model = AzkarItemModel.fromJson(const {
+        'id': 'hisn-001',
+        'text': 'ذكر',
+      });
 
       expect(model.targetCount, 1);
+      expect(model.id, 'hisn-001');
     });
   });
 

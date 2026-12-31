@@ -28,9 +28,12 @@ abstract final class AppAssets {
 
   static const String assetsRoot = 'assets/';
 
-  // Azkar JSON (category files load dynamically as azkarDir + slug)
+  // Azkar JSON (bundled Azkary content, see docs/modules/features/adhkar/spec-azkary.md)
   static const String azkarDir = 'assets/json/azkar/';
   static const String azkarCategories = 'assets/json/azkar/categories.json';
+  static const String azkarItems = 'assets/json/azkar/items.json';
+  static const String azkarCollections = 'assets/json/azkar/collections.json';
+  static const String azkarQuranDuas = 'assets/json/azkar/quran_duas.json';
 
   // Names of Allah JSON
   static const String namesOfAllah =

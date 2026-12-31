@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -20,6 +20,8 @@ import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
 import 'package:sana/core/widgets/states/app_state_content.dart';
+import 'package:sana/features/adhkar/presentation/cubits/categories/categories_cubit.dart';
+import 'package:sana/features/adhkar/presentation/cubits/categories/categories_state.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_state.dart';
 import 'package:sana/features/adhkar/presentation/utils/reading_font_sizes.dart';
@@ -55,7 +57,7 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
   final ScrollController _scrollController = ScrollController();
 
   static const double _revealStep = 0.8;
-  final Map<int, GlobalKey> _itemKeys = {};
+  final Map<String, GlobalKey> _itemKeys = {};
 
   bool _completionDialogOpen = false;
   int _lastCompletionSignal = 0;
@@ -133,7 +135,7 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
   Future<void> _reveal(
     ReaderLoaded state,
     int index,
-    int id, {
+    String id, {
     required int attempt,
   }) async {
     final itemContext = _itemKeys[id]?.currentContext;
@@ -307,6 +309,8 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
       switch (action) {
         case _MenuAction.settings:
           await _openSettingsSheet(context);
+        case _MenuAction.pin:
+          await _togglePin(context);
         case _MenuAction.reminder:
           await widget.onReminderPressed?.call();
         case _MenuAction.edit:
@@ -325,6 +329,10 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
     final state = context.read<ReaderCubit>().state;
     final isCustom = state is ReaderLoaded && state.isCustomCategory;
     final isModified = state is ReaderLoaded && state.isBuiltInModified;
+    final categoriesState = context.read<CategoriesCubit>().state;
+    final isPinned =
+        categoriesState is CategoriesLoaded &&
+        categoriesState.isFavorite(widget.categoryKey);
     return AppBottomSheet.show<_MenuAction>(
       context,
       title: context.l10n.adhkarOptions,
@@ -336,6 +344,15 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
             icon: AppIcons.settings,
             label: context.l10n.adhkarSettingsTitle,
             onPressed: () => context.pop(_MenuAction.settings),
+          ),
+          const AppDivider(),
+          AdhkarMenuTile(
+            key: const ValueKey('reader_menu_pin'),
+            icon: AppIcons.bookmark,
+            label: isPinned
+                ? context.l10n.adhkarFavoriteUnpin
+                : context.l10n.adhkarFavoritePin,
+            onPressed: () => context.pop(_MenuAction.pin),
           ),
           const AppDivider(),
           AdhkarMenuTile(
@@ -373,6 +390,15 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
         ],
       ),
     );
+  }
+
+  Future<void> _togglePin(BuildContext context) async {
+    final cubit = context.read<CategoriesCubit>();
+    final result = await cubit.toggleFavorite(widget.categoryKey);
+    if (!context.mounted) return;
+    if (result is FailureResult<void>) {
+      AppToast.showError(context, result.failure);
+    }
   }
 
   Future<void> _confirmDelete(BuildContext context, ReaderCubit cubit) async {
@@ -434,4 +460,4 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
   }
 }
 
-enum _MenuAction { settings, reminder, edit, delete, restore }
+enum _MenuAction { settings, pin, reminder, edit, delete, restore }

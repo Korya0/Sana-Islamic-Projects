@@ -73,8 +73,15 @@ List<RouteBase> adhkarRouteList() => [
     path: AdhkarRoutes.readerPath,
     builder: (context, state) {
       final categoryKey = state.pathParameters['categoryKey']!;
-      return BlocProvider<ReaderCubit>(
-        create: (_) => getIt<ReaderCubit>()..load(categoryKey),
+      return MultiBlocProvider(
+        providers: [
+          BlocProvider<ReaderCubit>(
+            create: (_) => getIt<ReaderCubit>()..load(categoryKey),
+          ),
+          BlocProvider<CategoriesCubit>(
+            create: (_) => getIt<CategoriesCubit>()..load(),
+          ),
+        ],
         child: Builder(
           builder: (inner) => AdhkarReaderView(
             categoryKey: categoryKey,

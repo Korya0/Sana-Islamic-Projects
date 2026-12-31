@@ -11,7 +11,7 @@ import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_i
 import '../../../../../helpers/pump_app.dart';
 
 void main() {
-  const item = AzkarItem(id: 7, text: 'سبحان الله وبحمده', targetCount: 3);
+  const item = AzkarItem(id: '7', text: 'سبحان الله وبحمده', targetCount: 3);
 
   var increments = 0;
 
@@ -36,7 +36,7 @@ void main() {
 
     expect(find.byType(AdhkarCounterTap), findsOneWidget);
     expect(find.byKey(const ValueKey('adhkar_reset_0')), findsOneWidget);
-    expect(find.byKey(const ValueKey('adhkar_decrement')), findsOneWidget);
+    expect(find.byKey(const ValueKey('adhkar_decrement_0')), findsOneWidget);
     expect(find.byIcon(AppIcons.moreVertical), findsNothing);
     expect(find.byIcon(AppIcons.copy), findsNothing);
     expect(find.byIcon(AppIcons.share), findsNothing);

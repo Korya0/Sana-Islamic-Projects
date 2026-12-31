@@ -1,8 +1,8 @@
-/// The next free positive id above every id in [ids] (1 when empty).
+﻿/// Returns the next positive integer id (max existing + 1, or 1 when empty).
 int nextPositiveId(Iterable<int> ids) {
-  var next = 1;
+  var maxId = 0;
   for (final id in ids) {
-    if (id >= next) next = id + 1;
+    if (id > maxId) maxId = id;
   }
-  return next;
+  return maxId + 1;
 }

@@ -104,7 +104,7 @@ class ReaderCubit extends Cubit<ReaderState> {
         (categoryTitle == null || categoryTitle == current.categoryTitle)) {
       return;
     }
-    final countsById = <int, int>{
+    final countsById = <String, int>{
       for (var i = 0; i < current.items.length; i++)
         current.items[i].id: current.counts[i],
     };

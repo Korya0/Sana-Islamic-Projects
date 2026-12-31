@@ -82,10 +82,11 @@ GoRouter createAppRouter() {
                     builder: (context) => AdhkarHomeView(
                       sections: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           buildTasbeehHomeSection(context),
                           const AppGap(AppSpacing.s16),
-                          Expanded(child: buildAdhkarHomeSection(context)),
+                          buildAdhkarHomeSection(context),
                         ],
                       ),
                     ),

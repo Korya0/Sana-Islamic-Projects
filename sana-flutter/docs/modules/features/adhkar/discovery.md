@@ -201,3 +201,42 @@ Numbered, at most 5 per round, each with a recommended default.
 
 
 
+
+## Round 2026-12-30: Azkary content and home navigation (new change)
+
+Source evaluated: `alheekmahlib/azkary` (commit `e6e82ccf7eb40fb67eb9118b11b413f22cbda0ae`), content downloaded to `C:/Sana-Islamic-Projects/azkary/assets/content/`. Comparisons with the current 5 categories / 83 items were done during intake only; the developer declined a text-by-text comparison because the old content is not kept. The developer confirmed the religious review is done and the rights to use the content are obtained (2026-12-30).
+
+Content inventory: `adhkar.json` 274 items (`hisn-001`...), 11 groups / 133 categories in `categories.json`, 3 shelves / 9 categories / 106 adhkar in `collections.json`, 29 surahs / 56 duas in `quran_duas.json`. `uthmani` exists on 8 adhkar (6 typed `quran`, 2 not typed) and on 53 collection items; `lead` exists on 2 items (`hisn-001`, `hisn-025`); `hisn-161` is typed `quran` without Uthmani text. `tib.json` (14 chapters / 58 pages) was deleted at the developer's request.
+
+| ID | Item | Effort | Depends on | Verdict | Reason (developer, 2026-12-30) |
+|---|---|---|---|---|---|
+| A-01 | Replace bundled adhkar content with Azkary (11 groups / 133 categories / 274 items) | M | — | In | Full replacement; old content not kept |
+| A-02 | Collections (ruqyah, duas, family shelves and 106 adhkar) | M | A-01 | In | Developer selected all three shelves |
+| A-03 | Quranic duas (29 surahs / 56 duas) | M | A-01 | In | Developer selected; displayed as Quran |
+| A-04 | Home quick shortcuts with 7 defaults (cat-001, cat-002, cat-003, cat-018, cat-029, cat-027, dua-jawami) | M | A-01 | In | Developer selected; user can pin/unpin more |
+| A-05 | "إضافة ذكر" icon + text at the end of the shortcuts | S | A-04 | In | Like the current add action |
+| A-06 | Section cards: حصن المسلم + 3 shelves + الأدعية القرآنية | M | A-02, A-03 | In | Developer layout |
+| A-07 | حصن المسلم bottom sheet with 11-group toggle list, then categories | M | A-01, A-06 | In | Developer layout |
+| A-08 | Collection sheets list their categories directly (no group toggle) | S | A-02, A-06 | In | Developer layout |
+| A-09 | Uthmani text shown for Quran content; any item with Uthmani is Quran; `hisn-161` stays normal text | S | A-01 | In | Developer confirmed |
+| A-10 | Remove `source`, `virtue`, `grading`; merge `corrected` into `text` | S | A-01 | In | Developer: do not want source or virtue |
+| A-11 | Stable Azkary string ids; old pins/reminders/built-in edits ignored; custom categories kept | M | A-01 | In | Developer approved |
+| A-12 | Tib (الطب النبوي) content and screen | S | — | Out | Developer: asset deleted, not in the app |
+| A-13 | Splitting adhkar/categories files or lazy-loading the main adhkar content | S | — | Out | Data is small; no benefit |
+| A-14 | Comparing new and old content text-by-text | S | — | Out | Old content not kept |
+| A-15 | Favorites feature beyond pinning | M | — | Out | Developer does not want favorites |
+
+### Gap check (assumptions to confirm at Gate 1)
+
+| # | Finding | Class | Proposed default |
+|---|---|---|---|
+| AG-1 | Where custom categories appear on the new home | Ask | Cards beside the section cards; tap opens the reader |
+| AG-2 | Quranic duas grouping in the sheet and reader | Ask | Sheet lists 29 surahs; reader shows all duas of the surah under the surah header |
+| AG-3 | Default shortcuts vs saved pins | Ask | Defaults show until the first pin/unpin; then the saved list replaces them |
+| AG-4 | Edit/restore scope for built-in categories | Ask | Applies to all 171 bundled reader categories with string ids |
+| AG-5 | Surah banner for adhkar Quran items | Assume | No surah header (surah data is removed with `source`); Quranic duas keep the surah header |
+
+### Decisions
+- D-A1: Content source is the Azkary library after cleaning; `tib.json` excluded (developer, 2026-12-30).
+- D-A2: String Azkary ids replace integer item ids; old persisted references to old built-in content are dropped, custom categories stay (developer, 2026-12-30).
+- D-A3: Home uses quick shortcuts + section cards + bottom sheets instead of the category grid (developer, 2026-12-30).

@@ -10,9 +10,11 @@ import 'package:sana/features/adhkar/domain/entities/custom_azkar_data.dart';
 /// Decoding is tolerant by design: mistyped shapes fall back to empty
 /// defaults, unusable categories and items are skipped, and out-of-range
 /// targets are clamped, so a partly corrupted payload still yields usable
-/// data. The bundled [AzkarItemModel] is intentionally not reused here: it
-/// assumes well-formed bundled JSON (`count` field, throwing casts), while
-/// custom items persist their target as `targetCount` and must not throw.
+/// data. Old payloads with integer item ids keep loading: the id is read as
+/// its string form (`7` -> `'7'`). The bundled [AzkarItemModel] is
+/// intentionally not reused here: it assumes well-formed bundled JSON
+/// (`count` field, throwing casts), while custom items persist their target
+/// as `targetCount` and must not throw.
 class CustomAzkarDataModel extends CustomAzkarData {
   const CustomAzkarDataModel({super.customCategories, super.builtInEdits});
 
@@ -47,7 +49,7 @@ class CustomAzkarDataModel extends CustomAzkarData {
         entry.key: {
           CustomAzkarKeys.targetOverridesField: {
             for (final override in entry.value.targetOverrides.entries)
-              '${override.key}': override.value,
+              override.key: override.value,
           },
           CustomAzkarKeys.addedItemsField: [
             for (final item in entry.value.addedItems) _itemToJson(item),
@@ -68,7 +70,12 @@ class CustomAzkarDataModel extends CustomAzkarData {
     if (title is! String || title.trim().isEmpty) return null;
     return CustomCategory(
       // Custom cards show the category name itself (spec Part 3).
-      category: AzkarCategory(key: key, title: title, cardTitle: title),
+      category: AzkarCategory(
+        key: key,
+        title: title,
+        cardTitle: title,
+        kind: AzkarCategoryKind.custom,
+      ),
       items: _parseItems(json[CustomAzkarKeys.itemsField]),
     );
   }
@@ -92,15 +99,15 @@ class CustomAzkarDataModel extends CustomAzkarData {
         json[CustomAzkarKeys.targetOverridesField],
       ),
       addedItems: _parseItems(json[CustomAzkarKeys.addedItemsField]),
-      orderedIds: _parseOrderedIds(json[CustomAzkarKeys.orderedIdsField]),
+      orderedIds: stringListOrNull(json[CustomAzkarKeys.orderedIdsField]),
     );
   }
 
-  static Map<int, int> _parseTargetOverrides(Object? raw) {
+  static Map<String, int> _parseTargetOverrides(Object? raw) {
     if (raw is! Map) return const {};
-    final overrides = <int, int>{};
+    final overrides = <String, int>{};
     for (final entry in raw.entries) {
-      final id = int.tryParse('${entry.key}');
+      final id = idString('${entry.key}');
       final target = intOrNull(entry.value);
       if (id == null || target == null || target < 1) continue;
       overrides[id] = target.clamp(1, AdhkarLimits.countCap);
@@ -108,18 +115,16 @@ class CustomAzkarDataModel extends CustomAzkarData {
     return overrides;
   }
 
-  static List<int>? _parseOrderedIds(Object? raw) => intListOrNull(raw);
-
-  // Entries without a positive id or any text are unusable, so they are
-  // skipped on read (same rule as the saved tasbeeh items).
+  // Entries without an id or any text are unusable, so they are skipped on
+  // read (same rule as the saved tasbeeh items).
   static List<AzkarItem> _parseItems(Object? raw) => parseObjectList(
     raw,
     _parseItem,
-  ).where((item) => isUsableItem(item.id, item.text)).toList();
+  ).where((item) => isUsableStringItem(item.id, item.text)).toList();
 
   static AzkarItem _parseItem(Map<String, dynamic> json) {
     return AzkarItem(
-      id: intOrDefault(json[CustomAzkarKeys.idField], 0),
+      id: idString(json[CustomAzkarKeys.idField]) ?? '',
       text: stringOrEmpty(json[CustomAzkarKeys.textField]),
       targetCount: intOrDefault(
         json[CustomAzkarKeys.targetCountField],

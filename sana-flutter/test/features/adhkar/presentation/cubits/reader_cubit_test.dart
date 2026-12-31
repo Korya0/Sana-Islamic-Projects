@@ -38,9 +38,9 @@ final class _FakeVolumeButtons implements VolumeButtonsService {
 }
 
 const _items = [
-  AzkarItem(id: 1, text: 'أول', targetCount: 2),
-  AzkarItem(id: 2, text: 'ثانٍ', targetCount: 1),
-  AzkarItem(id: 3, text: 'ثالث', targetCount: 3),
+  AzkarItem(id: '1', text: 'أول', targetCount: 2),
+  AzkarItem(id: '2', text: 'ثانٍ', targetCount: 1),
+  AzkarItem(id: '3', text: 'ثالث', targetCount: 3),
 ];
 
 // Volume counting defaults off; tests that exercise it opt in.
@@ -232,7 +232,7 @@ void main() {
 
   test('completing everything signals completion exactly once', () async {
     final cubit = makeCubit(
-      items: const [AzkarItem(id: 1, text: 'أول', targetCount: 1)],
+      items: const [AzkarItem(id: '1', text: 'أول', targetCount: 1)],
     );
     addTearDown(cubit.close);
     await load(cubit);
@@ -269,7 +269,7 @@ void main() {
 
   test('increment stops at the 999,999,999 cap', () async {
     const item = AzkarItem(
-      id: 1,
+      id: '1',
       text: 'ذكر',
       targetCount: AdhkarLimits.countCap + 1,
     );
@@ -335,7 +335,7 @@ void main() {
 
   test('volume up on a completed item counts above its target', () async {
     final cubit = makeCubit(
-      items: const [AzkarItem(id: 1, text: 'ذكر', targetCount: 1)],
+      items: const [AzkarItem(id: '1', text: 'ذكر', targetCount: 1)],
       initialSettings: _countingSettings,
     );
     addTearDown(cubit.close);
@@ -356,7 +356,7 @@ void main() {
 
   test('decrement never changes the completion signal', () async {
     final cubit = makeCubit(
-      items: const [AzkarItem(id: 1, text: 'ذكر', targetCount: 1)],
+      items: const [AzkarItem(id: '1', text: 'ذكر', targetCount: 1)],
     );
     addTearDown(cubit.close);
     await load(cubit);
@@ -374,9 +374,9 @@ void main() {
   test('reset clears only the current item', () async {
     final cubit = makeCubit(
       items: const [
-        AzkarItem(id: 1, text: 'أول', targetCount: 3),
-        AzkarItem(id: 2, text: 'ثانٍ', targetCount: 3),
-        AzkarItem(id: 3, text: 'ثالث', targetCount: 3),
+        AzkarItem(id: '1', text: 'أول', targetCount: 3),
+        AzkarItem(id: '2', text: 'ثانٍ', targetCount: 3),
+        AzkarItem(id: '3', text: 'ثالث', targetCount: 3),
       ],
     );
     addTearDown(cubit.close);
@@ -659,7 +659,7 @@ void main() {
         title: 'أذكاري',
         cardTitle: 'أذكاري',
       ),
-      items: [AzkarItem(id: 1, text: 'ذكر خاص', targetCount: 5)],
+      items: [AzkarItem(id: '1', text: 'ذكر خاص', targetCount: 5)],
     );
 
     test(
@@ -675,12 +675,12 @@ void main() {
         await flush();
 
         cubit.applyUpdatedItems(const [
-          AzkarItem(id: 2, text: 'ثانٍ', targetCount: 1),
-          AzkarItem(id: 1, text: 'أول', targetCount: 1),
+          AzkarItem(id: '2', text: 'ثانٍ', targetCount: 1),
+          AzkarItem(id: '1', text: 'أول', targetCount: 1),
         ]);
 
         final state = cubit.state as ReaderLoaded;
-        expect(state.items.first.id, 2);
+        expect(state.items.first.id, '2');
         // Item 1 had 2 counts and its new target is 1: the above-target
         // progress is kept, not clamped away.
         expect(state.counts, [0, 2]);
@@ -715,7 +715,7 @@ void main() {
 
     test('refreshCategory re-reads items keeping progress', () async {
       final repositoryItems = {
-        'test': [const AzkarItem(id: 1, text: 'أول', targetCount: 3)],
+        'test': [const AzkarItem(id: '1', text: 'أول', targetCount: 3)],
       };
       final repository = FakeAdhkarRepository(itemsByKey: repositoryItems);
       final cubit = ReaderCubit(
@@ -730,8 +730,8 @@ void main() {
 
       repository.itemsByKey = {
         'test': [
-          const AzkarItem(id: 1, text: 'أول معدل', targetCount: 1),
-          const AzkarItem(id: 2, text: 'جديد', targetCount: 2),
+          const AzkarItem(id: '1', text: 'أول معدل', targetCount: 1),
+          const AzkarItem(id: '2', text: 'جديد', targetCount: 2),
         ],
       };
       await cubit.refreshCategory();
@@ -747,7 +747,7 @@ void main() {
         saved: const CustomAzkarData(
           customCategories: [customCategory],
           builtInEdits: {
-            'test': BuiltInEdit(targetOverrides: {1: 4}),
+            'test': BuiltInEdit(targetOverrides: {'1': 4}),
           },
         ),
       );
@@ -793,13 +793,13 @@ void main() {
       final custom = FakeCustomAzkarRepository(
         saved: const CustomAzkarData(
           builtInEdits: {
-            'test': BuiltInEdit(targetOverrides: {1: 4}),
+            'test': BuiltInEdit(targetOverrides: {'1': 4}),
           },
         ),
       );
       final repository = FakeAdhkarRepository(
         itemsByKey: {
-          'test': [const AzkarItem(id: 1, text: 'أول', targetCount: 4)],
+          'test': [const AzkarItem(id: '1', text: 'أول', targetCount: 4)],
         },
       );
       final cubit = ReaderCubit(
@@ -812,7 +812,7 @@ void main() {
       await cubit.load('test');
 
       repository.itemsByKey = {
-        'test': [const AzkarItem(id: 1, text: 'أول', targetCount: 2)],
+        'test': [const AzkarItem(id: '1', text: 'أول', targetCount: 2)],
       };
       final result = await cubit.restoreBuiltInCategory();
 

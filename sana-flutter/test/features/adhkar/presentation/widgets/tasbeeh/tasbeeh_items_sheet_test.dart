@@ -8,8 +8,8 @@ import '../../../../../helpers/pump_app.dart';
 
 void main() {
   const items = [
-    TasbeehItem(id: 1, text: 'Ø³Ø¨Ø­Ø§Ù† Ø§Ù„Ù„Ù‡', count: 4),
-    TasbeehItem(id: 2, text: 'Ø§Ù„Ø­Ù…Ø¯ Ù„Ù„Ù‡'),
+    TasbeehItem(id: 1, text: 'سبحان الله', count: 4),
+    TasbeehItem(id: 2, text: 'الحمد لله'),
   ];
   late List<TasbeehItem> selected;
   late List<TasbeehItem> edited;
@@ -42,8 +42,8 @@ void main() {
   testWidgets('lists every saved item with its count', (tester) async {
     await pumpSheet(tester);
 
-    expect(find.text('Ø³Ø¨Ø­Ø§Ù† Ø§Ù„Ù„Ù‡'), findsOneWidget);
-    expect(find.text('Ø§Ù„Ø­Ù…Ø¯ Ù„Ù„Ù‡'), findsOneWidget);
+    expect(find.text('سبحان الله'), findsOneWidget);
+    expect(find.text('الحمد لله'), findsOneWidget);
     expect(find.text('4'), findsOneWidget);
   });
 
@@ -65,10 +65,10 @@ void main() {
     await pumpSheet(tester);
 
     final selectedStyle = tester
-        .widget<Text>(find.text('Ø³Ø¨Ø­Ø§Ù† Ø§Ù„Ù„Ù‡'))
+        .widget<Text>(find.text('سبحان الله'))
         .style;
     final otherStyle = tester
-        .widget<Text>(find.text('Ø§Ù„Ø­Ù…Ø¯ Ù„Ù„Ù‡'))
+        .widget<Text>(find.text('الحمد لله'))
         .style;
 
     expect(selectedStyle?.color, isNotNull);
@@ -78,7 +78,7 @@ void main() {
   testWidgets('tapping an item reports it for selection', (tester) async {
     await pumpSheet(tester);
 
-    await tester.tap(find.text('Ø§Ù„Ø­Ù…Ø¯ Ù„Ù„Ù‡'));
+    await tester.tap(find.text('الحمد لله'));
     await tester.pump();
 
     expect(selected.single.id, 2);
@@ -92,10 +92,10 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tasbeeh_item_actions_1')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Ø³Ø¨Ø­Ø§Ù† Ø§Ù„Ù„Ù‡'), findsOneWidget);
-    expect(find.text('Ø®ÙŠØ§Ø±Ø§Øª'), findsOneWidget);
-    expect(find.text('ØªØ¹Ø¯ÙŠÙ„'), findsOneWidget);
-    expect(find.text('Ø­Ø°Ù'), findsOneWidget);
+    expect(find.text('سبحان الله'), findsOneWidget);
+    expect(find.text('خيارات'), findsOneWidget);
+    expect(find.text('تعديل'), findsOneWidget);
+    expect(find.text('حذف'), findsOneWidget);
     expect(
       selected,
       isEmpty,
@@ -124,6 +124,6 @@ void main() {
   testWidgets('empty list shows the empty state', (tester) async {
     await pumpSheet(tester, list: const []);
 
-    expect(find.text('Ù„Ø§ ØªÙˆØ¬Ø¯ Ø³Ø¨Ø­ Ù…Ø­ÙÙˆØ¸Ø©'), findsOneWidget);
+    expect(find.text('لا توجد سبح محفوظة'), findsOneWidget);
   });
 }

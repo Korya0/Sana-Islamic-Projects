@@ -37,6 +37,8 @@ import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_stats_
 /// header flanked by previous/next navigation arrows, and a tactile
 /// interactive curved prayer-bead loop where dragging/pulling forward counts
 /// up and pulling backward counts down (no `+`/`-` buttons). Like the reader,
+const double _kTasbeehSkeletonCircleSize = 240;
+
 /// it owns the volume-button interception lifetime while on screen.
 class TasbeehView extends StatefulWidget {
   const TasbeehView({
@@ -160,8 +162,7 @@ class _TasbeehViewState extends State<TasbeehView> {
                   color: context.colors.iconBrand,
                   onPressed: () => unawaited(_openTasbeehReminder(context)),
                 ),
-                if (state.progress.hasStatistics)
-                  TasbeehStatsCapsule(progress: state.progress),
+                Flexible(child: TasbeehStatsCapsule(progress: state.progress)),
                 AppIconButton(
                   icon: AppIcons.listAdd,
                   tooltip: context.l10n.tasbeehList,
@@ -240,8 +241,7 @@ class _TasbeehViewState extends State<TasbeehView> {
                           onPressed: () =>
                               unawaited(_openTasbeehReminder(context)),
                         ),
-                        if (state.progress.hasStatistics)
-                          TasbeehStatsCapsule(progress: state.progress),
+                        Flexible(child: TasbeehStatsCapsule(progress: state.progress)),
                         AppIconButton(
                           icon: AppIcons.listAdd,
                           tooltip: context.l10n.tasbeehList,
@@ -382,32 +382,69 @@ class _TasbeehSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sample = context.l10n.tasbeehChooseZikr;
+    final horizontalPadding = context.screenPaddingX;
     return AppSkeleton(
       child: Padding(
-        padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
-        child: Column(
-          children: [
-            const TasbeehStatsCapsule(progress: _bonesProgress),
-            const AppGap(AppSpacing.s16),
-            AdhkarReaderCard(text: sample, fontSize: AppSpacing.f24),
-            const AppGap(AppSpacing.s24),
-            Expanded(
-              child: Center(
-                child: Container(
-                  width: 240,
-                  height: 240,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: context.colors.trackColor,
-                      width: AppSpacing.bw14,
+        padding: EdgeInsetsDirectional.fromSTEB(
+          horizontalPadding,
+          AppSpacing.s8,
+          horizontalPadding,
+          context.screenBottom,
+        ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final maxTextHeight = constraints.maxHeight * AppConstants.half50;
+            return Stack(
+              children: [
+                Positioned.fill(
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: FractionallySizedBox(
+                      heightFactor: AppConstants.ratio72,
+                      widthFactor: AppConstants.p1,
+                      child: Center(
+                        child: Container(
+                          width: _kTasbeehSkeletonCircleSize,
+                          height: _kTasbeehSkeletonCircleSize,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: context.colors.trackColor,
+                              width: AppSpacing.bw14,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
-          ],
+                Align(
+                  alignment: Alignment.topCenter,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          SizedBox(width: AppSpacing.s48, height: AppSpacing.s48),
+                          Flexible(child: TasbeehStatsCapsule(progress: _bonesProgress)),
+                          SizedBox(width: AppSpacing.s48, height: AppSpacing.s48),
+                        ],
+                      ),
+                      const AppGap(AppSpacing.s16),
+                      ConstrainedBox(
+                        constraints: BoxConstraints(maxHeight: maxTextHeight),
+                        child: AdhkarReaderCard(
+                          text: context.l10n.tasbeehChooseZikr,
+                          fontSize: AppSpacing.f24,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );

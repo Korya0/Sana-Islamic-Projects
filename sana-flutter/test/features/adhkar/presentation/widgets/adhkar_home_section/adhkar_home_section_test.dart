@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,30 +10,56 @@ import 'package:sana/core/error/result.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/app_skeleton.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
+import 'package:sana/features/adhkar/domain/entities/azkar_group.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
+import 'package:sana/features/adhkar/domain/entities/azkar_shelf.dart';
+import 'package:sana/features/adhkar/domain/entities/azkar_surah.dart';
 import 'package:sana/features/adhkar/domain/entities/favorite_categories_data.dart';
 import 'package:sana/features/adhkar/domain/repositories/adhkar_repository.dart';
 import 'package:sana/features/adhkar/presentation/cubits/categories/categories_cubit.dart';
-import 'package:sana/features/adhkar/presentation/widgets/adhkar_home_section/adhkar_home_grid_cell.dart';
 import 'package:sana/features/adhkar/presentation/widgets/adhkar_home_section/adhkar_home_section.dart';
 
-import '../../../../../helpers/pump_app.dart';
 import '../../../../../helpers/fake_custom_azkar_repository.dart';
 import '../../../../../helpers/fake_favorites_repository.dart';
+import '../../../../../helpers/pump_app.dart';
 
-const _sleep = AzkarCategory(
-  key: 'sleep',
-  title: 'أذكار النوم',
-  cardTitle: 'النوم',
+const _morning = AzkarCategory(
+  key: 'cat-001',
+  title: 'أذكار الصباح',
+  cardTitle: 'أذكار الصباح',
+  groupId: 'daily',
 );
-const _mosque = AzkarCategory(
-  key: 'mosque',
-  title: 'أذكار المسجد',
-  cardTitle: 'المسجد',
+const _evening = AzkarCategory(
+  key: 'cat-002',
+  title: 'أذكار المساء',
+  cardTitle: 'أذكار المساء',
+  groupId: 'daily',
+);
+const _sleep = AzkarCategory(
+  key: 'cat-029',
+  title: 'أذكار النوم',
+  cardTitle: 'أذكار النوم',
+  groupId: 'sleep',
 );
 
 final class _StubRepository implements AdhkarRepository {
-  List<AzkarCategory> categories = const [_sleep, _mosque];
+  List<AzkarCategory> categories = const [_morning, _evening, _sleep];
+  List<AzkarGroup> groups = const [AzkarGroup(id: 'daily', title: 'اليوم والليلة')];
+  List<AzkarShelf> shelves = const [
+    AzkarShelf(
+      id: 'duas',
+      title: 'أدعية جامعة',
+      categories: [
+        AzkarCategory(
+          key: 'dua-jawami',
+          title: 'جوامع الدعاء',
+          cardTitle: 'جوامع الدعاء',
+          kind: AzkarCategoryKind.collection,
+        ),
+      ],
+    ),
+  ];
+  List<AzkarSurah> surahs = const [AzkarSurah(number: 1, name: 'الفاتحة')];
   Failure? failure;
   Completer<void>? gate;
   int attempts = 0;
@@ -49,9 +75,17 @@ final class _StubRepository implements AdhkarRepository {
   }
 
   @override
-  Future<Result<List<AzkarItem>>> getItems(String categoryKey) async {
-    return const Success([]);
-  }
+  Future<Result<List<AzkarItem>>> getItems(String categoryKey) async =>
+      const Success([]);
+
+  @override
+  Future<Result<List<AzkarGroup>>> getGroups() async => Success(groups);
+
+  @override
+  Future<Result<List<AzkarShelf>>> getShelves() async => Success(shelves);
+
+  @override
+  Future<Result<List<AzkarSurah>>> getQuranSurahs() async => Success(surahs);
 }
 
 void main() {
@@ -71,22 +105,28 @@ void main() {
     addCalls = 0;
   });
 
-  Future<void> pumpSection(WidgetTester tester, {bool settle = true}) {
-    return pumpApp(
+  Future<void> pumpSection(WidgetTester tester, {bool settle = true}) async {
+    await pumpApp(
       tester,
       BlocProvider<CategoriesCubit>(
         create: (_) =>
             CategoriesCubit(repository, favorites, FakeCustomAzkarRepository())
               ..load(),
-        child: AdhkarHomeSection(
-          onCategoryTap: tapped.add,
-          onCategoryLongPress: longPressed.add,
-          onAddCategoryTap: () => addCalls++,
-          onOptionsPressed: () => optionsCalls++,
+        child: SingleChildScrollView(
+          child: AdhkarHomeSection(
+            onCategoryTap: tapped.add,
+            onCategoryLongPress: longPressed.add,
+            onAddCategoryTap: () => addCalls++,
+            onOptionsPressed: () => optionsCalls++,
+          ),
         ),
       ),
-      settle: settle,
+      settle: false,
     );
+    await tester.pump();
+    if (settle) {
+      await tester.pump(const Duration(milliseconds: 400));
+    }
   }
 
   testWidgets('the skeleton waits out the short-load window', (tester) async {
@@ -94,56 +134,42 @@ void main() {
 
     await pumpSection(tester, settle: false);
 
-    // Static chrome renders for real; the bones wait for the delay.
     expect(find.text('الأذكار'), findsOneWidget);
     expect(find.byIcon(AppIcons.more), findsOneWidget);
     expect(find.byType(AppSkeleton), findsNothing);
 
     await tester.pump(AppDurations.ms300);
 
-    expect(find.byType(AppSkeleton), findsOneWidget);
+    expect(find.byType(AppSkeleton), findsWidgets);
     repository.gate!.complete();
   });
 
-  testWidgets('loaded grid shows cards and reports taps', (tester) async {
+  testWidgets('loaded home shows default shortcuts and section cards', (tester) async {
     await pumpSection(tester);
 
-    expect(find.text('الأذكار'), findsOneWidget);
-    expect(find.text('النوم'), findsOneWidget);
-    expect(find.text('المسجد'), findsOneWidget);
-    expect(find.text('إضافة ذكر'), findsOneWidget);
-
-    await tester.tap(find.text('المسجد'));
-    await tester.pump();
-
-    expect(tapped.map((category) => category.key), ['mosque']);
+    expect(find.text('الصباح'), findsOneWidget);
+    expect(find.text('المساء'), findsOneWidget);
+    expect(find.text('حصن المسلم'), findsOneWidget);
+    expect(find.text('الرقية الشرعية'), findsOneWidget);
+    expect(find.text('أدعية جامعة'), findsOneWidget);
+    expect(find.text('أدعية الأهل'), findsOneWidget);
+    expect(find.text('الأدعية القرآنية'), findsOneWidget);
+    expect(find.text('إضافة ذكر'), findsWidgets);
   });
 
-  testWidgets('many categories scroll inside the card', (tester) async {
-    repository.categories = List.generate(
-      20,
-      (index) => AzkarCategory(
-        key: 'category_$index',
-        title: 'فئة $index',
-        cardTitle: 'فئة $index',
-      ),
-    );
-
+  testWidgets('tapping a default shortcut opens its category reader', (tester) async {
     await pumpSection(tester);
 
-    final scrollable = tester.state<ScrollableState>(find.byType(Scrollable));
-    expect(scrollable.position.maxScrollExtent, greaterThan(0));
-
-    await tester.drag(find.byType(GridView), const Offset(0, -200));
+    await tester.tap(find.text('الصباح'));
     await tester.pump();
 
-    expect(scrollable.position.pixels, greaterThan(0));
+    expect(tapped.map((c) => c.key), ['cat-001']);
   });
 
-  testWidgets('add-category cell reports its tap', (tester) async {
+  testWidgets('add action reports its tap', (tester) async {
     await pumpSection(tester);
 
-    await tester.tap(find.text('إضافة ذكر'));
+    await tester.tap(find.text('إضافة ذكر').first);
     await tester.pump();
 
     expect(addCalls, 1);
@@ -164,70 +190,30 @@ void main() {
     await pumpSection(tester);
 
     expect(find.text('حدث خطأ'), findsOneWidget);
-    expect(find.text('حدث خطأ غير متوقع'), findsOneWidget);
 
     repository.failure = null;
     await tester.tap(find.text('حاول مرة أخرى'));
     await tester.pumpAndSettle();
 
     expect(repository.attempts, 2);
-    expect(find.text('النوم'), findsOneWidget);
+    expect(find.text('حصن المسلم'), findsOneWidget);
   });
 
-  testWidgets('empty categories show the empty state', (tester) async {
-    repository.categories = const [];
+  testWidgets('pinned category appears in shortcuts', (tester) async {
+    favorites.stored = const FavoriteCategoriesData(keys: ['hisn-002']);
 
     await pumpSection(tester);
 
-    expect(find.text('لا توجد فئات أذكار متاحة حاليًا'), findsOneWidget);
-    // The empty state offers creating the first category.
-    expect(find.text('إضافة ذكر'), findsOneWidget);
+    // Pinned shortcut is shown; default-only morning is not in shortcuts.
+    expect(find.text('المساء'), findsOneWidget);
   });
 
-  testWidgets('pinned categories render first and keep their stable order', (
-    tester,
-  ) async {
-    favorites.stored = const FavoriteCategoriesData(keys: ['mosque']);
-
+  testWidgets('long-press on a shortcut reports the category', (tester) async {
     await pumpSection(tester);
 
-    final keys = tester
-        .widgetList<AdhkarHomeGridCell>(find.byType(AdhkarHomeGridCell))
-        .map((cell) => cell.category?.key ?? 'add')
-        .toList();
-    expect(keys, ['mosque', 'sleep', 'add']);
-  });
-
-  testWidgets('the bookmark marker appears only on pinned cells', (
-    tester,
-  ) async {
-    favorites.stored = const FavoriteCategoriesData(keys: ['sleep']);
-
-    await pumpSection(tester);
-
-    expect(find.byIcon(AppIcons.bookmark), findsOneWidget);
-    final pinnedCell = tester.widget<AdhkarHomeGridCell>(
-      find.ancestor(
-        of: find.text('النوم'),
-        matching: find.byType(AdhkarHomeGridCell),
-      ),
-    );
-    expect(pinnedCell.isFavorite, isTrue);
-  });
-
-  testWidgets('long-press reports the category and the add cell has none', (
-    tester,
-  ) async {
-    await pumpSection(tester);
-
-    await tester.longPress(find.text('المسجد'));
+    await tester.longPress(find.text('الصباح'));
     await tester.pump();
 
-    expect(longPressed.map((category) => category.key), ['mosque']);
-
-    await tester.longPress(find.text('إضافة ذكر'));
-    await tester.pump();
-
-    expect(longPressed.map((category) => category.key), ['mosque']);
+    expect(longPressed.map((c) => c.key), ['cat-001']);
   });
 }

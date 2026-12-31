@@ -3,6 +3,8 @@
 > **Status:** In progress
 > **Created:** 2026-12-16
 > **Note:** Derived in requirements Light mode from the old app's azkar spec (148 requirements across reading, tasbeeh, custom azkar, reminders, and shared behavior) plus developer decisions recorded in `discovery.md` on 2026-12-16. All requirements start unchecked. Gate 1 approved by the developer on 2026-12-16 (Goal and Out of Scope confirmed; verifier: محمود محمد). Status becomes In progress when implementation starts.
+>
+> **2026-12-30:** A content and home-navigation change is specified in `spec-azkary.md` (Azkary content, quick shortcuts, section cards, bottom sheets, string ids, Uthmani text). Where it conflicts with Parts 1, 3, 4, and 7 here, `spec-azkary.md` supersedes this spec. The bundled text presentation rules in Part 7 (line-break/tashkeel passes) no longer apply to the replaced content.
 
 ## Goal
 Let users browse and read azkar with a simple counter, create and manage their own azkar categories, and count tasbeeh freely, all locally and without an account — with bundled per-item audio for the morning/evening and after-prayer categories.

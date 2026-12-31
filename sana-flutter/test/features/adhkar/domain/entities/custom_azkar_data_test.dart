@@ -10,8 +10,8 @@ const _category = AzkarCategory(
   cardTitle: 'النوم',
 );
 
-const _firstItem = AzkarItem(id: 1, text: 'سبحان الله', targetCount: 33);
-const _secondItem = AzkarItem(id: 2, text: 'الحمد لله', targetCount: 33);
+const _firstItem = AzkarItem(id: '1', text: 'سبحان الله', targetCount: 33);
+const _secondItem = AzkarItem(id: '2', text: 'الحمد لله', targetCount: 33);
 
 void main() {
   group('CustomAzkarData', () {
@@ -24,7 +24,7 @@ void main() {
     });
 
     test('builtInEditFor returns the edit stored for the category key', () {
-      const edit = BuiltInEdit(targetOverrides: {1: 100});
+      const edit = BuiltInEdit(targetOverrides: {'1': 100});
       const data = CustomAzkarData(builtInEdits: {'morning_evening': edit});
 
       expect(data.builtInEditFor('morning_evening'), edit);
@@ -37,7 +37,7 @@ void main() {
           CustomCategory(category: _category, items: [_firstItem]),
         ],
         builtInEdits: {
-          'morning_evening': BuiltInEdit(targetOverrides: {1: 100}),
+          'morning_evening': BuiltInEdit(targetOverrides: {'1': 100}),
         },
       );
       const b = CustomAzkarData(
@@ -45,7 +45,7 @@ void main() {
           CustomCategory(category: _category, items: [_firstItem]),
         ],
         builtInEdits: {
-          'morning_evening': BuiltInEdit(targetOverrides: {1: 100}),
+          'morning_evening': BuiltInEdit(targetOverrides: {'1': 100}),
         },
       );
       const differentEdit = CustomAzkarData(
@@ -53,7 +53,7 @@ void main() {
           CustomCategory(category: _category, items: [_firstItem]),
         ],
         builtInEdits: {
-          'morning_evening': BuiltInEdit(targetOverrides: {1: 50}),
+          'morning_evening': BuiltInEdit(targetOverrides: {'1': 50}),
         },
       );
       const differentCategory = CustomAzkarData(
@@ -61,7 +61,7 @@ void main() {
           CustomCategory(category: _category, items: [_secondItem]),
         ],
         builtInEdits: {
-          'morning_evening': BuiltInEdit(targetOverrides: {1: 100}),
+          'morning_evening': BuiltInEdit(targetOverrides: {'1': 100}),
         },
       );
 
@@ -114,15 +114,15 @@ void main() {
 
     test('isModified truth table', () {
       expect(const BuiltInEdit().isModified, isFalse);
-      expect(const BuiltInEdit(targetOverrides: {1: 100}).isModified, isTrue);
+      expect(const BuiltInEdit(targetOverrides: {'1': 100}).isModified, isTrue);
       expect(const BuiltInEdit(addedItems: [_firstItem]).isModified, isTrue);
-      expect(const BuiltInEdit(orderedIds: [1, 2]).isModified, isTrue);
+      expect(const BuiltInEdit(orderedIds: ['1', '2']).isModified, isTrue);
       expect(const BuiltInEdit(orderedIds: []).isModified, isTrue);
       expect(
         const BuiltInEdit(
-          targetOverrides: {1: 100},
+          targetOverrides: {'1': 100},
           addedItems: [_firstItem],
-          orderedIds: [1],
+          orderedIds: ['1'],
         ).isModified,
         isTrue,
       );
@@ -130,33 +130,33 @@ void main() {
 
     test('equality covers overrides, added items, and ordered ids', () {
       const a = BuiltInEdit(
-        targetOverrides: {1: 100, 2: 33},
+        targetOverrides: {'1': 100, '2': 33},
         addedItems: [_firstItem],
-        orderedIds: [1, 2],
+        orderedIds: ['1', '2'],
       );
       const b = BuiltInEdit(
-        targetOverrides: {2: 33, 1: 100},
+        targetOverrides: {'2': 33, '1': 100},
         addedItems: [_firstItem],
-        orderedIds: [1, 2],
+        orderedIds: ['1', '2'],
       );
       const differentOverride = BuiltInEdit(
-        targetOverrides: {1: 50, 2: 33},
+        targetOverrides: {'1': 50, '2': 33},
         addedItems: [_firstItem],
-        orderedIds: [1, 2],
+        orderedIds: ['1', '2'],
       );
       const differentOrder = BuiltInEdit(
-        targetOverrides: {1: 100, 2: 33},
+        targetOverrides: {'1': 100, '2': 33},
         addedItems: [_firstItem],
-        orderedIds: [2, 1],
+        orderedIds: ['2', '1'],
       );
       const noOrder = BuiltInEdit(
-        targetOverrides: {1: 100, 2: 33},
+        targetOverrides: {'1': 100, '2': 33},
         addedItems: [_firstItem],
       );
       const differentAdded = BuiltInEdit(
-        targetOverrides: {1: 100, 2: 33},
+        targetOverrides: {'1': 100, '2': 33},
         addedItems: [_secondItem],
-        orderedIds: [1, 2],
+        orderedIds: ['1', '2'],
       );
 
       expect(a, b);

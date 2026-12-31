@@ -7,7 +7,7 @@ import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
 import 'package:sana/features/adhkar/domain/entities/custom_azkar_data.dart';
 import 'package:sana/features/adhkar/domain/repositories/adhkar_repository.dart';
 import 'package:sana/features/adhkar/domain/repositories/custom_azkar_repository.dart';
-import 'package:sana/features/adhkar/domain/utils/next_positive_id.dart';
+import 'package:sana/features/adhkar/domain/utils/next_item_id.dart';
 import 'package:sana/features/adhkar/domain/validators/custom_azkar_validators.dart';
 import 'package:sana/features/adhkar/domain/validators/tasbeeh_validators.dart';
 import 'package:sana/features/adhkar/presentation/cubits/editor/category_editor_state.dart';
@@ -143,7 +143,7 @@ class CategoryEditorCubit extends Cubit<CategoryEditorState> {
   void addItem(AzkarItem draft) {
     final current = state;
     if (current is! CategoryEditorReady) return;
-    final nextId = nextPositiveId([
+    final nextId = nextItemId([
       for (final entry in current.items) entry.item.id,
     ]);
     final item = AzkarItem(
@@ -183,7 +183,7 @@ class CategoryEditorCubit extends Cubit<CategoryEditorState> {
     );
   }
 
-  void removeItem(int id) {
+  void removeItem(String id) {
     final current = state;
     if (current is! CategoryEditorReady) return;
     _emitDraft(
@@ -254,6 +254,7 @@ class CategoryEditorCubit extends Cubit<CategoryEditorState> {
       key: '$_customKeyPrefix${maxSuffix + 1}',
       title: current.name,
       cardTitle: current.name,
+      kind: AzkarCategoryKind.custom,
     );
     final data = _custom.copyWith(
       customCategories: [
@@ -278,6 +279,7 @@ class CategoryEditorCubit extends Cubit<CategoryEditorState> {
                 key: entry.category.key,
                 title: current.name,
                 cardTitle: current.name,
+                kind: AzkarCategoryKind.custom,
               ),
               items: [for (final item in current.items) item.item],
             )
@@ -292,9 +294,10 @@ class CategoryEditorCubit extends Cubit<CategoryEditorState> {
     final key = current.categoryKey;
     if (key == null) return Future.value(const Success<void>(null));
     final previous = _custom.builtInEditFor(key);
-    final previousOverrides = previous?.targetOverrides ?? const <int, int>{};
+    final previousOverrides =
+        previous?.targetOverrides ?? const <String, int>{};
     final loadedTargets = {for (final item in _loadedItems) item.id: item};
-    final overrides = <int, int>{};
+    final overrides = <String, int>{};
     final addedItems = <AzkarItem>[];
     for (final entry in current.items) {
       final item = entry.item;

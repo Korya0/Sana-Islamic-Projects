@@ -97,7 +97,7 @@ void main() {
   testWidgets('a typed target is saved', (tester) async {
     final result = await openSheet(
       tester,
-      initialItem: const AzkarItem(id: 7, text: 'سبحان الله', targetCount: 33),
+      initialItem: const AzkarItem(id: '7', text: 'سبحان الله', targetCount: 33),
     );
 
     await tester.enterText(
@@ -109,7 +109,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final saved = result.value;
-    expect(saved?.id, 7);
+    expect(saved?.id, '7');
     expect(saved?.targetCount, 5);
   });
 
@@ -117,7 +117,7 @@ void main() {
     await openSheet(
       tester,
       isOriginal: true,
-      initialItem: const AzkarItem(id: 1, text: 'ذكر أصلي', targetCount: 3),
+      initialItem: const AzkarItem(id: '1', text: 'ذكر أصلي', targetCount: 3),
     );
 
     final field = tester.widget<TextField>(

@@ -11,6 +11,7 @@ import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/controls/app_icon_button.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
+import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_tap.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_quran_block.dart';
@@ -40,6 +41,8 @@ class AdhkarReaderItem extends StatelessWidget {
 
   bool get isComplete => count >= item.targetCount;
 
+  bool get canCountAboveTarget => count < AdhkarLimits.countCap;
+
   Future<void> _confirmReset(BuildContext context) async {
     if (count <= 0) return;
     final confirmed = await AppDialog.showConfirm(
@@ -56,7 +59,7 @@ class AdhkarReaderItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isQuran = item.type == AzkarItemType.quran;
-    final canIncrement = !isComplete;
+    final canIncrement = canCountAboveTarget;
     return AnimatedOpacity(
       duration: AppDurations.ms200,
       opacity: isComplete ? AppConstants.half50 : AppConstants.p1,
@@ -101,7 +104,7 @@ class AdhkarReaderItem extends StatelessWidget {
                   : null,
             ),
             AppIconButton(
-              key: const ValueKey('adhkar_decrement'),
+              key: ValueKey('adhkar_decrement_$index'),
               icon: AppIcons.minus,
               tooltip: context.l10n.adhkarDecrementOne,
               onPressed: count > 0 ? onDecrement : null,

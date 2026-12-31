@@ -36,13 +36,13 @@ class BuiltInEdit {
   });
 
   /// Replacement targets keyed by bundled item id.
-  final Map<int, int> targetOverrides;
+  final Map<String, int> targetOverrides;
 
   /// Items added by the user on top of the bundled items.
   final List<AzkarItem> addedItems;
 
   /// Item ids in display order, or null when no explicit order is set.
-  final List<int>? orderedIds;
+  final List<String>? orderedIds;
 
   bool get isModified =>
       targetOverrides.isNotEmpty || addedItems.isNotEmpty || orderedIds != null;
