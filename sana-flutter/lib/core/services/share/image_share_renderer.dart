@@ -11,9 +11,9 @@ import 'package:sana/core/utils/logging/app_logger.dart';
 
 /// Captures a [RepaintBoundary] identified by [boundaryKey] into PNG bytes.
 final class ImageShareRenderer {
-  ImageShareRenderer({AppLogger? logger}) : _logger = logger ?? AppLogger();
+  const ImageShareRenderer({required this.logger});
 
-  final AppLogger _logger;
+  final AppLogger logger;
 
   Future<Result<Uint8List>> capturePng(
     GlobalKey boundaryKey, {
@@ -35,7 +35,7 @@ final class ImageShareRenderer {
         image.dispose();
       }
     } on Object catch (error, stackTrace) {
-      _logger.error(
+      logger.error(
         'ImageShareRenderer: capturePng failed',
         error: error,
         stackTrace: stackTrace,

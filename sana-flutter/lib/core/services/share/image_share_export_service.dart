@@ -18,10 +18,9 @@ abstract interface class ImageShareExportService {
 /// Default implementation backed by `share_plus` using in-memory
 /// [XFile.fromData] so both Android and local Web builds work safely.
 final class SharePlusImageExportService implements ImageShareExportService {
-  SharePlusImageExportService({AppLogger? logger})
-    : _logger = logger ?? AppLogger();
+  const SharePlusImageExportService({required this.logger});
 
-  final AppLogger _logger;
+  final AppLogger logger;
 
   @override
   Future<Result<void>> sharePng({
@@ -37,7 +36,7 @@ final class SharePlusImageExportService implements ImageShareExportService {
       await SharePlus.instance.share(ShareParams(files: [file]));
       return const Success(null);
     } on Object catch (error, stackTrace) {
-      _logger.error(
+      logger.error(
         'ImageShareExportService: sharePng failed',
         error: error,
         stackTrace: stackTrace,

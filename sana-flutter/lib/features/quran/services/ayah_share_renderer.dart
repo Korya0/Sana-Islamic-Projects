@@ -10,7 +10,7 @@ import 'package:sana/features/quran/data/constants/quran_share_keys.dart';
 
 /// Captures a [RepaintBoundary] identified by [boundaryKey] into PNG bytes.
 final class AyahShareRenderer {
-  AyahShareRenderer({AppLogger? logger})
+  AyahShareRenderer({required AppLogger logger})
     : _delegate = ImageShareRenderer(logger: logger);
 
   final ImageShareRenderer _delegate;

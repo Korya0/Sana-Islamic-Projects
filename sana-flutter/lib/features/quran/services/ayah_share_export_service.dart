@@ -15,7 +15,7 @@ abstract interface class AyahShareExportService {
 
 /// Default implementation backed by `share_plus` using in-memory [XFile].
 final class SharePlusAyahExportService implements AyahShareExportService {
-  SharePlusAyahExportService({AppLogger? logger})
+  SharePlusAyahExportService({required AppLogger logger})
     : _delegate = SharePlusImageExportService(logger: logger);
 
   final SharePlusImageExportService _delegate;
