@@ -9,15 +9,17 @@ import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
 import 'package:sana/core/constants/notification_keys.dart';
+import 'package:sana/core/services/app_settings/app_settings_service.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/core/utils/time/minutes_of_day.dart';
 
 /// [NotificationService] backed by `flutter_local_notifications` and the
 /// device time zone (approved 2026-12-17).
 final class LocalNotificationService implements NotificationService {
-  LocalNotificationService(this._plugin);
+  LocalNotificationService(this._plugin, this._appSettings);
 
   final FlutterLocalNotificationsPlugin _plugin;
+  final AppSettingsService _appSettings;
   final StreamController<String?> _taps = StreamController.broadcast();
 
   // Platform plumbing (technical, not user-visible).
@@ -148,7 +150,12 @@ final class LocalNotificationService implements NotificationService {
 
   @override
   Future<void> openNotificationSettings() async {
-    await _android?.openAppNotificationSettings();
+    final android = _android;
+    if (android != null) {
+      await android.openAppNotificationSettings();
+      return;
+    }
+    await _appSettings.openAppSettings();
   }
 
   @override

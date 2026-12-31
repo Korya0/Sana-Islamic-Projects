@@ -46,26 +46,6 @@ class MicrophonePermissionServiceImpl implements MicrophonePermissionService {
     }
   }
 
-  @override
-  Future<Result<void>> openAppSettings() async {
-    try {
-      final opened = await platform.openAppSettings();
-      if (!opened) {
-        return const FailureResult(MicrophoneSettingsFailure());
-      }
-      return const Success(null);
-    } on Failure catch (failure) {
-      return FailureResult(failure);
-    } on Object catch (error, stackTrace) {
-      logger.error(
-        'MicrophonePermissionService: openAppSettings failed',
-        error: error,
-        stackTrace: stackTrace,
-      );
-      return const FailureResult(MicrophoneSettingsFailure());
-    }
-  }
-
   MicrophonePermissionStatus _mapStatus(ph.PermissionStatus status) {
     if (status.isGranted) return MicrophonePermissionStatus.granted;
     if (status.isRestricted) return MicrophonePermissionStatus.restricted;

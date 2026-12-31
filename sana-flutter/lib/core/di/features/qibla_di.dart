@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+import 'package:sana/core/services/app_settings/app_settings_service.dart';
 import 'package:sana/core/services/location/location_service.dart';
 import 'package:sana/core/utils/logging/app_logger.dart';
 import 'package:sana/features/qibla/data/data_sources/compass_local_data_source.dart';
@@ -23,6 +24,7 @@ void setupQiblaDependencies(GetIt getIt) {
         compassDataSource: getIt<CompassLocalDataSource>(),
         locationDataSource: getIt<LocationLocalDataSource>(),
         locationService: getIt<LocationService>(),
+        appSettingsService: getIt<AppSettingsService>(),
         logger: getIt<AppLogger>(),
       ),
     )

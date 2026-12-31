@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
+import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/angle_utils.dart';
 import 'package:sana/features/qibla/presentation/constants/qibla_ui_constants.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
@@ -422,12 +423,10 @@ class CompassDialPainter extends CustomPainter {
   }
 
   TextStyle _cardinalLabelStyle({required Color color, required bool isNorth}) {
-    return TextStyle(
+    return AppTextStyles.font12CardinalLabel(
       color: color,
-      fontSize: QiblaUiConstants.cardinalFontSize,
-      fontWeight: isNorth ? FontWeight.w700 : FontWeight.w500,
-      letterSpacing: QiblaUiConstants.cardinalLetterSpacing,
-    );
+      isNorth: isNorth,
+    ).copyWith(letterSpacing: AppConstants.cardinalLetterSpacing);
   }
 
   @override

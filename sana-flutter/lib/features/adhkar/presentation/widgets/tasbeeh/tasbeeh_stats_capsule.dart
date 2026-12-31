@@ -17,9 +17,7 @@ class TasbeehStatsCapsule extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final colors = context.colors;
-    final iconColor = isDark ? const Color(0xFFD9B24C) : colors.primary;
 
     return Container(
       padding: const EdgeInsetsDirectional.symmetric(
@@ -27,14 +25,9 @@ class TasbeehStatsCapsule extends StatelessWidget {
         vertical: AppSpacing.s8,
       ),
       decoration: BoxDecoration(
-        color: isDark
-            ? const Color(0xFF141416).withValues(alpha: 0.88)
-            : colors.secondaryScaffoldBackgroundColor,
+        color: colors.secondaryScaffoldBackgroundColor,
         borderRadius: BorderRadius.circular(AppRadius.r24),
-        border: Border.all(
-          color: isDark ? const Color(0xFF3A362B) : colors.dividerColor,
-          width: AppSpacing.bw1,
-        ),
+        border: Border.all(color: colors.dividerColor, width: AppSpacing.bw1),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -44,27 +37,27 @@ class TasbeehStatsCapsule extends StatelessWidget {
             child: _CapsuleCell(
               key: const ValueKey('tasbeeh_stat_today'),
               icon: Icons.calendar_today_rounded,
-              iconColor: iconColor,
+              iconColor: colors.primary,
               label: context.l10n.tasbeehStatsToday,
               value: progress.todayCount,
             ),
           ),
-          _CapsuleDivider(isDark: isDark),
+          _CapsuleDivider(),
           Flexible(
             child: _CapsuleCell(
               key: const ValueKey('tasbeeh_stat_streak'),
               icon: Icons.local_fire_department_rounded,
-              iconColor: iconColor,
+              iconColor: colors.primary,
               label: context.l10n.tasbeehStatsStreak,
               value: progress.streakDays,
             ),
           ),
-          _CapsuleDivider(isDark: isDark),
+          _CapsuleDivider(),
           Flexible(
             child: _CapsuleCell(
               key: const ValueKey('tasbeeh_stat_best'),
               icon: Icons.workspace_premium_rounded,
-              iconColor: iconColor,
+              iconColor: colors.primary,
               label: context.l10n.tasbeehStatsBestDay,
               value: progress.bestDayCount,
             ),
@@ -76,9 +69,7 @@ class TasbeehStatsCapsule extends StatelessWidget {
 }
 
 class _CapsuleDivider extends StatelessWidget {
-  const _CapsuleDivider({required this.isDark});
-
-  final bool isDark;
+  const _CapsuleDivider();
 
   @override
   Widget build(BuildContext context) {
@@ -86,7 +77,7 @@ class _CapsuleDivider extends StatelessWidget {
       width: 1,
       height: AppSpacing.s32,
       margin: const EdgeInsets.symmetric(horizontal: AppSpacing.s8),
-      color: isDark ? const Color(0xFF3A362B) : context.colors.dividerColor,
+      color: context.colors.dividerColor,
     );
   }
 }
@@ -107,7 +98,7 @@ class _CapsuleCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = context.colors;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -122,12 +113,9 @@ class _CapsuleCell extends StatelessWidget {
                 maxLines: AppConstants.max1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: AppTextStyles.font12W500Secondary(context).copyWith(
-                  color: isDark
-                      ? const Color(0xFFD0CEC6)
-                      : context.colors.textSecondary,
-                  fontSize: 11.5,
-                ),
+                style: AppTextStyles.font12W500Secondary(
+                  context,
+                ).copyWith(color: colors.textSecondary, fontSize: 11.5),
               ),
             ),
           ],
@@ -136,10 +124,8 @@ class _CapsuleCell extends StatelessWidget {
         AppNumberText(
           value,
           textAlign: TextAlign.center,
-          style: AppTextStyles.font12W700Primary(context).copyWith(
-            color: isDark ? Colors.white : context.colors.textPrimary,
-            fontSize: 12.5,
-          ),
+          style: AppTextStyles.font12W700Primary(context)
+              .copyWith(color: colors.textPrimary, fontSize: 12.5),
         ),
       ],
     );

@@ -119,7 +119,6 @@ class _AyahShareSheetState extends State<AyahShareSheet> {
                         child: AyahShareCard(
                           items: state.items,
                           fontSize: state.layout.fontSize,
-                          isDark: state.isDark,
                         ),
                       ),
                     ),

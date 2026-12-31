@@ -6,6 +6,7 @@ import 'package:quran_library/quran_library.dart';
 
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/error/result.dart';
+import 'package:sana/core/services/app_settings/app_settings_service.dart';
 import 'package:sana/core/services/microphone/microphone_permission_service.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
@@ -34,10 +35,12 @@ class QuranLibraryReader extends StatefulWidget {
   const QuranLibraryReader({
     super.key,
     required this.microphonePermissionService,
+    required this.appSettingsService,
     this.initialShortcut,
   });
 
   final MicrophonePermissionService microphonePermissionService;
+  final AppSettingsService appSettingsService;
   final QuranLibraryShortcut? initialShortcut;
 
   @override
@@ -99,38 +102,36 @@ class _QuranLibraryReaderState extends State<QuranLibraryReader> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.brightness == Brightness.dark;
-    final readerBackground = isDark
-        ? QuranShareKeys.darkBackground
-        : QuranShareKeys.lightBackground;
+    final readerBackground = context.colors.scaffoldBackgroundColor;
 
     return QuranLibraryScreen(
       parentContext: context,
       menuController: _menuController,
-      isDark: isDark,
+      isDark: context.brightness == Brightness.dark,
       backgroundColor: readerBackground,
       circularProgressWidget: const AppCircleProgress(),
       appLanguageCode: AppConstants.arLocaleCode,
-      indexTabStyle: buildQuranIndexTabStyle(context, isDark),
+      indexTabStyle: buildQuranIndexTabStyle(context),
       isShowTabBar: false,
       isShowDisplayModeBar: false,
       isShowAudioSlider: true,
       isShowAudioSliderOnlyAfterAyahPlayback: true,
       downloadFontsDialogStyle: buildDownloadFontsDialogStyle(context),
-      bannerStyle: BannerStyle.downloadFonts(isDark: isDark, context: context)
-          .copyWith(
+      bannerStyle:
+          BannerStyle.downloadFonts(
+            isDark: context.brightness == Brightness.dark,
+            context: context,
+          ).copyWith(
             bannerSvgWidth: AppSpacing.w150,
             bannerSvgHeight: AppSpacing.h40,
           ),
-      topBottomQuranStyle: buildQuranTopBottomStyle(context, isDark),
+      topBottomQuranStyle: buildQuranTopBottomStyle(context),
       topBarStyle: buildQuranTopBarStyle(
         context,
-        isDark: isDark,
         customTopBarWidgets: _buildTopBarWidgets(context),
       ),
       ayahMenuStyle: buildQuranAyahMenuStyle(
         context,
-        isDark,
         onSharePressed: (ayah) => unawaited(_openAyahShareSheet(ayah)),
       ),
     );
@@ -222,6 +223,7 @@ class _QuranLibraryReaderState extends State<QuranLibraryReader> {
             closeTooltip: context.l10n.close,
             body: MicrophonePermissionSheet(
               microphonePermissionService: widget.microphonePermissionService,
+              appSettingsService: widget.appSettingsService,
               initialStatus: status,
               onGranted: _activateTasmee,
             ),
@@ -325,7 +327,10 @@ class _QuranLibraryReaderState extends State<QuranLibraryReader> {
     }
 
     final sorted = AyahShareSorter.sortAndDeduplicate(items);
-    final isDark = context.brightness == Brightness.dark;
-    await AyahShareSheet.show(context, items: sorted, initialIsDark: isDark);
+    await AyahShareSheet.show(
+      context,
+      items: sorted,
+      initialIsDark: context.brightness == Brightness.dark,
+    );
   }
 }

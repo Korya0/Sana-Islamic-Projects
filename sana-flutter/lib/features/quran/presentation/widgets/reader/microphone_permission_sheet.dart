@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'package:sana/core/error/result.dart';
+import 'package:sana/core/services/app_settings/app_settings_service.dart';
 import 'package:sana/core/services/microphone/microphone_permission_service.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
@@ -16,11 +17,13 @@ class MicrophonePermissionSheet extends StatefulWidget {
   const MicrophonePermissionSheet({
     super.key,
     required this.microphonePermissionService,
+    required this.appSettingsService,
     required this.initialStatus,
     required this.onGranted,
   });
 
   final MicrophonePermissionService microphonePermissionService;
+  final AppSettingsService appSettingsService;
   final MicrophonePermissionStatus initialStatus;
   final VoidCallback onGranted;
 
@@ -121,7 +124,7 @@ class _MicrophonePermissionSheetState extends State<MicrophonePermissionSheet>
     if (_isRequesting) return;
     setState(() => _isRequesting = true);
     _waitingForSettings = true;
-    final result = await widget.microphonePermissionService.openAppSettings();
+    final result = await widget.appSettingsService.openAppSettings();
     if (!mounted) return;
 
     switch (result) {

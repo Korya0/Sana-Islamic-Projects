@@ -31,12 +31,6 @@ class FakeLocationService implements LocationService {
   @override
   Stream<Result<LocationFix>> watchLocation() => locationController.stream;
 
-  @override
-  Future<Result<void>> openAppSettings() async => const Success(null);
-
-  @override
-  Future<Result<void>> openLocationSettings() async => const Success(null);
-
   Future<void> dispose() async {
     await locationController.close();
   }

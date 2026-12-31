@@ -10,10 +10,8 @@ import 'package:sana/core/utils/logging/app_logger.dart';
 class _FakeMicrophonePlatform implements MicrophonePlatform {
   ph.PermissionStatus statusValue = ph.PermissionStatus.denied;
   ph.PermissionStatus requestValue = ph.PermissionStatus.granted;
-  bool openSettingsValue = true;
   Object? statusError;
   Object? requestError;
-  Object? settingsError;
 
   @override
   Future<ph.PermissionStatus> status() async {
@@ -25,12 +23,6 @@ class _FakeMicrophonePlatform implements MicrophonePlatform {
   Future<ph.PermissionStatus> request() async {
     if (requestError != null) throw requestError!;
     return requestValue;
-  }
-
-  @override
-  Future<bool> openAppSettings() async {
-    if (settingsError != null) throw settingsError!;
-    return openSettingsValue;
   }
 }
 
@@ -107,36 +99,4 @@ void main() {
       );
     },
   );
-
-  test('openAppSettings returns Success when platform returns true', () async {
-    platform.openSettingsValue = true;
-
-    final result = await service.openAppSettings();
-
-    expect(result, isA<Success<void>>());
-  });
-
-  test('openAppSettings returns failure when platform returns false', () async {
-    platform.openSettingsValue = false;
-
-    final result = await service.openAppSettings();
-
-    expect(result, isA<FailureResult<void>>());
-    expect(
-      (result as FailureResult<void>).failure,
-      isA<MicrophoneSettingsFailure>(),
-    );
-  });
-
-  test('openAppSettings returns failure when platform throws', () async {
-    platform.settingsError = Exception('cannot open');
-
-    final result = await service.openAppSettings();
-
-    expect(result, isA<FailureResult<void>>());
-    expect(
-      (result as FailureResult<void>).failure,
-      isA<MicrophoneSettingsFailure>(),
-    );
-  });
 }

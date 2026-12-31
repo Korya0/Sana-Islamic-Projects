@@ -18,7 +18,6 @@ import 'package:sana/features/adhkar/domain/constants/adhkar_notification.dart';
 import 'package:sana/features/adhkar/domain/constants/tasbeeh_notification.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
-import 'package:sana/features/adhkar/domain/repositories/custom_azkar_repository.dart';
 import 'package:sana/features/adhkar/domain/repositories/tasbeeh_reminder_repository.dart';
 import 'package:sana/features/adhkar/domain/services/tasbeeh_reminder_schedule.dart';
 import 'package:sana/features/adhkar/presentation/cubits/categories/categories_cubit.dart';
@@ -293,7 +292,7 @@ Future<void> _showCategoryActions(
   final cubit = context.read<CategoriesCubit>();
   final state = cubit.state;
   if (state is! CategoriesLoaded) return;
-  final custom = await getIt<CustomAzkarRepository>().read();
+  final custom = await cubit.readCustomAzkar();
   if (!context.mounted) return;
   final action = await AdhkarCategoryActionsSheet.show(
     context,

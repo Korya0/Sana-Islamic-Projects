@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/cubit/theme/theme_cubit.dart';
 import 'package:sana/core/di/service_locator.dart';
 import 'package:sana/core/error/error_reporter.dart';
-import 'package:sana/core/services/location/location_platform.dart';
+import 'package:sana/core/services/app_settings/app_settings_service.dart';
 import 'package:sana/core/services/location/location_service.dart';
 import 'package:sana/core/services/microphone/microphone_permission_service.dart';
 import 'package:sana/core/services/microphone/microphone_platform.dart';
@@ -69,7 +69,7 @@ void main() {
         getIt<AppLogger>(),
         getIt<ErrorReporter>(),
         getIt<LocalStorage>(),
-        getIt<LocationPlatform>(),
+        getIt<AppSettingsService>(),
         getIt<LocationService>(),
         getIt<NotificationService>(),
         getIt<MicrophonePlatform>(),

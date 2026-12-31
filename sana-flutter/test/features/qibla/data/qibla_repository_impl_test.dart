@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
+import 'package:sana/core/services/app_settings/app_settings_service.dart';
 import 'package:sana/core/services/location/location_fix.dart';
 import 'package:sana/features/qibla/data/data_sources/compass_local_data_source_impl.dart';
 import 'package:sana/features/qibla/data/data_sources/location_local_data_source_impl.dart';
@@ -12,6 +13,17 @@ import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
 import '../../../helpers/fake_location_service.dart';
+
+class _FakeAppSettingsService implements AppSettingsService {
+  @override
+  Future<Result<void>> openAppSettings() async => const Success(null);
+
+  @override
+  Future<Result<void>> openLocationSettings() async => const Success(null);
+
+  @override
+  Future<Result<void>> openNotificationSettings() async => const Success(null);
+}
 
 void main() {
   group('QiblaRepositoryImpl', () {
@@ -28,6 +40,7 @@ void main() {
           ),
           locationDataSource: LocationLocalDataSourceImpl(locationService),
           locationService: locationService,
+          appSettingsService: _FakeAppSettingsService(),
         );
 
         final result = await repo.calculateQiblaDirection();
@@ -52,6 +65,7 @@ void main() {
         ),
         locationDataSource: LocationLocalDataSourceImpl(locationService),
         locationService: locationService,
+        appSettingsService: _FakeAppSettingsService(),
       );
 
       final result = await repo.calculateQiblaDirection();
@@ -73,6 +87,7 @@ void main() {
         ),
         locationDataSource: LocationLocalDataSourceImpl(locationService),
         locationService: locationService,
+        appSettingsService: _FakeAppSettingsService(),
       );
 
       expect(
@@ -104,6 +119,7 @@ void main() {
         ),
         locationDataSource: LocationLocalDataSourceImpl(locationService),
         locationService: locationService,
+        appSettingsService: _FakeAppSettingsService(),
       );
 
       final future = repo.getCompassStream().first;
@@ -131,6 +147,7 @@ void main() {
         ),
         locationDataSource: LocationLocalDataSourceImpl(locationService),
         locationService: locationService,
+        appSettingsService: _FakeAppSettingsService(),
       );
 
       final future = repo.getLocationStream().first;

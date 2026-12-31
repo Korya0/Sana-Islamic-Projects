@@ -35,7 +35,8 @@ DownloadFontsDialogStyle buildDownloadFontsDialogStyle(BuildContext context) {
   );
 }
 
-IndexTabStyle buildQuranIndexTabStyle(BuildContext context, bool isDark) {
+IndexTabStyle buildQuranIndexTabStyle(BuildContext context) {
+  final isDark = context.brightness == Brightness.dark;
   final colors = context.colors;
   return IndexTabStyle.defaults(isDark: isDark, context: context).copyWith(
     surahNumberDecorationColor: colors.primary,
@@ -43,10 +44,8 @@ IndexTabStyle buildQuranIndexTabStyle(BuildContext context, bool isDark) {
   );
 }
 
-TopBottomQuranStyle buildQuranTopBottomStyle(
-  BuildContext context,
-  bool isDark,
-) {
+TopBottomQuranStyle buildQuranTopBottomStyle(BuildContext context) {
+  final isDark = context.brightness == Brightness.dark;
   final colors = context.colors;
   return TopBottomQuranStyle.defaults(
     isDark: isDark,
@@ -61,10 +60,10 @@ TopBottomQuranStyle buildQuranTopBottomStyle(
 }
 
 AyahMenuStyle buildQuranAyahMenuStyle(
-  BuildContext context,
-  bool isDark, {
+  BuildContext context, {
   void Function(AyahModel ayah)? onSharePressed,
 }) {
+  final isDark = context.brightness == Brightness.dark;
   final colors = context.colors;
   final l10n = context.l10n;
   return AyahMenuStyle.defaults(isDark: isDark, context: context).copyWith(
@@ -84,9 +83,9 @@ AyahMenuStyle buildQuranAyahMenuStyle(
 
 QuranTopBarStyle buildQuranTopBarStyle(
   BuildContext context, {
-  required bool isDark,
   required List<Widget> customTopBarWidgets,
 }) {
+  final isDark = context.brightness == Brightness.dark;
   final colors = context.colors;
   return QuranTopBarStyle.defaults(isDark: isDark, context: context).copyWith(
     showAudioButton: false,

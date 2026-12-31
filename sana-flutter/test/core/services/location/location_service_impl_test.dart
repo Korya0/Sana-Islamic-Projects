@@ -1,71 +1,72 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/location/location_fix.dart';
-import 'package:sana/core/services/location/location_platform.dart';
 import 'package:sana/core/services/location/location_service.dart';
 import 'package:sana/core/services/location/location_service_impl.dart';
 import 'package:sana/core/utils/logging/app_logger.dart';
 
-class _FakeLocationPlatform implements LocationPlatform {
-  LocationPermissionStatus permissionStatus = LocationPermissionStatus.granted;
-  LocationPermissionStatus requestResult = LocationPermissionStatus.granted;
-  LocationFix? nextFix;
-  Object? positionError;
-  bool openAppSettingsResult = true;
-  bool openLocationSettingsResult = true;
-  bool locationServiceEnabled = true;
-  Object? locationServiceEnabledError;
-  Stream<LocationFix> Function()? watchFactory;
-
-  @override
-  Future<LocationPermissionStatus> hasPermission() async => permissionStatus;
-
-  @override
-  Future<LocationPermissionStatus> requestPermission() async => requestResult;
-
-  @override
-  Future<bool> isLocationServiceEnabled() async {
-    if (locationServiceEnabledError != null) throw locationServiceEnabledError!;
-    return locationServiceEnabled;
-  }
-
-  @override
-  Future<LocationFix> getCurrentPosition() async {
-    if (positionError != null) throw positionError!;
-    return nextFix ??
-        LocationFix(
-          latitude: 30.0444,
-          longitude: 31.2357,
-          takenAt: DateTime(2026, 12, 18),
-        );
-  }
-
-  @override
-  Stream<LocationFix> watchPosition() =>
-      watchFactory?.call() ?? const Stream<LocationFix>.empty();
-
-  @override
-  Future<bool> openAppSettings() async => openAppSettingsResult;
-
-  @override
-  Future<bool> openLocationSettings() async => openLocationSettingsResult;
+Position _position({
+  double latitude = 30.0444,
+  double longitude = 31.2357,
+  double? heading,
+}) {
+  return Position(
+    latitude: latitude,
+    longitude: longitude,
+    timestamp: DateTime(2026, 12, 18),
+    accuracy: 5,
+    altitude: 0,
+    altitudeAccuracy: 0,
+    heading: heading ?? 0,
+    headingAccuracy: 0,
+    speed: 0,
+    speedAccuracy: 0,
+  );
 }
 
 void main() {
-  late _FakeLocationPlatform platform;
+  late LocationPermission permissionStatus;
+  late LocationPermission requestResult;
+  late bool serviceEnabled;
+  late Object? permissionError;
+  late Object? positionError;
+  late Stream<Position> Function()? watchFactory;
   late LocationServiceImpl service;
 
   setUp(() {
-    platform = _FakeLocationPlatform();
-    service = LocationServiceImpl(logger: AppLogger(), platform: platform);
+    permissionStatus = LocationPermission.whileInUse;
+    requestResult = LocationPermission.whileInUse;
+    serviceEnabled = true;
+    permissionError = null;
+    positionError = null;
+    watchFactory = null;
+    service = LocationServiceImpl(
+      logger: AppLogger(),
+      checkPermission: () async {
+        if (permissionError != null) throw permissionError!;
+        return permissionStatus;
+      },
+      requestPermission: () async => requestResult,
+      isLocationServiceEnabledCheck: () async => serviceEnabled,
+      getCurrentPosition: ({locationSettings}) async {
+        if (positionError != null) throw positionError!;
+        return _position();
+      },
+      getPositionStream: ({locationSettings}) =>
+          watchFactory?.call() ?? const Stream<Position>.empty(),
+    );
   });
 
-  test('checkPermission returns granted status from platform', () async {
-    platform.permissionStatus = LocationPermissionStatus.granted;
+  tearDown(() {
+    debugDefaultTargetPlatformOverride = null;
+  });
 
+  test('checkPermission returns granted status', () async {
     final result = await service.checkPermission();
 
     expect(result, isA<Success<LocationPermissionStatus>>());
@@ -78,11 +79,19 @@ void main() {
   test(
     'requestPermission returns permanentlyDenied when platform does',
     () async {
-      platform.requestResult = LocationPermissionStatus.permanentlyDenied;
+      requestResult = LocationPermission.deniedForever;
+      service = LocationServiceImpl(
+        logger: AppLogger(),
+        checkPermission: () async => permissionStatus,
+        requestPermission: () async => requestResult,
+        isLocationServiceEnabledCheck: () async => serviceEnabled,
+        getCurrentPosition: ({locationSettings}) async => _position(),
+        getPositionStream: ({locationSettings}) =>
+            const Stream<Position>.empty(),
+      );
 
       final result = await service.requestPermission();
 
-      expect(result, isA<Success<LocationPermissionStatus>>());
       expect(
         (result as Success<LocationPermissionStatus>).value,
         LocationPermissionStatus.permanentlyDenied,
@@ -93,7 +102,7 @@ void main() {
   test(
     'getCurrentLocation returns LocationPermissionFailure when denied',
     () async {
-      platform.permissionStatus = LocationPermissionStatus.denied;
+      permissionStatus = LocationPermission.denied;
 
       final result = await service.getCurrentLocation();
 
@@ -108,8 +117,7 @@ void main() {
   test(
     'getCurrentLocation returns LocationFailure on platform error',
     () async {
-      platform.permissionStatus = LocationPermissionStatus.granted;
-      platform.positionError = Exception('gps off');
+      positionError = Exception('gps off');
 
       final result = await service.getCurrentLocation();
 
@@ -122,12 +130,15 @@ void main() {
   );
 
   test('getCurrentLocation returns Success fix when granted', () async {
-    final expected = LocationFix(
-      latitude: 21.4225,
-      longitude: 39.8262,
-      takenAt: DateTime(2026, 12, 18),
+    service = LocationServiceImpl(
+      logger: AppLogger(),
+      checkPermission: () async => permissionStatus,
+      requestPermission: () async => requestResult,
+      isLocationServiceEnabledCheck: () async => serviceEnabled,
+      getCurrentPosition: ({locationSettings}) async =>
+          _position(latitude: 21.4225, longitude: 39.8262),
+      getPositionStream: ({locationSettings}) => const Stream<Position>.empty(),
     );
-    platform.nextFix = expected;
 
     final result = await service.getCurrentLocation();
 
@@ -135,13 +146,25 @@ void main() {
     expect((result as Success<LocationFix>).value.latitude, 21.4225);
   });
 
+  test(
+    'getCurrentLocation returns FailureResult when location service disabled',
+    () async {
+      serviceEnabled = false;
+
+      final result = await service.getCurrentLocation();
+
+      expect(result, isA<FailureResult<LocationFix>>());
+      expect(
+        (result as FailureResult<LocationFix>).failure,
+        isA<LocationFailure>(),
+      );
+    },
+  );
+
   test('watchLocation emits fixes from platform stream', () async {
-    final fix = LocationFix(
-      latitude: 24.7136,
-      longitude: 46.6753,
-      takenAt: DateTime(2026, 12, 18),
+    watchFactory = () => Stream<Position>.value(
+      _position(latitude: 24.7136, longitude: 46.6753),
     );
-    platform.watchFactory = () => Stream<LocationFix>.value(fix);
 
     final results = await service.watchLocation().toList();
 
@@ -150,47 +173,57 @@ void main() {
     expect((results.first as Success<LocationFix>).value.longitude, 46.6753);
   });
 
-  test('watchLocation reconnects after a transient stream error', () async {
-    final first = StreamController<LocationFix>();
-    final second = StreamController<LocationFix>();
-    var calls = 0;
-    platform.watchFactory = () => calls++ == 0 ? first.stream : second.stream;
+  test(
+    'watchLocation emits FailureResult when disabled without opening stream',
+    () async {
+      var streamOpened = false;
+      serviceEnabled = false;
+      watchFactory = () {
+        streamOpened = true;
+        return Stream<Position>.value(_position());
+      };
 
-    final fix = LocationFix(
-      latitude: 24.7136,
-      longitude: 46.6753,
-      takenAt: DateTime(2026, 12, 18),
-    );
+      final results = await service.watchLocation().toList();
+
+      expect(results, hasLength(1));
+      expect(results.first, isA<FailureResult<LocationFix>>());
+      expect(
+        (results.first as FailureResult<LocationFix>).failure,
+        isA<LocationFailure>(),
+      );
+      expect(streamOpened, isFalse);
+    },
+  );
+
+  test('watchLocation reconnects after a transient stream error', () async {
+    final first = StreamController<Position>();
+    final second = StreamController<Position>();
+    var calls = 0;
+    watchFactory = () => calls++ == 0 ? first.stream : second.stream;
+
     final firstResult = service.watchLocation().first;
 
     first.addError(Exception('temporary'));
-    // Buffered until the service reconnects after its retry delay.
-    second.add(fix);
+    second.add(_position(latitude: 24.7136, longitude: 46.6753));
 
     final result = await firstResult.timeout(const Duration(seconds: 2));
     expect(result, isA<Success<LocationFix>>());
-    expect((result as Success<LocationFix>).value, fix);
+    expect((result as Success<LocationFix>).value.longitude, 46.6753);
 
     await first.close();
     await second.close();
   });
 
-  test(
-    'openAppSettings and openLocationSettings return FailureResult when false',
-    () async {
-      platform.openAppSettingsResult = false;
-      platform.openLocationSettingsResult = false;
-
-      final appRes = await service.openAppSettings();
-      final locRes = await service.openLocationSettings();
-
-      expect(appRes, isA<FailureResult<void>>());
-      expect(locRes, isA<FailureResult<void>>());
-    },
-  );
-
   test('isLocationServiceEnabled returns the platform value', () async {
-    platform.locationServiceEnabled = false;
+    serviceEnabled = false;
+    service = LocationServiceImpl(
+      logger: AppLogger(),
+      checkPermission: () async => permissionStatus,
+      requestPermission: () async => requestResult,
+      isLocationServiceEnabledCheck: () async => serviceEnabled,
+      getCurrentPosition: ({locationSettings}) async => _position(),
+      getPositionStream: ({locationSettings}) => const Stream<Position>.empty(),
+    );
 
     final result = await service.isLocationServiceEnabled();
 
@@ -199,11 +232,42 @@ void main() {
   });
 
   test('isLocationServiceEnabled returns LocationFailure on error', () async {
-    platform.locationServiceEnabledError = Exception('boom');
+    service = LocationServiceImpl(
+      logger: AppLogger(),
+      checkPermission: () async => permissionStatus,
+      requestPermission: () async => requestResult,
+      isLocationServiceEnabledCheck: () async => throw Exception('boom'),
+      getCurrentPosition: ({locationSettings}) async => _position(),
+      getPositionStream: ({locationSettings}) => const Stream<Position>.empty(),
+    );
 
     final result = await service.isLocationServiceEnabled();
 
     expect(result, isA<FailureResult<bool>>());
     expect((result as FailureResult<bool>).failure, isA<LocationFailure>());
+  });
+
+  test('uses AndroidSettings with forceLocationManager on Android', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    LocationSettings? captured;
+
+    service = LocationServiceImpl(
+      logger: AppLogger(),
+      checkPermission: () async => permissionStatus,
+      requestPermission: () async => requestResult,
+      isLocationServiceEnabledCheck: () async => serviceEnabled,
+      getCurrentPosition: ({locationSettings}) async {
+        captured = locationSettings;
+        return _position();
+      },
+      getPositionStream: ({locationSettings}) {
+        captured = locationSettings;
+        return Stream<Position>.value(_position());
+      },
+    );
+
+    await service.getCurrentLocation();
+    expect(captured, isA<AndroidSettings>());
+    expect((captured! as AndroidSettings).forceLocationManager, isTrue);
   });
 }

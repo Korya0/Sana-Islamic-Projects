@@ -8,6 +8,7 @@ import 'package:sana/core/di/service_locator.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/l10n/generated/app_localizations.dart';
+import 'package:sana/core/services/app_settings/app_settings_service.dart';
 import 'package:sana/core/services/microphone/microphone_permission_service.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/utils/logging/app_logger.dart';
@@ -26,8 +27,17 @@ class _FakeMicrophonePermissionService implements MicrophonePermissionService {
   Future<Result<MicrophonePermissionStatus>> requestPermission() async =>
       const Success(MicrophonePermissionStatus.granted);
 
+}
+
+class _FakeAppSettingsService implements AppSettingsService {
   @override
   Future<Result<void>> openAppSettings() async => const Success<void>(null);
+
+  @override
+  Future<Result<void>> openLocationSettings() async => const Success<void>(null);
+
+  @override
+  Future<Result<void>> openNotificationSettings() async => const Success<void>(null);
 }
 
 class _FakeInitializeQuranUseCase extends InitializeQuranUseCase {
@@ -54,6 +64,7 @@ Widget _buildApp({required Brightness brightness}) {
       },
       child: QuranView(
         microphonePermissionService: _FakeMicrophonePermissionService(),
+        appSettingsService: _FakeAppSettingsService(),
       ),
     ),
   );

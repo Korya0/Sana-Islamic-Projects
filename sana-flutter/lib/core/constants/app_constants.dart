@@ -32,6 +32,7 @@ abstract final class AppConstants {
   static const double one = 1;
   static const double half50 = 0.5;
   static const double ratio72 = 0.72;
+  static const double cardinalLetterSpacing = 0.4;
 
   static const double iconScale85 = 0.85;
   static const double slide06 = 0.06;

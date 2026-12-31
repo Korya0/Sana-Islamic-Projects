@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sana/core/services/app_settings/app_settings_service.dart';
 import 'package:sana/core/services/microphone/microphone_permission_service.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/animations/app_circle_progress.dart';
+import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/widgets/states/app_state_content.dart';
-import 'package:sana/features/quran/data/constants/quran_share_keys.dart';
 import 'package:sana/features/quran/presentation/cubits/quran/quran_cubit.dart';
 import 'package:sana/features/quran/presentation/cubits/quran/quran_state.dart';
 import 'package:sana/features/quran/presentation/quran_library_shortcut.dart';
@@ -18,15 +19,18 @@ class QuranView extends StatelessWidget {
   const QuranView({
     super.key,
     required this.microphonePermissionService,
+    required this.appSettingsService,
     this.initialShortcut,
   });
 
   final MicrophonePermissionService microphonePermissionService;
+  final AppSettingsService appSettingsService;
   final QuranLibraryShortcut? initialShortcut;
 
   @override
   Widget build(BuildContext context) => _QuranViewContent(
     microphonePermissionService: microphonePermissionService,
+    appSettingsService: appSettingsService,
     initialShortcut: initialShortcut,
   );
 }
@@ -34,18 +38,17 @@ class QuranView extends StatelessWidget {
 class _QuranViewContent extends StatelessWidget {
   const _QuranViewContent({
     required this.microphonePermissionService,
+    required this.appSettingsService,
     required this.initialShortcut,
   });
 
   final MicrophonePermissionService microphonePermissionService;
+  final AppSettingsService appSettingsService;
   final QuranLibraryShortcut? initialShortcut;
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.brightness == Brightness.dark;
-    final readerBackground = isDark
-        ? QuranShareKeys.darkBackground
-        : QuranShareKeys.lightBackground;
+    final readerBackground = context.colors.scaffoldBackgroundColor;
 
     return BlocBuilder<QuranCubit, QuranState>(
       builder: (context, state) => switch (state) {
@@ -55,6 +58,7 @@ class _QuranViewContent extends StatelessWidget {
         ),
         QuranReady() => QuranLibraryReader(
           microphonePermissionService: microphonePermissionService,
+          appSettingsService: appSettingsService,
           initialShortcut: initialShortcut,
         ),
         QuranFailed(:final failure) => Scaffold(

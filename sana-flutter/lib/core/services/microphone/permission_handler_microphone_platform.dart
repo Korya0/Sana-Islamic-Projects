@@ -9,7 +9,4 @@ class PermissionHandlerMicrophonePlatform implements MicrophonePlatform {
 
   @override
   Future<ph.PermissionStatus> request() => ph.Permission.microphone.request();
-
-  @override
-  Future<bool> openAppSettings() => ph.openAppSettings();
 }

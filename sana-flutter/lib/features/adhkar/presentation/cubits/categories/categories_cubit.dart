@@ -1,9 +1,10 @@
-﻿import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_shelf.dart';
+import 'package:sana/features/adhkar/domain/entities/custom_azkar_data.dart';
 import 'package:sana/features/adhkar/domain/entities/favorite_categories_data.dart';
 import 'package:sana/features/adhkar/domain/repositories/adhkar_repository.dart';
 import 'package:sana/features/adhkar/domain/repositories/custom_azkar_repository.dart';
@@ -95,6 +96,9 @@ class CategoriesCubit extends Cubit<CategoriesState> {
   }
 
   /// Pins or unpins [key]; the state changes only after the write succeeds.
+  /// Reads custom-azkar data for category actions (edit/delete/restore flags).
+  Future<CustomAzkarData> readCustomAzkar() => _customRepository.read();
+
   Future<Result<void>> toggleFavorite(String key) async {
     final current = state;
     if (current is! CategoriesLoaded) {

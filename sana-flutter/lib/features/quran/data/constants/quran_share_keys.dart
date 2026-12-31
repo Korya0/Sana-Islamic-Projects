@@ -35,12 +35,12 @@ abstract final class QuranShareKeys {
       surahNumber != surahNumberTawbah &&
       !(surahNumber == surahNumberFatihah && ayahNumber == firstAyahNumber);
 
-  // Authentic Mushaf background/text palette matching `packages/quran_library`,
+  // Canonical Mushaf background/text palette matching `packages/quran_library`,
   // paired with Sana's theme brand colors for the surah banner and Basmalah.
-  static const Color lightBackground = Color(0xFFFAF7F3);
-  static const Color darkBackground = Color(0xFF1E1E1E);
-  static const Color lightText = Color(0xFF000000);
-  static const Color darkText = Color(0xFFFFFFFF);
+  static const Color lightBackground = AppColorsLight.scaffoldBackgroundColor;
+  static const Color darkBackground = AppColorsDark.scaffoldBackgroundColor;
+  static const Color lightText = AppColorsLight.textPrimary;
+  static const Color darkText = AppColorsDark.textPrimary;
   static const Color lightBannerColor = AppColorsLight.iconBrand;
   static const Color darkBannerColor = AppColorsDark.iconBrand;
 

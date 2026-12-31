@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_curves.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/theme/app_theme.dart';
+import 'package:sana/core/theme/app_colors.dart';
+import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/utils/formatters/app_number_formatter.dart';
@@ -267,6 +269,7 @@ class _TasbeehBeadStringState extends State<TasbeehBeadString>
                                   tasselSwing: tasselSwing,
                                   primaryColor: colors.primary,
                                   isDark: isDark,
+                                  colors: colors,
                                 ),
                               ),
                             ),
@@ -297,9 +300,7 @@ class _TasbeehBeadStringState extends State<TasbeehBeadString>
                                               fontWeight: FontWeight.w500,
                                               height: 1.0,
                                               letterSpacing: -0.5,
-                                              color: isDark
-                                                  ? const Color(0xFFD8B858)
-                                                  : colors.primary,
+                                              color: colors.primary,
                                             ),
                                       ),
                                       const SizedBox(width: 5),
@@ -311,9 +312,7 @@ class _TasbeehBeadStringState extends State<TasbeehBeadString>
                                             ).copyWith(
                                               fontSize: 17,
                                               fontWeight: FontWeight.w400,
-                                              color: isDark
-                                                  ? const Color(0xFFCBCBD0)
-                                                  : colors.textSecondary,
+                                              color: colors.textSecondary,
                                             ),
                                       ),
                                     ],
@@ -344,6 +343,7 @@ class _ContinuousSebhaPainter extends CustomPainter {
     required this.tasselSwing,
     required this.primaryColor,
     required this.isDark,
+    required this.colors,
   });
 
   final int count;
@@ -352,6 +352,7 @@ class _ContinuousSebhaPainter extends CustomPainter {
   final double tasselSwing;
   final Color primaryColor;
   final bool isDark;
+  final AppColors colors;
 
   /// Single continuous open cord path:
   /// - **START (s = 0)**: incoming cord off-screen top-right (feeds black onyx beads IN)
@@ -388,13 +389,9 @@ class _ContinuousSebhaPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
-    final goldColor = isDark ? const Color(0xFFD9B24C) : primaryColor;
-    final goldLight = isDark
-        ? const Color(0xFFF3DE96)
-        : Color.lerp(primaryColor, Colors.white, 0.5)!;
-    final goldDeep = isDark
-        ? const Color(0xFF7A5915)
-        : Color.lerp(primaryColor, Colors.black, 0.35)!;
+    final goldColor = primaryColor;
+    final goldLight = Color.lerp(primaryColor, AppColorsCommon.white, 0.5)!;
+    final goldDeep = Color.lerp(primaryColor, AppColorsCommon.black, 0.35)!;
 
     // 1. Continuous open cord path.
     final cordPath = _buildContinuousCordPath(size);
@@ -444,12 +441,12 @@ class _ContinuousSebhaPainter extends CustomPainter {
       final bool isBoundary = fill > 0.02 && fill < 0.99;
 
       if (fill <= 0.02) {
-        _paintOnyxBead(canvas, center, beadRadius * 0.98);
+        _paintOnyxBead(canvas, center, beadRadius * 0.98, colors);
       } else if (isBoundary) {
-        _paintOnyxBead(canvas, center, beadRadius * 0.98);
+        _paintOnyxBead(canvas, center, beadRadius * 0.98, colors);
         canvas.saveLayer(
           Rect.fromCircle(center: center, radius: beadRadius * 1.3),
-          Paint()..color = Colors.white.withValues(alpha: fill),
+          Paint()..color = AppColorsCommon.white.withValues(alpha: fill),
         );
         _paintGoldBead(
           canvas,
@@ -485,9 +482,14 @@ class _ContinuousSebhaPainter extends CustomPainter {
     );
   }
 
-  void _paintOnyxBead(Canvas canvas, Offset center, double radius) {
+  void _paintOnyxBead(
+    Canvas canvas,
+    Offset center,
+    double radius,
+    AppColors colors,
+  ) {
     final shadowPaint = Paint()
-      ..color = Colors.black.withValues(alpha: isDark ? 0.6 : 0.18)
+      ..color = AppColorsCommon.black.withValues(alpha: isDark ? 0.6 : 0.18)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
     canvas.drawCircle(
       center + const Offset(1, 2.5),
@@ -495,24 +497,15 @@ class _ContinuousSebhaPainter extends CustomPainter {
       shadowPaint,
     );
 
-    final baseColor = isDark
-        ? const Color(0xFF19191D)
-        : const Color(0xFFD0D5DC);
-    final midColor = isDark ? const Color(0xFF0A0A0D) : const Color(0xFFAAB2BC);
-    final edgeColor = isDark
-        ? const Color(0xFF020203)
-        : const Color(0xFF7D8590);
+    final baseColor = colors.surfaceDisabled;
+    final midColor = colors.iconDisabled;
+    final edgeColor = colors.iconDisabled;
 
     final bodyPaint = Paint()
       ..shader = RadialGradient(
         center: const Alignment(-0.28, -0.32),
         radius: 0.98,
-        colors: [
-          isDark ? const Color(0xFF3A3B42) : Colors.white,
-          baseColor,
-          midColor,
-          edgeColor,
-        ],
+        colors: [AppColorsCommon.white, baseColor, midColor, edgeColor],
         stops: const [0.0, 0.28, 0.68, 1.0],
       ).createShader(Rect.fromCircle(center: center, radius: radius));
     canvas.drawCircle(center, radius, bodyPaint);
@@ -522,8 +515,8 @@ class _ContinuousSebhaPainter extends CustomPainter {
       ..shader =
           RadialGradient(
             colors: [
-              Colors.white.withValues(alpha: isDark ? 0.52 : 0.85),
-              Colors.white.withValues(alpha: 0.0),
+              AppColorsCommon.white.withValues(alpha: isDark ? 0.52 : 0.85),
+              AppColorsCommon.white.withValues(alpha: 0.0),
             ],
           ).createShader(
             Rect.fromCircle(center: specCenter, radius: radius * 0.38),
@@ -533,9 +526,7 @@ class _ContinuousSebhaPainter extends CustomPainter {
     final rimPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.75
-      ..color = isDark
-          ? Colors.white.withValues(alpha: 0.14)
-          : Colors.white.withValues(alpha: 0.6);
+      ..color = AppColorsCommon.white.withValues(alpha: isDark ? 0.14 : 0.6);
     canvas.drawCircle(center, radius - 0.4, rimPaint);
   }
 
@@ -548,7 +539,7 @@ class _ContinuousSebhaPainter extends CustomPainter {
     required Color goldDeep,
   }) {
     final shadowPaint = Paint()
-      ..color = Colors.black.withValues(alpha: isDark ? 0.55 : 0.18)
+      ..color = AppColorsCommon.black.withValues(alpha: isDark ? 0.55 : 0.18)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
     canvas.drawCircle(
       center + const Offset(0, 2.5),
@@ -570,8 +561,8 @@ class _ContinuousSebhaPainter extends CustomPainter {
       ..shader =
           RadialGradient(
             colors: [
-              Colors.white.withValues(alpha: 0.44),
-              Colors.white.withValues(alpha: 0.0),
+              AppColorsCommon.white.withValues(alpha: 0.44),
+              AppColorsCommon.white.withValues(alpha: 0.0),
             ],
           ).createShader(
             Rect.fromCircle(center: specCenter, radius: radius * 0.32),

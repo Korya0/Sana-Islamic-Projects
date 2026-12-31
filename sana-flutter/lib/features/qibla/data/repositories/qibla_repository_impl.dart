@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
+import 'package:sana/core/services/app_settings/app_settings_service.dart';
 import 'package:sana/core/services/location/location_service.dart';
 import 'package:sana/core/utils/logging/app_logger.dart';
 import 'package:sana/features/qibla/data/data_sources/compass_local_data_source.dart';
@@ -16,12 +17,14 @@ class QiblaRepositoryImpl implements QiblaRepository {
     required this.compassDataSource,
     required this.locationDataSource,
     required this.locationService,
+    required this.appSettingsService,
     AppLogger? logger,
   }) : _logger = logger ?? AppLogger();
 
   final CompassLocalDataSource compassDataSource;
   final LocationLocalDataSource locationDataSource;
   final LocationService locationService;
+  final AppSettingsService appSettingsService;
   final AppLogger _logger;
 
   @override
@@ -77,11 +80,12 @@ class QiblaRepositoryImpl implements QiblaRepository {
       _guardResult(locationDataSource.onLocationChanged(), LocationFailure.new);
 
   @override
-  Future<Result<void>> openAppSettings() => locationService.openAppSettings();
+  Future<Result<void>> openAppSettings() =>
+      appSettingsService.openAppSettings();
 
   @override
   Future<Result<void>> openLocationSettings() =>
-      locationService.openLocationSettings();
+      appSettingsService.openLocationSettings();
 
   /// Maps [source] values to [Success] and converts stream errors into
   /// [FailureResult] so no raw exception crosses the repository boundary.

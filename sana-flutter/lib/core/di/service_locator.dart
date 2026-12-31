@@ -8,8 +8,7 @@ import 'package:sana/core/di/features/names_of_allah_di.dart';
 import 'package:sana/core/di/features/qibla_di.dart';
 import 'package:sana/core/di/features/quran_di.dart';
 import 'package:sana/core/error/error_reporter.dart';
-import 'package:sana/core/services/location/geolocator_location_platform.dart';
-import 'package:sana/core/services/location/location_platform.dart';
+import 'package:sana/core/services/app_settings/app_settings_service.dart';
 import 'package:sana/core/services/location/location_service.dart';
 import 'package:sana/core/services/location/location_service_impl.dart';
 import 'package:sana/core/services/microphone/microphone_permission_service.dart';
@@ -47,15 +46,17 @@ Future<void> initDependencies() async {
     getIt.registerSingleton<LocalStorage>(InMemoryLocalStorage());
   }
   getIt
-    ..registerLazySingleton<LocationPlatform>(GeolocatorLocationPlatform.new)
+    ..registerLazySingleton<AppSettingsService>(
+      () => DefaultAppSettingsService(getIt<AppLogger>()),
+    )
     ..registerLazySingleton<LocationService>(
-      () => LocationServiceImpl(
-        logger: getIt<AppLogger>(),
-        platform: getIt<LocationPlatform>(),
-      ),
+      () => LocationServiceImpl(logger: getIt<AppLogger>()),
     )
     ..registerLazySingleton<NotificationService>(
-      () => LocalNotificationService(FlutterLocalNotificationsPlugin()),
+      () => LocalNotificationService(
+        FlutterLocalNotificationsPlugin(),
+        getIt<AppSettingsService>(),
+      ),
     )
     ..registerLazySingleton<MicrophonePlatform>(
       PermissionHandlerMicrophonePlatform.new,

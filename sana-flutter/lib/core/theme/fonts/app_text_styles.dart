@@ -46,6 +46,19 @@ abstract final class AppTextStyles {
         color: context.colors.textPrimary,
       );
 
+  /// Style for compass cardinal direction labels (N, E, S, W). [color] is
+  /// resolved by the painter (brand or neutral); [isNorth] bolds the north
+  /// label. No [BuildContext] needed because the color is injected externally.
+  static TextStyle font12CardinalLabel({
+    required Color color,
+    required bool isNorth,
+  }) => _app.copyWith(
+    fontSize: AppSpacing.f12,
+    fontWeight: isNorth ? UiFontWeight.w700.weight : UiFontWeight.w500.weight,
+        letterSpacing: AppConstants.cardinalLetterSpacing,
+    color: color,
+  );
+
   static TextStyle font12W700Brand(BuildContext context) => _app.copyWith(
     fontSize: AppSpacing.f12,
     fontWeight: UiFontWeight.w700.weight,

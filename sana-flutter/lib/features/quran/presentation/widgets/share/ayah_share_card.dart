@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:quran_library/quran_library.dart';
 
+import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/widgets/quran/quran_surah_banner.dart';
 import 'package:sana/features/quran/data/constants/quran_share_keys.dart';
@@ -11,28 +12,17 @@ import 'package:sana/features/quran/domain/utils/ayah_share_sorter.dart';
 /// surah banner and basmalah widget tinted with Sana's light/dark brand color.
 /// Height fits the content snugly with no wasted empty space above or below.
 class AyahShareCard extends StatelessWidget {
-  const AyahShareCard({
-    super.key,
-    required this.items,
-    required this.fontSize,
-    required this.isDark,
-  });
+  const AyahShareCard({super.key, required this.items, required this.fontSize});
 
   final List<AyahShareItem> items;
   final double fontSize;
-  final bool isDark;
 
   @override
   Widget build(BuildContext context) {
-    final background = isDark
-        ? QuranShareKeys.darkBackground
-        : QuranShareKeys.lightBackground;
-    final textColor = isDark
-        ? QuranShareKeys.darkText
-        : QuranShareKeys.lightText;
-    final bannerColor = isDark
-        ? QuranShareKeys.darkBannerColor
-        : QuranShareKeys.lightBannerColor;
+    final colors = context.colors;
+    final background = colors.scaffoldBackgroundColor;
+    final textColor = colors.textPrimary;
+    final bannerColor = colors.iconBrand;
     final groups = AyahShareSorter.groupBySurah(items);
 
     return Container(
