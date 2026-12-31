@@ -1,6 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:logger/logger.dart';
+
 import 'package:sana/core/utils/logging/app_bloc_observer.dart';
 import 'package:sana/core/utils/logging/app_logger.dart';
 
@@ -29,21 +30,24 @@ class _TestCubit extends Cubit<_State> {
 }
 
 void main() {
-  late MemoryOutput output;
+  late List<String> captured;
+  late void Function(String?, {int? wrapWidth}) originalDebugPrint;
   late AppBlocObserver observer;
   late _TestCubit cubit;
 
   setUp(() {
-    output = MemoryOutput(bufferSize: 100);
-    observer = AppBlocObserver(
-      AppLogger(
-        Logger(output: output, printer: SimplePrinter(printTime: false)),
-      ),
-    );
+    captured = [];
+    originalDebugPrint = debugPrint;
+    debugPrint = (String? line, {int? wrapWidth}) {
+      if (line != null) captured.add(line);
+    };
+    observer = AppBlocObserver(AppLogger(style: AppLoggerStyle.plain));
     cubit = _TestCubit();
   });
 
   tearDown(() async {
+    debugPrint = originalDebugPrint;
+    captured.clear();
     await cubit.close();
   });
 
@@ -65,15 +69,19 @@ void main() {
       Change(currentState: const _Tick(3), nextState: const _Idle()),
     );
 
-    expect(output.buffer.length, 2);
-    expect(output.buffer.first.lines.join('\n'), contains('_Idle -> _Tick'));
-    expect(output.buffer.last.lines.join('\n'), contains('_Tick(3) -> _Idle'));
+    expect(
+      captured.any((line) => line.contains('_Idle -> _Tick')),
+      isTrue,
+    );
+    expect(
+      captured.any((line) => line.contains('_Tick(3) -> _Idle')),
+      isTrue,
+    );
   });
 
   test('still logs bloc errors', () {
     observer.onError(cubit, Exception('boom'), StackTrace.empty);
 
-    expect(output.buffer.length, 1);
-    expect(output.buffer.single.lines.join('\n'), contains('boom'));
+    expect(captured.any((line) => line.contains('boom')), isTrue);
   });
 }

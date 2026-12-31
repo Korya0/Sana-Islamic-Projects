@@ -1,38 +1,67 @@
-import 'package:logger/logger.dart';
+import 'package:flutter/foundation.dart';
 
-// Release-redacted. Never log secrets/PII.
+enum AppLoggerStyle {
+  plain,
+  tagged,
+  minimal,
+}
+
 class AppLogger {
-  // Pretty-printer layout: stack frames shown, and wrapping width.
-  static const int _methodCount = 2;
-  static const int _errorMethodCount = 8;
-  static const int _lineLength = 120;
+  static const String _reset = '\x1B[0m';
+  static const String _debugColor = '\x1B[36m';
+  static const String _infoColor = '\x1B[32m';
+  static const String _warnColor = '\x1B[33m';
+  static const String _errorColor = '\x1B[31m';
 
-  AppLogger([Logger? logger])
-    : _logger =
-          logger ??
-          Logger(
-            filter: DevelopmentFilter(),
-            printer: PrettyPrinter(
-              methodCount: _methodCount,
-              errorMethodCount: _errorMethodCount,
-              lineLength: _lineLength,
-              colors: true,
-              printEmojis: true,
-              dateTimeFormat: DateTimeFormat.onlyTimeAndSinceStart,
-            ),
-          );
+  final AppLoggerStyle _style;
+  final bool _isDebug;
 
-  final Logger _logger;
+  AppLogger({this._style = AppLoggerStyle.tagged})
+      : _isDebug = bool.fromEnvironment('dart.vm.product') == false;
 
-  void debug(String message) => _logger.d(message);
+  String _color(String level) => switch (level) {
+        'DEBUG' => _debugColor,
+        'INFO' => _infoColor,
+        'WARN' => _warnColor,
+        'ERROR' => _errorColor,
+        _ => '',
+      };
 
-  void info(String message) => _logger.i(message);
+  void _log(String level, String message,
+      {Object? error, StackTrace? stackTrace}) {
+    if (!_isDebug && level != 'ERROR' && level != 'WARN') return;
 
-  void warning(String message, {Object? error, StackTrace? stackTrace}) {
-    _logger.w(message, error: error, stackTrace: stackTrace);
+    final timestamp = DateTime.now().toString().substring(11, 19);
+    final color = _color(level);
+    final tag = switch (_style) {
+      AppLoggerStyle.plain => '',
+      AppLoggerStyle.tagged =>
+          '$color[$timestamp] [$level]$_reset ',
+      AppLoggerStyle.minimal => '$color[$level]$_reset ',
+    };
+
+    final buffer = StringBuffer();
+    buffer.write('\n\n');
+    buffer.write(tag);
+    buffer.write(message);
+
+    if (error != null) {
+      buffer.write('\n  Error: $error');
+    }
+    if (stackTrace != null) {
+      buffer.write('\n  Stack: $stackTrace');
+    }
+
+    debugPrint(buffer.toString());
   }
 
-  void error(String message, {Object? error, StackTrace? stackTrace}) {
-    _logger.e(message, error: error, stackTrace: stackTrace);
-  }
+  void debug(String message) => _log('DEBUG', message);
+
+  void info(String message) => _log('INFO', message);
+
+  void warning(String message, {Object? error, StackTrace? stackTrace}) =>
+      _log('WARN', message, error: error, stackTrace: stackTrace);
+
+  void error(String message, {Object? error, StackTrace? stackTrace}) =>
+      _log('ERROR', message, error: error, stackTrace: stackTrace);
 }

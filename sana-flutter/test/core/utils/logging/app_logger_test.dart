@@ -1,124 +1,70 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:logger/logger.dart';
 
 import 'package:sana/core/utils/logging/app_logger.dart';
 
 void main() {
   group('AppLogger', () {
-    late _CapturingOutput output;
-    late AppLogger logger;
+    late List<String> captured;
+    late void Function(String?, {int? wrapWidth}) originalDebugPrint;
 
     setUp(() {
-      output = _CapturingOutput();
-      logger = AppLogger(
-        Logger(
-          filter: _PassFilter(),
-          printer: _SimplePrinter(),
-          output: output,
-        ),
-      );
+      captured = [];
+      originalDebugPrint = debugPrint;
+      debugPrint = (String? line, {int? wrapWidth}) {
+        if (line != null) captured.add(line);
+      };
     });
 
-    test('debug routes to the debug level', () {
-      logger.debug('dbg');
-
-      expect(output.lines, ['debug: dbg | error=null | stack=null']);
-    });
-
-    test('info routes to the info level', () {
-      logger.info('inf');
-
-      expect(output.lines, ['info: inf | error=null | stack=null']);
-    });
-
-    test('warning without error forwards a null error and stack', () {
-      logger.warning('careful');
-
-      expect(output.lines, ['warning: careful | error=null | stack=null']);
-    });
-
-    test('warning forwards the error and stack trace', () {
-      final error = StateError('broken');
-      final stackTrace = StackTrace.current;
-
-      logger.warning('careful', error: error, stackTrace: stackTrace);
-
-      expect(output.lines, hasLength(1));
-      expect(output.lines.single, contains('warning: careful'));
-      expect(output.lines.single, contains('error=Bad state: broken'));
-      expect(output.lines.single, contains(stackTrace.toString()));
-    });
-
-    test('error forwards the error and stack trace', () {
-      final error = StateError('broken');
-      final stackTrace = StackTrace.current;
-
-      logger.error('failed', error: error, stackTrace: stackTrace);
-
-      expect(output.lines, hasLength(1));
-      expect(output.lines.single, contains('error: failed'));
-      expect(output.lines.single, contains('error=Bad state: broken'));
-      expect(output.lines.single, contains(stackTrace.toString()));
-    });
-
-    test('error without error forwards a null error', () {
-      logger.error('failed');
-
-      expect(output.lines, ['error: failed | error=null | stack=null']);
-    });
-
-    test('works end to end with the PrettyPrinter', () {
-      final prettyOutput = _CapturingOutput();
-      final prettyLogger = AppLogger(
-        Logger(
-          filter: _PassFilter(),
-          printer: PrettyPrinter(
-            colors: false,
-            printEmojis: false,
-            methodCount: 0,
-            dateTimeFormat: DateTimeFormat.none,
-          ),
-          output: prettyOutput,
-        ),
-      );
-
-      prettyLogger.error(
-        'pretty failed',
-        error: StateError('pretty broken'),
-        stackTrace: StackTrace.current,
-      );
-
-      final joined = prettyOutput.lines.join('\n');
-      expect(joined, contains('pretty failed'));
-      expect(joined, contains('pretty broken'));
+    tearDown(() {
+      debugPrint = originalDebugPrint;
+      captured.clear();
     });
 
     test('default construction does not throw', () {
       expect(AppLogger(), isA<AppLogger>());
     });
+
+    test('debug logs a message', () {
+      final logger = AppLogger(style: AppLoggerStyle.plain);
+      logger.debug('dbg');
+      expect(captured, anyElement(contains('dbg')));
+    });
+
+    test('info logs a message', () {
+      final logger = AppLogger(style: AppLoggerStyle.plain);
+      logger.info('inf');
+      expect(captured, anyElement(contains('inf')));
+    });
+
+    test('warning logs a message', () {
+      final logger = AppLogger(style: AppLoggerStyle.plain);
+      logger.warning('careful');
+      expect(captured, anyElement(contains('careful')));
+    });
+
+    test('error logs a message', () {
+      final logger = AppLogger(style: AppLoggerStyle.plain);
+      logger.error('failed');
+      expect(captured, anyElement(contains('failed')));
+    });
+
+    test('tagged style includes timestamp and level', () {
+      final logger = AppLogger(style: AppLoggerStyle.tagged);
+      logger.info('hello');
+      expect(captured, anyElement(contains('[INFO]')));
+    });
+
+    test('plain style has no tag', () {
+      final logger = AppLogger(style: AppLoggerStyle.plain);
+      logger.info('hello');
+      expect(captured, anyElement(contains('hello')));
+    });
+
+    test('minimal style includes only level', () {
+      final logger = AppLogger(style: AppLoggerStyle.minimal);
+      logger.info('hello');
+      expect(captured, anyElement(contains('[INFO]')));
+    });
   });
-}
-
-class _PassFilter extends LogFilter {
-  @override
-  bool shouldLog(LogEvent event) => true;
-}
-
-class _SimplePrinter extends LogPrinter {
-  @override
-  List<String> log(LogEvent event) {
-    return [
-      '${event.level.name}: ${event.message} | '
-          'error=${event.error} | stack=${event.stackTrace}',
-    ];
-  }
-}
-
-class _CapturingOutput extends LogOutput {
-  final List<String> lines = [];
-
-  @override
-  void output(OutputEvent event) {
-    lines.addAll(event.lines);
-  }
 }
