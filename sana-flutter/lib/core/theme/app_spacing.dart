@@ -1,6 +1,7 @@
 abstract final class AppSpacing {
   static const double s2 = 2;
   static const double s4 = 4;
+  static const double s5 = 5;
   static const double s6 = 6;
   static const double s8 = 8;
   static const double s12 = 12;
@@ -28,6 +29,7 @@ abstract final class AppSpacing {
   static const double f48 = 48;
 
   // Icon sizes
+  static const double icon13 = 13;
   static const double icon16 = 16;
   static const double icon20 = 20;
   static const double icon24 = 24;

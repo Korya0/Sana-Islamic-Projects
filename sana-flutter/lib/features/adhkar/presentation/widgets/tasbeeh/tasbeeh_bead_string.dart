@@ -308,7 +308,7 @@ class _TasbeehBeadStringState extends State<TasbeehBeadString>
                                               color: colors.primary,
                                             ),
                                       ),
-                                      const SizedBox(width: 5),
+                                      const SizedBox(width: AppSpacing.s5),
                                       Text(
                                         '/ $targetLabel',
                                         style:

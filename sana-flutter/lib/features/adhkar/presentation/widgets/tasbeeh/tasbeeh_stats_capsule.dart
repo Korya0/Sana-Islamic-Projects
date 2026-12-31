@@ -74,7 +74,7 @@ class _CapsuleDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 1,
+      width: AppSpacing.bw1,
       height: AppSpacing.s32,
       margin: const EdgeInsets.symmetric(horizontal: AppSpacing.s8),
       color: context.colors.dividerColor,
@@ -105,8 +105,8 @@ class _CapsuleCell extends StatelessWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 13, color: iconColor),
-            const SizedBox(width: 4),
+            Icon(icon, size: AppSpacing.icon13, color: iconColor),
+            const SizedBox(width: AppSpacing.s4),
             Flexible(
               child: Text(
                 label,
@@ -121,7 +121,7 @@ class _CapsuleCell extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: AppSpacing.s2),
         AppNumberText(
           value,
           textAlign: TextAlign.center,
