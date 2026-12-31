@@ -24,11 +24,11 @@ class AppTopBar extends AppBar {
   }) : super(
          automaticallyImplyLeading: false,
          surfaceTintColor: AppColorsCommon.transparent,
-         elevation: AppConstants.p0,
-         scrolledUnderElevation: AppConstants.p0,
+         elevation: AppConstants.zero,
+         scrolledUnderElevation: AppConstants.zero,
          centerTitle: true,
          toolbarHeight: kToolbarHeight,
-         titleSpacing: AppConstants.p0,
+         titleSpacing: AppConstants.zero,
          leadingWidth: AppSpacing.s16 + AppSpacing.tap48,
          leading: _AppTopBarLeading(
            backTooltip: backTooltip,

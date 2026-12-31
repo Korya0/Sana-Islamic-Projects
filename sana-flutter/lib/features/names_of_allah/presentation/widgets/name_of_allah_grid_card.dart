@@ -88,14 +88,14 @@ class NameOfAllahGridCard extends StatelessWidget {
           PositionedDirectional(
             top: AppSpacing.s8,
             bottom: AppSpacing.s8,
-            end: AppConstants.p0,
+            end: AppConstants.zero,
             child: const AppVerticalDivider(),
           ),
         if (hasBottomDivider)
           PositionedDirectional(
             start: AppSpacing.s8,
             end: AppSpacing.s8,
-            bottom: AppConstants.p0,
+            bottom: AppConstants.zero,
             child: const AppDivider(),
           ),
       ],

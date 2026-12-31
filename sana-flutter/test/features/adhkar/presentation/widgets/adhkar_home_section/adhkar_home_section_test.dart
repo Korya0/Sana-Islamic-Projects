@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -44,7 +44,9 @@ const _sleep = AzkarCategory(
 
 final class _StubRepository implements AdhkarRepository {
   List<AzkarCategory> categories = const [_morning, _evening, _sleep];
-  List<AzkarGroup> groups = const [AzkarGroup(id: 'daily', title: 'اليوم والليلة')];
+  List<AzkarGroup> groups = const [
+    AzkarGroup(id: 'daily', title: 'اليوم والليلة'),
+  ];
   List<AzkarShelf> shelves = const [
     AzkarShelf(
       id: 'duas',
@@ -144,7 +146,9 @@ void main() {
     repository.gate!.complete();
   });
 
-  testWidgets('loaded home shows default shortcuts and section cards', (tester) async {
+  testWidgets('loaded home shows default shortcuts and section cards', (
+    tester,
+  ) async {
     await pumpSection(tester);
 
     expect(find.text('الصباح'), findsOneWidget);
@@ -157,7 +161,9 @@ void main() {
     expect(find.text('إضافة ذكر'), findsWidgets);
   });
 
-  testWidgets('tapping a default shortcut opens its category reader', (tester) async {
+  testWidgets('tapping a default shortcut opens its category reader', (
+    tester,
+  ) async {
     await pumpSection(tester);
 
     await tester.tap(find.text('الصباح'));

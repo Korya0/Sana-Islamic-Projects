@@ -69,27 +69,30 @@ void main() {
     );
   }
 
-  test('getCategories returns built-in, collection, and surah categories', () async {
-    final repo = repoWith(bundledFiles());
+  test(
+    'getCategories returns built-in, collection, and surah categories',
+    () async {
+      final repo = repoWith(bundledFiles());
 
-    final result = await repo.getCategories();
+      final result = await repo.getCategories();
 
-    expect(result, isA<Success<List<AzkarCategory>>>());
-    final value = (result as Success<List<AzkarCategory>>).value;
-    expect(value.map((c) => c.key), [
-      'cat-001',
-      'cat-029',
-      'ruqyah-cat-1',
-      'quran-1',
-      'quran-3',
-    ]);
-    expect(value.first.kind, AzkarCategoryKind.builtIn);
-    expect(value.first.groupId, 'daily');
-    expect(value[2].kind, AzkarCategoryKind.collection);
-    expect(value[3].kind, AzkarCategoryKind.quran);
-    expect(value[3].title, 'سورة الفاتحة');
-    expect(value[3].cardTitle, 'الفاتحة');
-  });
+      expect(result, isA<Success<List<AzkarCategory>>>());
+      final value = (result as Success<List<AzkarCategory>>).value;
+      expect(value.map((c) => c.key), [
+        'cat-001',
+        'cat-029',
+        'ruqyah-cat-1',
+        'quran-1',
+        'quran-3',
+      ]);
+      expect(value.first.kind, AzkarCategoryKind.builtIn);
+      expect(value.first.groupId, 'daily');
+      expect(value[2].kind, AzkarCategoryKind.collection);
+      expect(value[3].kind, AzkarCategoryKind.quran);
+      expect(value[3].title, 'سورة الفاتحة');
+      expect(value[3].cardTitle, 'الفاتحة');
+    },
+  );
 
   test('getGroups returns the bundled groups in order', () async {
     final repo = repoWith(bundledFiles());
@@ -110,10 +113,7 @@ void main() {
     expect(shelves.single.id, 'ruqyah');
     expect(shelves.single.title, 'الرقية الشرعية');
     expect(shelves.single.categories.single.key, 'ruqyah-cat-1');
-    expect(
-      shelves.single.categories.single.kind,
-      AzkarCategoryKind.collection,
-    );
+    expect(shelves.single.categories.single.kind, AzkarCategoryKind.collection);
   });
 
   test('getQuranSurahs returns surah entities', () async {
@@ -281,7 +281,9 @@ void main() {
         custom: const CustomAzkarData(
           builtInEdits: {
             'cat-001': BuiltInEdit(
-              addedItems: [AzkarItem(id: '4', text: 'ذكر مضاف', targetCount: 2)],
+              addedItems: [
+                AzkarItem(id: '4', text: 'ذكر مضاف', targetCount: 2),
+              ],
             ),
           },
         ),

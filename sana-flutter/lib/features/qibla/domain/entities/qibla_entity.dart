@@ -24,7 +24,7 @@ class QiblaEntity {
     required this.direction,
     required this.location,
     this.phoneHeading,
-    this.tilt = AppConstants.p0,
+    this.tilt = AppConstants.zero,
     this.isLowAccuracy = false,
   });
 
@@ -44,13 +44,13 @@ class QiblaEntity {
   final bool isLowAccuracy;
 
   double get angleDifference {
-    if (phoneHeading == null) return AppConstants.p0;
+    if (phoneHeading == null) return AppConstants.zero;
     return AngleUtils.shortestTurn(direction - phoneHeading!);
   }
 
   int get remainingDegrees => switch (phoneHeading) {
     final heading? => AngleUtils.angularDistance(direction, heading).round(),
-    null => AppConstants.p0.toInt(),
+    null => AppConstants.zero.toInt(),
   };
 
   bool get isNotFlat => tilt > QiblaTolerances.tiltDegrees;

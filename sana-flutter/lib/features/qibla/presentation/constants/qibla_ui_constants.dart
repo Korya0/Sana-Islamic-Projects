@@ -36,12 +36,12 @@ abstract final class QiblaUiConstants {
   static const double haloMidOpacity = 0.08;
   static const double haloRadiusRatio = 1.18;
   static const List<double> haloGradientStops = [
-    AppConstants.p0,
+    AppConstants.zero,
     0.58,
-    AppConstants.p1,
+    AppConstants.one,
   ];
   static const double pausedTickOpacityRatio = 0.72;
-  static const double facingTickHighlightOpacity = AppConstants.p1;
+  static const double facingTickHighlightOpacity = AppConstants.one;
   static const double facingTickIdleOpacity = 0.25;
   static const int facingTickHighlightSteps = 6;
   static const double turnHighlightWindowDegrees = 18;

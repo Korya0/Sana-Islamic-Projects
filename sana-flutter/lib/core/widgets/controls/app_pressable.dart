@@ -64,8 +64,8 @@ class _AppPressableState extends State<AppPressable> {
             minHeight: AppSpacing.tap48,
           ),
           child: Center(
-            widthFactor: AppConstants.p1,
-            heightFactor: AppConstants.p1,
+            widthFactor: AppConstants.one,
+            heightFactor: AppConstants.one,
             child: Semantics(
               button: true,
               enabled: _enabled,
@@ -73,8 +73,8 @@ class _AppPressableState extends State<AppPressable> {
                 opacity: !_enabled
                     ? AppConstants.opacity40
                     : _pressed
-                        ? AppConstants.pressOpacity06
-                        : AppConstants.p1,
+                    ? AppConstants.pressOpacity06
+                    : AppConstants.one,
                 duration: context.shouldReduceMotion
                     ? Duration.zero
                     : AppDurations.ms100,

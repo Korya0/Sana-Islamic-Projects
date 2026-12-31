@@ -186,7 +186,9 @@ void main() {
     expect(listCalls, 1);
   });
 
-  testWidgets('the settings button opens the shared settings sheet', (tester) async {
+  testWidgets('the settings button opens the shared settings sheet', (
+    tester,
+  ) async {
     await pumpView(tester);
 
     await tester.tap(find.byIcon(AppIcons.settings));
@@ -201,7 +203,10 @@ void main() {
     await tester.tap(find.byIcon(AppIcons.clock));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey('tasbeeh_reminder_toggle')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('tasbeeh_reminder_toggle')),
+      findsOneWidget,
+    );
     expect(find.byKey(const ValueKey('tasbeeh_reminder_time')), findsOneWidget);
     expect(find.text('حفظ'), findsOneWidget);
   });

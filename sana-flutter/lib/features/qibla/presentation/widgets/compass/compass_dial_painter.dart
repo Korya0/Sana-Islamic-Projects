@@ -57,7 +57,7 @@ class CompassDialPainter extends CustomPainter {
         ? QiblaUiConstants.waitingDialOpacity
         : _isPaused
         ? QiblaUiConstants.dimmedDialOpacity
-        : AppConstants.p1;
+        : AppConstants.one;
 
     final primaryRingColor = (_isWaiting || _isPaused)
         ? neutralColor.withValues(alpha: dialOpacity)
@@ -125,7 +125,7 @@ class CompassDialPainter extends CustomPainter {
             colors: [
               activeColor.withValues(alpha: QiblaUiConstants.haloOuterOpacity),
               activeColor.withValues(alpha: QiblaUiConstants.haloMidOpacity),
-              activeColor.withValues(alpha: AppConstants.p0),
+              activeColor.withValues(alpha: AppConstants.zero),
             ],
             stops: QiblaUiConstants.haloGradientStops,
           ).createShader(
@@ -169,7 +169,7 @@ class CompassDialPainter extends CustomPainter {
         if (step.abs() < QiblaUiConstants.kaabaClearanceSteps) continue;
       }
 
-      double lit = AppConstants.p0;
+      double lit = AppConstants.zero;
       if (_isFacing) {
         final step = i <= QiblaUiConstants.compassTicks ~/ 2
             ? i
@@ -218,7 +218,7 @@ class CompassDialPainter extends CustomPainter {
         ? dialOpacity
         : QiblaUiConstants.normalCardinalOpacity;
     final rotationOffset = (_isWaiting || _isPaused)
-        ? AppConstants.p0
+        ? AppConstants.zero
         : -heading;
 
     for (final (label, angleDeg) in QiblaUiConstants.cardinalDirections) {
@@ -226,7 +226,7 @@ class CompassDialPainter extends CustomPainter {
       final rad = effectiveDeg * AngleUtils.degToRad;
       final pos = Offset(cardinalR * math.sin(rad), -cardinalR * math.cos(rad));
 
-      final isNorth = angleDeg == AppConstants.p0;
+      final isNorth = angleDeg == AppConstants.zero;
       final color = (!(_isWaiting || _isPaused) && isNorth && _isFacing)
           ? activeColor
           : cardinalTextColor.withValues(alpha: baseAlpha);
@@ -278,7 +278,7 @@ class CompassDialPainter extends CustomPainter {
       ..style = PaintingStyle.stroke;
 
     for (var i = 0; i < count; i++) {
-      final t = i / (count - AppConstants.p1);
+      final t = i / (count - AppConstants.one);
       final deg =
           sign *
           (QiblaUiConstants.chevronStartDegrees +

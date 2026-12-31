@@ -31,7 +31,7 @@ class _AppMarqueeScrollerWidgetState extends State<AppMarqueeScroller>
   double _pauseFraction = 0;
   bool _reducedMotion = false;
 
-  double get _gap => widget.viewportWidth * AppConstants.blank10;
+  double get _gap => widget.viewportWidth * AppConstants.tenth;
 
   double get _cycle => widget.contentWidth + _gap;
 
@@ -61,7 +61,7 @@ class _AppMarqueeScrollerWidgetState extends State<AppMarqueeScroller>
     _reducedMotion = context.shouldReduceMotion;
     if (_reducedMotion) {
       _controller.stop();
-      if (_scroll.hasClients) _scroll.jumpTo(AppConstants.p0);
+      if (_scroll.hasClients) _scroll.jumpTo(AppConstants.zero);
     } else if (!_controller.isAnimating) {
       _controller.repeat();
     }
@@ -80,7 +80,7 @@ class _AppMarqueeScrollerWidgetState extends State<AppMarqueeScroller>
     final safeTravelMs = travelMs < 1 ? 1 : travelMs;
     _pauseFraction = pauseMs / (pauseMs + safeTravelMs);
     _controller
-      ..value = AppConstants.p0
+      ..value = AppConstants.zero
       ..duration = Duration(milliseconds: pauseMs + safeTravelMs);
   }
 
@@ -88,7 +88,7 @@ class _AppMarqueeScrollerWidgetState extends State<AppMarqueeScroller>
     if (_reducedMotion) return;
     if (!_scroll.hasClients || !_scroll.position.hasContentDimensions) return;
     final t = ((_controller.value - _pauseFraction) / (1 - _pauseFraction))
-        .clamp(AppConstants.p0, AppConstants.p1);
+        .clamp(AppConstants.zero, AppConstants.one);
     _scroll.jumpTo(t * _cycle);
   }
 

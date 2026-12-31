@@ -153,7 +153,7 @@ void main() {
     expect(
       tester.getSize(find.byType(AppCard)).height -
           tester.getSize(find.byType(GridView)).height,
-      closeTo((AppSpacing.s4 + AppSpacing.bw1) * 2, AppConstants.blank10),
+      closeTo((AppSpacing.s4 + AppSpacing.bw1) * 2, AppConstants.tenth),
     );
     // Loaded cells keep their corner number watermark.
     expect(find.text('1'), findsOneWidget);

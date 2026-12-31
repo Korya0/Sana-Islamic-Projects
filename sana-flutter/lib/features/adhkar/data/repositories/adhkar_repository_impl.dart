@@ -59,7 +59,11 @@ final class AdhkarRepositoryImpl implements AdhkarRepository {
           ),
       ]);
     } on Object catch (error, stackTrace) {
-      _logError('AdhkarRepository: loading categories failed', error, stackTrace);
+      _logError(
+        'AdhkarRepository: loading categories failed',
+        error,
+        stackTrace,
+      );
       return const FailureResult<List<AzkarCategory>>(UnknownFailure());
     }
   }

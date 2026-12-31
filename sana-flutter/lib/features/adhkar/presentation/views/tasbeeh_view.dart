@@ -208,7 +208,7 @@ class _TasbeehViewState extends State<TasbeehView> {
                   alignment: Alignment.bottomCenter,
                   child: FractionallySizedBox(
                     heightFactor: AppConstants.ratio72,
-                    widthFactor: AppConstants.p1,
+                    widthFactor: AppConstants.one,
                     child: TasbeehBeadString(
                       key: ValueKey('tasbeeh_bead_string_${currentItem.id}'),
                       interactiveKey: ValueKey(
@@ -241,7 +241,9 @@ class _TasbeehViewState extends State<TasbeehView> {
                           onPressed: () =>
                               unawaited(_openTasbeehReminder(context)),
                         ),
-                        Flexible(child: TasbeehStatsCapsule(progress: state.progress)),
+                        Flexible(
+                          child: TasbeehStatsCapsule(progress: state.progress),
+                        ),
                         AppIconButton(
                           icon: AppIcons.listAdd,
                           tooltip: context.l10n.tasbeehList,
@@ -401,7 +403,7 @@ class _TasbeehSkeleton extends StatelessWidget {
                     alignment: Alignment.bottomCenter,
                     child: FractionallySizedBox(
                       heightFactor: AppConstants.ratio72,
-                      widthFactor: AppConstants.p1,
+                      widthFactor: AppConstants.one,
                       child: Center(
                         child: Container(
                           width: _kTasbeehSkeletonCircleSize,
@@ -426,9 +428,19 @@ class _TasbeehSkeleton extends StatelessWidget {
                       const Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
-                          SizedBox(width: AppSpacing.s48, height: AppSpacing.s48),
-                          Flexible(child: TasbeehStatsCapsule(progress: _bonesProgress)),
-                          SizedBox(width: AppSpacing.s48, height: AppSpacing.s48),
+                          SizedBox(
+                            width: AppSpacing.s48,
+                            height: AppSpacing.s48,
+                          ),
+                          Flexible(
+                            child: TasbeehStatsCapsule(
+                              progress: _bonesProgress,
+                            ),
+                          ),
+                          SizedBox(
+                            width: AppSpacing.s48,
+                            height: AppSpacing.s48,
+                          ),
                         ],
                       ),
                       const AppGap(AppSpacing.s16),

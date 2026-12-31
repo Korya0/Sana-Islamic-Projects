@@ -26,7 +26,7 @@ class QiblaLoadingSkeleton extends StatelessWidget {
             remainingDegrees: null,
           ),
           dial: const QiblaCompassDial(
-            direction: AppConstants.p0,
+            direction: AppConstants.zero,
             phoneHeading: null,
             isFacing: false,
           ),

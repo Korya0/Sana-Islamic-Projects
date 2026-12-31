@@ -97,7 +97,11 @@ void main() {
   testWidgets('a typed target is saved', (tester) async {
     final result = await openSheet(
       tester,
-      initialItem: const AzkarItem(id: '7', text: 'سبحان الله', targetCount: 33),
+      initialItem: const AzkarItem(
+        id: '7',
+        text: 'سبحان الله',
+        targetCount: 33,
+      ),
     );
 
     await tester.enterText(

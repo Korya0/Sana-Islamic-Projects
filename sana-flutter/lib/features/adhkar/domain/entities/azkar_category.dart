@@ -1,10 +1,5 @@
 /// Where an [AzkarCategory] comes from, so the home can group it.
-enum AzkarCategoryKind {
-  builtIn,
-  collection,
-  quran,
-  custom,
-}
+enum AzkarCategoryKind { builtIn, collection, quran, custom }
 
 /// One adhkar category (spec Part 1 and `spec-azkary.md`).
 class AzkarCategory {

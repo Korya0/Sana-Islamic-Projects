@@ -487,9 +487,9 @@ class _GridCard extends StatelessWidget {
     return AppCard(
       padding: const EdgeInsetsDirectional.fromSTEB(
         AppSpacing.s6,
-        AppConstants.p0,
+        AppConstants.zero,
         AppSpacing.s6,
-        AppConstants.p0,
+        AppConstants.zero,
       ),
       child: ColoredBox(
         color: context.colors.dividerColor,

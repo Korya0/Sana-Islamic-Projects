@@ -15,7 +15,7 @@ class AppScaleIn extends StatelessWidget {
       builder: (context, child) => Transform.scale(
         scale:
             AppConstants.iconScale85 +
-            (AppConstants.p1 - AppConstants.iconScale85) * animation.value,
+            (AppConstants.one - AppConstants.iconScale85) * animation.value,
         alignment: AlignmentDirectional.centerStart,
         child: child,
       ),

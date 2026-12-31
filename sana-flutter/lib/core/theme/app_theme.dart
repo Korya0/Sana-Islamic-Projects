@@ -44,11 +44,11 @@ abstract final class AppTheme {
       appBarTheme: AppBarTheme(
         backgroundColor: colors.secondaryScaffoldBackgroundColor,
         surfaceTintColor: AppColorsCommon.transparent,
-        elevation: AppConstants.p0,
-        scrolledUnderElevation: AppConstants.p0,
+        elevation: AppConstants.zero,
+        scrolledUnderElevation: AppConstants.zero,
         centerTitle: true,
         toolbarHeight: kToolbarHeight,
-        titleSpacing: AppConstants.p0,
+        titleSpacing: AppConstants.zero,
       ),
       extensions: [
         colors,

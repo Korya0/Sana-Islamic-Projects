@@ -64,12 +64,8 @@ void main() {
   testWidgets('selection changes only the text color', (tester) async {
     await pumpSheet(tester);
 
-    final selectedStyle = tester
-        .widget<Text>(find.text('سبحان الله'))
-        .style;
-    final otherStyle = tester
-        .widget<Text>(find.text('الحمد لله'))
-        .style;
+    final selectedStyle = tester.widget<Text>(find.text('سبحان الله')).style;
+    final otherStyle = tester.widget<Text>(find.text('الحمد لله')).style;
 
     expect(selectedStyle?.color, isNotNull);
     expect(selectedStyle?.color, isNot(otherStyle?.color));

@@ -21,15 +21,17 @@ class QuranDuaModel {
     text: json[AzkarQuranKeys.textField] as String,
   );
 
-  AzkarItemModel toItem({required int surahNumber, required String surahName}) =>
-      AzkarItemModel(
-        id: id,
-        text: text,
-        targetCount: 1,
-        type: AzkarItemType.quran,
-        surahNumber: surahNumber,
-        surahName: surahName,
-      );
+  AzkarItemModel toItem({
+    required int surahNumber,
+    required String surahName,
+  }) => AzkarItemModel(
+    id: id,
+    text: text,
+    targetCount: 1,
+    type: AzkarItemType.quran,
+    surahNumber: surahNumber,
+    surahName: surahName,
+  );
 }
 
 /// One surah with its Quranic duas.

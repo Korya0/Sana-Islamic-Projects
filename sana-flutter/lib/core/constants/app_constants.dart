@@ -23,13 +23,13 @@ abstract final class AppConstants {
   static const int max3 = 3;
   static const int max5 = 5;
   static const double speed28 = 28;
-  static const double blank10 = 0.1;
-  static const double p0 = 0;
+  static const double tenth = 0.1;
+  static const double zero = 0;
 
   // Unicode code points used for Arabic-Indic number rendering.
   static const int arabicIndicZero = 0x0660;
   static const int asciiZero = 0x30;
-  static const double p1 = 1;
+  static const double one = 1;
   static const double half50 = 0.5;
   static const double ratio72 = 0.72;
 
@@ -65,6 +65,6 @@ abstract final class AppConstants {
   static const String arLocaleCode = 'ar';
   static const int quranMenuTabCount = 3;
 
-  // Shown only if localization is unavailable (e.g. very first frame)
-  static const String errorGenericFallback = 'حدث خطأ ما';
+  // Empty fallback string used when l10n is not yet ready (first frame).
+  static const String empty = '';
 }

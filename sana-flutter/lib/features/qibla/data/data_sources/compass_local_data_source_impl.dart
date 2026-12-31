@@ -61,11 +61,11 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
     StreamSubscription<MagnetometerEvent>? magSub;
     StreamSubscription<GyroscopeEvent>? gyroSub;
 
-    double accX = AppConstants.p0;
-    double accY = AppConstants.p0;
+    double accX = AppConstants.zero;
+    double accY = AppConstants.zero;
     double accZ = QiblaDataConstants.standardGravityMetersPerSecondSquared;
-    double smoothedHeading = AppConstants.p0;
-    double lastTilt = AppConstants.p0;
+    double smoothedHeading = AppConstants.zero;
+    double lastTilt = AppConstants.zero;
     bool lastIsLowAccuracy = false;
     bool hasInitialized = false;
     bool hasGyroData = false;
@@ -92,7 +92,7 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
       final dt =
           gyro.timestamp.difference(previousTimestamp).inMicroseconds /
           Duration.microsecondsPerSecond;
-      if (dt <= AppConstants.p0 ||
+      if (dt <= AppConstants.zero ||
           dt > QiblaDataConstants.maximumGyroscopeDeltaSeconds) {
         return;
       }
@@ -121,12 +121,12 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
       final tilt = accNorm > QiblaDataConstants.minimumAccelerationNorm
           ? (math.acos(
                   (accZ.abs() / accNorm).clamp(
-                    AppConstants.p0,
-                    AppConstants.p1,
+                    AppConstants.zero,
+                    AppConstants.one,
                   ),
                 ) *
                 AngleUtils.radToDeg)
-          : AppConstants.p0;
+          : AppConstants.zero;
 
       final magStrength = math.sqrt(
         mag.x * mag.x + mag.y * mag.y + mag.z * mag.z,
@@ -162,7 +162,7 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
       } else {
         final diff = AngleUtils.shortestTurn(rawHeading - smoothedHeading);
         final correctionFactor = hasGyroData
-            ? (AppConstants.p1 - QiblaDataConstants.gyroscopeFusionFactor)
+            ? (AppConstants.one - QiblaDataConstants.gyroscopeFusionFactor)
             : QiblaDataConstants.headingSmoothingFactor;
         smoothedHeading = AngleUtils.normalize(
           smoothedHeading + diff * correctionFactor,

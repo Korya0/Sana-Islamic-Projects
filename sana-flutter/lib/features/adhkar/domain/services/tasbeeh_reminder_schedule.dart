@@ -1,5 +1,5 @@
+import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/utils/time/minutes_of_day.dart';
-import 'package:sana/features/adhkar/domain/constants/tasbeeh_notification.dart';
 
 /// When the next tasbih follow-up should be armed, or null when it must stay
 /// cancelled (the app was opened after the first reminder, or the follow-up
@@ -15,9 +15,7 @@ DateTime? nextTasbeehFollowUp(DateTime now, int minutesOfDay) {
   final mainToday = _mainAt(now, minutesOfDay);
   final followToday = _sameDayFollowUp(mainToday);
   if (now.isBefore(mainToday)) return followToday;
-  if (!now.isBefore(
-    mainToday.add(const Duration(hours: TasbeehNotification.followUpHours)),
-  )) {
+  if (!now.isBefore(mainToday.add(AppDurations.h2))) {
     return _sameDayFollowUp(
       _mainAt(DateTime(now.year, now.month, now.day + 1), minutesOfDay),
     );
@@ -29,9 +27,7 @@ DateTime? nextTasbeehFollowUp(DateTime now, int minutesOfDay) {
 /// exactly the window where opening the app must cancel that day's follow-up.
 bool isTasbeehFollowUpWindow(DateTime now, int minutesOfDay) {
   final main = _mainAt(now, minutesOfDay);
-  final follow = main.add(
-    const Duration(hours: TasbeehNotification.followUpHours),
-  );
+  final follow = main.add(AppDurations.h2);
   return !now.isBefore(main) && now.isBefore(follow);
 }
 
@@ -47,9 +43,7 @@ DateTime _mainAt(DateTime day, int minutesOfDay) => DateTime(
 /// [main] plus the follow-up delay, or null when it crosses into another day
 /// (spec Part 5 line 80 skips a follow-up outside the same day).
 DateTime? _sameDayFollowUp(DateTime main) {
-  final follow = main.add(
-    const Duration(hours: TasbeehNotification.followUpHours),
-  );
+  final follow = main.add(AppDurations.h2);
   final sameDay =
       follow.year == main.year &&
       follow.month == main.month &&

@@ -3,6 +3,7 @@ import 'dart:ui' show PathMetric;
 
 import 'package:flutter/material.dart';
 
+import 'package:sana/core/constants/app_curves.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
@@ -67,17 +68,19 @@ class _TasbeehBeadStringState extends State<TasbeehBeadString>
     );
     _stepCurve = CurvedAnimation(
       parent: _stepController,
-      curve: Curves.easeOutCubic,
+      curve: AppCurves.easeOutCubic,
     );
     _shiftController =
-        AnimationController(vsync: this, duration: AppDurations.ms200)
-          ..addListener(() {
-            setState(() {
-              _visualShift =
-                  _shiftFrom *
-                  (1 - Curves.easeOutCubic.transform(_shiftController.value));
-            });
+        AnimationController(
+          vsync: this,
+          duration: AppDurations.ms200,
+        )..addListener(() {
+          setState(() {
+            _visualShift =
+                _shiftFrom *
+                (1 - AppCurves.easeOutCubic.transform(_shiftController.value));
           });
+        });
   }
 
   @override

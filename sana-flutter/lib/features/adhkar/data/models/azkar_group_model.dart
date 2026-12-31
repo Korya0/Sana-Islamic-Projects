@@ -5,8 +5,9 @@ import 'package:sana/features/adhkar/domain/entities/azkar_group.dart';
 class AzkarGroupModel extends AzkarGroup {
   const AzkarGroupModel({required super.id, required super.title});
 
-  factory AzkarGroupModel.fromJson(Map<String, dynamic> json) => AzkarGroupModel(
-    id: json[AzkarCategoryKeys.idField] as String,
-    title: json[AzkarCategoryKeys.titleField] as String,
-  );
+  factory AzkarGroupModel.fromJson(Map<String, dynamic> json) =>
+      AzkarGroupModel(
+        id: json[AzkarCategoryKeys.idField] as String,
+        title: json[AzkarCategoryKeys.titleField] as String,
+      );
 }

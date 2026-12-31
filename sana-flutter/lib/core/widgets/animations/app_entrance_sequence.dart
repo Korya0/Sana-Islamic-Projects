@@ -121,7 +121,7 @@ class _AppEntranceSequenceState extends State<AppEntranceSequence>
     if (_started) return;
     _started = true;
     if (context.shouldReduceMotion || !(widget.animated || widget.inline)) {
-      _controller.value = AppConstants.p1;
+      _controller.value = AppConstants.one;
     } else {
       _controller.forward();
     }
@@ -146,7 +146,7 @@ class _AppEntranceSequenceState extends State<AppEntranceSequence>
         oldWidget.inline != widget.inline) {
       _controller
         ..duration = Duration(milliseconds: _totalMs)
-        ..value = AppConstants.p0;
+        ..value = AppConstants.zero;
       _animations = _buildAnimations();
       _started = false;
       _begin();

@@ -86,7 +86,7 @@ class _AppMarqueeTextState extends State<AppMarqueeText> {
     }
 
     if (_textWidth == null) _measure(context);
-    final textWidth = _textWidth ?? AppConstants.p0;
+    final textWidth = _textWidth ?? AppConstants.zero;
 
     return LayoutBuilder(
       builder: (context, constraints) {

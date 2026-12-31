@@ -31,21 +31,21 @@ class QiblaCompassDial extends StatefulWidget {
 }
 
 class _QiblaCompassDialState extends State<QiblaCompassDial> {
-  double _animatedHeading = AppConstants.p0;
+  double _animatedHeading = AppConstants.zero;
   double _previousAbsOffset = AngleUtils.halfCircle;
   bool _isApproaching = true;
 
   @override
   void initState() {
     super.initState();
-    _animatedHeading = widget.phoneHeading ?? AppConstants.p0;
+    _animatedHeading = widget.phoneHeading ?? AppConstants.zero;
     _previousAbsOffset = _computeAbsOffset(widget.direction, _animatedHeading);
   }
 
   @override
   void didUpdateWidget(QiblaCompassDial oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final target = widget.phoneHeading ?? AppConstants.p0;
+    final target = widget.phoneHeading ?? AppConstants.zero;
     final delta = AngleUtils.shortestTurn(target - _animatedHeading);
     _animatedHeading += delta;
 
@@ -72,7 +72,7 @@ class _QiblaCompassDialState extends State<QiblaCompassDial> {
     if (widget.isFacing) return QiblaGuidanceKind.facing;
     if (widget.phoneHeading == null) return QiblaGuidanceKind.waitingForHeading;
     return AngleUtils.shortestTurn(widget.direction - widget.phoneHeading!) >
-            AppConstants.p0
+            AppConstants.zero
         ? QiblaGuidanceKind.turnRight
         : QiblaGuidanceKind.turnLeft;
   }
@@ -88,8 +88,8 @@ class _QiblaCompassDialState extends State<QiblaCompassDial> {
     final targetHeading = _animatedHeading;
     final qiblaDirection = widget.direction;
     final targetApproach = (widget.isFacing || _isApproaching)
-        ? AppConstants.p1
-        : AppConstants.p0;
+        ? AppConstants.one
+        : AppConstants.zero;
 
     final activeColor = context.colors.iconBrand;
     final neutralColor = context.colors.iconNeutral;

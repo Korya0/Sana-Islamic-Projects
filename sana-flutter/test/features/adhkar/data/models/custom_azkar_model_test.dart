@@ -125,14 +125,14 @@ void main() {
         },
       });
 
-      expect(
-        model.customCategories.single.items.map((item) => item.id),
-        ['1', 'hisn-001', '5'],
-      );
-      expect(
-        model.builtInEdits['cat-001']!.addedItems.map((item) => item.id),
-        ['900'],
-      );
+      expect(model.customCategories.single.items.map((item) => item.id), [
+        '1',
+        'hisn-001',
+        '5',
+      ]);
+      expect(model.builtInEdits['cat-001']!.addedItems.map((item) => item.id), [
+        '900',
+      ]);
     });
 
     test('item target counts are defaulted and clamped at the shared cap', () {
@@ -264,7 +264,9 @@ void main() {
         builtInEdits: {
           'cat-001': BuiltInEdit(
             targetOverrides: {'hisn-003': 100},
-            addedItems: [AzkarItem(id: '900', text: 'الله أكبر', targetCount: 5)],
+            addedItems: [
+              AzkarItem(id: '900', text: 'الله أكبر', targetCount: 5),
+            ],
             orderedIds: ['hisn-003', '900', 'hisn-001'],
           ),
           'cat-002': BuiltInEdit(targetOverrides: {'hisn-001': 2}),

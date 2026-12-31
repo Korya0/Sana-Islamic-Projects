@@ -62,7 +62,7 @@ class AdhkarReaderItem extends StatelessWidget {
     final canIncrement = canCountAboveTarget;
     return AnimatedOpacity(
       duration: AppDurations.ms200,
-      opacity: isComplete ? AppConstants.half50 : AppConstants.p1,
+      opacity: isComplete ? AppConstants.half50 : AppConstants.one,
       child: AdhkarReaderCard(
         key: ValueKey('adhkar_item_${item.id}'),
         text: item.text,

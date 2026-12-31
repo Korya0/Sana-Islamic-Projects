@@ -101,7 +101,7 @@ QuranTopBarStyle buildQuranTopBarStyle(
     backButtonIconSize: AppSpacing.icon16,
     backButtonLabelFontSize: AppSpacing.f11,
     backButtonLabelColor: colors.textPrimary,
-    backButtonVerticalOffset: AppConstants.p0,
+    backButtonVerticalOffset: AppConstants.zero,
     iconColor: colors.iconPrimary,
     iconSize: AppSpacing.icon24,
     height: AppSpacing.h64,

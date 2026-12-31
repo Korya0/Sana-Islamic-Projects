@@ -37,9 +37,9 @@ abstract final class AppInitializer {
           body: AppStateContent(
             icon: AppIcons.error,
             iconColor: context.colors.errorText,
-            title: l10n?.errorPageNotFound ?? AppConstants.errorGenericFallback,
-            message: l10n?.errorGeneric ?? AppConstants.errorGenericFallback,
-            buttonLabel: l10n?.stateRetry ?? AppConstants.errorGenericFallback,
+            title: l10n?.errorPageNotFound ?? AppConstants.empty,
+            message: l10n?.errorGeneric ?? AppConstants.empty,
+            buttonLabel: l10n?.stateRetry ?? AppConstants.empty,
             onPressed: () => context.popOrGo(AppRoutes.home),
           ),
         );

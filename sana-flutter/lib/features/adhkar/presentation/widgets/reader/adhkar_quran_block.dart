@@ -48,7 +48,7 @@ class AdhkarQuranPrefix extends StatelessWidget {
         basmalaStyle: BasmalaStyle(
           basmalaColor: context.colors.textPrimary,
           basmalaFontSize: AppSpacing.f24,
-          verticalPadding: AppConstants.p0,
+          verticalPadding: AppConstants.zero,
         ),
       ),
       AzkarItemPrefix.istiadha => Text(
