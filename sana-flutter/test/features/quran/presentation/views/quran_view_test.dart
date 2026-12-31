@@ -26,7 +26,6 @@ class _FakeMicrophonePermissionService implements MicrophonePermissionService {
   @override
   Future<Result<MicrophonePermissionStatus>> requestPermission() async =>
       const Success(MicrophonePermissionStatus.granted);
-
 }
 
 class _FakeAppSettingsService implements AppSettingsService {
@@ -34,10 +33,12 @@ class _FakeAppSettingsService implements AppSettingsService {
   Future<Result<void>> openAppSettings() async => const Success<void>(null);
 
   @override
-  Future<Result<void>> openLocationSettings() async => const Success<void>(null);
+  Future<Result<void>> openLocationSettings() async =>
+      const Success<void>(null);
 
   @override
-  Future<Result<void>> openNotificationSettings() async => const Success<void>(null);
+  Future<Result<void>> openNotificationSettings() async =>
+      const Success<void>(null);
 }
 
 class _FakeInitializeQuranUseCase extends InitializeQuranUseCase {

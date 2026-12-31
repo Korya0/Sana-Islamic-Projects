@@ -4,37 +4,20 @@ import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/microphone/microphone_permission_service.dart';
 import 'package:sana/core/services/microphone/microphone_permission_service_impl.dart';
-import 'package:sana/core/services/microphone/microphone_platform.dart';
 import 'package:sana/core/utils/logging/app_logger.dart';
 
-class _FakeMicrophonePlatform implements MicrophonePlatform {
-  ph.PermissionStatus statusValue = ph.PermissionStatus.denied;
-  ph.PermissionStatus requestValue = ph.PermissionStatus.granted;
-  Object? statusError;
-  Object? requestError;
-
-  @override
-  Future<ph.PermissionStatus> status() async {
-    if (statusError != null) throw statusError!;
-    return statusValue;
-  }
-
-  @override
-  Future<ph.PermissionStatus> request() async {
-    if (requestError != null) throw requestError!;
-    return requestValue;
-  }
-}
-
 void main() {
-  late _FakeMicrophonePlatform platform;
   late MicrophonePermissionServiceImpl service;
+  late Future<ph.PermissionStatus> Function() check;
+  late Future<ph.PermissionStatus> Function() request;
 
   setUp(() {
-    platform = _FakeMicrophonePlatform();
+    check = () async => ph.PermissionStatus.denied;
+    request = () async => ph.PermissionStatus.granted;
     service = MicrophonePermissionServiceImpl(
       logger: AppLogger(),
-      platform: platform,
+      checkPermission: () => check(),
+      requestPermission: () => request(),
     );
   });
 
@@ -48,7 +31,7 @@ void main() {
     };
 
     for (final entry in cases.entries) {
-      platform.statusValue = entry.key;
+      check = () async => entry.key;
       final result = await service.checkPermission();
       expect(result, isA<Success<MicrophonePermissionStatus>>());
       expect(
@@ -61,7 +44,7 @@ void main() {
   test(
     'checkPermission returns MicrophonePermissionFailure on error',
     () async {
-      platform.statusError = Exception('boom');
+      check = () async => throw Exception('boom');
 
       final result = await service.checkPermission();
 
@@ -74,7 +57,7 @@ void main() {
   );
 
   test('requestPermission returns mapped status on success', () async {
-    platform.requestValue = ph.PermissionStatus.permanentlyDenied;
+    request = () async => ph.PermissionStatus.permanentlyDenied;
 
     final result = await service.requestPermission();
 
@@ -88,7 +71,7 @@ void main() {
   test(
     'requestPermission returns MicrophonePermissionFailure on error',
     () async {
-      platform.requestError = Exception('request failed');
+      request = () async => throw Exception('request failed');
 
       final result = await service.requestPermission();
 

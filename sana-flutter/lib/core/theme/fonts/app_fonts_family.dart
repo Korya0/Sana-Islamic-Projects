@@ -5,9 +5,6 @@ abstract final class AppFontsFamily {
   static const String quran = 'AmiriQuran';
   static const String hafs = 'hafs';
   static const String quranLibraryPackage = 'quran_library';
-
-  /// Surah-name calligraphy font bundled by `quran_library` (renders surah
-  /// number glyphs as the ornamental surah name).
   static const String surahName = 'surahName';
 }
 

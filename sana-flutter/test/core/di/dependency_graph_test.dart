@@ -7,7 +7,6 @@ import 'package:sana/core/error/error_reporter.dart';
 import 'package:sana/core/services/app_settings/app_settings_service.dart';
 import 'package:sana/core/services/location/location_service.dart';
 import 'package:sana/core/services/microphone/microphone_permission_service.dart';
-import 'package:sana/core/services/microphone/microphone_platform.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/core/services/storage/local_storage.dart';
 import 'package:sana/core/utils/logging/app_logger.dart';
@@ -72,7 +71,6 @@ void main() {
         getIt<AppSettingsService>(),
         getIt<LocationService>(),
         getIt<NotificationService>(),
-        getIt<MicrophonePlatform>(),
         getIt<MicrophonePermissionService>(),
       ];
       expect(core, everyElement(isNotNull));

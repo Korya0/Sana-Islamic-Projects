@@ -2,24 +2,32 @@ import 'package:permission_handler/permission_handler.dart' as ph;
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/microphone/microphone_permission_service.dart';
-import 'package:sana/core/services/microphone/microphone_platform.dart';
 import 'package:sana/core/utils/logging/app_logger.dart';
+
+typedef MicrophonePermissionCheck = Future<ph.PermissionStatus> Function();
 
 class MicrophonePermissionServiceImpl implements MicrophonePermissionService {
   const MicrophonePermissionServiceImpl({
     required this.logger,
-    required this.platform,
-  });
+    MicrophonePermissionCheck? checkPermission,
+    MicrophonePermissionCheck? requestPermission,
+  }) : _checkPermission = checkPermission ?? _defaultCheckPermission,
+       _requestPermission = requestPermission ?? _defaultRequestPermission;
 
   final AppLogger logger;
-  final MicrophonePlatform platform;
+  final MicrophonePermissionCheck _checkPermission;
+  final MicrophonePermissionCheck _requestPermission;
+
+  static Future<ph.PermissionStatus> _defaultCheckPermission() =>
+      ph.Permission.microphone.status;
+
+  static Future<ph.PermissionStatus> _defaultRequestPermission() =>
+      ph.Permission.microphone.request();
 
   @override
   Future<Result<MicrophonePermissionStatus>> checkPermission() async {
     try {
-      return Success(_mapStatus(await platform.status()));
-    } on Failure catch (failure) {
-      return FailureResult(failure);
+      return Success(_mapStatus(await _checkPermission()));
     } on Object catch (error, stackTrace) {
       logger.error(
         'MicrophonePermissionService: checkPermission failed',
@@ -33,9 +41,7 @@ class MicrophonePermissionServiceImpl implements MicrophonePermissionService {
   @override
   Future<Result<MicrophonePermissionStatus>> requestPermission() async {
     try {
-      return Success(_mapStatus(await platform.request()));
-    } on Failure catch (failure) {
-      return FailureResult(failure);
+      return Success(_mapStatus(await _requestPermission()));
     } on Object catch (error, stackTrace) {
       logger.error(
         'MicrophonePermissionService: requestPermission failed',

@@ -55,7 +55,7 @@ abstract final class AppTextStyles {
   }) => _app.copyWith(
     fontSize: AppSpacing.f12,
     fontWeight: isNorth ? UiFontWeight.w700.weight : UiFontWeight.w500.weight,
-        letterSpacing: AppConstants.cardinalLetterSpacing,
+    letterSpacing: AppConstants.cardinalLetterSpacing,
     color: color,
   );
 

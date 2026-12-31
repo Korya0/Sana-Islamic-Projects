@@ -3,11 +3,14 @@ import 'dart:ui' show PathMetric;
 
 import 'package:flutter/material.dart';
 
+import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_curves.dart';
 import 'package:sana/core/constants/app_durations.dart';
+import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/app_colors.dart';
 import 'package:sana/core/theme/colors/app_colors_common.dart';
+import 'package:sana/core/theme/fonts/app_fonts_family.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/utils/formatters/app_number_formatter.dart';
@@ -296,10 +299,12 @@ class _TasbeehBeadStringState extends State<TasbeehBeadString>
                                             AppTextStyles.font24W700Brand(
                                               context,
                                             ).copyWith(
-                                              fontSize: 42,
-                                              fontWeight: FontWeight.w500,
-                                              height: 1.0,
-                                              letterSpacing: -0.5,
+                                              fontSize: AppSpacing.f42,
+                                              fontWeight:
+                                                  UiFontWeight.w500.weight,
+                                              height: AppConstants.one,
+                                              letterSpacing: AppConstants
+                                                  .letterSpacingTight,
                                               color: colors.primary,
                                             ),
                                       ),
@@ -310,8 +315,9 @@ class _TasbeehBeadStringState extends State<TasbeehBeadString>
                                             AppTextStyles.font14W500Secondary(
                                               context,
                                             ).copyWith(
-                                              fontSize: 17,
-                                              fontWeight: FontWeight.w400,
+                                              fontSize: AppSpacing.f17,
+                                              fontWeight:
+                                                  UiFontWeight.w400.weight,
                                               color: colors.textSecondary,
                                             ),
                                       ),

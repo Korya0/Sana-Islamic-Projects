@@ -48,7 +48,8 @@ class _FakeAppSettingsService implements AppSettingsService {
   }
 
   @override
-  Future<Result<void>> openLocationSettings() async => openLocationSettingsResult;
+  Future<Result<void>> openLocationSettings() async =>
+      openLocationSettingsResult;
 
   @override
   Future<Result<void>> openNotificationSettings() async => const Success(null);
@@ -100,35 +101,36 @@ Future<void> _openSheet(
 
 void main() {
   group('MicrophonePermissionSheet', () {
-    testWidgets('requestPermission granted closes sheet and triggers callback', (
-      tester,
-    ) async {
-      final service = _FakeMicrophonePermissionService(
-        requestResult: const Success(MicrophonePermissionStatus.granted),
-      );
-      final appSettings = _FakeAppSettingsService();
-      var granted = 0;
+    testWidgets(
+      'requestPermission granted closes sheet and triggers callback',
+      (tester) async {
+        final service = _FakeMicrophonePermissionService(
+          requestResult: const Success(MicrophonePermissionStatus.granted),
+        );
+        final appSettings = _FakeAppSettingsService();
+        var granted = 0;
 
-      await _openSheet(
-        tester,
-        brightness: Brightness.light,
-        service: service,
-        appSettingsService: appSettings,
-        initialStatus: MicrophonePermissionStatus.denied,
-        onGranted: () => granted++,
-      );
+        await _openSheet(
+          tester,
+          brightness: Brightness.light,
+          service: service,
+          appSettingsService: appSettings,
+          initialStatus: MicrophonePermissionStatus.denied,
+          onGranted: () => granted++,
+        );
 
-      final l10n = AppLocalizations.of(
-        tester.element(find.byType(MicrophonePermissionSheet)),
-      );
+        final l10n = AppLocalizations.of(
+          tester.element(find.byType(MicrophonePermissionSheet)),
+        );
 
-      await tester.tap(find.text(l10n.microphoneAllow));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text(l10n.microphoneAllow));
+        await tester.pumpAndSettle();
 
-      expect(service.requestCalls, 1);
-      expect(granted, 1);
-      expect(find.byType(MicrophonePermissionSheet), findsNothing);
-    });
+        expect(service.requestCalls, 1);
+        expect(granted, 1);
+        expect(find.byType(MicrophonePermissionSheet), findsNothing);
+      },
+    );
 
     testWidgets('denied/permanentlyDenied shows settings flow and recovers', (
       tester,

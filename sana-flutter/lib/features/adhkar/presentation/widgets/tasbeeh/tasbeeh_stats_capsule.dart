@@ -113,9 +113,10 @@ class _CapsuleCell extends StatelessWidget {
                 maxLines: AppConstants.max1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: AppTextStyles.font12W500Secondary(
-                  context,
-                ).copyWith(color: colors.textSecondary, fontSize: 11.5),
+                style: AppTextStyles.font12W500Secondary(context).copyWith(
+                  color: colors.textSecondary,
+                  fontSize: AppSpacing.f11_5,
+                ),
               ),
             ),
           ],
@@ -125,7 +126,7 @@ class _CapsuleCell extends StatelessWidget {
           value,
           textAlign: TextAlign.center,
           style: AppTextStyles.font12W700Primary(context)
-              .copyWith(color: colors.textPrimary, fontSize: 12.5),
+              .copyWith(color: colors.textPrimary, fontSize: AppSpacing.f12_5),
         ),
       ],
     );
