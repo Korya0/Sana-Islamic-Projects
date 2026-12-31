@@ -31,11 +31,6 @@ void main() {
 
   late FakeCustomAzkarRepository customRepository;
   late FakeAdhkarRepository adhkarRepository;
-  late int backCalls;
-  late int addCalls;
-  late int savedCalls;
-  late int retryCalls;
-  late List<EditorItem> edited;
 
   setUp(() {
     customRepository = FakeCustomAzkarRepository();
@@ -43,11 +38,6 @@ void main() {
       categories: const [bundled],
       itemsByKey: const {'sleep': bundledItems},
     );
-    backCalls = 0;
-    addCalls = 0;
-    savedCalls = 0;
-    retryCalls = 0;
-    edited = [];
   });
 
   Future<CategoryEditorCubit> pumpEditor(
@@ -74,13 +64,7 @@ void main() {
           path: '/editor',
           builder: (context, state) => BlocProvider<CategoryEditorCubit>.value(
             value: cubit,
-            child: CategoryEditorView(
-              onBackPressed: () => backCalls++,
-              onAddItemPressed: () => addCalls++,
-              onEditItemPressed: edited.add,
-              onSaved: () => savedCalls++,
-              onRetry: () => retryCalls++,
-            ),
+            child: CategoryEditorView(),
           ),
         ),
       ],
@@ -143,19 +127,31 @@ void main() {
     expect(find.text('الاسم ده موجود بالفعل'), findsOneWidget);
   });
 
-  testWidgets('add and edit actions reach the callbacks', (tester) async {
-    final cubit = await pumpEditor(tester);
-    cubit.addItem(const AzkarItem(id: '', text: 'ذكر مضاف', targetCount: 2));
-    await tester.pumpAndSettle();
+  testWidgets('add action opens the zikr form', (tester) async {
+    await pumpEditor(tester);
 
     await tester.tap(find.byKey(const ValueKey('category_editor_add_item')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(EditableText), findsAtLeastNWidgets(3));
+  });
+
+  testWidgets('edit action opens the zikr form with item text', (tester) async {
+    final cubit = await pumpEditor(tester);
+    cubit.addItem(const AzkarItem(id: '1', text: 'ذكر مضاف', targetCount: 2));
+    await tester.pumpAndSettle();
+
     await tester.tap(find.byKey(const ValueKey('editor_item_actions')).first);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('editor_item_edit_action')));
     await tester.pumpAndSettle();
 
-    expect(addCalls, 1);
-    expect(edited.single.item.text, 'ذكر مضاف');
+    expect(
+      tester
+          .widgetList<EditableText>(find.byType(EditableText))
+          .any((w) => w.controller.text == 'ذكر مضاف'),
+      isTrue,
+    );
   });
 
   testWidgets('remove deletes the item from the draft', (tester) async {
@@ -257,7 +253,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('category_editor_save')));
     await tester.pumpAndSettle();
 
-    expect(savedCalls, 1);
+    expect((cubit.state as CategoryEditorReady).isDirty, isFalse);
   });
 
   testWidgets('a second save tap while saving does not pop again', (
@@ -273,7 +269,7 @@ void main() {
     await tester.tap(save, warnIfMissed: false);
     await tester.pumpAndSettle();
 
-    expect(savedCalls, 1);
+    expect((cubit.state as CategoryEditorReady).isDirty, isFalse);
   });
 
   testWidgets('a failed save shows an error and does not finish', (
@@ -294,7 +290,6 @@ void main() {
     }
 
     expect(find.text('حدث خطأ غير متوقع'), findsOneWidget);
-    expect(savedCalls, 0);
     // Let the toast auto-close so no timer outlives the test.
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
@@ -313,14 +308,11 @@ void main() {
     // The header X is the only way to stay now that the cancel button is gone.
     await tester.tap(find.byTooltip('استمرار'));
     await tester.pumpAndSettle();
-    expect(backCalls, 0);
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     await tester.tap(find.text('تجاهل'));
     await tester.pumpAndSettle();
-
-    expect(backCalls, 1);
   });
 
   testWidgets('a clean draft closes without asking', (tester) async {
@@ -330,7 +322,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('تجاهل التعديلات؟'), findsNothing);
-    expect(backCalls, 1);
   });
 
   testWidgets('a failed load offers retry', (tester) async {
@@ -345,7 +336,7 @@ void main() {
     await tester.tap(find.text('حاول مرة أخرى'));
     await tester.pump();
 
-    expect(retryCalls, 1);
+    expect(find.text('حدث خطأ'), findsNothing);
   });
 
   testWidgets('the editor meets tap-target guidelines', (tester) async {

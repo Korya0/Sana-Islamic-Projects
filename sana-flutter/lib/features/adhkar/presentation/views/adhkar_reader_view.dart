@@ -7,6 +7,7 @@ import 'package:sana/core/constants/app_curves.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/router/app_navigation_extensions.dart';
+import 'package:sana/core/router/features/adhkar_router.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
@@ -20,6 +21,7 @@ import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
 import 'package:sana/core/widgets/states/app_state_content.dart';
+import 'package:sana/features/adhkar/presentation/adhkar_navigation.dart';
 import 'package:sana/features/adhkar/presentation/cubits/categories/categories_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/categories/categories_state.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_cubit.dart';
@@ -35,18 +37,9 @@ import 'package:sana/features/adhkar/presentation/widgets/settings/adhkar_settin
 /// with its own counter and actions. It handles every state, the shared
 /// settings sheet, the exit confirmation, and the completion dialog.
 class AdhkarReaderView extends StatefulWidget {
-  const AdhkarReaderView({
-    required this.categoryKey,
-    required this.onEditPressed,
-    this.onReminderPressed,
-    this.onCategoryDeleted,
-    super.key,
-  });
+  const AdhkarReaderView({required this.categoryKey, super.key});
 
   final String categoryKey;
-  final Future<void> Function() onEditPressed;
-  final Future<void> Function()? onReminderPressed;
-  final Future<void> Function()? onCategoryDeleted;
 
   @override
   State<AdhkarReaderView> createState() => _AdhkarReaderViewState();
@@ -312,9 +305,16 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
         case _MenuAction.pin:
           await _togglePin(context);
         case _MenuAction.reminder:
-          await widget.onReminderPressed?.call();
+          final readerState = cubit.state;
+          final title = readerState is ReaderLoaded
+              ? readerState.categoryTitle
+              : widget.categoryKey;
+          await openReminder(context, widget.categoryKey, title);
         case _MenuAction.edit:
-          await widget.onEditPressed();
+          await context.pushNamed(
+            AdhkarRoutes.editorName,
+            pathParameters: {'categoryKey': widget.categoryKey},
+          );
         case _MenuAction.delete:
           await _confirmDelete(context, cubit);
         case _MenuAction.restore:
@@ -416,7 +416,7 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
       AppToast.showError(context, result.failure);
       return;
     }
-    await widget.onCategoryDeleted?.call();
+    await deleteCategoryReminders(widget.categoryKey);
     if (!context.mounted) return;
     context.pop();
   }

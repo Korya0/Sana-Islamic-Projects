@@ -44,7 +44,7 @@ Files, folders, packages: `snake_case`. Types: `PascalCase`. Members, variables,
 | Service | no `I`; `Service` suffix; impl `Impl` | `AnalyticsService` |
 | Failure / Result | `<Cause>Failure` extends sealed `Failure`; `Result<T>` with `Success<T>` / `FailureResult<T>` | `PermissionFailure` |
 | Route args | `Args` suffix | `ZikrFormViewArgs` |
-| DI function | `setup<Feature>Dependencies(GetIt sl)` in `<feature>_di.dart` | `setupQiblaDependencies(sl)` |
+| DI function | `setup<Feature>Dependencies(GetIt getIt)` in `<feature>_di.dart` | `setupQiblaDependencies(getIt)` |
 | Constants / theme holder | `App` prefix | `AppDurations`, `AppIcons` |
 | Dialog / sheet | `<Purpose>Dialog` with static `show`; `BottomSheet` suffix | `QiblaHelpDialog` |
 | Loading / painter / content | `Skeleton` / `Painter` / `Content` suffix | `QiblaLoadingSkeleton` |

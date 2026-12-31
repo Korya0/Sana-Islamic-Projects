@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/error/result.dart';
+import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
@@ -18,6 +21,7 @@ import 'package:sana/core/widgets/overlays/app_toast.dart';
 import 'package:sana/core/widgets/states/app_state_content.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
+import 'package:sana/features/adhkar/presentation/adhkar_navigation.dart';
 import 'package:sana/features/adhkar/presentation/cubits/editor/category_editor_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/editor/category_editor_state.dart';
 import 'package:sana/features/adhkar/presentation/widgets/editor/editor_item_tile.dart';
@@ -27,22 +31,7 @@ import 'package:sana/features/adhkar/presentation/widgets/editor/editor_item_til
 /// list. Closing with unsaved changes asks first. The zikr form itself is a
 /// separate route the callbacks open.
 class CategoryEditorView extends StatefulWidget {
-  const CategoryEditorView({
-    required this.onBackPressed,
-    required this.onAddItemPressed,
-    required this.onEditItemPressed,
-    required this.onSaved,
-    required this.onRetry,
-    super.key,
-  });
-
-  final VoidCallback onBackPressed;
-  final VoidCallback onAddItemPressed;
-  final ValueChanged<EditorItem> onEditItemPressed;
-
-  /// Called after a successful save; the owner re-reads and pops.
-  final VoidCallback onSaved;
-  final VoidCallback onRetry;
+  const CategoryEditorView({super.key});
 
   @override
   State<CategoryEditorView> createState() => _CategoryEditorViewState();
@@ -104,7 +93,9 @@ class _CategoryEditorViewState extends State<CategoryEditorView> {
                         AppStateContent.error(
                           context,
                           message: failure.message(context.l10n),
-                          onRetry: widget.onRetry,
+                          onRetry: () => unawaited(
+                            context.read<CategoryEditorCubit>().load(),
+                          ),
                         ),
                       CategoryEditorReady() => _buildBody(context, state),
                     },
@@ -159,7 +150,9 @@ class _CategoryEditorViewState extends State<CategoryEditorView> {
               buttonKey: const ValueKey('category_editor_add_item'),
               leadingIcon: AppIcons.add,
               textStyle: AppTextStyles.font12W700Brand(context),
-              onPressed: widget.onAddItemPressed,
+              onPressed: () => unawaited(
+                openZikrForm(context, context.read<CategoryEditorCubit>()),
+              ),
             ),
           ],
         ),
@@ -189,7 +182,13 @@ class _CategoryEditorViewState extends State<CategoryEditorView> {
                       child: EditorItemTile(
                         entry: entry,
                         dragIndex: index,
-                        onEditPressed: () => widget.onEditItemPressed(entry),
+                        onEditPressed: () => unawaited(
+                          openZikrForm(
+                            context,
+                            context.read<CategoryEditorCubit>(),
+                            entry: entry,
+                          ),
+                        ),
                         onRemovePressed: () => cubit.removeItem(entry.item.id),
                       ),
                     );
@@ -230,18 +229,18 @@ class _CategoryEditorViewState extends State<CategoryEditorView> {
       AppToast.showError(context, result.failure);
       return;
     }
-    widget.onSaved();
+    context.popOrHome();
   }
 
   Future<void> _handleClose(BuildContext context) async {
     final state = context.read<CategoryEditorCubit>().state;
     final isDirty = state is CategoryEditorReady && state.isDirty;
     if (!isDirty) {
-      widget.onBackPressed();
+      context.popOrHome();
       return;
     }
     final discard = await AppDialog.showDiscardConfirm(context);
-    if (discard && context.mounted) widget.onBackPressed();
+    if (discard && context.mounted) context.popOrHome();
   }
 }
 

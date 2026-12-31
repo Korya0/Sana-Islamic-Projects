@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:quran_library/quran_library.dart'
     show QuranLibraryIcon, QuranLibraryIconType;
 
+import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';

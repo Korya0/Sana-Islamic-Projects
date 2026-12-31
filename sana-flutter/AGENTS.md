@@ -63,5 +63,11 @@ Activate **only** when the developer explicitly asks to try/tweak without tests 
 - **Ask first:** add/upgrade/remove a dependency; edit `android/`, `ios/`, `pubspec.yaml`, CI, or build config; delete files; change public APIs or the data schema; commit.
 - **Never:** push; force-push; rewrite history; edit lockfiles by hand; commit secrets; run destructive commands; disable lints or tests to get green.
 
+## Router rules (core/router/)
+- The router registers routes and provides cubits only; it never passes callbacks (`onXxx`) to views and never performs navigation on behalf of views.
+- Views own their internal navigation using `context.pushNamed`/`context.pop`/`context.popOrHome` via `core/router/app_navigation_extensions.dart`.
+- Path parameters such as `categoryKey` are declared in `*Routes` path constants (e.g. `/reader/:categoryKey`) and read safely (`state.pathParameters['categoryKey'] ?? ''`) — never as a raw bare string.
+- No `Column`/`Row`/`Expanded`/spacing widgets inside a route `builder`; layout belongs to the feature's own widget.
+
 ## Where things live
 Features: `docs/modules/features/<feature>/`. Decisions: `docs/decisions.md`. Backlog: `docs/backlog.md`. Screenshots (developer): `screenshots/<feature>/`. Update `status.md` each session.

@@ -19,6 +19,7 @@ import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/core/widgets/overlays/app_toast.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_progress.dart';
+import 'package:sana/features/adhkar/presentation/adhkar_navigation.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_state.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh_reminder/tasbeeh_reminder_cubit.dart';
@@ -41,18 +42,7 @@ const double _kTasbeehSkeletonCircleSize = 240;
 
 /// it owns the volume-button interception lifetime while on screen.
 class TasbeehView extends StatefulWidget {
-  const TasbeehView({
-    required this.onListPressed,
-    required this.onCreatePressed,
-    required this.onEditPressed,
-    required this.onDeletePressed,
-    super.key,
-  });
-
-  final VoidCallback onListPressed;
-  final VoidCallback onCreatePressed;
-  final ValueChanged<TasbeehItem> onEditPressed;
-  final ValueChanged<TasbeehItem> onDeletePressed;
+  const TasbeehView({super.key});
 
   @override
   State<TasbeehView> createState() => _TasbeehViewState();
@@ -167,14 +157,15 @@ class _TasbeehViewState extends State<TasbeehView> {
                   icon: AppIcons.listAdd,
                   tooltip: context.l10n.tasbeehList,
                   color: context.colors.iconBrand,
-                  onPressed: widget.onListPressed,
+                  onPressed: () => unawaited(showTasbeehItems(context, _cubit)),
                 ),
               ],
             ),
             const AppGap(AppSpacing.s16),
             TasbeehPresetChips(
               onPresetSelected: (text) => unawaited(_addPreset(context, text)),
-              onCreatePressed: widget.onCreatePressed,
+              onCreatePressed: () =>
+                  unawaited(showTasbeehForm(context, _cubit)),
             ),
           ],
         ),
@@ -248,7 +239,8 @@ class _TasbeehViewState extends State<TasbeehView> {
                           icon: AppIcons.listAdd,
                           tooltip: context.l10n.tasbeehList,
                           color: context.colors.iconBrand,
-                          onPressed: widget.onListPressed,
+                          onPressed: () =>
+                              unawaited(showTasbeehItems(context, _cubit)),
                         ),
                       ],
                     ),
@@ -291,9 +283,9 @@ class _TasbeehViewState extends State<TasbeehView> {
     if (!context.mounted) return;
     switch (action) {
       case TasbeehItemAction.edit:
-        widget.onEditPressed(item);
+        await showTasbeehForm(context, _cubit, item: item);
       case TasbeehItemAction.delete:
-        widget.onDeletePressed(item);
+        await confirmDeleteTasbeeh(context, _cubit, item);
       case null:
         break;
     }

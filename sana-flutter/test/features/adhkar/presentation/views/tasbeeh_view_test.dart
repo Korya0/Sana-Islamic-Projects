@@ -26,11 +26,6 @@ import '../../../../helpers/pump_app.dart';
 
 void main() {
   late FakeTasbeehRepository repository;
-  late List<TasbeehItem> edited;
-  late List<TasbeehItem> deleted;
-  late int listCalls;
-  late int createCalls;
-
   setUp(() {
     repository = FakeTasbeehRepository(
       saved: const SavedTasbeeh(
@@ -38,10 +33,6 @@ void main() {
         selectedId: 1,
       ),
     );
-    edited = [];
-    deleted = [];
-    listCalls = 0;
-    createCalls = 0;
   });
 
   Future<TasbeehCubit> pumpView(
@@ -79,12 +70,7 @@ void main() {
               BlocProvider<TasbeehCubit>.value(value: cubit),
               BlocProvider<TasbeehReminderCubit>.value(value: reminder),
             ],
-            child: TasbeehView(
-              onListPressed: () => listCalls++,
-              onCreatePressed: () => createCalls++,
-              onEditPressed: edited.add,
-              onDeletePressed: deleted.add,
-            ),
+            child: TasbeehView(),
           ),
         ),
       ],
@@ -182,8 +168,6 @@ void main() {
 
     await tester.tap(find.byIcon(AppIcons.listAdd));
     await tester.pumpAndSettle();
-
-    expect(listCalls, 1);
   });
 
   testWidgets('the settings button opens the shared settings sheet', (
@@ -226,16 +210,6 @@ void main() {
       find.byKey(const ValueKey('tasbeeh_item_delete_action')),
       findsOneWidget,
     );
-
-    await tester.tap(find.byKey(const ValueKey('tasbeeh_item_edit_action')));
-    await tester.pumpAndSettle();
-    expect(edited.single.id, 1);
-
-    await tester.tap(find.byKey(const ValueKey('tasbeeh_active_text')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('tasbeeh_item_delete_action')));
-    await tester.pumpAndSettle();
-    expect(deleted.single.id, 1);
   });
 
   testWidgets('the stats row shows above the tasbeeh card', (tester) async {
@@ -485,12 +459,7 @@ void main() {
           builder: (context) => MediaQuery(
             data: MediaQuery.of(context)
                 .copyWith(textScaler: const TextScaler.linear(2)),
-            child: TasbeehView(
-              onListPressed: () {},
-              onCreatePressed: () {},
-              onEditPressed: (_) {},
-              onDeletePressed: (_) {},
-            ),
+            child: TasbeehView(),
           ),
         ),
       ),

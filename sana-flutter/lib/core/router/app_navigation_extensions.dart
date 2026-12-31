@@ -6,7 +6,8 @@ import 'package:sana/core/router/app_routes.dart';
 extension AppNavigationContextX on BuildContext {
   bool get canPop => GoRouter.of(this).canPop();
 
-  Future<T?> push<T>(String location) => GoRouter.of(this).push<T>(location);
+  Future<T?> push<T>(String location, {Object? extra}) =>
+      GoRouter.of(this).push<T>(location, extra: extra);
 
   void pop<T>([T? result]) => GoRouter.of(this).pop(result);
 

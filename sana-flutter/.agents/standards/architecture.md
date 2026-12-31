@@ -48,7 +48,7 @@ Official guidance: the domain layer is optional because "not all applications or
 - Cubits do not hold `BuildContext`, do not call other cubits (coordinate in the view with `BlocListener`, or through a repository stream), and never call GetIt.
 - Views use `BlocBuilder` with `buildWhen`, or `BlocSelector`, scoped to the smallest subtree; `BlocListener` for one-off effects (navigation, snackbars).
 - A `BlocObserver` is installed in `AppInitializer` (`core/utils`).
-- Cubits shared across the app (theme, locale) live in `core/app_cubit/<domain>/` and are provided in `app.dart`.
+- Cubits shared across the app (theme, locale) live in `core/cubit/<domain>/` and are provided in `app.dart`.
 
 ## Dependency injection: GetIt
 There is no single official standard for GetIt layout, so this is a community-practice decision: one container and one composition root. (Do not add a second DI container.)
@@ -57,6 +57,8 @@ There is no single official standard for GetIt layout, so this is a community-pr
 3. Lifetimes: services, data sources, repositories: lazy singleton. Cubits/Blocs: factory (new per view). App-wide cubits: singleton.
 4. Constructor injection everywhere. `sl<T>()` is called only in the injector, route builders, and `BlocProvider(create: ...)`.
 5. Order: `AppInitializer.initialize()` runs `initDependencies()` (async setup + registration), then `runApp`. Tests reset the container and register fakes.
+
+**What not to register:** stateless pure helpers (renderers, measurers, mappers, calculators) are constructed where used, with optional constructor/parameter injection for tests; register a type when it owns a platform channel, stream, timer, cache, or shared mutable state. A stateful helper whose state is per-cubit (e.g. `CountCooldown`) is created inside that cubit's factory, never as a shared singleton.
 
 ## Routing: go_router
 - Path/name constants as path+name pairs in `AppRoutes` inside `core/router/app_router.dart` (split into `app_routes.dart` only when the route list outgrows the file); no magic strings. A route with arguments uses typed args extending a base in `core/router` (added with the first parameterized route; args carry IDs, not whole objects).

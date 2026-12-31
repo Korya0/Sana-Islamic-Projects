@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:sana/core/router/features/adhkar_router.dart';
+import 'package:sana/features/adhkar/presentation/adhkar_navigation.dart';
 import 'package:sana/features/adhkar/domain/constants/tasbeeh_notification.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_reminder_settings.dart';
 

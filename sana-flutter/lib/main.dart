@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:sana/app.dart';
 import 'package:sana/core/app_initializer.dart';
 import 'package:sana/core/router/app_router.dart';
-import 'package:sana/core/router/features/adhkar_router.dart';
+import 'package:sana/features/adhkar/presentation/adhkar_navigation.dart';
 
 Future<void> main() async {
   await runZonedGuarded(() async {

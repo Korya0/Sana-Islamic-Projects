@@ -12,6 +12,10 @@ import 'package:sana/core/services/location/geolocator_location_platform.dart';
 import 'package:sana/core/services/location/location_platform.dart';
 import 'package:sana/core/services/location/location_service.dart';
 import 'package:sana/core/services/location/location_service_impl.dart';
+import 'package:sana/core/services/microphone/microphone_permission_service.dart';
+import 'package:sana/core/services/microphone/microphone_permission_service_impl.dart';
+import 'package:sana/core/services/microphone/microphone_platform.dart';
+import 'package:sana/core/services/microphone/permission_handler_microphone_platform.dart';
 import 'package:sana/core/services/notifications/local_notification_service.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/core/services/storage/hive_local_storage.dart';
@@ -52,11 +56,19 @@ Future<void> initDependencies() async {
     )
     ..registerLazySingleton<NotificationService>(
       () => LocalNotificationService(FlutterLocalNotificationsPlugin()),
+    )
+    ..registerLazySingleton<MicrophonePlatform>(
+      PermissionHandlerMicrophonePlatform.new,
+    )
+    ..registerLazySingleton<MicrophonePermissionService>(
+      () => MicrophonePermissionServiceImpl(
+        logger: getIt<AppLogger>(),
+        platform: getIt<MicrophonePlatform>(),
+      ),
     );
   getIt.registerFactory<ThemeCubit>(() => ThemeCubit(getIt<LocalStorage>()));
   setupAdhkarDependencies(getIt);
   setupQiblaDependencies(getIt);
   setupNamesOfAllahDependencies(getIt);
   setupQuranDependencies(getIt);
-  // LocaleCubit and per-feature registrars are added only when confirmed.
 }

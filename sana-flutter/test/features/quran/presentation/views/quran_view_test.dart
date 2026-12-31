@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:sana/core/di/service_locator.dart';
@@ -45,8 +46,15 @@ Widget _buildApp({required Brightness brightness}) {
     locale: const Locale('ar'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: QuranView(
-      microphonePermissionService: _FakeMicrophonePermissionService(),
+    home: BlocProvider<QuranCubit>(
+      create: (_) {
+        final cubit = getIt<QuranCubit>();
+        unawaited(cubit.initialize());
+        return cubit;
+      },
+      child: QuranView(
+        microphonePermissionService: _FakeMicrophonePermissionService(),
+      ),
     ),
   );
 }

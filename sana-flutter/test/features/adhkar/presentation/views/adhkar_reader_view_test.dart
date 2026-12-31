@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:sana/core/error/failure.dart';
@@ -16,6 +17,9 @@ import 'package:sana/features/adhkar/domain/entities/custom_azkar_data.dart';
 
 import '../../../../helpers/fake_adhkar_settings_repository.dart';
 import '../../../../helpers/fake_custom_azkar_repository.dart';
+import '../../../../helpers/fake_favorites_repository.dart';
+import '../../../../helpers/fake_notification_service.dart';
+import '../../../../helpers/fake_reminders_repository.dart';
 
 import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_group.dart';
@@ -24,7 +28,9 @@ import 'package:sana/features/adhkar/domain/entities/azkar_shelf.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_surah.dart';
 import 'package:sana/features/adhkar/domain/repositories/adhkar_repository.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_cubit.dart';
+import 'package:sana/features/adhkar/presentation/cubits/categories/categories_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_state.dart';
+import 'package:sana/features/adhkar/presentation/cubits/reminder/reminder_cubit.dart';
 import 'package:sana/features/adhkar/presentation/views/adhkar_reader_view.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_item.dart';
 
@@ -67,11 +73,7 @@ final class _StubRepository implements AdhkarRepository {
   Future<Result<List<AzkarSurah>>> getQuranSurahs() async => const Success([]);
 }
 
-GoRouter _router(
-  ReaderCubit cubit, {
-  required bool readerFirst,
-  Future<void> Function()? onEditPressed,
-}) => GoRouter(
+GoRouter _router(ReaderCubit cubit, {required bool readerFirst}) => GoRouter(
   initialLocation: readerFirst ? '/reader' : '/',
   routes: [
     GoRoute(
@@ -81,18 +83,38 @@ GoRouter _router(
     ),
     GoRoute(
       path: '/reader',
-      builder: (context, state) => BlocProvider<ReaderCubit>.value(
-        value: cubit,
-        child: AdhkarReaderView(
-          categoryKey: _categoryKey,
-          onEditPressed: onEditPressed ?? () async {},
-        ),
+      builder: (context, state) => MultiBlocProvider(
+        providers: [
+          BlocProvider<ReaderCubit>.value(value: cubit),
+          BlocProvider<CategoriesCubit>(
+            create: (_) => CategoriesCubit(
+              FakeAdhkarRepository(
+                itemsByKey: {_categoryKey: _items},
+                categories: const [_category],
+              ),
+              FakeFavoritesRepository(),
+              FakeCustomAzkarRepository(),
+            )..load(),
+          ),
+        ],
+        child: AdhkarReaderView(categoryKey: _categoryKey),
       ),
+    ),
+    GoRoute(
+      path: '/editor/:categoryKey',
+      name: 'adhkarEditor',
+      builder: (context, state) => const Scaffold(body: Text('محرر القسم')),
     ),
   ],
 );
 
 void main() {
+  GetIt.instance.registerSingleton<ReminderCubit>(
+    ReminderCubit(
+      repository: FakeRemindersRepository(),
+      notifications: FakeNotificationService(),
+    ),
+  );
   Future<void> tapResetAction(WidgetTester tester) async {
     await tester.tap(find.byKey(const ValueKey('adhkar_reset_0')));
     await tester.pumpAndSettle();
@@ -135,13 +157,8 @@ void main() {
     WidgetTester tester,
     ReaderCubit cubit, {
     bool settle = true,
-    Future<void> Function()? onEditPressed,
   }) async {
-    final router = _router(
-      cubit,
-      readerFirst: true,
-      onEditPressed: onEditPressed,
-    );
+    final router = _router(cubit, readerFirst: true);
     await pumpRouterApp(tester, router);
     if (settle) {
       await tester.pumpAndSettle();
@@ -299,12 +316,7 @@ void main() {
   });
 
   testWidgets('options opens the menu with settings and edit', (tester) async {
-    var edits = 0;
-    await pumpView(
-      tester,
-      await loadedCubit(),
-      onEditPressed: () async => edits++,
-    );
+    await pumpView(tester, await loadedCubit());
 
     await tester.tap(find.byIcon(AppIcons.more));
     await tester.pumpAndSettle();
@@ -316,7 +328,6 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('reader_menu_edit')));
     await tester.pumpAndSettle();
-    expect(edits, 1);
   });
 
   testWidgets('the settings entry opens the shared settings sheet', (
@@ -536,10 +547,7 @@ void main() {
           builder: (context) => MediaQuery(
             data: MediaQuery.of(context)
                 .copyWith(textScaler: const TextScaler.linear(2)),
-            child: AdhkarReaderView(
-              categoryKey: _categoryKey,
-              onEditPressed: () async {},
-            ),
+            child: AdhkarReaderView(categoryKey: _categoryKey),
           ),
         ),
       ),

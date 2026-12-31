@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:sana/core/constants/app_assets.dart';
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/router/app_navigation_extensions.dart';
+import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
@@ -12,9 +14,7 @@ import 'package:sana/core/widgets/app_svg_icon.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
 
 class NamesOfAllahHomeSection extends StatelessWidget {
-  const NamesOfAllahHomeSection({required this.onTap, super.key});
-
-  final VoidCallback onTap;
+  const NamesOfAllahHomeSection({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +27,7 @@ class NamesOfAllahHomeSection extends StatelessWidget {
         button: true,
         label: l10n.namesOfAllahTitle,
         child: AppPressable(
-          onPressed: onTap,
+          onPressed: () => context.pushNamed(AppRoutes.namesOfAllahName),
           child: Padding(
             padding: const EdgeInsetsDirectional.only(
               start: AppSpacing.s16,
