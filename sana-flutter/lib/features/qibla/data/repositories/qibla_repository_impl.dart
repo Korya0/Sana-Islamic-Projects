@@ -18,14 +18,14 @@ class QiblaRepositoryImpl implements QiblaRepository {
     required this.locationDataSource,
     required this.locationService,
     required this.appSettingsService,
-    AppLogger? logger,
-  }) : _logger = logger ?? AppLogger();
+    AppLogger? logger, // ignore: prefer_initializing_formals
+  }) : _logger = logger; // ignore: prefer_initializing_formals
 
   final CompassLocalDataSource compassDataSource;
   final LocationLocalDataSource locationDataSource;
   final LocationService locationService;
   final AppSettingsService appSettingsService;
-  final AppLogger _logger;
+  final AppLogger? _logger;
 
   @override
   Future<Result<bool>> hasCompassSensor() async {
@@ -122,7 +122,7 @@ class QiblaRepositoryImpl implements QiblaRepository {
   }
 
   void _logError(String operation, Object error, StackTrace stackTrace) {
-    _logger.error(
+    _logger?.error(
       'QiblaRepository: $operation failed',
       error: error,
       stackTrace: stackTrace,

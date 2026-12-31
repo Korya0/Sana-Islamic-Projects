@@ -17,6 +17,7 @@ import 'package:sana/features/quran/domain/entities/ayah_share_item.dart';
 import 'package:sana/features/quran/presentation/cubits/ayah_share/ayah_share_cubit.dart';
 import 'package:sana/features/quran/presentation/cubits/ayah_share/ayah_share_state.dart';
 import 'package:sana/features/quran/presentation/widgets/share/ayah_share_card.dart';
+import 'package:sana/core/di/service_locator.dart';
 import 'package:sana/core/utils/logging/app_logger.dart';
 import 'package:sana/features/quran/services/ayah_share_export_service.dart';
 import 'package:sana/features/quran/services/ayah_share_measurer.dart';
@@ -66,7 +67,9 @@ class _AyahShareSheetState extends State<AyahShareSheet> {
   @override
   void initState() {
     super.initState();
-    final logger = AppLogger();
+    final logger = getIt.isRegistered<AppLogger>()
+        ? getIt<AppLogger>()
+        : AppLogger();
     _exportService =
         widget.exportService ?? SharePlusAyahExportService(logger: logger);
     _renderer = widget.renderer ?? AyahShareRenderer(logger: logger);

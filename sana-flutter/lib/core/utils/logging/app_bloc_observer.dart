@@ -10,6 +10,8 @@ class AppBlocObserver extends BlocObserver {
 
   @override
   void onError(BlocBase<dynamic> bloc, Object error, StackTrace stackTrace) {
+    // Local-only: avoid noisy remote reporting for non-actionable/expected
+    // bloc errors. Uncaught errors are reported by the global ErrorReporter.
     _logger.error(
       '${bloc.runtimeType} error',
       error: error,

@@ -16,14 +16,14 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
     this._magnetometerStream,
     this._accelerometerStream,
     this._gyroscopeStream,
-    AppLogger? logger,
+    AppLogger? logger, // ignore: prefer_initializing_formals
     this.hasCompassSensorTimeout = AppDurations.ms600,
-  }) : _logger = logger ?? AppLogger();
+  }) : _logger = logger; // ignore: prefer_initializing_formals
 
   final Stream<MagnetometerEvent>? _magnetometerStream;
   final Stream<AccelerometerEvent>? _accelerometerStream;
   final Stream<GyroscopeEvent>? _gyroscopeStream;
-  final AppLogger _logger;
+  final AppLogger? _logger;
   final Duration hasCompassSensorTimeout;
 
   @override
@@ -35,14 +35,14 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
     } on TimeoutException catch (error, stackTrace) {
       // Missing magnetometer / timeout is expected on some devices (e.g. web),
       // not an unexpected crash worth logging as an error.
-      _logger.warning(
+      _logger?.warning(
         'CompassLocalDataSource: hasCompassSensor timed out',
         error: error,
         stackTrace: stackTrace,
       );
       return false;
     } on Object catch (error, stackTrace) {
-      _logger.error(
+      _logger?.error(
         'CompassLocalDataSource: hasCompassSensor failed',
         error: error,
         stackTrace: stackTrace,
@@ -184,7 +184,7 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
             accY = event.y;
             accZ = event.z;
           },
-          onError: (Object error, StackTrace stackTrace) => _logger.warning(
+          onError: (Object error, StackTrace stackTrace) => _logger?.warning(
             'CompassLocalDataSource: accelerometer stream failed',
             error: error,
             stackTrace: stackTrace,
@@ -193,7 +193,7 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
 
         gyroSub = gyroStream.listen(
           updateFromGyro,
-          onError: (Object error, StackTrace stackTrace) => _logger.warning(
+          onError: (Object error, StackTrace stackTrace) => _logger?.warning(
             'CompassLocalDataSource: gyroscope stream failed',
             error: error,
             stackTrace: stackTrace,

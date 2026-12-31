@@ -29,9 +29,6 @@ void setupQiblaDependencies(GetIt getIt) {
       ),
     )
     ..registerFactory<QiblaCubit>(
-      () => QiblaCubit(
-        repository: getIt<QiblaRepository>(),
-        logger: getIt<AppLogger>(),
-      ),
+      () => QiblaCubit(repository: getIt<QiblaRepository>()),
     );
 }

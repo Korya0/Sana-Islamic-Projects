@@ -1,123 +1,114 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:sana/core/error/error_reporter.dart';
+import 'package:sana/core/error/remote_error_reporter.dart';
 import 'package:sana/core/utils/logging/app_logger.dart';
 
 void main() {
   group('ErrorReporter', () {
-    late _RecordingLogger logger;
-    late ErrorReporter reporter;
+    test('recordFlutterError forwards to remote reporter', () {
+      final remote = _FakeRemoteErrorReporter();
+      final reporter = ErrorReporter(AppLogger(), remote);
 
-    setUp(() {
-      logger = _RecordingLogger();
-      reporter = ErrorReporter(logger);
-    });
-
-    test('recordFlutterError logs the formatted exception and stack', () {
-      final exception = StateError('boom');
-      final stackTrace = StackTrace.current;
-      final details = FlutterErrorDetails(
-        exception: exception,
-        stack: stackTrace,
-      );
-
-      reporter.recordFlutterError(details);
-
-      expect(logger.errors, hasLength(1));
-      final recorded = logger.errors.single;
-      expect(recorded.message, contains('FlutterError:'));
-      expect(recorded.message, contains('boom'));
-      expect(recorded.error, same(exception));
-      expect(recorded.stackTrace, same(stackTrace));
-    });
-
-    test('recordFlutterError formats a plain Exception', () {
-      final exception = Exception('plain boom');
-
-      reporter.recordFlutterError(FlutterErrorDetails(exception: exception));
-
-      expect(logger.errors, hasLength(1));
-      final recorded = logger.errors.single;
-      expect(recorded.message, contains('FlutterError: Exception: plain boom'));
-      expect(recorded.error, same(exception));
-    });
-
-    test('recordFlutterError handles a non-Error thrown object', () {
-      const thrown = 'plain string failure';
-
-      reporter.recordFlutterError(const FlutterErrorDetails(exception: thrown));
-
-      expect(logger.errors, hasLength(1));
-      final recorded = logger.errors.single;
-      expect(recorded.message, contains('FlutterError: plain string failure'));
-      expect(recorded.error, same(thrown));
-    });
-
-    test('recordFlutterError forwards a null stack when none is given', () {
-      final exception = StateError('no stack');
-
-      reporter.recordFlutterError(FlutterErrorDetails(exception: exception));
-
-      expect(logger.errors, hasLength(1));
-      final recorded = logger.errors.single;
-      expect(recorded.error, same(exception));
-      expect(recorded.stackTrace, isNull);
-    });
-
-    test('recordPlatformError logs a string error with an empty stack', () {
-      const error = 'platform string failure';
-
-      final handled = reporter.recordPlatformError(error, StackTrace.empty);
-
-      expect(handled, isTrue);
-      expect(logger.errors, hasLength(1));
-      final recorded = logger.errors.single;
-      expect(recorded.message, 'Uncaught error');
-      expect(recorded.error, same(error));
-      expect(recorded.stackTrace, same(StackTrace.empty));
-    });
-
-    test('multiple reports accumulate in call order', () {
       reporter.recordFlutterError(
-        FlutterErrorDetails(exception: StateError('first')),
+        FlutterErrorDetails(
+          exception: StateError('boom'),
+          stack: StackTrace.current,
+          library: 'test-lib',
+          context: ErrorDescription('building widget'),
+        ),
       );
-      reporter.recordPlatformError(StateError('second'), StackTrace.empty);
 
-      expect(logger.errors, hasLength(2));
-      expect(logger.errors.first.message, contains('FlutterError:'));
-      expect(logger.errors.last.message, 'Uncaught error');
+      expect(remote.calls, 1);
+      expect(remote.lastMessage, contains('FlutterError'));
+      expect(remote.lastLevel, 'fatal');
+      expect(remote.lastContext?['source'], 'flutter');
+      expect(remote.lastContext?['library'], 'test-lib');
     });
 
-    test('recordPlatformError logs the error and reports handled', () {
-      final error = StateError('platform boom');
-      final stackTrace = StackTrace.current;
+    test('recordPlatformError returns true and forwards to remote reporter', () {
+      final remote = _FakeRemoteErrorReporter();
+      final reporter = ErrorReporter(AppLogger(), remote);
 
-      final handled = reporter.recordPlatformError(error, stackTrace);
+      final handled = reporter.recordPlatformError(
+        StateError('platform'),
+        StackTrace.current,
+      );
 
       expect(handled, isTrue);
-      expect(logger.errors, hasLength(1));
-      final recorded = logger.errors.single;
-      expect(recorded.message, 'Uncaught error');
-      expect(recorded.error, same(error));
-      expect(recorded.stackTrace, same(stackTrace));
+      expect(remote.calls, 1);
+      expect(remote.lastMessage, 'Uncaught error');
+      expect(remote.lastLevel, 'fatal');
+      expect(remote.lastContext?['source'], 'platform');
+    });
+
+    test('recordHandledError forwards handled context', () {
+      final remote = _FakeRemoteErrorReporter();
+      final reporter = ErrorReporter(AppLogger(), remote);
+
+      reporter.recordHandledError(
+        'Repository: load failed',
+        error: StateError('x'),
+        stackTrace: StackTrace.current,
+        context: const <String, Object?>{'feature': 'qibla'},
+      );
+
+      expect(remote.calls, 1);
+      expect(remote.lastLevel, 'error');
+      expect(remote.lastContext?['handled'], isTrue);
+      expect(remote.lastContext?['source'], 'handled');
+      expect(remote.lastContext?['feature'], 'qibla');
+    });
+
+    test('remote reporter failure is swallowed', () async {
+      final remote = _ThrowingRemoteErrorReporter();
+      final reporter = ErrorReporter(AppLogger(), remote);
+
+      reporter.recordPlatformError(StateError('platform'), StackTrace.current);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(remote.calls, 1);
     });
   });
 }
 
-class _RecordedError {
-  const _RecordedError(this.message, this.error, this.stackTrace);
-
-  final String message;
-  final Object? error;
-  final StackTrace? stackTrace;
-}
-
-class _RecordingLogger extends AppLogger {
-  final List<_RecordedError> errors = [];
+class _FakeRemoteErrorReporter extends RemoteErrorReporter {
+  int calls = 0;
+  String? lastMessage;
+  Object? lastError;
+  StackTrace? lastStackTrace;
+  String? lastLevel;
+  Map<String, Object?>? lastContext;
 
   @override
-  void error(String message, {Object? error, StackTrace? stackTrace}) {
-    errors.add(_RecordedError(message, error, stackTrace));
+  Future<void> reportError({
+    required String message,
+    required Object? error,
+    required StackTrace? stackTrace,
+    String level = 'error',
+    Map<String, Object?>? context,
+  }) async {
+    calls++;
+    lastMessage = message;
+    lastError = error;
+    lastStackTrace = stackTrace;
+    lastLevel = level;
+    lastContext = context;
+  }
+}
+
+class _ThrowingRemoteErrorReporter extends RemoteErrorReporter {
+  int calls = 0;
+
+  @override
+  Future<void> reportError({
+    required String message,
+    required Object? error,
+    required StackTrace? stackTrace,
+    String level = 'error',
+    Map<String, Object?>? context,
+  }) async {
+    calls++;
+    throw StateError('remote failed');
   }
 }

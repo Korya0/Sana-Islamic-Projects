@@ -12,8 +12,7 @@ class AppLogger {
   final AppLoggerStyle _style;
   final bool _isDebug;
 
-  AppLogger({this._style = AppLoggerStyle.tagged})
-    : _isDebug = bool.fromEnvironment('dart.vm.product') == false;
+  AppLogger({this._style = AppLoggerStyle.tagged}) : _isDebug = !kReleaseMode;
 
   String _color(String level) => switch (level) {
     'DEBUG' => _debugColor,

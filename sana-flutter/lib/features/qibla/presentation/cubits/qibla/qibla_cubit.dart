@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/location/location_service.dart';
-import 'package:sana/core/utils/logging/app_logger.dart';
 import 'package:sana/features/qibla/domain/entities/compass_sensor_data.dart';
 import 'package:sana/features/qibla/domain/entities/qibla_entity.dart';
 import 'package:sana/features/qibla/domain/repositories/qibla_repository.dart';
@@ -15,15 +14,12 @@ import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';
 class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
   QiblaCubit({
     required this.repository,
-    AppLogger? logger,
     this.backgroundCancelDelay = AppDurations.s3,
-  }) : _logger = logger ?? AppLogger(),
-       super(const QiblaInitial()) {
+  }) : super(const QiblaInitial()) {
     WidgetsBinding.instance.addObserver(this);
   }
 
   final QiblaRepository repository;
-  final AppLogger _logger;
 
   /// How long the app must stay backgrounded before the sensor and location
   /// subscriptions are cancelled. A shorter backgrounding (notification
@@ -282,11 +278,7 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
   }
 
   void _handleStreamError(String source, Object error, StackTrace stackTrace) {
-    _logger.error(
-      'QiblaCubit: $source stream failed',
-      error: error,
-      stackTrace: stackTrace,
-    );
+    // Stream failures are logged at the data boundary (data source/repository).
   }
 
   Future<void> openAppSettings() => _openSettings(repository.openAppSettings);
@@ -343,12 +335,8 @@ class QiblaCubit extends Cubit<QiblaState> with WidgetsBindingObserver {
     if (subscription == null) return;
     try {
       await subscription.cancel().timeout(AppDurations.s2);
-    } on TimeoutException catch (error, stackTrace) {
-      _logger.warning(
-        'QiblaCubit: subscription cancel timed out',
-        error: error,
-        stackTrace: stackTrace,
-      );
+    } on TimeoutException {
+      // Best effort: a stuck sensor stream should not block resume/close.
     }
   }
 
