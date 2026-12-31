@@ -1,6 +1,5 @@
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/storage/local_storage.dart';
-import 'package:sana/core/services/storage/storage_keys.dart';
 import 'package:sana/core/utils/logging/app_logger.dart';
 import 'package:sana/features/adhkar/data/models/saved_tasbeeh_model.dart';
 import 'package:sana/features/adhkar/data/repositories/json_single_value_store.dart';
@@ -8,10 +7,12 @@ import 'package:sana/features/adhkar/domain/entities/saved_tasbeeh.dart';
 import 'package:sana/features/adhkar/domain/repositories/tasbeeh_repository.dart';
 
 final class TasbeehRepositoryImpl implements TasbeehRepository {
+  static const String _storageKey = 'tasbeeh_saved';
+
   TasbeehRepositoryImpl(LocalStorage storage, {AppLogger? logger})
     : _store = JsonSingleValueStore<SavedTasbeeh>(
         storage: storage,
-        key: StorageKeys.tasbeehSaved,
+        key: _storageKey,
         decode: SavedTasbeehModel.fromJson,
         encode: (saved) => SavedTasbeehModel.fromEntity(saved).toJson(),
         fallback: const SavedTasbeeh(),

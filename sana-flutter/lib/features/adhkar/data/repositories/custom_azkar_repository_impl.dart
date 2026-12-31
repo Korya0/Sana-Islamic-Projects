@@ -1,6 +1,5 @@
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/storage/local_storage.dart';
-import 'package:sana/core/services/storage/storage_keys.dart';
 import 'package:sana/core/utils/logging/app_logger.dart';
 import 'package:sana/features/adhkar/data/models/custom_azkar_model.dart';
 import 'package:sana/features/adhkar/data/repositories/json_single_value_store.dart';
@@ -8,10 +7,12 @@ import 'package:sana/features/adhkar/domain/entities/custom_azkar_data.dart';
 import 'package:sana/features/adhkar/domain/repositories/custom_azkar_repository.dart';
 
 final class CustomAzkarRepositoryImpl implements CustomAzkarRepository {
+  static const String _storageKey = 'adhkar_custom_azkar';
+
   CustomAzkarRepositoryImpl(LocalStorage storage, {AppLogger? logger})
     : _store = JsonSingleValueStore<CustomAzkarData>(
         storage: storage,
-        key: StorageKeys.adhkarCustomAzkar,
+        key: _storageKey,
         decode: CustomAzkarDataModel.fromJson,
         encode: (data) => CustomAzkarDataModel.fromEntity(data).toJson(),
         fallback: const CustomAzkarData(),

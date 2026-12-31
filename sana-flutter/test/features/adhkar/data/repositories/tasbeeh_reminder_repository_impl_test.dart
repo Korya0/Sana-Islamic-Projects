@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/storage/local_storage.dart';
-import 'package:sana/core/services/storage/storage_keys.dart';
 import 'package:sana/features/adhkar/data/repositories/tasbeeh_reminder_repository_impl.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_reminder_settings.dart';
 
@@ -32,7 +31,7 @@ void main() {
     final result = await TasbeehReminderRepositoryImpl(storage).read();
 
     expect(result, const TasbeehReminderSettings());
-    expect(await storage.read(StorageKeys.tasbeehReminder), isNull);
+    expect(await storage.read('tasbeeh_reminder'), isNull);
   });
 
   test('a written record survives a new repository instance', () async {
@@ -47,12 +46,12 @@ void main() {
 
   test('corrupt payload falls back to defaults and is preserved', () async {
     final storage = InMemoryLocalStorage();
-    await storage.write(StorageKeys.tasbeehReminder, 'not json');
+    await storage.write('tasbeeh_reminder', 'not json');
 
     final result = await TasbeehReminderRepositoryImpl(storage).read();
 
     expect(result, const TasbeehReminderSettings());
-    expect(await storage.read(StorageKeys.tasbeehReminder), 'not json');
+    expect(await storage.read('tasbeeh_reminder'), 'not json');
   });
 
   test('a storage write failure becomes a FailureResult', () async {

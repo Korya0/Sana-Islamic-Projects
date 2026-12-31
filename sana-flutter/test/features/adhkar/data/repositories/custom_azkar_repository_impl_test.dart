@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/storage/local_storage.dart';
-import 'package:sana/core/services/storage/storage_keys.dart';
 import 'package:sana/features/adhkar/data/repositories/custom_azkar_repository_impl.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
@@ -65,7 +64,7 @@ void main() {
     final result = await CustomAzkarRepositoryImpl(storage).read();
 
     expect(result, const CustomAzkarData());
-    expect(await storage.read(StorageKeys.adhkarCustomAzkar), isNull);
+    expect(await storage.read('adhkar_custom_azkar'), isNull);
   });
 
   test('a written snapshot survives a new repository instance', () async {
@@ -80,22 +79,22 @@ void main() {
 
   test('corrupt payload falls back to empty and is preserved', () async {
     final storage = InMemoryLocalStorage();
-    await storage.write(StorageKeys.adhkarCustomAzkar, 'not json');
+    await storage.write('adhkar_custom_azkar', 'not json');
 
     final result = await CustomAzkarRepositoryImpl(storage).read();
 
     expect(result, const CustomAzkarData());
-    expect(await storage.read(StorageKeys.adhkarCustomAzkar), 'not json');
+    expect(await storage.read('adhkar_custom_azkar'), 'not json');
   });
 
   test('non-object JSON falls back to empty and is preserved', () async {
     final storage = InMemoryLocalStorage();
-    await storage.write(StorageKeys.adhkarCustomAzkar, '[1, 2, 3]');
+    await storage.write('adhkar_custom_azkar', '[1, 2, 3]');
 
     final result = await CustomAzkarRepositoryImpl(storage).read();
 
     expect(result, const CustomAzkarData());
-    expect(await storage.read(StorageKeys.adhkarCustomAzkar), '[1, 2, 3]');
+    expect(await storage.read('adhkar_custom_azkar'), '[1, 2, 3]');
   });
 
   test('a storage read failure falls back to empty', () async {

@@ -7,7 +7,6 @@ import 'package:sana/core/app_initializer.dart';
 import 'package:sana/core/di/service_locator.dart';
 import 'package:sana/core/router/app_router.dart';
 import 'package:sana/core/services/storage/local_storage.dart';
-import 'package:sana/core/services/storage/storage_keys.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/features/adhkar/domain/entities/saved_tasbeeh.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
@@ -27,7 +26,7 @@ void main() {
   setUp(() async {
     // Deterministic start: no saved tasbeeh, and a manual-off reminder so the
     // device never schedules a real notification during the journeys.
-    await getIt<LocalStorage>().delete(StorageKeys.tasbeehSaved);
+    await getIt<LocalStorage>().delete('tasbeeh_saved');
     await getIt<TasbeehReminderRepository>().write(
       const TasbeehReminderSettings(manualOff: true),
     );

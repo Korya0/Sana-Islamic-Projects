@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/storage/local_storage.dart';
-import 'package:sana/core/services/storage/storage_keys.dart';
 import 'package:sana/features/adhkar/data/repositories/reminders_repository_impl.dart';
 import 'package:sana/features/adhkar/domain/entities/reminder_data.dart';
 
@@ -69,16 +68,16 @@ void main() {
   });
 
   test('a corrupt payload falls back and is not destroyed', () async {
-    storage.values[StorageKeys.adhkarReminders] = '{not json';
+    storage.values['adhkar_reminders'] = '{not json';
 
     final data = await repository.read();
 
     expect(data.records, isEmpty);
-    expect(storage.values[StorageKeys.adhkarReminders], '{not json');
+    expect(storage.values['adhkar_reminders'], '{not json');
   });
 
   test('a bad record is skipped while good ones load', () async {
-    storage.values[StorageKeys.adhkarReminders] = jsonEncode({
+    storage.values['adhkar_reminders'] = jsonEncode({
       'records': [
         {
           'categoryKey': 'sleep',

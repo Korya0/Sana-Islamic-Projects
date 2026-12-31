@@ -1,6 +1,5 @@
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/storage/local_storage.dart';
-import 'package:sana/core/services/storage/storage_keys.dart';
 import 'package:sana/core/utils/logging/app_logger.dart';
 import 'package:sana/features/adhkar/data/models/tasbeeh_reminder_settings_model.dart';
 import 'package:sana/features/adhkar/data/repositories/json_single_value_store.dart';
@@ -8,10 +7,12 @@ import 'package:sana/features/adhkar/domain/entities/tasbeeh_reminder_settings.d
 import 'package:sana/features/adhkar/domain/repositories/tasbeeh_reminder_repository.dart';
 
 final class TasbeehReminderRepositoryImpl implements TasbeehReminderRepository {
+  static const String _storageKey = 'tasbeeh_reminder';
+
   TasbeehReminderRepositoryImpl(LocalStorage storage, {AppLogger? logger})
     : _store = JsonSingleValueStore<TasbeehReminderSettings>(
         storage: storage,
-        key: StorageKeys.tasbeehReminder,
+        key: _storageKey,
         decode: TasbeehReminderSettingsModel.fromJson,
         encode: (settings) =>
             TasbeehReminderSettingsModel.fromEntity(settings).toJson(),

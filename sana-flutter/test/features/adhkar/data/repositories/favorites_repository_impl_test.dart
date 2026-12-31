@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/storage/local_storage.dart';
-import 'package:sana/core/services/storage/storage_keys.dart';
 import 'package:sana/features/adhkar/data/repositories/favorites_repository_impl.dart';
 import 'package:sana/features/adhkar/domain/entities/favorite_categories_data.dart';
 
@@ -27,7 +26,7 @@ void main() {
     final favorites = await repo.read();
 
     expect(favorites.keys, isEmpty);
-    expect(await storage.read(StorageKeys.adhkarFavoriteCategories), isNull);
+    expect(await storage.read('adhkar_favorite_categories'), isNull);
   });
 
   test('written favorites survive a new repository instance', () async {
@@ -43,21 +42,18 @@ void main() {
 
   test('corrupt payload falls back to empty and is preserved', () async {
     final storage = InMemoryLocalStorage();
-    await storage.write(StorageKeys.adhkarFavoriteCategories, 'not json');
+    await storage.write('adhkar_favorite_categories', 'not json');
     final repo = FavoritesRepositoryImpl(storage);
 
     final favorites = await repo.read();
 
     expect(favorites.keys, isEmpty);
-    expect(
-      await storage.read(StorageKeys.adhkarFavoriteCategories),
-      'not json',
-    );
+    expect(await storage.read('adhkar_favorite_categories'), 'not json');
   });
 
   test('non-object JSON falls back to empty', () async {
     final storage = InMemoryLocalStorage();
-    await storage.write(StorageKeys.adhkarFavoriteCategories, '[1, 2, 3]');
+    await storage.write('adhkar_favorite_categories', '[1, 2, 3]');
 
     final favorites = await FavoritesRepositoryImpl(storage).read();
 

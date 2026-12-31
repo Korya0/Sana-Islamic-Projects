@@ -1,6 +1,5 @@
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/storage/local_storage.dart';
-import 'package:sana/core/services/storage/storage_keys.dart';
 import 'package:sana/core/utils/logging/app_logger.dart';
 import 'package:sana/features/adhkar/data/models/reminder_model.dart';
 import 'package:sana/features/adhkar/data/repositories/json_single_value_store.dart';
@@ -8,10 +7,12 @@ import 'package:sana/features/adhkar/domain/entities/reminder_data.dart';
 import 'package:sana/features/adhkar/domain/repositories/reminders_repository.dart';
 
 final class RemindersRepositoryImpl implements RemindersRepository {
+  static const String _storageKey = 'adhkar_reminders';
+
   RemindersRepositoryImpl(LocalStorage storage, {AppLogger? logger})
     : _store = JsonSingleValueStore<RemindersData>(
         storage: storage,
-        key: StorageKeys.adhkarReminders,
+        key: _storageKey,
         decode: (json) => ReminderModel.fromJson(json),
         encode: ReminderModel.toJson,
         fallback: const RemindersData(),

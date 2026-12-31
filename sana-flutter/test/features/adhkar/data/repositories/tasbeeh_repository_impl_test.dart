@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/storage/local_storage.dart';
-import 'package:sana/core/services/storage/storage_keys.dart';
 import 'package:sana/features/adhkar/data/repositories/tasbeeh_repository_impl.dart';
 import 'package:sana/features/adhkar/domain/entities/saved_tasbeeh.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
@@ -44,7 +43,7 @@ void main() {
 
     expect(result.items, isEmpty);
     expect(result.selectedId, isNull);
-    expect(await storage.read(StorageKeys.tasbeehSaved), isNull);
+    expect(await storage.read('tasbeeh_saved'), isNull);
   });
 
   test('a written snapshot survives a new repository instance', () async {
@@ -61,17 +60,17 @@ void main() {
 
   test('corrupt payload falls back to empty and is preserved', () async {
     final storage = InMemoryLocalStorage();
-    await storage.write(StorageKeys.tasbeehSaved, 'not json');
+    await storage.write('tasbeeh_saved', 'not json');
 
     final result = await TasbeehRepositoryImpl(storage).read();
 
     expect(result.items, isEmpty);
-    expect(await storage.read(StorageKeys.tasbeehSaved), 'not json');
+    expect(await storage.read('tasbeeh_saved'), 'not json');
   });
 
   test('non-object JSON falls back to empty', () async {
     final storage = InMemoryLocalStorage();
-    await storage.write(StorageKeys.tasbeehSaved, '[1, 2, 3]');
+    await storage.write('tasbeeh_saved', '[1, 2, 3]');
 
     final result = await TasbeehRepositoryImpl(storage).read();
 

@@ -4,7 +4,7 @@ abstract interface class LocalStorage {
   Future<void> delete(String key);
 }
 
-class InMemoryLocalStorage implements LocalStorage {
+final class InMemoryLocalStorage implements LocalStorage {
   final Map<String, String> _values = {};
 
   @override

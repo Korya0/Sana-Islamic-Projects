@@ -4,8 +4,8 @@ import 'package:sana/core/utils/logging/app_logger.dart';
 
 import 'local_storage.dart';
 
-// Real persistence for the scaffold (theme/locale survive restarts).
-class HiveLocalStorage implements LocalStorage {
+/// Hive-backed [LocalStorage] for persisted app values.
+final class HiveLocalStorage implements LocalStorage {
   HiveLocalStorage(this._box, this._logger);
 
   final Box<String> _box;

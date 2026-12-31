@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/storage/local_storage.dart';
-import 'package:sana/core/services/storage/storage_keys.dart';
 import 'package:sana/features/adhkar/data/repositories/adhkar_settings_repository_impl.dart';
 import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
 
@@ -27,7 +26,7 @@ void main() {
     final settings = await repo.readSettings();
 
     expect(settings, const ReadingSettings.defaults());
-    expect(await storage.read(StorageKeys.adhkarReadingSettings), isNull);
+    expect(await storage.read('adhkar_reading_settings'), isNull);
   });
 
   test('written settings survive a new repository instance', () async {
@@ -59,18 +58,18 @@ void main() {
 
   test('corrupt payload falls back to defaults and is preserved', () async {
     final storage = InMemoryLocalStorage();
-    await storage.write(StorageKeys.adhkarReadingSettings, 'not json');
+    await storage.write('adhkar_reading_settings', 'not json');
     final repo = AdhkarSettingsRepositoryImpl(storage);
 
     final settings = await repo.readSettings();
 
     expect(settings, const ReadingSettings.defaults());
-    expect(await storage.read(StorageKeys.adhkarReadingSettings), 'not json');
+    expect(await storage.read('adhkar_reading_settings'), 'not json');
   });
 
   test('non-object JSON falls back to defaults', () async {
     final storage = InMemoryLocalStorage();
-    await storage.write(StorageKeys.adhkarReadingSettings, '[1, 2, 3]');
+    await storage.write('adhkar_reading_settings', '[1, 2, 3]');
 
     final settings = await AdhkarSettingsRepositoryImpl(storage).readSettings();
 

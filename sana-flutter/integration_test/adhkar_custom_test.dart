@@ -6,7 +6,6 @@ import 'package:sana/app.dart';
 import 'package:sana/core/app_initializer.dart';
 import 'package:sana/core/di/service_locator.dart';
 import 'package:sana/core/services/storage/local_storage.dart';
-import 'package:sana/core/services/storage/storage_keys.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/controls/app_back_button.dart';
 import 'package:sana/features/adhkar/presentation/views/adhkar_reader_view.dart';
@@ -18,7 +17,7 @@ void main() {
   setUpAll(() async {
     await AppInitializer.initialize();
     // Deterministic start: wipe any custom azkar saved by earlier runs.
-    await getIt<LocalStorage>().delete(StorageKeys.adhkarCustomAzkar);
+    await getIt<LocalStorage>().delete('adhkar_custom_azkar');
   });
 
   Future<void> launchApp(WidgetTester tester) async {
