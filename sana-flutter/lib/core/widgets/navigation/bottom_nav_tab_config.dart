@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-enum BottomNavTabLabel { home, adhkar }
+enum BottomNavTabLabel { home, adhkar, settings }
 
 class BottomNavTabConfig {
   const BottomNavTabConfig({required this.label, required this.iconBuilder});

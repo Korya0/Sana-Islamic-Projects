@@ -708,4 +708,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String adhkarProgressPosition(int current, int total) {
     return '$current / $total';
   }
+
+  @override
+  String get themeModeTitle => 'اختيار السمة';
+
+  @override
+  String get themeModeLight => 'فاتح';
+
+  @override
+  String get themeModeDark => 'داكن';
+
+  @override
+  String get themeModeSystem => 'نظام الجهاز';
+
+  @override
+  String get settingsTitle => 'الإعدادات';
 }

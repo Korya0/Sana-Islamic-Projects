@@ -15,6 +15,10 @@ abstract final class AppIcons {
   static const IconData info = SolarIconsBold.infoCircle;
   static const IconData more = SolarIconsBold.menuDots;
   static const IconData moreVertical = Icons.more_vert_rounded;
+  // Theme modes
+  static const IconData themeLight = SolarIconsBold.sun;
+  static const IconData themeDark = SolarIconsBold.moon;
+  static const IconData themeSystem = Icons.phone_android_rounded;
   // Flipped manually under RTL in AppBackButton (Solar icons do not set
   // matchTextDirection).
   static const IconData back = SolarIconsBold.altArrowLeft;

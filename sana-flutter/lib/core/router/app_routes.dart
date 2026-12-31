@@ -10,4 +10,7 @@ abstract final class AppRoutes {
 
   static const quran = '/quran';
   static const quranName = 'quran';
+
+  static const settings = '/settings';
+  static const settingsName = 'settings';
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
@@ -118,7 +119,7 @@ class _CapsuleCell extends StatelessWidget {
             Flexible(
               child: Text(
                 label,
-                maxLines: 1,
+                maxLines: AppConstants.max1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: AppTextStyles.font12W500Secondary(context).copyWith(

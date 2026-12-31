@@ -8,8 +8,9 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
-import 'package:sana/core/utils/time/minutes_of_day.dart';
+import 'package:sana/core/constants/notification_keys.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
+import 'package:sana/core/utils/time/minutes_of_day.dart';
 
 /// [NotificationService] backed by `flutter_local_notifications` and the
 /// device time zone (approved 2026-12-17).
@@ -21,14 +22,8 @@ final class LocalNotificationService implements NotificationService {
 
   // Platform plumbing (technical, not user-visible).
   static const MethodChannel _batteryChannel = MethodChannel(
-    'sana/battery_optimization',
+    NotificationKeys.batteryChannelName,
   );
-  static const String _batteryIsExemptMethod = 'isExempt';
-  static const String _batteryRequestMethod = 'requestExemption';
-  static const String _notificationIcon = 'ic_notification';
-
-  /// One notification slot per weekday (1..7).
-  static const int _slotsPerReminder = 7;
 
   bool _initialized = false;
   String? _launchPayload;
@@ -129,7 +124,9 @@ final class LocalNotificationService implements NotificationService {
     }
     await _plugin.initialize(
       settings: const InitializationSettings(
-        android: AndroidInitializationSettings(_notificationIcon),
+        android: AndroidInitializationSettings(
+          NotificationKeys.notificationIcon,
+        ),
       ),
       onDidReceiveNotificationResponse: (response) =>
           _taps.add(response.payload),
@@ -165,14 +162,18 @@ final class LocalNotificationService implements NotificationService {
   @override
   Future<bool> isBatteryOptimizationExempt() async {
     if (!_isAndroid) return true;
-    return await _batteryChannel.invokeMethod<bool>(_batteryIsExemptMethod) ??
+    return await _batteryChannel.invokeMethod<bool>(
+          NotificationKeys.batteryIsExemptMethod,
+        ) ??
         true;
   }
 
   @override
   Future<void> requestBatteryOptimizationExemption() async {
     if (!_isAndroid) return;
-    await _batteryChannel.invokeMethod<void>(_batteryRequestMethod);
+    await _batteryChannel.invokeMethod<void>(
+      NotificationKeys.batteryRequestExemptionMethod,
+    );
   }
 
   @override
@@ -262,7 +263,11 @@ final class LocalNotificationService implements NotificationService {
 
   @override
   Future<void> cancel(int notificationId) async {
-    for (var weekday = 1; weekday <= _slotsPerReminder; weekday++) {
+    for (
+      var weekday = 1;
+      weekday <= NotificationKeys.weeklySlotsPerReminder;
+      weekday++
+    ) {
       await _plugin.cancel(id: slotId(notificationId, weekday));
     }
   }

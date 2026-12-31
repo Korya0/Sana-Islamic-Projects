@@ -3,15 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_assets.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/app_svg_icon.dart';
+import 'package:sana/features/adhkar/domain/constants/adhkar_category_ids.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_category_slugs.dart';
-
-/// Category IDs (from bundled JSON) for categories that need distinct icons.
-const String kMorningCategoryId = 'cat-001';
-const String kEveningCategoryId = 'cat-002';
-const String kWakingUpCategoryId = 'cat-003';
-const String kAfterPrayerCategoryId = 'cat-027';
-const String kSleepCategoryId = 'cat-029';
-const String kIstiftahCategoryId = 'cat-018';
 
 /// Builds the icon for a bundled or custom adhkar category/section.
 Widget adhkarCategoryIconWidget(
@@ -21,24 +14,26 @@ Widget adhkarCategoryIconWidget(
   String? title,
 }) {
   // Bundled category slugs / IDs.
-  if (key == AdhkarCategorySlugs.morning || key == kMorningCategoryId) {
+  if (key == AdhkarCategorySlugs.morning || key == AdhkarCategoryIds.morning) {
     return Icon(AppIcons.morning, size: size, color: color);
   }
-  if (key == AdhkarCategorySlugs.evening || key == kEveningCategoryId) {
+  if (key == AdhkarCategorySlugs.evening || key == AdhkarCategoryIds.evening) {
     return Icon(AppIcons.evening, size: size, color: color);
   }
-  if (key == AdhkarCategorySlugs.afterPrayer || key == kAfterPrayerCategoryId) {
+  if (key == AdhkarCategorySlugs.afterPrayer ||
+      key == AdhkarCategoryIds.afterPrayer) {
     return AppSvgIcon(AppAssets.teachingPrayer, size: size, color: color);
   }
-  if (key == AdhkarCategorySlugs.sleep || key == kSleepCategoryId) {
+  if (key == AdhkarCategorySlugs.sleep || key == AdhkarCategoryIds.sleep) {
     return Icon(AppIcons.sleep, size: size, color: color);
   }
-  if (key == AdhkarCategorySlugs.wakingUp || key == kWakingUpCategoryId) {
+  if (key == AdhkarCategorySlugs.wakingUp ||
+      key == AdhkarCategoryIds.wakingUp) {
     return Icon(AppIcons.wakingUp, size: size, color: color);
   }
 
   // Known built-in category ids with special icons.
-  if (key == kIstiftahCategoryId) {
+  if (key == AdhkarCategoryIds.istiftah) {
     // دعاء الاستفتاح
     return AppSvgIcon(AppAssets.rolledRug, size: size, color: color);
   }

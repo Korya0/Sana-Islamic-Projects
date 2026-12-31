@@ -14,11 +14,18 @@ Widget _homeTabIcon(Color color) =>
 Widget _adhkarTabIcon(Color color) =>
     AppSvgIcon(AppAssets.tasbih, size: AppSpacing.icon24, color: color);
 
+Widget _settingsTabIcon(Color color) =>
+    Icon(AppIcons.settings, size: AppSpacing.icon24, color: color);
+
 const List<BottomNavTabConfig> mainBottomNavTabs = [
   BottomNavTabConfig(label: BottomNavTabLabel.home, iconBuilder: _homeTabIcon),
   BottomNavTabConfig(
     label: BottomNavTabLabel.adhkar,
     iconBuilder: _adhkarTabIcon,
+  ),
+  BottomNavTabConfig(
+    label: BottomNavTabLabel.settings,
+    iconBuilder: _settingsTabIcon,
   ),
 ];
 

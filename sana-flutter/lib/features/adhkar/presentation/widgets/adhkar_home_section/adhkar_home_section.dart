@@ -26,16 +26,17 @@ import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_group.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_shelf.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_surah.dart';
+import 'package:sana/features/adhkar/domain/constants/adhkar_category_ids.dart';
 import 'package:sana/features/adhkar/presentation/cubits/categories/categories_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/categories/categories_state.dart';
 import 'package:sana/features/adhkar/presentation/utils/adhkar_category_icon.dart';
 
 const double _kHomeErrorHeight = 320;
 const List<String> _kDefaultShortcutKeys = <String>[
-  'cat-001',
-  'cat-002',
-  'cat-029',
-  'cat-027',
+  AdhkarCategoryIds.morning,
+  AdhkarCategoryIds.evening,
+  AdhkarCategoryIds.sleep,
+  AdhkarCategoryIds.afterPrayer,
 ];
 const String _kQuranDuasPinKey = 'quran_duas';
 const String _kHisnMuslimPinKey = 'hisn_muslim';
@@ -892,10 +893,10 @@ sealed class _Shortcut {
 }
 
 const Map<String, String> _kShortcutShortLabels = <String, String>{
-  'cat-001': 'الصباح',
-  'cat-002': 'المساء',
-  'cat-029': 'النوم',
-  'cat-027': 'بعد الصلاة',
+  AdhkarCategoryIds.morning: 'الصباح',
+  AdhkarCategoryIds.evening: 'المساء',
+  AdhkarCategoryIds.sleep: 'النوم',
+  AdhkarCategoryIds.afterPrayer: 'بعد الصلاة',
 };
 
 final class _CategoryShortcut extends _Shortcut {

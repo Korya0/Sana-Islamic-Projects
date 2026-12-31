@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import 'package:sana/core/constants/app_assets.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 
@@ -20,8 +21,7 @@ class QuranSurahBanner extends StatelessWidget {
   });
 
   /// Canonical SVG banner asset from `quran_library`.
-  static const String bannerAsset =
-      'packages/quran_library/assets/svg/surahSvgBanner.svg';
+  static const String bannerAsset = AppAssets.quranSurahSvgBanner;
 
   final int surahNumber;
   final Color bannerColor;

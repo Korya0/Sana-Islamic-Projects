@@ -301,5 +301,10 @@
         "type": "int"
       }
     }
-  }
+  },
+  "themeModeTitle": "اختيار السمة",
+  "themeModeLight": "فاتح",
+  "themeModeDark": "داكن",
+  "themeModeSystem": "نظام الجهاز",
+  "settingsTitle": "الإعدادات"
 }

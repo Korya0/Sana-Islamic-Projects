@@ -30,4 +30,8 @@ abstract final class AppAssets {
   // Names of Allah JSON
   static const String namesOfAllah =
       '${assetsRoot}json/names_of_allah/asma_allah_alhusna.json';
+
+  // Quran package assets
+  static const String quranSurahSvgBanner =
+      'packages/quran_library/assets/svg/surahSvgBanner.svg';
 }

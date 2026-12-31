@@ -1413,6 +1413,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{current} / {total}'**
   String adhkarProgressPosition(int current, int total);
+
+  /// No description provided for @themeModeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار السمة'**
+  String get themeModeTitle;
+
+  /// No description provided for @themeModeLight.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتح'**
+  String get themeModeLight;
+
+  /// No description provided for @themeModeDark.
+  ///
+  /// In ar, this message translates to:
+  /// **'داكن'**
+  String get themeModeDark;
+
+  /// No description provided for @themeModeSystem.
+  ///
+  /// In ar, this message translates to:
+  /// **'نظام الجهاز'**
+  String get themeModeSystem;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get settingsTitle;
 }
 
 class _AppLocalizationsDelegate

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:sana/core/cubit/theme/theme_cubit.dart';
 import 'package:sana/core/di/service_locator.dart';
 import 'package:sana/core/router/app_routes.dart';
 import 'package:sana/core/router/features/adhkar_router.dart';
@@ -14,6 +15,7 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/navigation/main_view.dart';
+import 'package:sana/core/widgets/settings/settings_view.dart';
 import 'package:sana/core/widgets/states/app_state_content.dart';
 import 'package:sana/features/adhkar/presentation/cubits/categories/categories_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/settings/reading_settings_cubit.dart';
@@ -91,6 +93,18 @@ GoRouter createAppRouter() {
                       ),
                     ),
                   ),
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                name: AppRoutes.settingsName,
+                path: AppRoutes.settings,
+                builder: (context, state) => BlocProvider<ThemeCubit>(
+                  create: (_) => getIt<ThemeCubit>(),
+                  child: const SettingsView(),
                 ),
               ),
             ],

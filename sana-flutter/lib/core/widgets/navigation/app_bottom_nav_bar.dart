@@ -71,6 +71,7 @@ class _NavItem extends StatelessWidget {
     final label = switch (tab.label) {
       BottomNavTabLabel.home => context.l10n.homeTab,
       BottomNavTabLabel.adhkar => context.l10n.adhkarSectionTitle,
+      BottomNavTabLabel.settings => context.l10n.settingsTitle,
     };
 
     return Semantics(
