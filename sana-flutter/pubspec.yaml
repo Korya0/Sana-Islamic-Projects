@@ -31,6 +31,7 @@ dependencies:
   timezone: ^0.11.2
 
   # Quran (vendored local package — see docs/modules/features/quran/local_library_maintenance.md)
+  # Note: quran_library depends on `get` (GetX); kept as an exception to the GetIt-only DI rule.
   quran_library:
     path: packages/quran_library
   get: ^4.7.3
@@ -49,6 +50,8 @@ dependencies:
 
   # Logging
   logger: ^2.8.0
+
+  # Utilities & misc
   device_preview: ^1.3.1
   share_plus: ^13.3.1
 
@@ -72,12 +75,10 @@ flutter:
   generate: true
 
   assets:
-    - assets/images/
     - assets/svgs/
-    - assets/lottie/
     - assets/audio/
-    - assets/audio/salawat_nabi/
     - assets/json/
+    - assets/json/lottie/
     - assets/json/azkar/
     - assets/json/names_of_allah/
 

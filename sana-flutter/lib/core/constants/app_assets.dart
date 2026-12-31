@@ -12,19 +12,10 @@ abstract final class AppAssets {
   static const String asmaaAllah = 'assets/svgs/asmaa-allah.svg';
   static const String prayerRug = 'assets/svgs/prayer_rug.svg';
   static const String rolledRug = 'assets/svgs/rolled-rug.svg';
+  static const String salahAllahMuhammad = 'assets/svgs/salah_allah_muhammad.svg';
 
   // Lottie
-  static const String qiblaCheckLottie = 'assets/lottie/check.json';
-
-  // Audio
-  static const String salawatNabi1 =
-      'assets/audio/salawat_nabi/salawat_nabi_1.mp3';
-  static const String salawatNabi2 =
-      'assets/audio/salawat_nabi/salawat_nabi_2.mp3';
-  static const String salawatNabi3 =
-      'assets/audio/salawat_nabi/salawat_nabi_3.mp3';
-  static const String salawatNabi4 =
-      'assets/audio/salawat_nabi/salawat_nabi_4.mp3';
+  static const String qiblaCheckLottie = 'assets/json/lottie/check.json';
 
   static const String assetsRoot = 'assets/';
 
