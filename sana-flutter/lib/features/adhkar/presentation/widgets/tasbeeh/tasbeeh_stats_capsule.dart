@@ -6,7 +6,7 @@ import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
-import 'package:sana/core/widgets/app_number_text.dart';
+import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/app_number_text.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_progress.dart';
 
 /// Sleek single-row inline stats capsule matching the approved Tasbeeh mockup:

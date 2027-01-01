@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
-import 'package:sana/core/widgets/app_number_text.dart';
+import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/app_number_text.dart';
 
-import '../../helpers/pump_app.dart';
+import '../../../../../helpers/pump_app.dart';
 
 void main() {
   group('AppNumberText', () {

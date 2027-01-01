@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:sana/core/widgets/animations/app_marquee_scroller.dart';
 import 'package:sana/core/widgets/app_marquee_text.dart';
 
 import '../../helpers/pump_app.dart';
