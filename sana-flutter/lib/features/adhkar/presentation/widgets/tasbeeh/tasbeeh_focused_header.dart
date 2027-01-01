@@ -3,9 +3,8 @@ import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
-import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
-import 'package:sana/core/widgets/controls/app_icon_button.dart';
+import 'package:sana/core/widgets/controls/app_arrow_button.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
 
 /// Clean focused active dhikr header for the Tasbeeh screen:
@@ -38,9 +37,10 @@ class TasbeehFocusedHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         if (hasMultiple)
-          AppIconButton(
+          AppArrowButton(
             key: const ValueKey('tasbeeh_prev_item'),
-            icon: AppIcons.chevronEnd,
+            direction: AppArrowDirection.forward,
+            alignment: Alignment.center,
             tooltip: context.l10n.adhkarPrevious,
             color: onPreviousPressed != null
                 ? context.colors.iconBrand
@@ -75,9 +75,10 @@ class TasbeehFocusedHeader extends StatelessWidget {
           ),
         ),
         if (hasMultiple)
-          AppIconButton(
+          AppArrowButton(
             key: const ValueKey('tasbeeh_next_item'),
-            icon: AppIcons.chevronStart,
+            direction: AppArrowDirection.back,
+            alignment: Alignment.center,
             tooltip: context.l10n.adhkarNext,
             color: onNextPressed != null
                 ? context.colors.iconBrand

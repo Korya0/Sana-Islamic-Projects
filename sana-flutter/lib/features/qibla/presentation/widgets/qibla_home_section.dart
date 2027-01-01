@@ -8,6 +8,7 @@ import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_card.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_svg_icon.dart';
+import 'package:sana/core/widgets/controls/app_arrow_button.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
 
 class QiblaHomeSection extends StatelessWidget {
@@ -64,11 +65,10 @@ class QiblaHomeSection extends StatelessWidget {
                   ),
                 ),
                 const AppGap.horizontal(AppSpacing.s8),
-                AppSvgIcon(
-                  AppAssets.quranBackArrow,
+                AppArrowIcon(
+                  direction: AppArrowDirection.forward,
                   size: AppSpacing.icon20,
                   color: colors.iconNeutral,
-                  flipX: true,
                 ),
               ],
             ),

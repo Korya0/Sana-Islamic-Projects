@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'package:sana/core/constants/app_assets.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
@@ -8,7 +7,7 @@ import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/animations/app_underline_sweep.dart';
 import 'package:sana/core/widgets/app_gap.dart';
-import 'package:sana/core/widgets/app_svg_icon.dart';
+import 'package:sana/core/widgets/controls/app_arrow_button.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_dot_ring.dart';
@@ -63,11 +62,10 @@ class TasbeehSavedCard extends StatelessWidget {
                           ),
                         ),
                         const AppGap.horizontal(AppSpacing.s4),
-                        AppSvgIcon(
-                          AppAssets.quranBackArrow,
+                        AppArrowIcon(
+                          direction: AppArrowDirection.forward,
                           size: AppSpacing.icon16,
                           color: brand,
-                          flipX: true,
                         ),
                       ],
                     ),

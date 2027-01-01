@@ -6,7 +6,7 @@ import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
-import 'package:sana/core/widgets/controls/app_back_button.dart';
+import 'package:sana/core/widgets/controls/app_arrow_button.dart';
 
 /// Unified application [AppBar] for feature screens: inherits directly from
 /// Flutter's [AppBar] with unified height (`kToolbarHeight` = 56), horizontal
@@ -58,7 +58,7 @@ class _AppTopBarLeading extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsetsDirectional.only(start: AppSpacing.s16),
-      child: AppBackButton(
+      child: AppArrowButton(
         tooltip: backTooltip ?? context.l10n.back,
         onPressed: _backHandler(context, onBackPressed),
       ),

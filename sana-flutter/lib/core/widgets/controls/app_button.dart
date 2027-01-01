@@ -17,6 +17,10 @@ class AppButton extends StatelessWidget {
     this.isExpanded = false,
   });
 
+  static const _shape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(Radius.circular(AppRadius.r16)),
+  );
+
   final String label;
   final VoidCallback? onPressed;
   final AppButtonVariant variant;
@@ -26,16 +30,9 @@ class AppButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(AppRadius.r16),
-    );
     final isDisabled = !isLoading && onPressed == null;
-    // One color decision per variant, reused by the label, the loading
-    // indicator, and the button theme.
     final enabledForeground = switch (variant) {
       AppButtonVariant.primary => colors.textOnPrimary,
-      // White on the fixed error red in both themes: the dark
-      // textOnPrimary would be black on red.
       AppButtonVariant.danger => AppColorsCommon.white,
       AppButtonVariant.outline || AppButtonVariant.text => colors.textBrand,
     };
@@ -58,7 +55,7 @@ class AppButton extends StatelessWidget {
               ? colors.actionPrimary
               : AppColorsCommon.errorColor,
           foregroundColor: enabledForeground,
-          shape: shape,
+          shape: _shape,
           minimumSize: const Size(AppSpacing.tap48, AppSpacing.tap48),
         ),
         child: child,
@@ -72,7 +69,7 @@ class AppButton extends StatelessWidget {
           side: BorderSide(
             color: isDisabled ? colors.dividerColor : colors.borderBrand,
           ),
-          shape: shape,
+          shape: _shape,
           minimumSize: const Size(AppSpacing.tap48, AppSpacing.tap48),
         ),
         child: child,
@@ -82,7 +79,7 @@ class AppButton extends StatelessWidget {
         style: TextButton.styleFrom(
           disabledForegroundColor: colors.textDisabled,
           foregroundColor: enabledForeground,
-          shape: shape,
+          shape: _shape,
           minimumSize: const Size(AppSpacing.tap48, AppSpacing.tap48),
         ),
         child: child,

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
@@ -7,7 +7,7 @@ import 'package:sana/core/app_initializer.dart';
 import 'package:sana/core/di/service_locator.dart';
 import 'package:sana/core/services/storage/local_storage.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
-import 'package:sana/core/widgets/controls/app_back_button.dart';
+import 'package:sana/core/widgets/controls/app_arrow_button.dart';
 import 'package:sana/features/adhkar/presentation/views/adhkar_reader_view.dart';
 import 'package:sana/features/adhkar/presentation/views/category_editor_view.dart';
 
@@ -46,10 +46,10 @@ void main() {
 
   Future<void> returnHome(WidgetTester tester) async {
     if (find.byType(AdhkarReaderView).evaluate().isNotEmpty) {
-      await tester.tap(find.byType(AppBackButton));
+      await tester.tap(find.byType(AppArrowButton));
       await tester.pumpAndSettle();
-      if (find.text('خروج').evaluate().isNotEmpty) {
-        await tester.tap(find.text('خروج'));
+      if (find.text('Ø®Ø±ÙˆØ¬').evaluate().isNotEmpty) {
+        await tester.tap(find.text('Ø®Ø±ÙˆØ¬'));
         await tester.pumpAndSettle();
       }
     }
@@ -73,16 +73,16 @@ void main() {
     await launchApp(tester);
 
     // Create it from the home grid's add cell.
-    await tester.tap(find.text('إضافة ذكر').first);
+    await tester.tap(find.text('Ø¥Ø¶Ø§ÙØ© Ø°ÙƒØ±').first);
     await tester.pumpAndSettle();
     expect(find.byType(CategoryEditorView), findsOneWidget);
 
     await tester.enterText(
       find.byKey(const ValueKey('category_editor_name_field')),
-      'قسم تجريبي',
+      'Ù‚Ø³Ù… ØªØ¬Ø±ÙŠØ¨ÙŠ',
     );
-    await addZikr(tester, 'سبحان الله وبحمده', '2');
-    await addZikr(tester, 'الحمد لله كثيرا', '1');
+    await addZikr(tester, 'Ø³Ø¨Ø­Ø§Ù† Ø§Ù„Ù„Ù‡ ÙˆØ¨Ø­Ù…Ø¯Ù‡', '2');
+    await addZikr(tester, 'Ø§Ù„Ø­Ù…Ø¯ Ù„Ù„Ù‡ ÙƒØ«ÙŠØ±Ø§', '1');
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('category_editor_save')));
@@ -90,13 +90,13 @@ void main() {
 
     // The editor closed and the reloaded home grid shows the new category.
     expect(find.byType(CategoryEditorView), findsNothing);
-    expect(find.text('قسم تجريبي'), findsOneWidget);
+    expect(find.text('Ù‚Ø³Ù… ØªØ¬Ø±ÙŠØ¨ÙŠ'), findsOneWidget);
 
     // Opening it reads the custom items in the reader.
-    await tester.tap(find.text('قسم تجريبي'));
+    await tester.tap(find.text('Ù‚Ø³Ù… ØªØ¬Ø±ÙŠØ¨ÙŠ'));
     await tester.pumpAndSettle();
     expect(find.byType(AdhkarReaderView), findsOneWidget);
-    expect(find.text('سبحان الله وبحمده'), findsOneWidget);
+    expect(find.text('Ø³Ø¨Ø­Ø§Ù† Ø§Ù„Ù„Ù‡ ÙˆØ¨Ø­Ù…Ø¯Ù‡'), findsOneWidget);
 
     // One count moves the remaining down from two to one.
     expect(counterText(tester), '2');
@@ -110,14 +110,14 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
     await launchApp(tester);
-    expect(find.text('قسم تجريبي'), findsOneWidget);
+    expect(find.text('Ù‚Ø³Ù… ØªØ¬Ø±ÙŠØ¨ÙŠ'), findsOneWidget);
   });
 
   testWidgets(
     'a built-in target edit reaches the reader and restore clears it',
     (tester) async {
       await launchApp(tester);
-      await tester.tap(find.text('الصباح والمساء'));
+      await tester.tap(find.text('Ø§Ù„ØµØ¨Ø§Ø­ ÙˆØ§Ù„Ù…Ø³Ø§Ø¡'));
       await tester.pumpAndSettle();
       expect(find.byType(AdhkarReaderView), findsOneWidget);
       final originalRemaining = counterText(tester);
@@ -155,7 +155,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('reader_menu_restore')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('استعادة'));
+      await tester.tap(find.text('Ø§Ø³ØªØ¹Ø§Ø¯Ø©'));
       await tester.pumpAndSettle();
 
       expect(counterText(tester), originalRemaining);
@@ -164,3 +164,4 @@ void main() {
     },
   );
 }
+

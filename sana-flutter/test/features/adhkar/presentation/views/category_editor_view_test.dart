@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/app_skeleton.dart';
-import 'package:sana/core/widgets/controls/app_back_button.dart';
+import 'package:sana/core/widgets/controls/app_arrow_button.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_category.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
@@ -21,12 +21,12 @@ import '../../../../helpers/pump_app.dart';
 void main() {
   const bundled = AzkarCategory(
     key: 'sleep',
-    title: 'أذكار النوم',
-    cardTitle: 'النوم',
+    title: 'Ø£Ø°ÙƒØ§Ø± Ø§Ù„Ù†ÙˆÙ…',
+    cardTitle: 'Ø§Ù„Ù†ÙˆÙ…',
   );
   const bundledItems = [
-    AzkarItem(id: '1', text: 'ذكر أول', targetCount: 3),
-    AzkarItem(id: '2', text: 'ذكر ثانٍ', targetCount: 5),
+    AzkarItem(id: '1', text: 'Ø°ÙƒØ± Ø£ÙˆÙ„', targetCount: 3),
+    AzkarItem(id: '2', text: 'Ø°ÙƒØ± Ø«Ø§Ù†Ù', targetCount: 5),
   ];
 
   late FakeCustomAzkarRepository customRepository;
@@ -58,7 +58,7 @@ void main() {
       routes: [
         GoRoute(
           path: '/',
-          builder: (context, state) => const Scaffold(body: Text('هوم')),
+          builder: (context, state) => const Scaffold(body: Text('Ù‡ÙˆÙ…')),
         ),
         GoRoute(
           path: '/editor',
@@ -85,10 +85,10 @@ void main() {
   ) async {
     await pumpEditor(tester);
 
-    expect(find.text('قسم جديد'), findsOneWidget);
-    expect(find.text('اسم قسم الأذكار *'), findsOneWidget);
-    expect(find.text('إضافة ذكر'), findsOneWidget);
-    expect(find.text('أضف ذكرًا واحدًا على الأقل'), findsOneWidget);
+    expect(find.text('Ù‚Ø³Ù… Ø¬Ø¯ÙŠØ¯'), findsOneWidget);
+    expect(find.text('Ø§Ø³Ù… Ù‚Ø³Ù… Ø§Ù„Ø£Ø°ÙƒØ§Ø± *'), findsOneWidget);
+    expect(find.text('Ø¥Ø¶Ø§ÙØ© Ø°ÙƒØ±'), findsOneWidget);
+    expect(find.text('Ø£Ø¶Ù Ø°ÙƒØ±Ù‹Ø§ ÙˆØ§Ø­Ø¯Ù‹Ø§ Ø¹Ù„Ù‰ Ø§Ù„Ø£Ù‚Ù„'), findsOneWidget);
   });
 
   testWidgets('typing the name updates the draft', (tester) async {
@@ -96,11 +96,11 @@ void main() {
 
     await tester.enterText(
       find.byKey(const ValueKey('category_editor_name_field')),
-      'أذكاري',
+      'Ø£Ø°ÙƒØ§Ø±ÙŠ',
     );
     await tester.pump();
 
-    expect((cubit.state as CategoryEditorReady).name, 'أذكاري');
+    expect((cubit.state as CategoryEditorReady).name, 'Ø£Ø°ÙƒØ§Ø±ÙŠ');
   });
 
   testWidgets('a short name shows its live message', (tester) async {
@@ -108,11 +108,11 @@ void main() {
 
     await tester.enterText(
       find.byKey(const ValueKey('category_editor_name_field')),
-      'سب',
+      'Ø³Ø¨',
     );
     await tester.pump();
 
-    expect(find.text('اكتب 3 حروف عربية على الأقل'), findsOneWidget);
+    expect(find.text('Ø§ÙƒØªØ¨ 3 Ø­Ø±ÙˆÙ Ø¹Ø±Ø¨ÙŠØ© Ø¹Ù„Ù‰ Ø§Ù„Ø£Ù‚Ù„'), findsOneWidget);
   });
 
   testWidgets('a duplicate name shows its message', (tester) async {
@@ -120,11 +120,11 @@ void main() {
 
     await tester.enterText(
       find.byKey(const ValueKey('category_editor_name_field')),
-      'أذكار النوم',
+      'Ø£Ø°ÙƒØ§Ø± Ø§Ù„Ù†ÙˆÙ…',
     );
     await tester.pump();
 
-    expect(find.text('الاسم ده موجود بالفعل'), findsOneWidget);
+    expect(find.text('Ø§Ù„Ø§Ø³Ù… Ø¯Ù‡ Ù…ÙˆØ¬ÙˆØ¯ Ø¨Ø§Ù„ÙØ¹Ù„'), findsOneWidget);
   });
 
   testWidgets('add action opens the zikr form', (tester) async {
@@ -138,7 +138,7 @@ void main() {
 
   testWidgets('edit action opens the zikr form with item text', (tester) async {
     final cubit = await pumpEditor(tester);
-    cubit.addItem(const AzkarItem(id: '1', text: 'ذكر مضاف', targetCount: 2));
+    cubit.addItem(const AzkarItem(id: '1', text: 'Ø°ÙƒØ± Ù…Ø¶Ø§Ù', targetCount: 2));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('editor_item_actions')).first);
@@ -149,15 +149,15 @@ void main() {
     expect(
       tester
           .widgetList<EditableText>(find.byType(EditableText))
-          .any((w) => w.controller.text == 'ذكر مضاف'),
+          .any((w) => w.controller.text == 'Ø°ÙƒØ± Ù…Ø¶Ø§Ù'),
       isTrue,
     );
   });
 
   testWidgets('remove deletes the item from the draft', (tester) async {
     final cubit = await pumpEditor(tester);
-    cubit.addItem(const AzkarItem(id: '', text: 'ذكر مضاف', targetCount: 2));
-    cubit.addItem(const AzkarItem(id: '', text: 'ذكر ثانٍ', targetCount: 3));
+    cubit.addItem(const AzkarItem(id: '', text: 'Ø°ÙƒØ± Ù…Ø¶Ø§Ù', targetCount: 2));
+    cubit.addItem(const AzkarItem(id: '', text: 'Ø°ÙƒØ± Ø«Ø§Ù†Ù', targetCount: 3));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('editor_item_actions')).first);
@@ -168,7 +168,7 @@ void main() {
     expect((cubit.state as CategoryEditorReady).items, hasLength(1));
     expect(
       (cubit.state as CategoryEditorReady).items.single.item.text,
-      'ذكر ثانٍ',
+      'Ø°ÙƒØ± Ø«Ø§Ù†Ù',
     );
   });
 
@@ -181,7 +181,7 @@ void main() {
       (cubit.state as CategoryEditorReady).mode,
       CategoryEditorMode.builtIn,
     );
-    expect(find.text('تعديل القسم'), findsOneWidget);
+    expect(find.text('ØªØ¹Ø¯ÙŠÙ„ Ø§Ù„Ù‚Ø³Ù…'), findsOneWidget);
     final field = tester.widget<TextFormField>(find.byType(TextFormField));
     expect(field.enabled, isFalse);
     expect(find.byKey(const ValueKey('editor_item_actions')), findsNothing);
@@ -209,7 +209,7 @@ void main() {
   ) async {
     final cubit = await pumpEditor(tester, categoryKey: 'sleep');
     for (var i = 0; i < 20; i++) {
-      cubit.addItem(AzkarItem(id: '', text: 'ذكر رقم $i', targetCount: 2));
+      cubit.addItem(AzkarItem(id: '', text: 'Ø°ÙƒØ± Ø±Ù‚Ù… $i', targetCount: 2));
     }
     await tester.pumpAndSettle();
 
@@ -226,7 +226,7 @@ void main() {
     expect(position().pixels, 0);
     final firstId = (cubit.state as CategoryEditorReady).items.first.item.id;
 
-    await tester.drag(find.text('ذكر أول'), const Offset(0, -160));
+    await tester.drag(find.text('Ø°ÙƒØ± Ø£ÙˆÙ„'), const Offset(0, -160));
     await tester.pumpAndSettle();
 
     expect(position().pixels, greaterThan(0));
@@ -246,8 +246,8 @@ void main() {
     );
     expect((cubit.state as CategoryEditorReady).canSave, isFalse);
 
-    cubit.updateName('أذكاري');
-    cubit.addItem(const AzkarItem(id: '', text: 'ذكر خاص', targetCount: 2));
+    cubit.updateName('Ø£Ø°ÙƒØ§Ø±ÙŠ');
+    cubit.addItem(const AzkarItem(id: '', text: 'Ø°ÙƒØ± Ø®Ø§Øµ', targetCount: 2));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('category_editor_save')));
@@ -260,8 +260,8 @@ void main() {
     tester,
   ) async {
     final cubit = await pumpEditor(tester);
-    cubit.updateName('أذكاري');
-    cubit.addItem(const AzkarItem(id: '', text: 'ذكر خاص', targetCount: 2));
+    cubit.updateName('Ø£Ø°ÙƒØ§Ø±ÙŠ');
+    cubit.addItem(const AzkarItem(id: '', text: 'Ø°ÙƒØ± Ø®Ø§Øµ', targetCount: 2));
     await tester.pumpAndSettle();
 
     final save = find.byKey(const ValueKey('category_editor_save'));
@@ -276,8 +276,8 @@ void main() {
     tester,
   ) async {
     final cubit = await pumpEditor(tester);
-    cubit.updateName('أذكاري');
-    cubit.addItem(const AzkarItem(id: '', text: 'ذكر خاص', targetCount: 2));
+    cubit.updateName('Ø£Ø°ÙƒØ§Ø±ÙŠ');
+    cubit.addItem(const AzkarItem(id: '', text: 'Ø°ÙƒØ± Ø®Ø§Øµ', targetCount: 2));
     await tester.pumpAndSettle();
     customRepository.writeFailure = const UnknownFailure();
 
@@ -289,7 +289,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 150));
     }
 
-    expect(find.text('حدث خطأ غير متوقع'), findsOneWidget);
+    expect(find.text('Ø­Ø¯Ø« Ø®Ø·Ø£ ØºÙŠØ± Ù…ØªÙˆÙ‚Ø¹'), findsOneWidget);
     // Let the toast auto-close so no timer outlives the test.
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
@@ -297,31 +297,31 @@ void main() {
 
   testWidgets('closing a dirty draft asks before discarding', (tester) async {
     final cubit = await pumpEditor(tester);
-    cubit.updateName('أذكاري');
+    cubit.updateName('Ø£Ø°ÙƒØ§Ø±ÙŠ');
     await tester.pump();
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
 
-    expect(find.text('تجاهل التعديلات؟'), findsOneWidget);
+    expect(find.text('ØªØ¬Ø§Ù‡Ù„ Ø§Ù„ØªØ¹Ø¯ÙŠÙ„Ø§ØªØŸ'), findsOneWidget);
 
     // The header X is the only way to stay now that the cancel button is gone.
-    await tester.tap(find.byTooltip('استمرار'));
+    await tester.tap(find.byTooltip('Ø§Ø³ØªÙ…Ø±Ø§Ø±'));
     await tester.pumpAndSettle();
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('تجاهل'));
+    await tester.tap(find.text('ØªØ¬Ø§Ù‡Ù„'));
     await tester.pumpAndSettle();
   });
 
   testWidgets('a clean draft closes without asking', (tester) async {
     await pumpEditor(tester);
 
-    await tester.tap(find.byType(AppBackButton));
+    await tester.tap(find.byType(AppArrowButton));
     await tester.pumpAndSettle();
 
-    expect(find.text('تجاهل التعديلات؟'), findsNothing);
+    expect(find.text('ØªØ¬Ø§Ù‡Ù„ Ø§Ù„ØªØ¹Ø¯ÙŠÙ„Ø§ØªØŸ'), findsNothing);
   });
 
   testWidgets('a failed load offers retry', (tester) async {
@@ -331,12 +331,12 @@ void main() {
     );
     await pumpEditor(tester, categoryKey: 'sleep');
 
-    expect(find.text('حدث خطأ'), findsOneWidget);
+    expect(find.text('Ø­Ø¯Ø« Ø®Ø·Ø£'), findsOneWidget);
 
-    await tester.tap(find.text('حاول مرة أخرى'));
+    await tester.tap(find.text('Ø­Ø§ÙˆÙ„ Ù…Ø±Ø© Ø£Ø®Ø±Ù‰'));
     await tester.pump();
 
-    expect(find.text('حدث خطأ'), findsNothing);
+    expect(find.text('Ø­Ø¯Ø« Ø®Ø·Ø£'), findsNothing);
   });
 
   testWidgets('the editor meets tap-target guidelines', (tester) async {
@@ -352,7 +352,7 @@ void main() {
       textScaler: const TextScaler.linear(2),
     );
 
-    expect(find.text('تعديل القسم'), findsOneWidget);
+    expect(find.text('ØªØ¹Ø¯ÙŠÙ„ Ø§Ù„Ù‚Ø³Ù…'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('category_editor_name_field')),
       findsOneWidget,
@@ -360,3 +360,4 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 }
+
