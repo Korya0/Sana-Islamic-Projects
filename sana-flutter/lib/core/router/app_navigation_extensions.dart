@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:sana/core/router/app_routes.dart';
 
 extension AppNavigationContextX on BuildContext {
-  bool get canPop => GoRouter.of(this).canPop();
+  bool get canPop => GoRouter.maybeOf(this)?.canPop() ?? Navigator.of(this).canPop();
 
   Future<T?> push<T>(String location, {Object? extra}) =>
       GoRouter.of(this).push<T>(location, extra: extra);

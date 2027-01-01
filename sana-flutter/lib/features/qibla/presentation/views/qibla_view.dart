@@ -6,7 +6,7 @@ import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/animations/app_cross_fade.dart';
-import 'package:sana/core/widgets/app_header.dart';
+import 'package:sana/core/widgets/app_top_bar.dart';
 import 'package:sana/core/widgets/states/app_state_content.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_cubit.dart';
 import 'package:sana/features/qibla/presentation/cubits/qibla/qibla_state.dart';

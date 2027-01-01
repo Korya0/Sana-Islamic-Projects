@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:sana/core/widgets/app_header.dart';
+import 'package:sana/core/widgets/app_top_bar.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -16,11 +16,27 @@ void main() {
       expect(tester.getSize(appBarFinder).height, kToolbarHeight);
     });
 
-    testWidgets('back button is labeled for screen readers', (tester) async {
+    testWidgets('shows back button when route can pop', (tester) async {
       final semantics = tester.ensureSemantics();
 
-      await pumpApp(tester, Scaffold(appBar: AppTopBar(title: 'عنوان')));
+      await pumpApp(
+        tester,
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => Scaffold(appBar: AppTopBar(title: 'عنوان')),
+              ),
+            ),
+            child: const Text('go'),
+          ),
+        ),
+      );
 
+      await tester.tap(find.text('go'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AppTopBar), findsOneWidget);
       expect(find.bySemanticsLabel('رجوع'), findsOneWidget);
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));

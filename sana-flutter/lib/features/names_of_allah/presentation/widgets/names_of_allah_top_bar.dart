@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'package:sana/core/constants/app_constants.dart';
-import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/utils/formatters/app_input_formatters.dart';
-import 'package:sana/core/widgets/app_header.dart';
-import 'package:sana/core/widgets/controls/app_icon_button.dart';
-import 'package:sana/core/widgets/controls/app_text_field.dart';
+import 'package:sana/core/widgets/app_search_top_bar.dart';
 
 class NamesOfAllahTopBar extends StatelessWidget
     implements PreferredSizeWidget {
@@ -28,28 +25,18 @@ class NamesOfAllahTopBar extends StatelessWidget
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-
-    return AppTopBar(
+    return AppSearchTopBar(
       title: l10n.namesOfAllahTitle,
-      onBackPressed: isSearching ? onStopSearch : null,
-      titleWidget: isSearching
-          ? AppTextField(
-              controller: controller,
-              hintText: l10n.namesOfAllahSearchHint,
-              autofocus: true,
-              maxLines: AppConstants.max1,
-              inputFormatters: AppInputFormatters.arabicText(
-                maxLength: AppConstants.namesSearchMaxLength,
-              ),
-              onChanged: onSearchChanged,
-            )
-          : null,
-      trailing: AppIconButton(
-        icon: isSearching ? AppIcons.close : AppIcons.search,
-        semanticLabel: isSearching
-            ? l10n.namesOfAllahClearSearch
-            : l10n.namesOfAllahSearchHint,
-        onPressed: isSearching ? onStopSearch : onStartSearch,
+      searchHintText: l10n.namesOfAllahSearchHint,
+      searchLabel: l10n.namesOfAllahSearchHint,
+      clearSearchLabel: l10n.namesOfAllahClearSearch,
+      controller: controller,
+      isSearching: isSearching,
+      onSearchChanged: onSearchChanged,
+      onStopSearch: onStopSearch,
+      onStartSearch: onStartSearch,
+      inputFormatters: AppInputFormatters.arabicText(
+        maxLength: AppConstants.namesSearchMaxLength,
       ),
     );
   }

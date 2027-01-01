@@ -8,14 +8,19 @@ import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/controls/app_arrow_button.dart';
 
-
+/// Unified app top bar:
+/// - back arrow at start (when navigation is available / explicitly enabled)
+/// - centered title
+/// - optional trailing/action widgets
 class AppTopBar extends AppBar {
   AppTopBar({
     required String title,
     Widget? titleWidget,
     VoidCallback? onBackPressed,
     String? backTooltip,
+    bool showBack = true,
     Widget? trailing,
+    List<Widget>? actions,
     super.key,
   }) : super(
          automaticallyImplyLeading: false,
@@ -25,23 +30,35 @@ class AppTopBar extends AppBar {
          centerTitle: true,
          toolbarHeight: kToolbarHeight,
          titleSpacing: AppConstants.zero,
-         leadingWidth: AppSpacing.s16 + AppSpacing.tap48,
-         leading: _AppTopBarLeading(
-           backTooltip: backTooltip,
-           onBackPressed: onBackPressed,
-         ),
+         leadingWidth: showBack ? AppSpacing.s16 + AppSpacing.tap48 : 0,
+         leading: showBack
+             ? _AppTopBarLeading(
+                 backTooltip: backTooltip,
+                 onBackPressed: onBackPressed,
+               )
+             : null,
          title: titleWidget ?? _HeaderTitle(title),
-         actions: trailing == null
-             ? null
-             : [
-                 Padding(
-                   padding: const EdgeInsetsDirectional.only(
-                     end: AppSpacing.s16,
-                   ),
-                   child: Center(child: trailing),
-                 ),
-               ],
+         actions: _resolveActions(trailing: trailing, actions: actions),
        );
+}
+
+List<Widget>? _resolveActions({
+  required Widget? trailing,
+  required List<Widget>? actions,
+}) {
+  final resolved = <Widget>[
+    ...?actions,
+    ?trailing,
+  ];
+  if (resolved.isEmpty) return null;
+  return [
+    ...resolved.map(
+      (action) => Padding(
+        padding: const EdgeInsetsDirectional.only(end: AppSpacing.s16),
+        child: Center(child: action),
+      ),
+    ),
+  ];
 }
 
 class _AppTopBarLeading extends StatelessWidget {
@@ -56,13 +73,12 @@ class _AppTopBarLeading extends StatelessWidget {
       padding: const EdgeInsetsDirectional.only(start: AppSpacing.s16),
       child: AppArrowButton(
         tooltip: backTooltip ?? context.l10n.back,
-        onPressed: _backHandler(context, onBackPressed),
+        onPressed: _resolveBackHandler(context, onBackPressed),
       ),
     );
   }
 }
 
-/// Shared title treatment for [AppTopBar].
 class _HeaderTitle extends StatelessWidget {
   const _HeaderTitle(this.title);
 
@@ -80,9 +96,12 @@ class _HeaderTitle extends StatelessWidget {
   }
 }
 
-VoidCallback _backHandler(BuildContext context, VoidCallback? onBackPressed) {
-  return onBackPressed ??
-      () {
-        if (context.canPop) context.pop();
-      };
+VoidCallback _resolveBackHandler(
+  BuildContext context,
+  VoidCallback? onBackPressed,
+) {
+  if (onBackPressed != null) return onBackPressed;
+  if (context.canPop) return () => context.pop();
+  // For deep-link/notification entries with no back stack: return home.
+  return () => context.popOrHome();
 }
