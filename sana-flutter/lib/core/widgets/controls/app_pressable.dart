@@ -14,11 +14,16 @@ class AppPressable extends StatefulWidget {
     required this.child,
     this.onPressed,
     this.onLongPress,
+    this.shrinkWrap = true,
   });
 
   final Widget child;
   final VoidCallback? onPressed;
   final VoidCallback? onLongPress;
+
+  /// When true (default), the pressable sizes to its child. Set false to let
+  /// it fill the parent's constraints (e.g. inside [Expanded]).
+  final bool shrinkWrap;
 
   @override
   State<AppPressable> createState() => _AppPressableState();
@@ -73,6 +78,8 @@ class _AppPressableState extends State<AppPressable> {
             minHeight: AppSpacing.tap48,
           ),
           child: Center(
+            widthFactor: widget.shrinkWrap ? AppConstants.one : null,
+            heightFactor: widget.shrinkWrap ? AppConstants.one : null,
             child: Semantics(
               button: true,
               enabled: _enabled,

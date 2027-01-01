@@ -15,7 +15,7 @@ import 'package:sana/features/adhkar/presentation/cubits/tasbeeh_reminder/tasbee
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh_reminder/tasbeeh_reminder_state.dart';
 import 'package:sana/features/adhkar/presentation/utils/pick_minutes_of_day.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_reminder_time_row.dart';
-import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_switch_row.dart';
+import 'package:sana/core/widgets/controls/app_switch.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reminder/notification_permission_content.dart';
 
 /// The view-supplied reminder text, so the cubit never touches l10n.
@@ -251,7 +251,7 @@ class TasbeehReminderSectionState extends State<TasbeehReminderSection> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            AdhkarSwitchRow(
+            AppSwitch(
               label: context.l10n.tasbeehReminderLabel,
               value: enabled,
               onChanged: disabled

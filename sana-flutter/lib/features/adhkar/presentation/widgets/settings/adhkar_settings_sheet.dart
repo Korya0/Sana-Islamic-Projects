@@ -16,7 +16,7 @@ import 'package:sana/features/adhkar/domain/constants/reading_settings_limits.da
 import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
 import 'package:sana/features/adhkar/presentation/utils/reading_font_sizes.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_bordered_container.dart';
-import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_switch_row.dart';
+import 'package:sana/core/widgets/controls/app_switch.dart';
 
 /// Shared reading settings (spec Parts 1 and 5), reused by the home and the
 /// reader: haptics and volume-button counting, then font-size controls with
@@ -84,7 +84,7 @@ class _AdhkarSettingsSheetState extends State<AdhkarSettingsSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        AdhkarSwitchRow(
+        AppSwitch(
           switchKey: const ValueKey('adhkar_haptics_toggle'),
           label: context.l10n.adhkarHapticsLabel,
           value: _settings.hapticsEnabled,
@@ -92,7 +92,7 @@ class _AdhkarSettingsSheetState extends State<AdhkarSettingsSheet> {
               unawaited(_apply(_settings.copyWith(hapticsEnabled: value))),
         ),
         const AppGap(AppSpacing.s8),
-        AdhkarSwitchRow(
+        AppSwitch(
           switchKey: const ValueKey('adhkar_volume_toggle'),
           label: context.l10n.adhkarVolumeCountingLabel,
           value: _settings.volumeCountingEnabled,
@@ -110,7 +110,7 @@ class _AdhkarSettingsSheetState extends State<AdhkarSettingsSheet> {
           ),
         ],
         const AppGap(AppSpacing.s8),
-        AdhkarSwitchRow(
+        AppSwitch(
           switchKey: const ValueKey('adhkar_count_cooldown_toggle'),
           label: context.l10n.adhkarCountCooldownLabel,
           value: _settings.countCooldownEnabled,

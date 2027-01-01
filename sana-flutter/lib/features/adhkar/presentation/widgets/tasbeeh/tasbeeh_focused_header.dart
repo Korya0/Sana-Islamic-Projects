@@ -54,24 +54,22 @@ class TasbeehFocusedHeader extends StatelessWidget {
           child: AppPressable(
             key: const ValueKey('tasbeeh_active_text'),
             onPressed: onTextPressed,
-            child: SizedBox(
-              width: double.infinity,
-              child: Scrollbar(
-                thumbVisibility: false,
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.s4,
-                    vertical: AppSpacing.s4,
-                  ),
-                  child: Text(
-                    item.text,
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.fontReadingW400Primary(
-                      context,
-                      fontSize,
-                    ).copyWith(height: AppConstants.lh155),
-                  ),
+            shrinkWrap: false,
+            child: Scrollbar(
+              thumbVisibility: false,
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.s4,
+                  vertical: AppSpacing.s4,
+                ),
+                child: Text(
+                  item.text,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.fontReadingW400Primary(
+                    context,
+                    fontSize,
+                  ).copyWith(height: AppConstants.lh155),
                 ),
               ),
             ),
