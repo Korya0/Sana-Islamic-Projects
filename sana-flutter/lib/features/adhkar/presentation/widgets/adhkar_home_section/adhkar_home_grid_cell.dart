@@ -106,7 +106,7 @@ class AdhkarHomeGridCell extends StatelessWidget {
             top: AppSpacing.s8,
             bottom: AppSpacing.s8,
             end: 0,
-            child: const IgnorePointer(child: AppVerticalDivider()),
+            child: const IgnorePointer(child: AppDivider.vertical()),
           ),
       ],
     );

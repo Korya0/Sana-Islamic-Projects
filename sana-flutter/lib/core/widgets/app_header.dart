@@ -8,11 +8,7 @@ import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/controls/app_arrow_button.dart';
 
-/// Unified application [AppBar] for feature screens: inherits directly from
-/// Flutter's [AppBar] with unified height (`kToolbarHeight` = 56), horizontal
-/// padding (`AppSpacing.s16`), card-colored surface (via `AppTheme.appBarTheme`),
-/// back button on the start edge, centered title (or custom [titleWidget]),
-/// and an optional [trailing] action on the end edge.
+
 class AppTopBar extends AppBar {
   AppTopBar({
     required String title,

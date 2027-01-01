@@ -4,10 +4,6 @@ import 'package:flutter/material.dart';
 
 import 'package:sana/core/constants/app_durations.dart';
 
-/// Delays [skeleton] until [loading] has lasted longer than [delay], so a
-/// very fast load never flashes loading bones (spec Part 3: the custom azkar
-/// list avoids a skeleton for very fast loads). Shows [child] whenever
-/// [loading] is false, and nothing during the first [delay].
 class AppDelayedSkeleton extends StatefulWidget {
   const AppDelayedSkeleton({
     required this.loading,

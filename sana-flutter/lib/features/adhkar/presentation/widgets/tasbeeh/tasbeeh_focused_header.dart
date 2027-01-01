@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
+import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
@@ -49,7 +50,7 @@ class TasbeehFocusedHeader extends StatelessWidget {
             onPressed: onPreviousPressed,
           )
         else
-          const SizedBox(width: AppSpacing.s8),
+          const AppGap.horizontal(AppSpacing.s8),
         Expanded(
           child: AppPressable(
             key: const ValueKey('tasbeeh_active_text'),
@@ -87,7 +88,7 @@ class TasbeehFocusedHeader extends StatelessWidget {
             onPressed: onNextPressed,
           )
         else
-          const SizedBox(width: AppSpacing.s8),
+          const AppGap.horizontal(AppSpacing.s8),
       ],
     );
   }

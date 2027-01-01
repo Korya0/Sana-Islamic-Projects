@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
+import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
@@ -105,7 +106,7 @@ class _CapsuleCell extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon, size: AppSpacing.icon13, color: iconColor),
-            const SizedBox(width: AppSpacing.s4),
+            const AppGap.horizontal(AppSpacing.s4),
             Flexible(
               child: Text(
                 label,
@@ -119,7 +120,7 @@ class _CapsuleCell extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.s2),
+        const AppGap(AppSpacing.s2),
         AppNumberText(
           value,
           textAlign: TextAlign.center,

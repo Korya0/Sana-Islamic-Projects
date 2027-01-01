@@ -177,7 +177,7 @@ class _CategoryEditorViewState extends State<CategoryEditorView> {
                   onReorderItem: cubit.move,
                   // The navigation-bar inset rides inside the scroll after the
                   // last item, so no row is ever clipped under it.
-                  footer: SizedBox(height: context.screenBottom),
+                  footer: AppGap(context.screenBottom),
                   // No tint or elevation on the dragged row: it keeps its own
                   // bordered look while following the finger.
                   proxyDecorator: (child, index, animation) => child,
