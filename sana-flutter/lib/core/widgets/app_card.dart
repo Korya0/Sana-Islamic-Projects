@@ -19,23 +19,24 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(AppRadius.r16);
+    final outerRadius = BorderRadius.circular(AppRadius.r16);
+    final innerRadius = BorderRadius.circular(AppRadius.r16 - AppSpacing.s4);
     return Container(
       decoration: BoxDecoration(
         color: context.colors.secondaryScaffoldBackgroundColor,
-        borderRadius: radius,
+        borderRadius: outerRadius,
       ),
       child: Container(
         margin: const EdgeInsets.all(AppSpacing.s4),
         decoration: BoxDecoration(
-          borderRadius: radius,
+          borderRadius: innerRadius,
           border: Border.all(
             width: AppSpacing.bw1,
             color: context.colors.dividerColor,
           ),
         ),
         child: ClipRRect(
-          borderRadius: radius,
+          borderRadius: innerRadius,
           child: Padding(padding: padding, child: child),
         ),
       ),
