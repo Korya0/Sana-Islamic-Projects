@@ -74,8 +74,7 @@ class _NamesOfAllahViewState extends State<NamesOfAllahView> {
             child: Center(
               child: AppStateContent.error(
                 context,
-                title: failure.message(l10n),
-                retryLabel: l10n.namesOfAllahRetry,
+                message: failure.message(l10n),
                 onRetry: cubit.load,
               ),
             ),

@@ -178,12 +178,6 @@ abstract class AppLocalizations {
   /// **'خيارات'**
   String get adhkarOptions;
 
-  /// No description provided for @adhkarEmptyCategories.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا توجد فئات أذكار متاحة حاليًا'**
-  String get adhkarEmptyCategories;
-
   /// No description provided for @adhkarAddCategory.
   ///
   /// In ar, this message translates to:
@@ -1173,12 +1167,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذّر تحميل أسماء الله الحسنى'**
   String get namesOfAllahLoadError;
-
-  /// No description provided for @namesOfAllahRetry.
-  ///
-  /// In ar, this message translates to:
-  /// **'إعادة المحاولة'**
-  String get namesOfAllahRetry;
 
   /// No description provided for @namesOfAllahMeaningLabel.
   ///

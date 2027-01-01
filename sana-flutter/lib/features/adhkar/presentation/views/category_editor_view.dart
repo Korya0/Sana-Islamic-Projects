@@ -159,9 +159,10 @@ class _CategoryEditorViewState extends State<CategoryEditorView> {
         const AppGap(AppSpacing.s12),
         Expanded(
           child: state.items.isEmpty
-              ? Text(
-                  context.l10n.categoryEditorEmptyItems,
-                  style: AppTextStyles.font12W500Secondary(context),
+              ? AppStateContent(
+                  icon: AppIcons.empty,
+                  title: context.l10n.categoryEditorEmptyItems,
+                  variant: AppStateVariant.inline,
                 )
               : ReorderableListView.builder(
                   buildDefaultDragHandles: false,

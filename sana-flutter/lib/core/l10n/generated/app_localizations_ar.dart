@@ -52,9 +52,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhkarOptions => 'خيارات';
 
   @override
-  String get adhkarEmptyCategories => 'لا توجد فئات أذكار متاحة حاليًا';
-
-  @override
   String get adhkarAddCategory => 'إضافة ذكر';
 
   @override
@@ -583,9 +580,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get namesOfAllahLoadError => 'تعذّر تحميل أسماء الله الحسنى';
-
-  @override
-  String get namesOfAllahRetry => 'إعادة المحاولة';
 
   @override
   String get namesOfAllahMeaningLabel => 'المعنى المختصر';

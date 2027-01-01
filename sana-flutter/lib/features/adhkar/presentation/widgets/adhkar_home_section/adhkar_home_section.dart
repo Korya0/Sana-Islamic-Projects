@@ -616,14 +616,10 @@ class _HisnSheetBody extends StatelessWidget {
       return _SheetError(failure: failure!, onRetry: onRetry);
     }
     if (groups.isEmpty) {
-      return Padding(
-        padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
-        child: Center(
-          child: Text(
-            context.l10n.adhkarEmptyItems,
-            style: AppTextStyles.font14W500Secondary(context),
-          ),
-        ),
+      return AppStateContent(
+        icon: AppIcons.empty,
+        title: context.l10n.adhkarEmptyItems,
+        variant: AppStateVariant.inline,
       );
     }
     return BlocBuilder<CategoriesCubit, CategoriesState>(
@@ -712,14 +708,10 @@ class _ShelfSheetBody extends StatelessWidget {
       return _SheetError(failure: failure!, onRetry: onRetry);
     }
     if (shelf == null || shelf!.categories.isEmpty) {
-      return Padding(
-        padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
-        child: Center(
-          child: Text(
-            context.l10n.adhkarEmptyItems,
-            style: AppTextStyles.font14W500Secondary(context),
-          ),
-        ),
+      return AppStateContent(
+        icon: AppIcons.empty,
+        title: context.l10n.adhkarEmptyItems,
+        variant: AppStateVariant.inline,
       );
     }
     return BlocBuilder<CategoriesCubit, CategoriesState>(
@@ -787,14 +779,10 @@ class _QuranSheetBody extends StatelessWidget {
       return _SheetError(failure: failure!, onRetry: onRetry);
     }
     if (surahs.isEmpty) {
-      return Padding(
-        padding: const EdgeInsetsDirectional.all(AppSpacing.s16),
-        child: Center(
-          child: Text(
-            context.l10n.adhkarEmptyItems,
-            style: AppTextStyles.font14W500Secondary(context),
-          ),
-        ),
+      return AppStateContent(
+        icon: AppIcons.empty,
+        title: context.l10n.adhkarEmptyItems,
+        variant: AppStateVariant.inline,
       );
     }
     return BlocBuilder<CategoriesCubit, CategoriesState>(
