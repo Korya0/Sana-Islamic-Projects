@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:sana/core/widgets/app_delayed_skeleton.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/router/app_navigation_extensions.dart';
@@ -88,7 +90,11 @@ class _CategoryEditorViewState extends State<CategoryEditorView> {
                   const AppGap(AppSpacing.s12),
                   Expanded(
                     child: switch (state) {
-                      CategoryEditorLoading() => const _EditorSkeleton(),
+                      CategoryEditorLoading() => const AppDelayedSkeleton(
+                loading: true,
+                skeleton: _EditorSkeleton(),
+                child: SizedBox.shrink(),
+              ),
                       CategoryEditorFailed(:final failure) =>
                         AppStateContent.error(
                           context,
@@ -258,7 +264,25 @@ class _EditorSkeleton extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppTextField(labelText: context.l10n.categoryEditorNameLabel),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: AppTextField(
+                  labelText: context.l10n.categoryEditorNameLabel,
+                ),
+              ),
+              const AppGap.horizontal(AppSpacing.s8),
+              Skeleton.keep(
+                child: AppTextButton(
+                  label: context.l10n.adhkarAddCategory,
+                  leadingIcon: AppIcons.add,
+                  textStyle: AppTextStyles.font12W700Brand(context),
+                  onPressed: () {},
+                ),
+              ),
+            ],
+          ),
           const AppGap(AppSpacing.s12),
           for (var index = 0; index < _items; index++) ...[
             if (index > 0) const AppGap(AppSpacing.s8),

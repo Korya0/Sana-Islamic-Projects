@@ -860,22 +860,17 @@ class _LoadingSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        AppSkeleton(
-          child: SizedBox(height: AppSpacing.h52, width: double.infinity),
-        ),
-        AppGap(AppSpacing.s8),
-        AppSkeleton(
-          child: SizedBox(height: AppSpacing.h52, width: double.infinity),
-        ),
-        AppGap(AppSpacing.s8),
-        AppSkeleton(
-          child: SizedBox(height: AppSpacing.h52, width: double.infinity),
-        ),
-      ],
+    final l10n = context.l10n;
+    return AppSkeleton(
+      child: AppMenuList(
+        children: [
+          for (var i = 0; i < 3; i++)
+            AppListTile(
+              leading: const Icon(AppIcons.bookmark),
+              title: l10n.adhkarSectionTitle,
+            ),
+        ],
+      ),
     );
   }
 }

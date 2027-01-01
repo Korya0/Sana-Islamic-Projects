@@ -40,6 +40,8 @@ abstract final class AppConstants {
   static const double sweep80 = 0.8;
   static const double band50 = 0.5;
   static const double peak100 = 1;
+  static const double peak22 = 0.22;
+  static const double skeletonBaseAlpha45 = 0.45;
   static const double pressOpacity06 = 0.6;
   static const double opacity40 = 0.4;
   static const double opacity12 = 0.12;

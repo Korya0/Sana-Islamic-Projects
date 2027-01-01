@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:sana/core/widgets/app_delayed_skeleton.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:sana/core/constants/app_curves.dart';
@@ -204,7 +205,11 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
   Widget _body(BuildContext context, ReaderState state) {
     switch (state) {
       case ReaderInitial() || ReaderLoading():
-        return const AdhkarReaderSkeleton();
+        return const AppDelayedSkeleton(
+          loading: true,
+          skeleton: AdhkarReaderSkeleton(),
+          child: SizedBox.shrink(),
+        );
       case ReaderFailed(:final failure):
         return AppStateContent.error(
           context,

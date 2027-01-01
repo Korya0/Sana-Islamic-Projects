@@ -18,8 +18,9 @@ class AppShimmerTheme extends ThemeExtension<AppShimmerTheme> {
 
   static const defaults = AppShimmerTheme(
     color: AppColorsCommon.white,
-    peakAlpha: AppConstants.peak100,
-    duration: AppDurations.ms1400,
+    // Soft highlight: visible but not distracting.
+    peakAlpha: AppConstants.peak22,
+    duration: AppDurations.ms1600,
     bandFactor: AppConstants.band50,
     sweepFactor: AppConstants.sweep80,
   );

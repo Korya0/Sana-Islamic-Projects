@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:sana/core/widgets/app_delayed_skeleton.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:sana/core/constants/app_constants.dart';
@@ -25,7 +27,6 @@ import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_state.d
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh_reminder/tasbeeh_reminder_cubit.dart';
 import 'package:sana/features/adhkar/presentation/utils/dhikr_preview.dart';
 import 'package:sana/features/adhkar/presentation/utils/reading_font_sizes.dart';
-import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_card.dart';
 import 'package:sana/features/adhkar/presentation/widgets/settings/adhkar_settings_sheet.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_bead_string.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_focused_header.dart';
@@ -38,7 +39,6 @@ import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_stats_
 /// header flanked by previous/next navigation arrows, and a tactile
 /// interactive curved prayer-bead loop where dragging/pulling forward counts
 /// up and pulling backward counts down (no `+`/`-` buttons). Like the reader,
-const double _kTasbeehSkeletonCircleSize = 240;
 
 /// it owns the volume-button interception lifetime while on screen.
 class TasbeehView extends StatefulWidget {
@@ -121,7 +121,11 @@ class _TasbeehViewState extends State<TasbeehView> {
             ),
           ),
           body: switch (state) {
-            TasbeehLoading() => const _TasbeehSkeleton(),
+            TasbeehLoading() => const AppDelayedSkeleton(
+              loading: true,
+              skeleton: _TasbeehSkeleton(),
+              child: SizedBox.shrink(),
+            ),
             TasbeehLoaded loaded => _buildContent(context, loaded),
           },
         );
@@ -374,6 +378,13 @@ class _TasbeehSkeleton extends StatelessWidget {
     streakDays: 2,
   );
 
+  static const TasbeehItem _fakeItem = TasbeehItem(
+    id: 0,
+    text: '........ ........ ........',
+    count: 0,
+    targetCount: 33,
+  );
+
   @override
   Widget build(BuildContext context) {
     final horizontalPadding = context.screenPaddingX;
@@ -396,18 +407,11 @@ class _TasbeehSkeleton extends StatelessWidget {
                     child: FractionallySizedBox(
                       heightFactor: AppConstants.ratio72,
                       widthFactor: AppConstants.one,
-                      child: Center(
-                        child: Container(
-                          width: _kTasbeehSkeletonCircleSize,
-                          height: _kTasbeehSkeletonCircleSize,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: context.colors.trackColor,
-                              width: AppSpacing.bw14,
-                            ),
-                          ),
-                        ),
+                      child: TasbeehBeadString(
+                        count: _fakeItem.count,
+                        targetCount: _fakeItem.targetCount,
+                        onIncrement: () {},
+                        onDecrement: () {},
                       ),
                     ),
                   ),
@@ -417,30 +421,40 @@ class _TasbeehSkeleton extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Row(
+                      Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
-                          SizedBox(
-                            width: AppSpacing.s48,
-                            height: AppSpacing.s48,
-                          ),
-                          Flexible(
-                            child: TasbeehStatsCapsule(
-                              progress: _bonesProgress,
+                          Skeleton.keep(
+                            child: AppIconButton(
+                              icon: AppIcons.clock,
+                              tooltip: context.l10n.reminderSheetTitle,
+                              color: context.colors.iconBrand,
+                              onPressed: () {},
                             ),
                           ),
-                          SizedBox(
-                            width: AppSpacing.s48,
-                            height: AppSpacing.s48,
+                          const Flexible(
+                            child: TasbeehStatsCapsule(progress: _bonesProgress),
+                          ),
+                          Skeleton.keep(
+                            child: AppIconButton(
+                              icon: AppIcons.listAdd,
+                              tooltip: context.l10n.tasbeehList,
+                              color: context.colors.iconBrand,
+                              onPressed: () {},
+                            ),
                           ),
                         ],
                       ),
                       const AppGap(AppSpacing.s16),
                       ConstrainedBox(
                         constraints: BoxConstraints(maxHeight: maxTextHeight),
-                        child: AdhkarReaderCard(
-                          text: context.l10n.tasbeehChooseZikr,
-                          fontSize: AppSpacing.f24,
+                        child: TasbeehFocusedHeader(
+                          item: _fakeItem,
+                          total: 1,
+                          fontSize: AppSpacing.f32,
+                          onTextPressed: () {},
+                          onPreviousPressed: null,
+                          onNextPressed: null,
                         ),
                       ),
                     ],

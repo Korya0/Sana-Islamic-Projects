@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sana/core/widgets/app_delayed_skeleton.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/router/app_navigation_extensions.dart';
@@ -42,8 +43,11 @@ class QiblaView extends StatelessWidget {
                           _ => state.runtimeType,
                         }),
                         child: switch (state) {
-                          QiblaInitial() ||
-                          QiblaLoading() => const QiblaLoadingSkeleton(),
+                          QiblaInitial() || QiblaLoading() => const AppDelayedSkeleton(
+                            loading: true,
+                            skeleton: QiblaLoadingSkeleton(),
+                            child: SizedBox.shrink(),
+                          ),
                           QiblaPermission() => AppStateContent(
                             icon: AppIcons.location,
                             title: l10n.qiblaPermissionTitle,

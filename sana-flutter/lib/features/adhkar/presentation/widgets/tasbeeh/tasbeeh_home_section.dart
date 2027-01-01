@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:sana/core/widgets/app_delayed_skeleton.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:sana/core/theme/app_spacing.dart';
@@ -88,7 +89,13 @@ class _TasbeehHomeSectionState extends State<TasbeehHomeSection> {
             ),
             const AppGap(AppSpacing.s8),
             if (state is TasbeehLoading)
-              AppSkeleton(child: TasbeehPresetChips(onPresetSelected: (_) {}))
+              AppDelayedSkeleton(
+                loading: true,
+                skeleton: AppSkeleton(
+                  child: TasbeehPresetChips(onPresetSelected: (_) {}),
+                ),
+                child: const SizedBox.shrink(),
+              )
             else if (selected == null)
               TasbeehPresetChips(
                 onPresetSelected: widget.onPresetSelected,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 
@@ -22,8 +23,10 @@ class AppSkeleton extends StatelessWidget {
       effect: context.shouldReduceMotion
           ? SolidColorEffect(color: colors.textDisabled)
           : ShimmerEffect(
-              baseColor: colors.textDisabled,
-              highlightColor: shimmer.color,
+              baseColor: colors.textDisabled.withValues(
+                alpha: AppConstants.skeletonBaseAlpha45,
+              ),
+              highlightColor: shimmer.color.withValues(alpha: shimmer.peakAlpha),
               duration: shimmer.duration,
             ),
       child: child,

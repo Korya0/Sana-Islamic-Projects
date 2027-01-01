@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_skeleton.dart';
@@ -19,11 +20,13 @@ class QiblaLoadingSkeleton extends StatelessWidget {
     return ExcludeSemantics(
       child: AppSkeleton(
         child: QiblaCompassLayout(
-          guidanceHeader: QiblaGuidanceHeader(
-            title: title,
-            subtitle: subtitle,
-            tone: QiblaGuidanceTone.normal,
-            remainingDegrees: null,
+          guidanceHeader: Skeleton.keep(
+            child: QiblaGuidanceHeader(
+              title: title,
+              subtitle: subtitle,
+              tone: QiblaGuidanceTone.normal,
+              remainingDegrees: null,
+            ),
           ),
           dial: const QiblaCompassDial(
             direction: AppConstants.zero,

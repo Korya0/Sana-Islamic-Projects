@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:sana/core/widgets/app_skeleton.dart';
+import 'package:sana/core/widgets/app_delayed_skeleton.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:sana/core/error/result.dart';
@@ -170,7 +172,22 @@ class _ReminderBodyState extends State<_ReminderBody> {
       child: BlocBuilder<ReminderCubit, ReminderState>(
         bloc: widget.cubit,
         builder: (context, state) => switch (state) {
-          ReminderLoading() => const AppGap(AppSpacing.s24),
+          ReminderLoading() => AppDelayedSkeleton(
+            loading: true,
+            skeleton: AppSkeleton(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(height: AppSpacing.h52),
+                  const AppGap(AppSpacing.s12),
+                  Container(height: AppSpacing.h52),
+                  const AppGap(AppSpacing.s12),
+                  Container(height: AppSpacing.h52),
+                ],
+              ),
+            ),
+            child: const SizedBox.shrink(),
+          ),
           ReminderFailed(:final failure) => Padding(
             padding: const EdgeInsets.all(AppSpacing.s16),
             child: Text(
