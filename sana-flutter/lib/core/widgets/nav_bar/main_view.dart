@@ -5,8 +5,8 @@ import 'package:sana/core/constants/app_assets.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/app_svg_icon.dart';
-import 'package:sana/core/widgets/navigation/app_bottom_nav_bar.dart';
-import 'package:sana/core/widgets/navigation/bottom_nav_tab_config.dart';
+import 'package:sana/core/widgets/nav_bar/app_bottom_nav_bar.dart';
+import 'package:sana/core/widgets/nav_bar/bottom_nav_tab_config.dart';
 
 Widget _homeTabIcon(Color color) =>
     Icon(AppIcons.home, size: AppSpacing.icon24, color: color);

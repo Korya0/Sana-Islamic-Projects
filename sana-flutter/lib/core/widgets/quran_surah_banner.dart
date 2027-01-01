@@ -1,14 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-
 import 'package:sana/core/constants/app_assets.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 
-/// Reusable Quran surah banner (SVG frame + ornamental surah-name glyph).
-///
-/// Renders [surahNumber] with `quran_library`'s `surahName` calligraphy font
-/// so the name is always authentic and never breaks Arabic shaping.
 class QuranSurahBanner extends StatelessWidget {
   const QuranSurahBanner({
     required this.surahNumber,

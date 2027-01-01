@@ -5,7 +5,7 @@ import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
-import 'package:sana/core/widgets/quran/quran_surah_banner.dart';
+import 'package:sana/core/widgets/quran_surah_banner.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_quran_text.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
 

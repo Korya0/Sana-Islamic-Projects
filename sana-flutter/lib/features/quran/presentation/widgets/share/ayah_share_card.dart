@@ -3,7 +3,7 @@ import 'package:quran_library/quran_library.dart';
 
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
-import 'package:sana/core/widgets/quran/quran_surah_banner.dart';
+import 'package:sana/core/widgets/quran_surah_banner.dart';
 import 'package:sana/features/quran/data/constants/quran_share_keys.dart';
 import 'package:sana/features/quran/domain/entities/ayah_share_item.dart';
 import 'package:sana/features/quran/domain/utils/ayah_share_sorter.dart';

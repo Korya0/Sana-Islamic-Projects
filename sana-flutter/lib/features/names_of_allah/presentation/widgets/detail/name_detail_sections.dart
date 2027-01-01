@@ -6,7 +6,7 @@ import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/helpers/arabic_text.dart';
 import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/app_gap.dart';
-import 'package:sana/core/widgets/quran/quran_surah_banner.dart';
+import 'package:sana/core/widgets/quran_surah_banner.dart';
 import 'package:sana/features/names_of_allah/data/models/name_of_allah_model.dart';
 import 'package:sana/features/names_of_allah/presentation/widgets/detail/name_detail_section_card.dart';
 

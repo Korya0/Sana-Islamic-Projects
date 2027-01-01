@@ -7,7 +7,7 @@ import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
-import 'package:sana/core/widgets/navigation/bottom_nav_tab_config.dart';
+import 'package:sana/core/widgets/nav_bar/bottom_nav_tab_config.dart';
 
 class AppBottomNavBar extends StatelessWidget {
   const AppBottomNavBar({

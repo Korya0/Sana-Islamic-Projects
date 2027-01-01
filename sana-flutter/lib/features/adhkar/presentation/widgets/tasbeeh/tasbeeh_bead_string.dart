@@ -6,14 +6,15 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_curves.dart';
 import 'package:sana/core/constants/app_durations.dart';
+import 'package:sana/core/theme/app_colors.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
-import 'package:sana/core/theme/app_colors.dart';
 import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/core/theme/fonts/app_fonts_family.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/utils/formatters/app_number_formatter.dart';
+import 'package:sana/core/widgets/animations/app_motion_controller_builder.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 
 /// Photorealistic tilted diagonal teardrop prayer-bead loop (سبحة حقيقية) with
@@ -50,13 +51,11 @@ class TasbeehBeadString extends StatefulWidget {
   State<TasbeehBeadString> createState() => _TasbeehBeadStringState();
 }
 
-class _TasbeehBeadStringState extends State<TasbeehBeadString>
-    with TickerProviderStateMixin {
+class _TasbeehBeadStringState extends State<TasbeehBeadString> {
   static const double _stepThreshold = 26;
 
-  late final AnimationController _stepController;
-  late final AnimationController _shiftController;
-  late final Animation<double> _stepCurve;
+  AnimationController? _stepController;
+  AnimationController? _shiftController;
 
   double _dragAccum = 0;
   double _visualShift = 0;
@@ -64,28 +63,14 @@ class _TasbeehBeadStringState extends State<TasbeehBeadString>
   bool _didStepInDrag = false;
   double _stepDirection = 1.0;
 
-  @override
-  void initState() {
-    super.initState();
-    _stepController = AnimationController(
-      vsync: this,
-      duration: AppDurations.ms280,
-    );
-    _stepCurve = CurvedAnimation(
-      parent: _stepController,
-      curve: AppCurves.easeOutCubic,
-    );
-    _shiftController =
-        AnimationController(
-          vsync: this,
-          duration: AppDurations.ms200,
-        )..addListener(() {
-          setState(() {
-            _visualShift =
-                _shiftFrom *
-                (1 - AppCurves.easeOutCubic.transform(_shiftController.value));
-          });
-        });
+  void _onShiftTick() {
+    final shiftController = _shiftController;
+    if (shiftController == null || !mounted) return;
+    setState(() {
+      _visualShift =
+          _shiftFrom *
+          (1 - AppCurves.easeOutCubic.transform(shiftController.value));
+    });
   }
 
   @override
@@ -93,15 +78,8 @@ class _TasbeehBeadStringState extends State<TasbeehBeadString>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.count != widget.count) {
       _stepDirection = widget.count >= oldWidget.count ? 1.0 : -1.0;
-      _stepController.forward(from: 0);
+      _stepController?.forward(from: 0);
     }
-  }
-
-  @override
-  void dispose() {
-    _stepController.dispose();
-    _shiftController.dispose();
-    super.dispose();
   }
 
   void _triggerIncrement() {
@@ -114,13 +92,13 @@ class _TasbeehBeadStringState extends State<TasbeehBeadString>
   }
 
   void _handleDragStart(DragStartDetails details) {
-    _shiftController.stop();
+    _shiftController?.stop();
     _dragAccum = 0;
     _didStepInDrag = false;
   }
 
   void _handleDragUpdate(DragUpdateDetails details) {
-    _shiftController.stop();
+    _shiftController?.stop();
     // Strictly ONE count per swipe gesture (either +1 down or -1 up).
     if (_didStepInDrag) return;
 
@@ -162,7 +140,7 @@ class _TasbeehBeadStringState extends State<TasbeehBeadString>
       setState(() => _visualShift = 0);
       return;
     }
-    _shiftController.forward(from: 0);
+    _shiftController?.forward(from: 0);
   }
 
   String _formatCompact(BuildContext context, int value) =>
@@ -185,146 +163,173 @@ class _TasbeehBeadStringState extends State<TasbeehBeadString>
         ? AdhkarLimits.counterInfinity
         : _formatCompact(context, target);
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final maxWidth = constraints.maxWidth.isFinite
-            ? constraints.maxWidth
-            : 360.0;
-        final maxHeight = constraints.maxHeight.isFinite
-            ? constraints.maxHeight
-            : 380.0;
-        final paintSize = Size(
-          math.min(maxWidth, 430.0),
-          math.min(maxHeight, 440.0),
-        );
+    return AppMotionControllerBuilder(
+      duration: AppDurations.ms280,
+      curve: AppCurves.easeOutCubic,
+      builder: (context, stepController, stepAnimation, _) {
+        return AppMotionControllerBuilder(
+          duration: AppDurations.ms200,
+          onTick: _onShiftTick,
+          builder: (context, shiftController, shiftAnimation, _) {
+            _stepController = stepController;
+            _shiftController = shiftController;
 
-        final bowlCenter = Offset(
-          paintSize.width * 0.44,
-          paintSize.height * 0.64,
-        );
+            return LayoutBuilder(
+              builder: (context, constraints) {
+                final maxWidth = constraints.maxWidth.isFinite
+                    ? constraints.maxWidth
+                    : 360.0;
+                final maxHeight = constraints.maxHeight.isFinite
+                    ? constraints.maxHeight
+                    : 380.0;
+                final paintSize = Size(
+                  math.min(maxWidth, 430.0),
+                  math.min(maxHeight, 440.0),
+                );
 
-        return Semantics(
-          key: widget.interactiveKey,
-          button: true,
-          value: fullValue,
-          increasedValue: increasedValue,
-          decreasedValue: decreasedValue,
-          label: context.l10n.tasbeehTitle,
-          onTap: _triggerIncrement,
-          onIncrease: _triggerIncrement,
-          onDecrease: widget.count > 0 ? _triggerDecrement : null,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: _triggerIncrement,
-            onVerticalDragStart: _handleDragStart,
-            onVerticalDragUpdate: _handleDragUpdate,
-            onVerticalDragEnd: _handleDragEnd,
-            child: SizedBox.expand(
-              child: Align(
-                alignment: Alignment.bottomCenter,
-                child: SizedBox(
-                  width: paintSize.width,
-                  height: paintSize.height,
-                  child: AnimatedBuilder(
-                    animation: _stepCurve,
-                    builder: (context, child) {
-                      final remaining = _stepController.isAnimating
-                          ? (1.0 - _stepCurve.value)
-                          : 0.0;
+                final bowlCenter = Offset(
+                  paintSize.width * 0.44,
+                  paintSize.height * 0.64,
+                );
 
-                      final sway =
-                          math.sin(remaining * math.pi * 2) *
-                          remaining *
-                          0.022 *
-                          _stepDirection;
+                return Semantics(
+                  key: widget.interactiveKey,
+                  button: true,
+                  value: fullValue,
+                  increasedValue: increasedValue,
+                  decreasedValue: decreasedValue,
+                  label: context.l10n.tasbeehTitle,
+                  onTap: _triggerIncrement,
+                  onIncrease: _triggerIncrement,
+                  onDecrease: widget.count > 0 ? _triggerDecrement : null,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _triggerIncrement,
+                    onVerticalDragStart: _handleDragStart,
+                    onVerticalDragUpdate: _handleDragUpdate,
+                    onVerticalDragEnd: _handleDragEnd,
+                    child: SizedBox.expand(
+                      child: Align(
+                        alignment: Alignment.bottomCenter,
+                        child: SizedBox(
+                          width: paintSize.width,
+                          height: paintSize.height,
+                          child: AnimatedBuilder(
+                            animation: Listenable.merge(<Listenable>[
+                              stepAnimation,
+                              shiftAnimation,
+                            ]),
+                            builder: (context, child) {
+                              final reduceMotion = context.shouldReduceMotion;
+                              final remaining =
+                                  !reduceMotion && stepController.isAnimating
+                                  ? (1.0 - stepAnimation.value)
+                                  : 0.0;
 
-                      final beadSlide = -remaining * 0.85 * _stepDirection;
+                              final sway =
+                                  math.sin(remaining * math.pi * 2) *
+                                  remaining *
+                                  0.022 *
+                                  _stepDirection;
 
-                      final tasselSwing =
-                          math.sin(remaining * math.pi * 2.5) *
-                          remaining *
-                          0.15 *
-                          _stepDirection;
+                              final beadSlide =
+                                  -remaining * 0.85 * _stepDirection;
 
-                      return Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Transform.rotate(
-                            alignment: const Alignment(0.70, -0.78),
-                            angle: sway,
-                            child: RepaintBoundary(
-                              child: CustomPaint(
-                                size: paintSize,
-                                painter: _ContinuousSebhaPainter(
-                                  count: widget.count,
-                                  visualShift: _visualShift,
-                                  beadSlide: beadSlide,
-                                  tasselSwing: tasselSwing,
-                                  primaryColor: colors.primary,
-                                  isDark: isDark,
-                                  colors: colors,
-                                ),
-                              ),
-                            ),
-                          ),
-                          // Calm counter inside the lower bowl.
-                          Positioned(
-                            left: bowlCenter.dx - 78,
-                            top: bowlCenter.dy - 36,
-                            width: 156,
-                            height: 72,
-                            child: Center(
-                              child: ExcludeSemantics(
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.baseline,
-                                    textBaseline: TextBaseline.alphabetic,
-                                    children: [
-                                      Text(
-                                        compactCurrent,
-                                        style:
-                                            AppTextStyles.font24W700Brand(
-                                              context,
-                                            ).copyWith(
-                                              fontSize: AppSpacing.f42,
-                                              fontWeight:
-                                                  UiFontWeight.w500.weight,
-                                              height: AppConstants.one,
-                                              letterSpacing: AppConstants
-                                                  .letterSpacingTight,
-                                              color: colors.primary,
-                                            ),
+                              final tasselSwing =
+                                  math.sin(remaining * math.pi * 2.5) *
+                                  remaining *
+                                  0.15 *
+                                  _stepDirection;
+
+                              return Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  Transform.rotate(
+                                    alignment: const Alignment(0.70, -0.78),
+                                    angle: sway,
+                                    child: RepaintBoundary(
+                                      child: CustomPaint(
+                                        size: paintSize,
+                                        painter: _ContinuousSebhaPainter(
+                                          count: widget.count,
+                                          visualShift: _visualShift,
+                                          beadSlide: beadSlide,
+                                          tasselSwing: tasselSwing,
+                                          primaryColor: colors.primary,
+                                          isDark: isDark,
+                                          colors: colors,
+                                        ),
                                       ),
-                                      const SizedBox(width: AppSpacing.s5),
-                                      Text(
-                                        '/ $targetLabel',
-                                        style:
-                                            AppTextStyles.font14W500Secondary(
-                                              context,
-                                            ).copyWith(
-                                              fontSize: AppSpacing.f17,
-                                              fontWeight:
-                                                  UiFontWeight.w400.weight,
-                                              color: colors.textSecondary,
-                                            ),
-                                      ),
-                                    ],
+                                    ),
                                   ),
-                                ),
-                              ),
-                            ),
+                                  // Calm counter inside the lower bowl.
+                                  Positioned(
+                                    left: bowlCenter.dx - 78,
+                                    top: bowlCenter.dy - 36,
+                                    width: 156,
+                                    height: 72,
+                                    child: Center(
+                                      child: ExcludeSemantics(
+                                        child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.baseline,
+                                            textBaseline:
+                                                TextBaseline.alphabetic,
+                                            children: [
+                                              Text(
+                                                compactCurrent,
+                                                style:
+                                                    AppTextStyles.font24W700Brand(
+                                                      context,
+                                                    ).copyWith(
+                                                      fontSize: AppSpacing.f42,
+                                                      fontWeight: UiFontWeight
+                                                          .w500
+                                                          .weight,
+                                                      height: AppConstants.one,
+                                                      letterSpacing: AppConstants
+                                                          .letterSpacingTight,
+                                                      color: colors.primary,
+                                                    ),
+                                              ),
+                                              const SizedBox(
+                                                width: AppSpacing.s5,
+                                              ),
+                                              Text(
+                                                '/ $targetLabel',
+                                                style:
+                                                    AppTextStyles.font14W500Secondary(
+                                                      context,
+                                                    ).copyWith(
+                                                      fontSize: AppSpacing.f17,
+                                                      fontWeight: UiFontWeight
+                                                          .w400
+                                                          .weight,
+                                                      color:
+                                                          colors.textSecondary,
+                                                    ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
                           ),
-                        ],
-                      );
-                    },
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            ),
-          ),
+                );
+              },
+            );
+          },
         );
       },
     );

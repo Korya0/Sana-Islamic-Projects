@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
-import 'package:sana/core/widgets/quran/quran_surah_banner.dart';
+import 'package:sana/core/widgets/quran_surah_banner.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_item.dart';
 
 import '../../../../../helpers/pump_app.dart';

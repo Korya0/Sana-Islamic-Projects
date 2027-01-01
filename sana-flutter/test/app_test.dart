@@ -6,7 +6,7 @@ import 'package:sana/core/cubit/theme/theme_cubit.dart';
 import 'package:sana/core/di/service_locator.dart';
 import 'package:sana/core/services/storage/local_storage.dart';
 import 'package:sana/core/widgets/app_svg_icon.dart';
-import 'package:sana/core/widgets/navigation/app_bottom_nav_bar.dart';
+import 'package:sana/core/widgets/nav_bar/app_bottom_nav_bar.dart';
 
 import 'helpers/fake_adhkar_repository.dart';
 import 'helpers/fake_adhkar_settings_repository.dart';

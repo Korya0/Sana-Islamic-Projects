@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/theme/app_spacing.dart';
+import 'package:sana/core/widgets/animations/app_animated_opacity.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
@@ -60,7 +61,7 @@ class AdhkarReaderItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final isQuran = item.type == AzkarItemType.quran;
     final canIncrement = canCountAboveTarget;
-    return AnimatedOpacity(
+    return AppAnimatedOpacity(
       duration: AppDurations.ms200,
       opacity: isComplete ? AppConstants.half50 : AppConstants.one,
       child: AdhkarReaderCard(
