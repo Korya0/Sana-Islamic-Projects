@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:sana/core/widgets/app_delayed_skeleton.dart';
+import 'package:sana/core/widgets/app_skeleton.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';

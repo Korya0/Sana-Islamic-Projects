@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:sana/core/widgets/app_delayed_skeleton.dart';
+import 'package:sana/core/widgets/app_skeleton.dart';
 
 void main() {
   const child = Text('محتوى');

@@ -13,7 +13,6 @@ import 'package:sana/core/l10n/generated/app_localizations.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_card.dart';
 import 'package:sana/core/widgets/controls/app_menu_tile.dart';
-import 'package:sana/core/widgets/app_delayed_skeleton.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_marquee_text.dart';
 import 'package:sana/core/widgets/app_section_header.dart';
