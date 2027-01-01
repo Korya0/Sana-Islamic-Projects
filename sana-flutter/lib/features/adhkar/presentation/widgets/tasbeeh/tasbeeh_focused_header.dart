@@ -5,6 +5,7 @@ import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/controls/app_arrow_button.dart';
+import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
 
 /// Clean focused active dhikr header for the Tasbeeh screen:
@@ -50,25 +51,27 @@ class TasbeehFocusedHeader extends StatelessWidget {
         else
           const SizedBox(width: AppSpacing.s8),
         Expanded(
-          child: GestureDetector(
+          child: AppPressable(
             key: const ValueKey('tasbeeh_active_text'),
-            behavior: HitTestBehavior.opaque,
-            onTap: onTextPressed,
-            child: Scrollbar(
-              thumbVisibility: false,
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.s4,
-                  vertical: AppSpacing.s4,
-                ),
-                child: Text(
-                  item.text,
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.fontReadingW400Primary(
-                    context,
-                    fontSize,
-                  ).copyWith(height: AppConstants.lh155),
+            onPressed: onTextPressed,
+            child: SizedBox(
+              width: double.infinity,
+              child: Scrollbar(
+                thumbVisibility: false,
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.s4,
+                    vertical: AppSpacing.s4,
+                  ),
+                  child: Text(
+                    item.text,
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.fontReadingW400Primary(
+                      context,
+                      fontSize,
+                    ).copyWith(height: AppConstants.lh155),
+                  ),
                 ),
               ),
             ),

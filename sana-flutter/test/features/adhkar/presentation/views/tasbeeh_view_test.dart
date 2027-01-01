@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -29,7 +29,7 @@ void main() {
   setUp(() {
     repository = FakeTasbeehRepository(
       saved: const SavedTasbeeh(
-        items: [TasbeehItem(id: 1, text: 'Ø³Ø¨Ø­Ø§Ù† Ø§Ù„Ù„Ù‡ ÙˆØ¨Ø­Ù…Ø¯Ù‡', targetCount: 3)],
+        items: [TasbeehItem(id: 1, text: 'سبحان الله وبحمده', targetCount: 3)],
         selectedId: 1,
       ),
     );
@@ -61,7 +61,7 @@ void main() {
       routes: [
         GoRoute(
           path: '/',
-          builder: (context, state) => const Scaffold(body: Text('Ù‡ÙˆÙ…')),
+          builder: (context, state) => const Scaffold(body: Text('هوم')),
         ),
         GoRoute(
           path: '/tasbeeh',
@@ -98,15 +98,15 @@ void main() {
   testWidgets('shows the selected zikr and counts on tap', (tester) async {
     await pumpView(tester);
 
-    expect(find.text('Ø³Ø¨Ø­Ø§Ù† Ø§Ù„Ù„Ù‡ ÙˆØ¨Ø­Ù…Ø¯Ù‡'), findsOneWidget);
+    expect(find.text('سبحان الله وبحمده'), findsOneWidget);
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('tasbeeh_count_area_1')),
-        matching: find.text('Ù '),
+        matching: find.text('٠'),
       ),
       findsOneWidget,
     );
-    expect(find.text('/ Ù£'), findsOneWidget);
+    expect(find.text('/ ٣'), findsOneWidget);
     expect(find.byType(TasbeehBeadString), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('tasbeeh_count_area_1')));
@@ -115,7 +115,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('tasbeeh_count_area_1')),
-        matching: find.text('Ù¡'),
+        matching: find.text('١'),
       ),
       findsOneWidget,
     );
@@ -147,13 +147,13 @@ void main() {
     await tester.tap(find.byType(AppArrowButton));
     await tester.pumpAndSettle();
 
-    expect(find.text('Ù‡ÙˆÙ…'), findsOneWidget);
+    expect(find.text('هوم'), findsOneWidget);
   });
 
   testWidgets('long text scrolls inside the card', (tester) async {
     repository = FakeTasbeehRepository(
       saved: SavedTasbeeh(
-        items: [TasbeehItem(id: 1, text: 'Ø³Ø¨Ø­Ø§Ù† Ø§Ù„Ù„Ù‡ ÙˆØ¨Ø­Ù…Ø¯Ù‡ ' * 200)],
+        items: [TasbeehItem(id: 1, text: 'سبحان الله وبحمده ' * 200)],
         selectedId: 1,
       ),
     );
@@ -192,7 +192,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey('tasbeeh_reminder_time')), findsOneWidget);
-    expect(find.text('Ø­ÙØ¸'), findsOneWidget);
+    expect(find.text('حفظ'), findsOneWidget);
   });
 
   testWidgets('tapping the dhikr text opens the item actions sheet', (
@@ -215,7 +215,7 @@ void main() {
   testWidgets('the stats row shows above the tasbeeh card', (tester) async {
     repository = FakeTasbeehRepository(
       saved: const SavedTasbeeh(
-        items: [TasbeehItem(id: 1, text: 'Ø³Ø¨Ø­Ø§Ù† Ø§Ù„Ù„Ù‡')],
+        items: [TasbeehItem(id: 1, text: 'سبحان الله')],
         selectedId: 1,
         progress: TasbeehProgress(
           todayCount: 5,
@@ -229,20 +229,20 @@ void main() {
     await pumpView(tester, now: () => DateTime(2026, 12, 19));
 
     expect(find.byKey(const ValueKey('tasbeeh_goal_card')), findsNothing);
-    expect(find.text('Ø§Ù„ÙŠÙˆÙ…'), findsOneWidget);
-    expect(find.text('Ø£ÙØ¶Ù„ ÙŠÙˆÙ…'), findsOneWidget);
-    expect(find.text('Ø£ÙŠØ§Ù… Ù…ØªØªØ§Ù„ÙŠØ©'), findsOneWidget);
+    expect(find.text('اليوم'), findsOneWidget);
+    expect(find.text('أفضل يوم'), findsOneWidget);
+    expect(find.text('أيام متتالية'), findsOneWidget);
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('tasbeeh_stat_today')),
-        matching: find.text('Ù¥'),
+        matching: find.text('٥'),
       ),
       findsOneWidget,
     );
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('tasbeeh_stat_best')),
-        matching: find.text('Ù¨'),
+        matching: find.text('٨'),
       ),
       findsOneWidget,
     );
@@ -253,7 +253,7 @@ void main() {
   ) async {
     repository = FakeTasbeehRepository(
       saved: const SavedTasbeeh(
-        items: [TasbeehItem(id: 1, text: 'Ø°ÙƒØ±')],
+        items: [TasbeehItem(id: 1, text: 'ذكر')],
         selectedId: 1,
       ),
     );
@@ -264,7 +264,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    expect(find.text('Ø®Ù„ØµØª Ù‡Ø¯Ù Ø§Ù„Ø³Ø¨Ø­Ø©'), findsNothing);
+    expect(find.text('خلصت هدف السبحة'), findsNothing);
   });
 
   testWidgets('reaching an item target shows its dialog and starts a round', (
@@ -272,7 +272,7 @@ void main() {
   ) async {
     repository = FakeTasbeehRepository(
       saved: const SavedTasbeeh(
-        items: [TasbeehItem(id: 1, text: 'Ø°ÙƒØ±', targetCount: 2)],
+        items: [TasbeehItem(id: 1, text: 'ذكر', targetCount: 2)],
         selectedId: 1,
       ),
     );
@@ -282,14 +282,14 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('tasbeeh_count_area_1')));
       await tester.pumpAndSettle();
     }
-    expect(find.text('Ø®Ù„ØµØª Ù‡Ø¯Ù Ø§Ù„Ø³Ø¨Ø­Ø©'), findsOneWidget);
-    expect(find.textContaining('Ø°ÙƒØ±'), findsWidgets);
-    expect(find.text('Ø¬ÙˆÙ„Ø© Ø¬Ø¯ÙŠØ¯Ø©'), findsOneWidget);
+    expect(find.text('خلصت هدف السبحة'), findsOneWidget);
+    expect(find.textContaining('ذكر'), findsWidgets);
+    expect(find.text('جولة جديدة'), findsOneWidget);
 
-    await tester.tap(find.text('Ø¬ÙˆÙ„Ø© Ø¬Ø¯ÙŠØ¯Ø©'));
+    await tester.tap(find.text('جولة جديدة'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Ø®Ù„ØµØª Ù‡Ø¯Ù Ø§Ù„Ø³Ø¨Ø­Ø©'), findsNothing);
+    expect(find.text('خلصت هدف السبحة'), findsNothing);
     var state = cubit.state as TasbeehLoaded;
     expect(state.selected?.count, 0);
     expect(state.progress.todayCount, 2);
@@ -299,7 +299,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('tasbeeh_count_area_1')));
       await tester.pumpAndSettle();
     }
-    expect(find.text('Ø®Ù„ØµØª Ù‡Ø¯Ù Ø§Ù„Ø³Ø¨Ø­Ø©'), findsOneWidget);
+    expect(find.text('خلصت هدف السبحة'), findsOneWidget);
     state = cubit.state as TasbeehLoaded;
     expect(state.itemGoalReachedSignal, 2);
   });
@@ -309,7 +309,7 @@ void main() {
   ) async {
     repository = FakeTasbeehRepository(
       saved: const SavedTasbeeh(
-        items: [TasbeehItem(id: 1, text: 'Ø°ÙƒØ±', targetCount: 2)],
+        items: [TasbeehItem(id: 1, text: 'ذكر', targetCount: 2)],
         selectedId: 1,
       ),
     );
@@ -318,11 +318,11 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('tasbeeh_count_area_1')));
       await tester.pumpAndSettle();
     }
-    expect(find.text('Ø®Ù„ØµØª Ù‡Ø¯Ù Ø§Ù„Ø³Ø¨Ø­Ø©'), findsOneWidget);
+    expect(find.text('خلصت هدف السبحة'), findsOneWidget);
 
     await tester.tap(find.byIcon(AppIcons.close));
     await tester.pumpAndSettle();
-    expect(find.text('Ø®Ù„ØµØª Ù‡Ø¯Ù Ø§Ù„Ø³Ø¨Ø­Ø©'), findsNothing);
+    expect(find.text('خلصت هدف السبحة'), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('tasbeeh_count_area_1')));
     await tester.pumpAndSettle();
@@ -330,7 +330,7 @@ void main() {
     final state = cubit.state as TasbeehLoaded;
     expect(state.selected?.count, 1);
     expect(state.itemGoalReachedSignal, 1);
-    expect(find.text('Ø®Ù„ØµØª Ù‡Ø¯Ù Ø§Ù„Ø³Ø¨Ø­Ø©'), findsNothing);
+    expect(find.text('خلصت هدف السبحة'), findsNothing);
   });
 
   testWidgets('volume buttons keep counting while the item dialog is open', (
@@ -340,7 +340,7 @@ void main() {
     addTearDown(volume.dispose);
     repository = FakeTasbeehRepository(
       saved: const SavedTasbeeh(
-        items: [TasbeehItem(id: 1, text: 'Ø°ÙƒØ±', targetCount: 2)],
+        items: [TasbeehItem(id: 1, text: 'ذكر', targetCount: 2)],
         selectedId: 1,
       ),
     );
@@ -361,12 +361,12 @@ void main() {
     await tester.pumpAndSettle();
     volume.controller.add(VolumeDirection.up);
     await tester.pumpAndSettle();
-    expect(find.text('Ø®Ù„ØµØª Ù‡Ø¯Ù Ø§Ù„Ø³Ø¨Ø­Ø©'), findsOneWidget);
+    expect(find.text('خلصت هدف السبحة'), findsOneWidget);
 
     volume.controller.add(VolumeDirection.up);
     await tester.pumpAndSettle();
 
-    expect(find.text('Ø®Ù„ØµØª Ù‡Ø¯Ù Ø§Ù„Ø³Ø¨Ø­Ø©'), findsOneWidget);
+    expect(find.text('خلصت هدف السبحة'), findsOneWidget);
     expect((cubit.state as TasbeehLoaded).progress.todayCount, 3);
   });
 
@@ -375,7 +375,7 @@ void main() {
   ) async {
     repository = FakeTasbeehRepository(
       saved: const SavedTasbeeh(
-        items: [TasbeehItem(id: 1, text: 'Ø°ÙƒØ±', targetCount: 2)],
+        items: [TasbeehItem(id: 1, text: 'ذكر', targetCount: 2)],
         selectedId: 1,
       ),
     );
@@ -386,11 +386,11 @@ void main() {
     }
     repository.writeFailure = const UnknownFailure();
 
-    await tester.tap(find.text('Ø¬ÙˆÙ„Ø© Ø¬Ø¯ÙŠØ¯Ø©'));
+    await tester.tap(find.text('جولة جديدة'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Ø®Ù„ØµØª Ù‡Ø¯Ù Ø§Ù„Ø³Ø¨Ø­Ø©'), findsOneWidget);
-    expect(find.text('Ø­Ø¯Ø« Ø®Ø·Ø£ ØºÙŠØ± Ù…ØªÙˆÙ‚Ø¹'), findsOneWidget);
+    expect(find.text('خلصت هدف السبحة'), findsOneWidget);
+    expect(find.text('حدث خطأ غير متوقع'), findsOneWidget);
     final state = cubit.state as TasbeehLoaded;
     expect(state.selected?.count, 2);
 
@@ -403,7 +403,7 @@ void main() {
     var clock = DateTime(2026, 12, 19, 23, 59);
     repository = FakeTasbeehRepository(
       saved: const SavedTasbeeh(
-        items: [TasbeehItem(id: 1, text: 'Ø°ÙƒØ±', count: 3)],
+        items: [TasbeehItem(id: 1, text: 'ذكر', count: 3)],
         selectedId: 1,
         progress: TasbeehProgress(
           todayCount: 3,
@@ -416,7 +416,7 @@ void main() {
     final cubit = await pumpView(tester, now: () => clock);
     final todayCell = find.byKey(const ValueKey('tasbeeh_stat_today'));
     expect(
-      find.descendant(of: todayCell, matching: find.text('Ù£')),
+      find.descendant(of: todayCell, matching: find.text('٣')),
       findsOneWidget,
     );
 
@@ -426,7 +426,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.descendant(of: todayCell, matching: find.text('Ù ')),
+      find.descendant(of: todayCell, matching: find.text('٠')),
       findsOneWidget,
     );
     expect((cubit.state as TasbeehLoaded).items.first.count, 0);
@@ -465,9 +465,8 @@ void main() {
       ),
     );
 
-    expect(find.text('Ø³Ø¨Ø­Ø§Ù† Ø§Ù„Ù„Ù‡ ÙˆØ¨Ø­Ù…Ø¯Ù‡'), findsOneWidget);
+    expect(find.text('سبحان الله وبحمده'), findsOneWidget);
     expect(find.byKey(const ValueKey('tasbeeh_count_area_1')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
-

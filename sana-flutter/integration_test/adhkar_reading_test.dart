@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
@@ -32,8 +32,8 @@ void main() {
     if (find.byType(AdhkarReaderView).evaluate().isNotEmpty) {
       await tester.tap(find.byType(AppArrowButton));
       await tester.pumpAndSettle();
-      if (find.text('Ø®Ø±ÙˆØ¬').evaluate().isNotEmpty) {
-        await tester.tap(find.text('Ø®Ø±ÙˆØ¬'));
+      if (find.text('خروج').evaluate().isNotEmpty) {
+        await tester.tap(find.text('خروج'));
         await tester.pumpAndSettle();
       }
     }
@@ -55,7 +55,7 @@ void main() {
 
     expect(taps, lessThan(400), reason: 'the session never completed');
     expect(find.byType(AdhkarReaderView), findsNothing);
-    expect(find.text('Ø§Ù„Ø£Ø°ÙƒØ§Ø±'), findsOneWidget);
+    expect(find.text('الأذكار'), findsOneWidget);
   });
 
   testWidgets('reading settings survive leaving and reopening', (tester) async {
@@ -64,7 +64,7 @@ void main() {
 
     await tester.tap(find.byIcon(AppIcons.more));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Ø§Ù„Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª'));
+    await tester.tap(find.text('الإعدادات'));
     await tester.pumpAndSettle();
     // In RTL the slider's maximum sits at the left end of the track.
     await tester.tapAt(
@@ -83,7 +83,7 @@ void main() {
     await openCategory(tester, AppIcons.sleep);
     await tester.tap(find.byIcon(AppIcons.more));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Ø§Ù„Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª'));
+    await tester.tap(find.text('الإعدادات'));
     await tester.pumpAndSettle();
     expect(tester.widget<Slider>(find.byType(Slider)).value, 4);
 
@@ -94,4 +94,3 @@ void main() {
     await returnHome(tester);
   });
 }
-

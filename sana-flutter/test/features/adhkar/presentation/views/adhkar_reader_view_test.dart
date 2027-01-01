@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -39,13 +39,13 @@ import '../../../../helpers/pump_app.dart';
 const _categoryKey = 'morning_evening';
 const _category = AzkarCategory(
   key: _categoryKey,
-  title: 'Ø£Ø°ÙƒØ§Ø± Ø§Ù„ØµØ¨Ø§Ø­ ÙˆØ§Ù„Ù…Ø³Ø§Ø¡',
-  cardTitle: 'Ø§Ù„ØµØ¨Ø§Ø­ ÙˆØ§Ù„Ù…Ø³Ø§Ø¡',
+  title: 'أذكار الصباح والمساء',
+  cardTitle: 'الصباح والمساء',
 );
 
 const _items = [
-  AzkarItem(id: '1', text: 'Ø£ØµØ¨Ø­Ù†Ø§ ÙˆØ£ØµØ¨Ø­ Ø§Ù„Ù…Ù„Ùƒ Ù„Ù„Ù‡', targetCount: 2),
-  AzkarItem(id: '2', text: 'Ø§Ù„Ù„Ù‡Ù… Ø¨Ùƒ Ø£ØµØ¨Ø­Ù†Ø§', targetCount: 1),
+  AzkarItem(id: '1', text: 'أصبحنا وأصبح الملك لله', targetCount: 2),
+  AzkarItem(id: '2', text: 'اللهم بك أصبحنا', targetCount: 1),
 ];
 
 final class _StubRepository implements AdhkarRepository {
@@ -79,7 +79,7 @@ GoRouter _router(ReaderCubit cubit, {required bool readerFirst}) => GoRouter(
     GoRoute(
       path: '/',
       builder: (context, state) =>
-          const Scaffold(body: Center(child: Text('Ù‡ÙˆÙ…'))),
+          const Scaffold(body: Center(child: Text('هوم'))),
     ),
     GoRoute(
       path: '/reader',
@@ -103,7 +103,7 @@ GoRouter _router(ReaderCubit cubit, {required bool readerFirst}) => GoRouter(
     GoRoute(
       path: '/editor/:categoryKey',
       name: 'adhkarEditor',
-      builder: (context, state) => const Scaffold(body: Text('Ù…Ø­Ø±Ø± Ø§Ù„Ù‚Ø³Ù…')),
+      builder: (context, state) => const Scaffold(body: Text('محرر القسم')),
     ),
   ],
 );
@@ -200,8 +200,8 @@ void main() {
   testWidgets('shows every zikr with its virtue', (tester) async {
     await pumpView(tester, await loadedCubit());
 
-    expect(find.text('Ø£ØµØ¨Ø­Ù†Ø§ ÙˆØ£ØµØ¨Ø­ Ø§Ù„Ù…Ù„Ùƒ Ù„Ù„Ù‡'), findsOneWidget);
-    expect(find.text('Ø§Ù„Ù„Ù‡Ù… Ø¨Ùƒ Ø£ØµØ¨Ø­Ù†Ø§'), findsOneWidget);
+    expect(find.text('أصبحنا وأصبح الملك لله'), findsOneWidget);
+    expect(find.text('اللهم بك أصبحنا'), findsOneWidget);
     expect(find.byType(AppDivider), findsWidgets);
   });
 
@@ -243,49 +243,49 @@ void main() {
 
     await tester.tap(tap);
     await tester.pumpAndSettle();
-    expect(counterText(tester), 'Ù£ / Ù¢');
+    expect(counterText(tester), '٣ / ٢');
     await tester.tap(tap);
     await tester.pumpAndSettle();
-    expect(counterText(tester), 'Ù¤ / Ù¢');
+    expect(counterText(tester), '٤ / ٢');
 
     final state = cubit.state as ReaderLoaded;
     expect(state.counts, [4, 0]);
     expect(state.currentIndex, 0);
-    expect(find.text('Ø£ØµØ¨Ø­Ù†Ø§ ÙˆØ£ØµØ¨Ø­ Ø§Ù„Ù…Ù„Ùƒ Ù„Ù„Ù‡'), findsOneWidget);
+    expect(find.text('أصبحنا وأصبح الملك لله'), findsOneWidget);
   });
 
   testWidgets('decrement and reset adjust the current counter', (tester) async {
     await pumpView(
       tester,
       await loadedCubit(
-        items: const [AzkarItem(id: '1', text: 'Ø°ÙƒØ±', targetCount: 3)],
+        items: const [AzkarItem(id: '1', text: 'ذكر', targetCount: 3)],
       ),
     );
-    expect(counterText(tester), 'Ù  / Ù£');
+    expect(counterText(tester), '٠ / ٣');
 
     await tester.tap(find.byKey(const ValueKey('adhkar_count_area_0')));
     await tester.pumpAndSettle();
-    expect(counterText(tester), 'Ù¡ / Ù£');
+    expect(counterText(tester), '١ / ٣');
 
     await tester.tap(find.byKey(const ValueKey('adhkar_decrement_0')));
     await tester.pumpAndSettle();
-    expect(counterText(tester), 'Ù  / Ù£');
+    expect(counterText(tester), '٠ / ٣');
 
     await tester.tap(find.byKey(const ValueKey('adhkar_count_area_0')));
     await tester.tap(find.byKey(const ValueKey('adhkar_count_area_0')));
     await tester.pumpAndSettle();
-    expect(counterText(tester), 'Ù¢ / Ù£');
+    expect(counterText(tester), '٢ / ٣');
 
     await tapResetAction(tester);
-    expect(find.text('ØªØµÙÙŠØ± Ø§Ù„Ø¹Ø¯Ø§Ø¯ØŸ'), findsOneWidget);
+    expect(find.text('تصفير العداد؟'), findsOneWidget);
     await tester.tap(find.byIcon(AppIcons.close));
     await tester.pumpAndSettle();
-    expect(counterText(tester), 'Ù¢ / Ù£');
+    expect(counterText(tester), '٢ / ٣');
 
     await tapResetAction(tester);
-    await tester.tap(find.text('ØªØµÙÙŠØ±'));
+    await tester.tap(find.text('تصفير'));
     await tester.pumpAndSettle();
-    expect(counterText(tester), 'Ù  / Ù£');
+    expect(counterText(tester), '٠ / ٣');
   });
 
   testWidgets('the reading counter shows a large remaining count compactly', (
@@ -295,16 +295,16 @@ void main() {
     await pumpView(
       tester,
       await loadedCubit(
-        items: const [AzkarItem(id: '1', text: 'Ø°ÙƒØ±', targetCount: 12345)],
+        items: const [AzkarItem(id: '1', text: 'ذكر', targetCount: 12345)],
       ),
     );
 
-    expect(counterText(tester), 'Ù  / Ù¡Ù¢Ù«Ù£ Ø£Ù„Ù');
+    expect(counterText(tester), '٠ / ١٢٫٣ ألف');
     final node = tester.getSemantics(
       find.byKey(const ValueKey('adhkar_count_area_0')),
     );
-    expect(node.value, 'Ù  / Ù¡Ù¢Ù£Ù¤Ù¥');
-    expect(find.bySemanticsLabel('Ù¡Ù¢Ù«Ù£ Ø£Ù„Ù'), findsNothing);
+    expect(node.value, '٠ / ١٢٣٤٥');
+    expect(find.bySemanticsLabel('١٢٫٣ ألف'), findsNothing);
     semantics.dispose();
   });
 
@@ -321,8 +321,8 @@ void main() {
     await tester.tap(find.byIcon(AppIcons.more));
     await tester.pumpAndSettle();
 
-    expect(find.text('Ø§Ù„Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª'), findsOneWidget);
-    expect(find.text('ØªØ¹Ø¯ÙŠÙ„ Ø§Ù„Ù‚Ø³Ù…'), findsOneWidget);
+    expect(find.text('الإعدادات'), findsOneWidget);
+    expect(find.text('تعديل القسم'), findsOneWidget);
     expect(find.byKey(const ValueKey('reader_menu_delete')), findsNothing);
     expect(find.byKey(const ValueKey('reader_menu_restore')), findsNothing);
 
@@ -337,12 +337,12 @@ void main() {
 
     await tester.tap(find.byIcon(AppIcons.more));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Ø§Ù„Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª'));
+    await tester.tap(find.text('الإعدادات'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Ø§Ù„Ø§Ù‡ØªØ²Ø§Ø² Ø¹Ù†Ø¯ Ø§Ù„Ø¹Ø¯Ù‘'), findsOneWidget);
-    expect(find.text('Ø§Ù„Ø¹Ø¯Ù‘ Ø¨Ø£Ø²Ø±Ø§Ø± Ø§Ù„ØµÙˆØª'), findsOneWidget);
-    expect(find.text('Ø­Ø¬Ù… Ø§Ù„Ø®Ø·'), findsOneWidget);
+    expect(find.text('الاهتزاز عند العدّ'), findsOneWidget);
+    expect(find.text('العدّ بأزرار الصوت'), findsOneWidget);
+    expect(find.text('حجم الخط'), findsOneWidget);
   });
 
   testWidgets('custom categories offer delete, which confirms first', (
@@ -354,8 +354,8 @@ void main() {
           CustomCategory(
             category: AzkarCategory(
               key: _categoryKey,
-              title: 'Ø£Ø°ÙƒØ§Ø±ÙŠ',
-              cardTitle: 'Ø£Ø°ÙƒØ§Ø±ÙŠ',
+              title: 'أذكاري',
+              cardTitle: 'أذكاري',
             ),
             items: _items,
           ),
@@ -371,9 +371,9 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('reader_menu_delete')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Ø­Ø°Ù Ø§Ù„Ù‚Ø³Ù…ØŸ'), findsOneWidget);
+    expect(find.text('حذف القسم؟'), findsOneWidget);
 
-    await tester.tap(find.text('Ø­Ø°Ù'));
+    await tester.tap(find.text('حذف'));
     await tester.pumpAndSettle();
 
     expect(custom.saved.customCategories, isEmpty);
@@ -397,9 +397,9 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('reader_menu_restore')));
     await tester.pumpAndSettle();
-    expect(find.text('Ø§Ø³ØªØ¹Ø§Ø¯Ø© Ø§Ù„Ø£ØµÙ„ØŸ'), findsOneWidget);
+    expect(find.text('استعادة الأصل؟'), findsOneWidget);
 
-    await tester.tap(find.text('Ø§Ø³ØªØ¹Ø§Ø¯Ø©'));
+    await tester.tap(find.text('استعادة'));
     await tester.pumpAndSettle();
 
     expect(custom.saved.builtInEdits, isEmpty);
@@ -412,7 +412,7 @@ void main() {
       tester,
       await loadedCubit(
         items: [
-          AzkarItem(id: '1', text: 'Ø³Ø¨Ø­Ø§Ù† Ø§Ù„Ù„Ù‡ ÙˆØ¨Ø­Ù…Ø¯Ù‡ ' * 200, targetCount: 1),
+          AzkarItem(id: '1', text: 'سبحان الله وبحمده ' * 200, targetCount: 1),
         ],
       ),
     );
@@ -427,7 +427,7 @@ void main() {
     tester,
   ) async {
     final cubit = await loadedCubit(
-      items: const [AzkarItem(id: '1', text: 'Ø°ÙƒØ± ÙˆØ§Ø­Ø¯', targetCount: 1)],
+      items: const [AzkarItem(id: '1', text: 'ذكر واحد', targetCount: 1)],
     );
     await pumpPushedView(tester, cubit);
 
@@ -435,13 +435,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AdhkarReaderView), findsOneWidget);
-    expect(find.text('ØªÙ… Ø¥ØªÙ…Ø§Ù… Ø§Ù„Ø£Ø°ÙƒØ§Ø±'), findsOneWidget);
-    expect(find.text('Ø®Ø±ÙˆØ¬'), findsWidgets);
+    expect(find.text('تم إتمام الأذكار'), findsOneWidget);
+    expect(find.text('خروج'), findsWidgets);
 
     // Closing from the header keeps the reader and counting freely.
     await tester.tap(find.byIcon(AppIcons.close));
     await tester.pumpAndSettle();
-    expect(find.text('ØªÙ… Ø¥ØªÙ…Ø§Ù… Ø§Ù„Ø£Ø°ÙƒØ§Ø±'), findsNothing);
+    expect(find.text('تم إتمام الأذكار'), findsNothing);
     expect(find.byType(AdhkarReaderView), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('adhkar_count_area_0')));
@@ -452,15 +452,15 @@ void main() {
 
   testWidgets('the completion dialog can exit the reader', (tester) async {
     final cubit = await loadedCubit(
-      items: const [AzkarItem(id: '1', text: 'Ø°ÙƒØ± ÙˆØ§Ø­Ø¯', targetCount: 1)],
+      items: const [AzkarItem(id: '1', text: 'ذكر واحد', targetCount: 1)],
     );
     await pumpPushedView(tester, cubit);
 
     await tester.tap(find.byKey(const ValueKey('adhkar_count_area_0')));
     await tester.pumpAndSettle();
-    expect(find.text('ØªÙ… Ø¥ØªÙ…Ø§Ù… Ø§Ù„Ø£Ø°ÙƒØ§Ø±'), findsOneWidget);
+    expect(find.text('تم إتمام الأذكار'), findsOneWidget);
 
-    await tester.tap(find.text('Ø®Ø±ÙˆØ¬').last);
+    await tester.tap(find.text('خروج').last);
     await tester.pumpAndSettle();
 
     expect(find.byType(AdhkarReaderView), findsNothing);
@@ -473,7 +473,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AdhkarReaderView), findsNothing);
-    expect(find.text('Ø¥Ù†Ù‡Ø§Ø¡ Ø§Ù„Ù‚Ø±Ø§Ø¡Ø©ØŸ'), findsNothing);
+    expect(find.text('إنهاء القراءة؟'), findsNothing);
   });
 
   testWidgets('exiting with progress asks for confirmation', (tester) async {
@@ -488,16 +488,16 @@ void main() {
 
     await tester.tap(find.byType(AppArrowButton));
     await tester.pumpAndSettle();
-    expect(find.text('Ø¥Ù†Ù‡Ø§Ø¡ Ø§Ù„Ù‚Ø±Ø§Ø¡Ø©ØŸ'), findsOneWidget);
+    expect(find.text('إنهاء القراءة؟'), findsOneWidget);
 
     // The header X is the only way to stay now that the cancel button is gone.
-    await tester.tap(find.byTooltip('Ø§Ø³ØªÙ…Ø±Ø§Ø±'));
+    await tester.tap(find.byTooltip('استمرار'));
     await tester.pumpAndSettle();
     expect(find.byType(AdhkarReaderView), findsOneWidget);
 
     await tester.tap(find.byType(AppArrowButton));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Ø®Ø±ÙˆØ¬'));
+    await tester.tap(find.text('خروج'));
     await tester.pumpAndSettle();
     expect(find.byType(AdhkarReaderView), findsNothing);
   });
@@ -508,14 +508,14 @@ void main() {
     final repository = _StubRepository()..failure = const UnknownFailure();
     await pumpView(tester, await loadedCubit(repository: repository));
 
-    expect(find.text('Ø­Ø¯Ø« Ø®Ø·Ø£'), findsOneWidget);
-    expect(find.text('Ø­Ø¯Ø« Ø®Ø·Ø£ ØºÙŠØ± Ù…ØªÙˆÙ‚Ø¹'), findsOneWidget);
+    expect(find.text('حدث خطأ'), findsOneWidget);
+    expect(find.text('حدث خطأ غير متوقع'), findsOneWidget);
 
     repository.failure = null;
-    await tester.tap(find.text('Ø­Ø§ÙˆÙ„ Ù…Ø±Ø© Ø£Ø®Ø±Ù‰'));
+    await tester.tap(find.text('حاول مرة أخرى'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Ø£ØµØ¨Ø­Ù†Ø§ ÙˆØ£ØµØ¨Ø­ Ø§Ù„Ù…Ù„Ùƒ Ù„Ù„Ù‡'), findsOneWidget);
+    expect(find.text('أصبحنا وأصبح الملك لله'), findsOneWidget);
   });
 
   testWidgets('empty category shows the empty state with a back action', (
@@ -523,9 +523,9 @@ void main() {
   ) async {
     await pumpPushedView(tester, await loadedCubit(items: const []));
 
-    expect(find.text('Ù„Ø§ ØªÙˆØ¬Ø¯ Ø£Ø°ÙƒØ§Ø± ÙÙŠ Ù‡Ø°Ø§ Ø§Ù„Ù‚Ø³Ù…'), findsOneWidget);
+    expect(find.text('لا توجد أذكار في هذا القسم'), findsOneWidget);
 
-    await tester.tap(find.text('Ø±Ø¬ÙˆØ¹'));
+    await tester.tap(find.text('رجوع'));
     await tester.pumpAndSettle();
 
     expect(find.byType(AdhkarReaderView), findsNothing);
@@ -553,7 +553,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Ø£ØµØ¨Ø­Ù†Ø§ ÙˆØ£ØµØ¨Ø­ Ø§Ù„Ù…Ù„Ùƒ Ù„Ù„Ù‡'), findsOneWidget);
+    expect(find.text('أصبحنا وأصبح الملك لله'), findsOneWidget);
   });
 
   testWidgets('completing an item scrolls to the next incomplete', (
@@ -561,7 +561,7 @@ void main() {
   ) async {
     final items = [
       for (var i = 1; i <= 12; i++)
-        AzkarItem(id: '$i', text: 'Ø°ÙƒØ± Ø±Ù‚Ù… $i ' * 6, targetCount: 1),
+        AzkarItem(id: '$i', text: 'ذكر رقم $i ' * 6, targetCount: 1),
     ];
     await pumpView(tester, await loadedCubit(items: items));
     final scrollable = tester.state<ScrollableState>(
@@ -580,4 +580,3 @@ void main() {
     expect(scrollable.position.pixels, greaterThan(0));
   });
 }
-

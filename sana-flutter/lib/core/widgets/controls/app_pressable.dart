@@ -30,6 +30,15 @@ class _AppPressableState extends State<AppPressable> {
 
   bool get _enabled => widget.onPressed != null || widget.onLongPress != null;
 
+  @override
+  void didUpdateWidget(covariant AppPressable oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!_enabled && (_pressed || _activePointers != 0)) {
+      _activePointers = 0;
+      _pressed = false;
+    }
+  }
+
   void _setPressed(bool pressed) {
     if (!_enabled || _pressed == pressed) return;
     setState(() => _pressed = pressed);
@@ -64,8 +73,6 @@ class _AppPressableState extends State<AppPressable> {
             minHeight: AppSpacing.tap48,
           ),
           child: Center(
-            widthFactor: AppConstants.one,
-            heightFactor: AppConstants.one,
             child: Semantics(
               button: true,
               enabled: _enabled,

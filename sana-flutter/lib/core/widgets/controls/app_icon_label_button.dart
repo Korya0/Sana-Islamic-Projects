@@ -45,9 +45,7 @@ class AppIconLabelButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null;
-    if ((icon == null) == (iconWidget == null)) {
-      throw ArgumentError('Provide exactly one of icon or iconWidget.');
-    }
+    assert((icon == null) != (iconWidget == null));
 
     final resolvedIconColor = enabled
         ? iconColor ??
