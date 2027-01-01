@@ -12,6 +12,7 @@ import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/l10n/generated/app_localizations.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_card.dart';
+import 'package:sana/core/widgets/controls/app_menu_tile.dart';
 import 'package:sana/core/widgets/app_delayed_skeleton.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_marquee_text.dart';
@@ -372,18 +373,21 @@ class _Content extends StatelessWidget {
     await AppBottomSheet.show<void>(
       context,
       title: context.l10n.adhkarHisnMuslim,
-      body: _HisnSheetBody(
-        groups: state.groups,
-        categories: data.categories,
-        failure: state.groupsFailure,
-        onRetry: () => cubit.load(),
-        onCategoryTap: (category) {
-          Navigator.of(context, rootNavigator: true).pop();
-          onCategoryTap(category);
-        },
-        onCategoryPinPressed: (category) {
-          unawaited(cubit.toggleFavorite(category.key));
-        },
+      body: BlocProvider<CategoriesCubit>.value(
+        value: cubit,
+        child: _HisnSheetBody(
+          groups: state.groups,
+          categories: data.categories,
+          failure: state.groupsFailure,
+          onRetry: () => cubit.load(),
+          onCategoryTap: (category) {
+            Navigator.of(context, rootNavigator: true).pop();
+            onCategoryTap(category);
+          },
+          onCategoryPinPressed: (category) {
+            unawaited(cubit.toggleFavorite(category.key));
+          },
+        ),
       ),
     );
   }
@@ -400,17 +404,20 @@ class _Content extends StatelessWidget {
     await AppBottomSheet.show<void>(
       context,
       title: title,
-      body: _ShelfSheetBody(
-        shelf: shelf,
-        failure: state.shelvesFailure,
-        onRetry: () => cubit.load(),
-        onCategoryTap: (category) {
-          Navigator.of(context, rootNavigator: true).pop();
-          onCategoryTap(category);
-        },
-        onCategoryPinPressed: (category) {
-          unawaited(cubit.toggleFavorite(category.key));
-        },
+      body: BlocProvider<CategoriesCubit>.value(
+        value: cubit,
+        child: _ShelfSheetBody(
+          shelf: shelf,
+          failure: state.shelvesFailure,
+          onRetry: () => cubit.load(),
+          onCategoryTap: (category) {
+            Navigator.of(context, rootNavigator: true).pop();
+            onCategoryTap(category);
+          },
+          onCategoryPinPressed: (category) {
+            unawaited(cubit.toggleFavorite(category.key));
+          },
+        ),
       ),
     );
   }
@@ -422,24 +429,27 @@ class _Content extends StatelessWidget {
     await AppBottomSheet.show<void>(
       context,
       title: context.l10n.adhkarQuranDuas,
-      body: _QuranSheetBody(
-        surahs: state.surahs,
-        failure: state.surahsFailure,
-        onRetry: () => cubit.load(),
-        onSurahTap: (surah) {
-          Navigator.of(context, rootNavigator: true).pop();
-          onCategoryTap(
-            AzkarCategory(
-              key: surah.key,
-              title: surah.title,
-              cardTitle: surah.name,
-              kind: AzkarCategoryKind.quran,
-            ),
-          );
-        },
-        onSurahPinPressed: (surah) {
-          unawaited(cubit.toggleFavorite(surah.key));
-        },
+      body: BlocProvider<CategoriesCubit>.value(
+        value: cubit,
+        child: _QuranSheetBody(
+          surahs: state.surahs,
+          failure: state.surahsFailure,
+          onRetry: () => cubit.load(),
+          onSurahTap: (surah) {
+            Navigator.of(context, rootNavigator: true).pop();
+            onCategoryTap(
+              AzkarCategory(
+                key: surah.key,
+                title: surah.title,
+                cardTitle: surah.name,
+                kind: AzkarCategoryKind.quran,
+              ),
+            );
+          },
+          onSurahPinPressed: (surah) {
+            unawaited(cubit.toggleFavorite(surah.key));
+          },
+        ),
       ),
     );
   }
@@ -623,15 +633,13 @@ class _HisnSheetBody extends StatelessWidget {
             : const <String>[];
         return Padding(
           padding: EdgeInsetsDirectional.zero,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: AppMenuList(
             children: [
               for (final group in groups)
                 ExpansionTile(
                   shape: const Border(),
                   collapsedShape: const Border(),
-                  backgroundColor: context.colors.scaffoldBackgroundColor,
+                  backgroundColor: Colors.transparent,
                   collapsedBackgroundColor: Colors.transparent,
                   title: Text(
                     group.title,
@@ -639,19 +647,40 @@ class _HisnSheetBody extends StatelessWidget {
                     style: AppTextStyles.font14W700Primary(context),
                   ),
                   children: [
-                    for (final category in categories.where(
-                      (c) =>
-                          c.groupId == group.id &&
-                          c.kind == AzkarCategoryKind.builtIn,
-                    ))
-                      _SheetTile(
-                        title: category.title,
-                        onTap: () => onCategoryTap(category),
-                        isPinned: favorites.contains(category.key),
-                        onPinPressed: onCategoryPinPressed == null
-                            ? null
-                            : () => onCategoryPinPressed!(category),
+                    ColoredBox(
+                      color: context.colors.scaffoldBackgroundColor,
+                      child: AppMenuList(
+                        children: [
+                          for (final category in categories.where(
+                            (c) =>
+                                c.groupId == group.id &&
+                                c.kind == AzkarCategoryKind.builtIn,
+                          ))
+                            AppListTile(
+                              title: category.title,
+                              onPressed: () => onCategoryTap(category),
+                              trailing: onCategoryPinPressed == null
+                                  ? null
+                                  : AppIconButton(
+                                      icon: AppIcons.bookmark,
+                                      onPressed: () =>
+                                          onCategoryPinPressed!(category),
+                                      color: favorites.contains(category.key)
+                                          ? context.colors.iconBrand
+                                          : context.colors.iconSecondary,
+                                      size: AppSpacing.icon20,
+                                      semanticLabel:
+                                          favorites.contains(category.key)
+                                          ? context.l10n.adhkarFavoriteUnpin
+                                          : context.l10n.adhkarFavoritePin,
+                                      tooltip: favorites.contains(category.key)
+                                          ? context.l10n.adhkarFavoriteUnpin
+                                          : context.l10n.adhkarFavoritePin,
+                                    ),
+                            ),
+                        ],
                       ),
+                    ),
                   ],
                 ),
             ],
@@ -704,15 +733,31 @@ class _ShelfSheetBody extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final category in shelf!.categories)
-                _SheetTile(
-                  title: category.title,
-                  onTap: () => onCategoryTap(category),
-                  isPinned: favorites.contains(category.key),
-                  onPinPressed: onCategoryPinPressed == null
-                      ? null
-                      : () => onCategoryPinPressed!(category),
-                ),
+              AppMenuList(
+                children: [
+                  for (final category in shelf!.categories)
+                    AppListTile(
+                      title: category.title,
+                      onPressed: () => onCategoryTap(category),
+                      trailing: onCategoryPinPressed == null
+                          ? null
+                          : AppIconButton(
+                              icon: AppIcons.bookmark,
+                              onPressed: () => onCategoryPinPressed!(category),
+                              color: favorites.contains(category.key)
+                                  ? context.colors.iconBrand
+                                  : context.colors.iconSecondary,
+                              size: AppSpacing.icon20,
+                              semanticLabel: favorites.contains(category.key)
+                                  ? context.l10n.adhkarFavoriteUnpin
+                                  : context.l10n.adhkarFavoritePin,
+                              tooltip: favorites.contains(category.key)
+                                  ? context.l10n.adhkarFavoriteUnpin
+                                  : context.l10n.adhkarFavoritePin,
+                            ),
+                    ),
+                ],
+              ),
             ],
           ),
         );
@@ -763,73 +808,35 @@ class _QuranSheetBody extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final surah in surahs)
-                _SheetTile(
-                  title: surah.title,
-                  onTap: () => onSurahTap(surah),
-                  isPinned: favorites.contains(surah.key),
-                  onPinPressed: onSurahPinPressed == null
-                      ? null
-                      : () => onSurahPinPressed!(surah),
-                ),
+              AppMenuList(
+                children: [
+                  for (final surah in surahs)
+                    AppListTile(
+                      title: surah.title,
+                      onPressed: () => onSurahTap(surah),
+                      trailing: onSurahPinPressed == null
+                          ? null
+                          : AppIconButton(
+                              icon: AppIcons.bookmark,
+                              onPressed: () => onSurahPinPressed!(surah),
+                              color: favorites.contains(surah.key)
+                                  ? context.colors.iconBrand
+                                  : context.colors.iconSecondary,
+                              size: AppSpacing.icon20,
+                              semanticLabel: favorites.contains(surah.key)
+                                  ? context.l10n.adhkarFavoriteUnpin
+                                  : context.l10n.adhkarFavoritePin,
+                              tooltip: favorites.contains(surah.key)
+                                  ? context.l10n.adhkarFavoriteUnpin
+                                  : context.l10n.adhkarFavoritePin,
+                            ),
+                    ),
+                ],
+              ),
             ],
           ),
         );
       },
-    );
-  }
-}
-
-class _SheetTile extends StatelessWidget {
-  const _SheetTile({
-    required this.title,
-    required this.onTap,
-    this.isPinned = false,
-    this.onPinPressed,
-  });
-  final String title;
-  final VoidCallback onTap;
-  final bool isPinned;
-  final VoidCallback? onPinPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppPressable(
-      onPressed: onTap,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(
-          AppSpacing.s16,
-          AppSpacing.s8,
-          AppSpacing.s8,
-          AppSpacing.s8,
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                title,
-                textAlign: TextAlign.start,
-                style: AppTextStyles.font14W500Primary(context),
-              ),
-            ),
-            if (onPinPressed != null)
-              AppIconButton(
-                icon: AppIcons.bookmark,
-                onPressed: onPinPressed!,
-                color: isPinned
-                    ? context.colors.iconBrand
-                    : context.colors.iconSecondary,
-                size: AppSpacing.icon24,
-                semanticLabel: isPinned
-                    ? context.l10n.adhkarFavoriteUnpin
-                    : context.l10n.adhkarFavoritePin,
-                tooltip: isPinned
-                    ? context.l10n.adhkarFavoriteUnpin
-                    : context.l10n.adhkarFavoritePin,
-              ),
-          ],
-        ),
-      ),
     );
   }
 }

@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
-import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
-import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_menu_tile.dart';
+import 'package:sana/core/widgets/controls/app_menu_tile.dart';
 
 /// Actions chosen from the adhkar home options sheet.
 enum AdhkarHomeOptionsAction { settings, addCategory }
@@ -26,18 +25,16 @@ class AdhkarHomeOptionsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
+    return AppMenuList(
       children: [
-        AdhkarMenuTile(
+        AppMenuTile(
           key: const ValueKey('adhkar_options_settings'),
           icon: AppIcons.settings,
           label: context.l10n.adhkarSettingsTitle,
           onPressed: () =>
               Navigator.pop(context, AdhkarHomeOptionsAction.settings),
         ),
-        const AppDivider(),
-        AdhkarMenuTile(
+        AppMenuTile(
           key: const ValueKey('adhkar_options_add_category'),
           icon: AppIcons.add,
           label: context.l10n.adhkarAddCategory,

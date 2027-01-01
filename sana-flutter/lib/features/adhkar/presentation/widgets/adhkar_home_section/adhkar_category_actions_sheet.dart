@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
-import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
-import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_menu_tile.dart';
+import 'package:sana/core/widgets/controls/app_menu_tile.dart';
 
 /// Actions chosen from the home category sheet.
 enum AdhkarCategoryAction { pin, unpin, reminder, edit, delete, restore }
@@ -46,10 +45,9 @@ class AdhkarCategoryActionsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
+    return AppMenuList(
       children: [
-        AdhkarMenuTile(
+        AppMenuTile(
           key: const ValueKey('adhkar_favorite_action'),
           icon: AppIcons.bookmark,
           label: isFavorite
@@ -60,41 +58,36 @@ class AdhkarCategoryActionsSheet extends StatelessWidget {
             isFavorite ? AdhkarCategoryAction.unpin : AdhkarCategoryAction.pin,
           ),
         ),
-        const AppDivider(),
-        AdhkarMenuTile(
+        AppMenuTile(
           key: const ValueKey('adhkar_reminder_action'),
           icon: AppIcons.clock,
           label: context.l10n.reminderSheetTitle,
           onPressed: () =>
               Navigator.pop(context, AdhkarCategoryAction.reminder),
         ),
-        const AppDivider(),
-        AdhkarMenuTile(
+        AppMenuTile(
           key: const ValueKey('adhkar_edit_action'),
           icon: AppIcons.edit,
           label: context.l10n.categoryEditorEditTitle,
           onPressed: () => Navigator.pop(context, AdhkarCategoryAction.edit),
         ),
-        if (isCustom) ...[
-          const AppDivider(),
-          AdhkarMenuTile(
+        if (isCustom)
+          AppMenuTile(
             key: const ValueKey('adhkar_delete_action'),
             icon: AppIcons.delete,
             label: context.l10n.categoryMenuDelete,
             isDanger: true,
             onPressed: () =>
                 Navigator.pop(context, AdhkarCategoryAction.delete),
-          ),
-        ] else if (isBuiltInModified) ...[
-          const AppDivider(),
-          AdhkarMenuTile(
+          )
+        else if (isBuiltInModified)
+          AppMenuTile(
             key: const ValueKey('adhkar_restore_action'),
             icon: AppIcons.refresh,
             label: context.l10n.categoryMenuRestore,
             onPressed: () =>
                 Navigator.pop(context, AdhkarCategoryAction.restore),
           ),
-        ],
       ],
     );
   }

@@ -30,7 +30,6 @@ class TasbeehStatsCapsule extends StatelessWidget {
         border: Border.all(color: colors.dividerColor, width: AppSpacing.bw1),
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Flexible(
@@ -110,8 +109,7 @@ class _CapsuleCell extends StatelessWidget {
             Flexible(
               child: Text(
                 label,
-                maxLines: AppConstants.max1,
-                overflow: TextOverflow.ellipsis,
+                maxLines: AppConstants.max2,
                 textAlign: TextAlign.center,
                 style: AppTextStyles.font12W500Secondary(context).copyWith(
                   color: colors.textSecondary,

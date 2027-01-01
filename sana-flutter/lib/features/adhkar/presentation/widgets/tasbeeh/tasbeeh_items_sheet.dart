@@ -6,7 +6,6 @@ import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
-import 'package:sana/core/widgets/app_card.dart';
 import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/core/widgets/states/app_state_content.dart';
@@ -42,32 +41,23 @@ class TasbeehItemsSheet extends StatelessWidget {
         variant: AppStateVariant.inline,
       );
     }
-    return AppCard(
-      // No outer padding: the list clips at the card border while scrolling.
-      padding: EdgeInsets.zero,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: AppSpacing.icon56 * AppConstants.rows55,
-        ),
-        child: ListView.separated(
-          shrinkWrap: true,
-          padding: const EdgeInsetsDirectional.only(
-            start: AppSpacing.s6,
-            end: AppSpacing.s8,
-            top: AppSpacing.s2,
-            bottom: AppSpacing.s2,
-          ),
-          itemCount: items.length,
-          separatorBuilder: (context, index) => const AppDivider(),
-          itemBuilder: (context, index) => SizedBox(
-            height: AppSpacing.icon56,
-            child: _TasbeehItemTile(
-              item: items[index],
-              isSelected: items[index].id == selectedId,
-              onSelect: () => onSelect(items[index]),
-              onEdit: () => onEdit(items[index]),
-              onDelete: () => onDelete(items[index]),
-            ),
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: AppSpacing.icon56 * AppConstants.rows55,
+      ),
+      child: ListView.separated(
+        shrinkWrap: true,
+        padding: EdgeInsetsDirectional.zero,
+        itemCount: items.length,
+        separatorBuilder: (context, index) => const AppDivider(),
+        itemBuilder: (context, index) => SizedBox(
+          height: AppSpacing.icon56,
+          child: _TasbeehItemTile(
+            item: items[index],
+            isSelected: items[index].id == selectedId,
+            onSelect: () => onSelect(items[index]),
+            onEdit: () => onEdit(items[index]),
+            onDelete: () => onDelete(items[index]),
           ),
         ),
       ),
@@ -112,11 +102,6 @@ class _TasbeehItemTile extends StatelessWidget {
                   ),
                 ),
               ),
-              if (item.count > 0)
-                Text(
-                  '${item.count}',
-                  style: AppTextStyles.font12W500Secondary(context),
-                ),
               AdhkarCounterButton(
                 key: ValueKey('tasbeeh_item_actions_${item.id}'),
                 icon: AppIcons.moreVertical,

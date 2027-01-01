@@ -13,7 +13,7 @@ import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
-import 'package:sana/core/widgets/app_divider.dart';
+import 'package:sana/core/widgets/controls/app_menu_tile.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/app_header.dart';
 import 'package:sana/core/widgets/controls/app_icon_button.dart';
@@ -27,7 +27,6 @@ import 'package:sana/features/adhkar/presentation/cubits/categories/categories_s
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_state.dart';
 import 'package:sana/features/adhkar/presentation/utils/reading_font_sizes.dart';
-import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_menu_tile.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_progress_strip.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_item.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reader/adhkar_reader_skeleton.dart';
@@ -337,16 +336,14 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
       context,
       title: context.l10n.adhkarOptions,
       closeTooltip: context.l10n.back,
-      body: Column(
-        mainAxisSize: MainAxisSize.min,
+      body: AppMenuList(
         children: [
-          AdhkarMenuTile(
+          AppMenuTile(
             icon: AppIcons.settings,
             label: context.l10n.adhkarSettingsTitle,
             onPressed: () => context.pop(_MenuAction.settings),
           ),
-          const AppDivider(),
-          AdhkarMenuTile(
+          AppMenuTile(
             key: const ValueKey('reader_menu_pin'),
             icon: AppIcons.bookmark,
             label: isPinned
@@ -354,39 +351,33 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
                 : context.l10n.adhkarFavoritePin,
             onPressed: () => context.pop(_MenuAction.pin),
           ),
-          const AppDivider(),
-          AdhkarMenuTile(
+          AppMenuTile(
             key: const ValueKey('reader_menu_reminder'),
             icon: AppIcons.clock,
             label: context.l10n.reminderSheetTitle,
             onPressed: () => context.pop(_MenuAction.reminder),
           ),
-          const AppDivider(),
-          AdhkarMenuTile(
+          AppMenuTile(
             key: const ValueKey('reader_menu_edit'),
             icon: AppIcons.edit,
             label: context.l10n.categoryEditorEditTitle,
             onPressed: () => context.pop(_MenuAction.edit),
           ),
-          if (isCustom) ...[
-            const AppDivider(),
-            AdhkarMenuTile(
+          if (isCustom)
+            AppMenuTile(
               key: const ValueKey('reader_menu_delete'),
               icon: AppIcons.delete,
               label: context.l10n.categoryMenuDelete,
               isDanger: true,
               onPressed: () => context.pop(_MenuAction.delete),
             ),
-          ],
-          if (isModified) ...[
-            const AppDivider(),
-            AdhkarMenuTile(
+          if (isModified)
+            AppMenuTile(
               key: const ValueKey('reader_menu_restore'),
               icon: AppIcons.refresh,
               label: context.l10n.categoryMenuRestore,
               onPressed: () => context.pop(_MenuAction.restore),
             ),
-          ],
         ],
       ),
     );

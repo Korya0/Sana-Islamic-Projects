@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'package:sana/core/utils/extensions/context_extensions.dart';
-import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_counter_action.dart';
-import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_menu_tile.dart';
+import 'package:sana/core/widgets/controls/app_menu_tile.dart';
 
 /// Actions available from a counter card's overflow menu.
 class AdhkarCounterActionsSheet extends StatelessWidget {
@@ -26,12 +25,10 @@ class AdhkarCounterActionsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
+    return AppMenuList(
       children: [
-        for (final (index, action) in actions.indexed) ...[
-          if (index > 0) const AppDivider(),
-          AdhkarMenuTile(
+        for (final action in actions)
+          AppMenuTile(
             key: action.key,
             icon: action.icon,
             label: action.label,
@@ -40,7 +37,6 @@ class AdhkarCounterActionsSheet extends StatelessWidget {
                 ? null
                 : () => Navigator.pop(context, action),
           ),
-        ],
       ],
     );
   }

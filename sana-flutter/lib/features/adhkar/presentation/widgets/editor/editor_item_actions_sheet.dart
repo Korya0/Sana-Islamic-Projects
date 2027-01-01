@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
-import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
-import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_menu_tile.dart';
+import 'package:sana/core/widgets/controls/app_menu_tile.dart';
 
 /// The action selected for a removable category-editor item.
 enum EditorItemAction { edit, remove }
@@ -28,17 +27,15 @@ class EditorItemActionsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
+    return AppMenuList(
       children: [
-        AdhkarMenuTile(
+        AppMenuTile(
           key: const ValueKey('editor_item_edit_action'),
           icon: AppIcons.edit,
           label: context.l10n.categoryEditorEditItem,
           onPressed: () => Navigator.pop(context, EditorItemAction.edit),
         ),
-        const AppDivider(),
-        AdhkarMenuTile(
+        AppMenuTile(
           key: const ValueKey('editor_item_remove_action'),
           icon: AppIcons.delete,
           label: context.l10n.categoryEditorRemoveItem,

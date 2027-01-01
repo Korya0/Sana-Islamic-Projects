@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
-import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
-import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_menu_tile.dart';
+import 'package:sana/core/widgets/controls/app_menu_tile.dart';
 
 /// The action selected for a saved tasbeeh item.
 enum TasbeehItemAction { edit, delete }
@@ -28,17 +27,15 @@ class TasbeehItemActionsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
+    return AppMenuList(
       children: [
-        AdhkarMenuTile(
+        AppMenuTile(
           key: const ValueKey('tasbeeh_item_edit_action'),
           icon: AppIcons.edit,
           label: context.l10n.edit,
           onPressed: () => Navigator.pop(context, TasbeehItemAction.edit),
         ),
-        const AppDivider(),
-        AdhkarMenuTile(
+        AppMenuTile(
           key: const ValueKey('tasbeeh_item_delete_action'),
           icon: AppIcons.delete,
           label: context.l10n.delete,

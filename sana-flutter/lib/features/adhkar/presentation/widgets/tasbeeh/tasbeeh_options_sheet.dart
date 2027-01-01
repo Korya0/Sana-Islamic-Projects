@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
-import 'package:sana/core/widgets/app_divider.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
-import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_menu_tile.dart';
+import 'package:sana/core/widgets/controls/app_menu_tile.dart';
 
 /// Actions chosen from the tasbeeh options sheet.
 enum TasbeehOptionsAction { reminder, settings, list, create }
@@ -34,31 +33,27 @@ class TasbeehOptionsSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     VoidCallback? action(TasbeehOptionsAction value) =>
         isEnabled ? () => Navigator.pop(context, value) : null;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
+    return AppMenuList(
       children: [
-        AdhkarMenuTile(
+        AppMenuTile(
           key: const ValueKey('tasbeeh_menu_reminder'),
           icon: AppIcons.clock,
           label: context.l10n.reminderSheetTitle,
           onPressed: action(TasbeehOptionsAction.reminder),
         ),
-        const AppDivider(),
-        AdhkarMenuTile(
+        AppMenuTile(
           key: const ValueKey('tasbeeh_menu_settings'),
           icon: AppIcons.settings,
           label: context.l10n.adhkarSettingsTitle,
           onPressed: action(TasbeehOptionsAction.settings),
         ),
-        const AppDivider(),
-        AdhkarMenuTile(
+        AppMenuTile(
           key: const ValueKey('tasbeeh_menu_list'),
           icon: AppIcons.listAdd,
           label: context.l10n.tasbeehList,
           onPressed: action(TasbeehOptionsAction.list),
         ),
-        const AppDivider(),
-        AdhkarMenuTile(
+        AppMenuTile(
           key: const ValueKey('tasbeeh_menu_create'),
           icon: AppIcons.add,
           label: context.l10n.tasbeehCreate,
