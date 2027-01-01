@@ -4,7 +4,6 @@ import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
-import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/core/widgets/nav_bar/bottom_nav_tab_config.dart';
@@ -68,11 +67,7 @@ class _NavItem extends StatelessWidget {
     final color = isActive
         ? context.colors.iconBrand
         : context.colors.iconSecondary;
-    final label = switch (tab.label) {
-      BottomNavTabLabel.home => context.l10n.homeTab,
-      BottomNavTabLabel.adhkar => context.l10n.adhkarSectionTitle,
-      BottomNavTabLabel.settings => context.l10n.settingsTitle,
-    };
+    final label = tab.labelBuilder(context);
 
     return Semantics(
       selected: isActive,

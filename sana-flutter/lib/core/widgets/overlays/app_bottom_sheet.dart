@@ -89,11 +89,6 @@ abstract final class AppBottomSheet {
                 const AppDivider(),
                 Flexible(
                   child: SingleChildScrollView(
-                    // The system-bar clearance lives inside the scroll
-                    // padding (not in a spacer below the viewport), so
-                    // content scrolls and clips at the sheet's own bottom
-                    // edge while still resting clear of the phone's
-                    // navigation buttons at the end of the scroll.
                     padding: EdgeInsetsDirectional.fromSTEB(
                       AppSpacing.s16,
                       AppSpacing.s16,
