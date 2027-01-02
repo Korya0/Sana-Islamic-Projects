@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/theme/app_spacing.dart';
+import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/colors/app_colors_common.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
@@ -74,6 +75,7 @@ class _AppTopBarLeading extends StatelessWidget {
       child: AppArrowButton(
         tooltip: backTooltip ?? context.l10n.back,
         onPressed: _resolveBackHandler(context, onBackPressed),
+        color: context.colors.textPrimary,
       ),
     );
   }

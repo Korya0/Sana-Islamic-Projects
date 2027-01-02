@@ -41,7 +41,7 @@ class TasbeehFocusedHeader extends StatelessWidget {
         if (hasMultiple)
           AppArrowButton(
             key: const ValueKey('tasbeeh_prev_item'),
-            direction: AppArrowDirection.forward,
+            direction: AppArrowDirection.back,
             alignment: Alignment.center,
             tooltip: context.l10n.adhkarPrevious,
             color: onPreviousPressed != null
@@ -79,7 +79,7 @@ class TasbeehFocusedHeader extends StatelessWidget {
         if (hasMultiple)
           AppArrowButton(
             key: const ValueKey('tasbeeh_next_item'),
-            direction: AppArrowDirection.back,
+            direction: AppArrowDirection.forward,
             alignment: Alignment.center,
             tooltip: context.l10n.adhkarNext,
             color: onNextPressed != null

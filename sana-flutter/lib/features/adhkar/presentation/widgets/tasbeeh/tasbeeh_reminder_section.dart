@@ -199,7 +199,12 @@ class TasbeehReminderSectionState extends State<TasbeehReminderSection> {
     TasbeehReminderContent content,
   ) async {
     final minutes = _isDraftMode ? _draftMinutes : state.settings.minutesOfDay;
-    final picked = await pickMinutesOfDay(context, initial: minutes);
+    final picked = await pickMinutesOfDay(
+      context,
+      initial: minutes == TasbeehReminderSettings.defaultMinutesOfDay
+          ? null
+          : minutes,
+    );
     if (picked == null || !context.mounted) return;
     if (_isDraftMode) {
       setState(() => _draftMinutes = picked);
