@@ -36,8 +36,9 @@ flowchart TD
 The grid route creates its `NamesOfAllahCubit` (factory); tapping a name opens `NameDetailSheet` with the tapped model and related names resolved from `allNames` for display. The Home never imports the feature: `home_sections.dart` calls `buildNamesOfAllahHomeSection` from `core/router/features/names_of_allah_router.dart`.
 
 ## State & UI
-- Grid: `Initial`/`Loading` (bones-only skeleton), `Loaded` (grid inside a single full-height `AppCard` that mirrors the Adhkar home section card, or empty-search state with a clear button), `Error` (retry).
-- Details: tapping a name opens `NameDetailSheet` (a bottom sheet over the still-loaded grid) with the hero card and every non-empty section of that name; there is no detail screen, detail route, or previous/next navigation.
+- Home entry: `NamesOfAllahHomeSection` renders a minimal cardless icon with the title underneath (composed via `buildNamesOfAllahHomeSection` in `core/router/`).
+- Grid: `Initial`/`Loading` (bones-only skeleton), `Loaded` (grid inside a single full-height `AppCard` that mirrors the Adhkar home section card, or empty-search state with a clear button), `Error` (retry). Search uses `AppSearchTopBar` directly with a smooth horizontal Search Expand animation.
+- Details: tapping a name opens `NameDetailSheet` (a bottom sheet over the still-loaded grid using `ClampingScrollPhysics` so short sheets do not bounce) with the hero card and every non-empty section of that name; structured Quranic evidence uses `QuranSurahBanner` and the Hafs font (`fontQuranReadingW400Primary`) so Arabic-Indic digits render inside the ornate ayah-end marker. There is no detail screen, detail route, or previous/next navigation.
 - Closing the sheet (close icon, drag, or barrier) returns to the grid exactly as left — search query and scroll position untouched.
 - Related names in the sheet are resolved (hamza/diacritic-insensitive) to their diacritized forms and shown as display-only chips.
 - A query typed while the names are loading is applied as soon as they arrive.
@@ -73,9 +74,9 @@ Read-only bundled JSON asset (`rn0x/Names_Of_Allah_Json`, MIT, Dr. Saeed Al-Qaht
 - **Status:** Active
 
 ## Tech Debt / Incomplete
-- Detail captures/showcase still show the deleted detail screen; recapture pending. The 99-name asset test reads the real `rootBundle`.
+- The 99-name asset test reads the real `rootBundle`.
 
 ## Screenshots
-The composed showcase covers the names list, loading and error states, search, empty search results, and name details in light and dark themes (the image predates the details-sheet conversion and needs recapturing). Individual device captures are kept in [`screenshots/asma/`](../../../../screenshots/asma/).
+The composed showcase covers the names list, loading skeleton, error state, search, empty search results, and the `NameDetailSheet` in light and dark themes. Individual device captures are kept in [`screenshots/asma/`](../../../../screenshots/asma/).
 
-![Names of Allah showcase: nine states in light and dark themes](../../../../screenshots/asma/asma-showcase.png)
+![Names of Allah showcase: six states in light and dark themes](../../../../screenshots/asma/asma-showcase.png)

@@ -53,8 +53,16 @@ Never delete an old decision; mark it superseded. Package additions, Figma devia
 ## Truthfulness
 Behavior claims come from the code. A reason ("why") cannot be proven from code: ask the developer, or write it with `[Inferred]` and status `Unconfirmed`. `[Confirmed]` sparingly. Untagged means verified from code; do not tag every line. A decision's date is when it was made, not when it was documented; never copy today's date into old decisions.
 
-## Screenshots (the developer takes them)
-After any visible change (resize, spacing, new or removed element, color, type, icon, layout restructure) the agent asks the developer to capture the affected view/state, stored as `screenshots/<feature>/<screen>_<state>_<light|dark>.png`. Replace the old image; never keep stale ones. Reference them under `## Screenshots` in the feature README. Applies to cosmetic changes too.
+## Screenshots (agent-automated when a device is connected)
+After any visible change (resize, spacing, new or removed element, color, type, icon, layout restructure) capture the affected view/state in light and dark mode, stored as `screenshots/<feature>/<screen>_<state>_<light|dark>.png`. Replace the old image; never keep stale ones. Reference them under `## Screenshots` in the feature README. Applies to cosmetic changes too.
+
+Automated capture workflow (when a device/emulator is connected in debug mode — check with `flutter devices`):
+1. Never modify production code in `lib/` just to force a UI state.
+2. Create a temporary `test_driver/_capture_driver_tmp.dart` using `integrationDriver(onScreenshot: ...)` that writes bytes directly to `screenshots/<feature>/<name>.png`.
+3. Create a temporary `integration_test/_capture_<feature>_tmp_test.dart` calling `binding.convertFlutterSurfaceToImage()` and `binding.takeScreenshot('<name>')` for each required state in both `Brightness.light` and `Brightness.dark` (use a distinct `ValueKey` per mode on the root `MaterialApp` so stateful views reset cleanly between passes). Use real bundled assets where available and controlled fakes/completers only for transient states (`loading`, `error`).
+4. Run `flutter drive --driver=test_driver/_capture_driver_tmp.dart --target=integration_test/_capture_<feature>_tmp_test.dart -d <device-id>`.
+5. Inspect the saved PNGs to verify rendering, then **delete both temporary `_tmp` files immediately**.
+6. If no device/emulator is connected, ask the developer to capture the affected states.
 
 Display rule (composed showcase sheet): never embed raw per-image tables in a README. Compose the captures into one showcase sheet — group images into framed sections by screen/topic (e.g. Native Splash, Launcher Icon), place each pair (light | dark) side by side inside its frame separated by a vertical divider, and put a caption naming each image under it. Embed only the composed sheet under `## Screenshots`; keep the individual captures in the same folder as source files. Worked example: `screenshots/native/sana-showcase.png`.
 

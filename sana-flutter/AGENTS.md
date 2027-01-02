@@ -57,6 +57,7 @@ Activate **only** when the developer explicitly asks to try/tweak without tests 
 - If scope outgrows the spec, stop and update it; do not patch around. Small tweaks (color, spacing, text) skip the full cycle.
 - If a decision is missing from `project.md`, ask; do not choose.
 - Never mark spec `[x]` or write Goal, Out of Scope, or Open Questions yourself; ask.
+- Screenshots: when a device/emulator is connected in debug mode, agents can capture real-device screenshots directly via `flutter drive` + `integrationDriver(onScreenshot: ...)` into `screenshots/<feature>/` (see `.agents/standards/documentation.md`); delete temporary driver/test files immediately after, and never alter production code in `lib/` just to capture a state.
 
 ## Boundaries
 - **Allowed without asking:** read files; edit in `lib/`, `test/`, `docs/`, `screenshots/`; run format, analyze, and tests.

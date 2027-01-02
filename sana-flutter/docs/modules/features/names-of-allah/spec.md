@@ -1,8 +1,8 @@
 # Spec: Names of Allah (أسماء الله الحسنى)
 
-> **Status:** Production (confirmed 2026-12-28)
+> **Status:** Production (confirmed 2026-12-28; closed 2027-01-02)
 > **Created:** 2026-12-19
-> **Note:** The developer confirmed the running app on a real device (2026-12-19) and confirmed production status on 2026-12-28; later refinements are recorded in `status.md`.
+> **Note:** The developer confirmed the running app on a real device (2026-12-19), confirmed production status on 2026-12-28, and completed full line-by-line review, automated device testing, and fresh screenshot capture on 2027-01-02.
 
 ## Goal
 Provide an offline, authentic Arabic experience for browsing, searching, and reflecting on the 99 Names of Allah (أسماء الله الحسنى) with their meanings, Quranic verses, Hadith evidence, and scholarly explanations.
@@ -14,7 +14,7 @@ Provide an offline, authentic Arabic experience for browsing, searching, and ref
 ## Part 1: Home entry & 99 Names grid
 
 ### Home entry
-- [x] On the Home screen, the user sees a Names of Allah entry card alongside the Qibla card.
+- [x] On the Home screen, the user sees a Names of Allah entry card alongside the Qibla card. **Amended 2027-01-02 (developer):** simplified to a cardless icon (`AppSpacing.icon32`) with the title directly below it.
 - [x] Tapping the Names of Allah entry card navigates to the Names of Allah grid screen.
 
 ### Names grid & search
@@ -36,7 +36,7 @@ Provide an offline, authentic Arabic experience for browsing, searching, and ref
 ### Detail screen content
 - [x] Tapping any name card opens the dedicated Name Detail screen with the unified app bar showing the selected name. **Superseded 2026-12-29:** opens the details sheet instead (see amendment above).
 - [x] On the Name Detail screen, the user sees the diacritized Arabic name, its number, its short meaning, and the full explanation.
-- [x] When Quranic evidence is present for the name, the user sees each verse rendered in the Quranic font (`AmiriQuran`) along with its surah and verse number.
+- [x] When Quranic evidence is present for the name, the user sees each verse rendered in the Quranic font (`AmiriQuran`) along with its surah and verse number. **Amended 2027-01-02:** structured verses render with `QuranSurahBanner` in the Uthmanic Hafs font (`fontQuranReadingW400Primary`) so Arabic-Indic digits appear inside the ornate ayah-end marker.
 - [x] When Hadith evidence is present for the name, the user sees each hadith and its source/takhrij; when absent, the section is hidden.
 - [x] When scholarly statements are present for the name, the user sees them in a dedicated section; when absent, the section is hidden.
 - [x] When related names are present, the user sees them as tappable chips; tapping a related name navigates to that name's detail view. **Superseded 2026-12-29:** chips are display-only in the sheet.
@@ -60,7 +60,7 @@ Provide an offline, authentic Arabic experience for browsing, searching, and ref
 - [x] Integration tests cover the key flows (Home -> Names grid -> Search -> Details sheet). **Amended 2026-12-29 (developer):** the prev/next and related-navigation steps were replaced by opening and closing the sheet.
 - [x] Verified across supported screen sizes, orientations, dark/light themes, RTL layout, and text scale up to 2.0.
 - [x] Verified animation and motion, including transitions and gestures.
-- [ ] Screenshots captured for every view and state in light and dark themes, stored under `screenshots/asma/`. **Amended 2026-12-29 (developer):** pending recapture after the details-sheet conversion and 2027-01-02 review fixes.
+- [x] Screenshots captured for every view and state in light and dark themes, stored under `screenshots/asma/`. **Completed 2027-01-02:** 12 fresh PNG captures (`01`–`06` light & dark), obsolete `.jpg` captures deleted, and `asma-preview.png` / `asma-showcase.png` regenerated.
 - [x] Feature README and related docs reviewed before closing.
 
 ---

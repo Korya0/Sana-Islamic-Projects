@@ -32,7 +32,7 @@
 <summary><strong>Names of Allah — Feature Summary</strong></summary>
 
 - **Offline browsing and search:** Explore the 99 Names of Allah and search them in Arabic.
-- **Detailed name pages:** Read each name's meaning, explanation, Quranic verses, Hadith evidence, scholarly statements, and related names.
+- **Detailed bottom sheet:** Read each name's meaning, explanation, Quranic verses (with surah banner and ornate Hafs ayah-end marker), Hadith evidence, scholarly statements, and related names (display-only chips) in a scrollable bottom sheet.
 - **Accessibility & theme:** Arabic RTL layout and light/dark theme support.
 - **Feature documentation:** [README](docs/modules/features/names-of-allah/README.md)
 
@@ -48,7 +48,7 @@ Full Qibla showcase (11 states, light and dark): [Qibla README](docs/modules/fea
 
 ![Names of Allah preview - list, search, and details](screenshots/asma/asma-preview.png)
 
-Full Names of Allah showcase (9 states, light and dark): [Names of Allah README](docs/modules/features/names-of-allah/README.md#screenshots)
+Full Names of Allah showcase (6 states, light and dark): [Names of Allah README](docs/modules/features/names-of-allah/README.md#screenshots)
 
 ## Tech Stack
 
