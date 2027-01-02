@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/app_skeleton.dart';
 import 'package:sana/features/adhkar/domain/entities/saved_tasbeeh.dart';
@@ -62,6 +63,7 @@ void main() {
     tester,
   ) async {
     await pumpCard(tester, load: false);
+    await tester.pump(AppDurations.ms300);
 
     expect(find.byType(AppSkeleton), findsOneWidget);
   });

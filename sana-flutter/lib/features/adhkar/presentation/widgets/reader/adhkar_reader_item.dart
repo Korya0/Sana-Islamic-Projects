@@ -10,7 +10,6 @@ import 'package:sana/core/theme/fonts/app_text_styles.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/controls/app_icon_button.dart';
-import 'package:sana/core/widgets/controls/app_pressable.dart';
 import 'package:sana/core/widgets/overlays/app_dialog.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 import 'package:sana/features/adhkar/domain/entities/azkar_item.dart';
@@ -54,7 +53,7 @@ class AdhkarReaderItem extends StatelessWidget {
       closeTooltip: context.l10n.close,
       isDestructive: true,
     );
-    if (confirmed) onReset();
+    if (confirmed && context.mounted) onReset();
   }
 
   @override
@@ -82,17 +81,14 @@ class AdhkarReaderItem extends StatelessWidget {
         footer: Row(
           children: [
             Expanded(
-              child: AppPressable(
-                onPressed: canIncrement ? onIncrement : null,
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: AdhkarCounterTap(
-                    key: ValueKey('adhkar_count_area_$index'),
-                    count: count,
-                    target: item.targetCount,
-                    dimension: AppSpacing.s48,
-                    onPressed: canIncrement ? onIncrement : null,
-                  ),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: AdhkarCounterTap(
+                  key: ValueKey('adhkar_count_area_$index'),
+                  count: count,
+                  target: item.targetCount,
+                  dimension: AppSpacing.s48,
+                  onPressed: canIncrement ? onIncrement : null,
                 ),
               ),
             ),

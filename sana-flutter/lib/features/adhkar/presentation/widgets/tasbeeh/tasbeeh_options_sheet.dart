@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
@@ -32,7 +33,7 @@ class TasbeehOptionsSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     VoidCallback? action(TasbeehOptionsAction value) =>
-        isEnabled ? () => Navigator.pop(context, value) : null;
+        isEnabled ? () => context.popRoot(value) : null;
     return AppMenuList(
       children: [
         AppMenuTile(

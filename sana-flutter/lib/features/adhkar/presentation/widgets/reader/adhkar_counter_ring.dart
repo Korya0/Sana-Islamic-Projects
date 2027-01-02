@@ -68,10 +68,16 @@ class AdhkarCounterRing extends StatelessWidget {
           ),
           child: Center(
             child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.s8),
+              padding: const EdgeInsetsDirectional.all(AppSpacing.s8),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: AppCrossFade(child: _buildContent(context)),
+                child: AppCrossFade(
+                  child: _RingContent(
+                    count: count,
+                    target: target,
+                    isComplete: isComplete,
+                  ),
+                ),
               ),
             ),
           ),
@@ -79,15 +85,27 @@ class AdhkarCounterRing extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildFraction(BuildContext context) => CounterFractionText(
-    currentCount: count,
-    targetCount: target,
-    currentStyle: AppTextStyles.font24W700Brand(context),
-    secondaryStyle: AppTextStyles.font14W500Secondary(context),
-  );
+class _RingContent extends StatelessWidget {
+  const _RingContent({
+    required this.count,
+    required this.target,
+    required this.isComplete,
+  });
 
-  Widget _buildContent(BuildContext context) {
+  final int count;
+  final int? target;
+  final bool isComplete;
+
+  @override
+  Widget build(BuildContext context) {
+    final fraction = CounterFractionText(
+      currentCount: count,
+      targetCount: target,
+      currentStyle: AppTextStyles.font24W700Brand(context),
+      secondaryStyle: AppTextStyles.font14W500Secondary(context),
+    );
     if (isComplete) {
       return Stack(
         key: const ValueKey('adhkar_counter_complete'),
@@ -102,14 +120,11 @@ class AdhkarCounterRing extends StatelessWidget {
               color: context.colors.iconPrimary,
             ),
           ),
-          _buildFraction(context),
+          fraction,
         ],
       );
     }
-    return KeyedSubtree(
-      key: ValueKey<int>(count),
-      child: _buildFraction(context),
-    );
+    return KeyedSubtree(key: ValueKey<int>(count), child: fraction);
   }
 }
 

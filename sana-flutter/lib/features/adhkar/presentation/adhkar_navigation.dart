@@ -28,13 +28,10 @@ import 'package:sana/features/adhkar/presentation/cubits/reader/reader_cubit.dar
 import 'package:sana/features/adhkar/presentation/cubits/reader/reader_state.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reminder/reminder_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reminder/reminder_state.dart';
-import 'package:sana/features/adhkar/presentation/cubits/settings/reading_settings_cubit.dart';
-import 'package:sana/features/adhkar/presentation/cubits/settings/reading_settings_state.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_cubit.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh/tasbeeh_state.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh_reminder/tasbeeh_reminder_cubit.dart';
 import 'package:sana/features/adhkar/presentation/widgets/adhkar_home_section/adhkar_category_actions_sheet.dart';
-import 'package:sana/features/adhkar/presentation/widgets/adhkar_home_section/adhkar_home_options_sheet.dart';
 import 'package:sana/features/adhkar/presentation/widgets/adhkar_home_section/adhkar_home_section.dart';
 import 'package:sana/features/adhkar/presentation/widgets/editor/zikr_form_sheet.dart';
 import 'package:sana/features/adhkar/presentation/widgets/reminder/reminder_sheet.dart';
@@ -271,19 +268,7 @@ Widget buildAdhkarHomeSection(BuildContext context) => AdhkarHomeSection(
   onCategoryLongPress: (category) =>
       unawaited(_showCategoryActions(context, category)),
   onAddCategoryTap: () => unawaited(_openCategoryCreator(context)),
-  onOptionsPressed: () => unawaited(_showAdhkarHomeOptions(context)),
 );
-
-Future<void> _showAdhkarHomeOptions(BuildContext context) async {
-  final action = await AdhkarHomeOptionsSheet.show(context);
-  if (action == null || !context.mounted) return;
-  switch (action) {
-    case AdhkarHomeOptionsAction.settings:
-      await _showReadingSettings(context);
-    case AdhkarHomeOptionsAction.addCategory:
-      await _openCategoryCreator(context);
-  }
-}
 
 Future<void> _showCategoryActions(
   BuildContext context,
@@ -381,19 +366,6 @@ Future<void> _openCategoryCreator(BuildContext context) async {
     context,
     '/editor/new',
     () => context.read<CategoriesCubit>().load(),
-  );
-}
-
-Future<void> _showReadingSettings(BuildContext context) async {
-  final cubit = context.read<ReadingSettingsCubit>();
-  await cubit.load();
-  if (!context.mounted) return;
-  final state = cubit.state;
-  if (state is! ReadingSettingsLoaded) return;
-  await AdhkarSettingsSheet.show(
-    context,
-    settings: state.settings,
-    onSave: cubit.update,
   );
 }
 

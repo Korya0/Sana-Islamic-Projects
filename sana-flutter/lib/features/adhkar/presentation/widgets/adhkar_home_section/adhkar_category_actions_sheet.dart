@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
@@ -53,8 +54,7 @@ class AdhkarCategoryActionsSheet extends StatelessWidget {
           label: isFavorite
               ? context.l10n.adhkarFavoriteUnpin
               : context.l10n.adhkarFavoritePin,
-          onPressed: () => Navigator.pop(
-            context,
+          onPressed: () => context.popRoot(
             isFavorite ? AdhkarCategoryAction.unpin : AdhkarCategoryAction.pin,
           ),
         ),
@@ -62,14 +62,13 @@ class AdhkarCategoryActionsSheet extends StatelessWidget {
           key: const ValueKey('adhkar_reminder_action'),
           icon: AppIcons.clock,
           label: context.l10n.reminderSheetTitle,
-          onPressed: () =>
-              Navigator.pop(context, AdhkarCategoryAction.reminder),
+          onPressed: () => context.popRoot(AdhkarCategoryAction.reminder),
         ),
         AppMenuTile(
           key: const ValueKey('adhkar_edit_action'),
           icon: AppIcons.edit,
           label: context.l10n.categoryEditorEditTitle,
-          onPressed: () => Navigator.pop(context, AdhkarCategoryAction.edit),
+          onPressed: () => context.popRoot(AdhkarCategoryAction.edit),
         ),
         if (isCustom)
           AppMenuTile(
@@ -77,16 +76,14 @@ class AdhkarCategoryActionsSheet extends StatelessWidget {
             icon: AppIcons.delete,
             label: context.l10n.categoryMenuDelete,
             isDanger: true,
-            onPressed: () =>
-                Navigator.pop(context, AdhkarCategoryAction.delete),
+            onPressed: () => context.popRoot(AdhkarCategoryAction.delete),
           )
         else if (isBuiltInModified)
           AppMenuTile(
             key: const ValueKey('adhkar_restore_action'),
             icon: AppIcons.refresh,
             label: context.l10n.categoryMenuRestore,
-            onPressed: () =>
-                Navigator.pop(context, AdhkarCategoryAction.restore),
+            onPressed: () => context.popRoot(AdhkarCategoryAction.restore),
           ),
       ],
     );

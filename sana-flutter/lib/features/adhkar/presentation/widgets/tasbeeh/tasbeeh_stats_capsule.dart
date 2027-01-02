@@ -2,14 +2,15 @@ import 'package:flutter/material.dart';
 
 import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
-import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/core/theme/app_theme.dart';
 import 'package:sana/core/theme/fonts/app_text_styles.dart';
+import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
-import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/app_number_text.dart';
+import 'package:sana/core/widgets/app_gap.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_progress.dart';
+import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/app_number_text.dart';
 
-/// Sleek single-row inline stats capsule matching the approved Tasbeeh mockup:
+/// Sleek single-row inline stats capsule:
 /// `[icon] اليوم 142 | [icon] أيام متتالية 7 | [icon] أفضل يوم 330`.
 class TasbeehStatsCapsule extends StatelessWidget {
   const TasbeehStatsCapsule({required this.progress, super.key});
@@ -22,7 +23,7 @@ class TasbeehStatsCapsule extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsetsDirectional.symmetric(
-        horizontal: AppSpacing.s12,
+        horizontal: AppSpacing.s8,
         vertical: AppSpacing.s8,
       ),
       decoration: BoxDecoration(
@@ -31,32 +32,31 @@ class TasbeehStatsCapsule extends StatelessWidget {
         border: Border.all(color: colors.dividerColor, width: AppSpacing.bw1),
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Flexible(
+          Expanded(
             child: _CapsuleCell(
               key: const ValueKey('tasbeeh_stat_today'),
-              icon: Icons.calendar_today_rounded,
+              icon: AppIcons.calendarToday,
               iconColor: colors.primary,
               label: context.l10n.tasbeehStatsToday,
               value: progress.todayCount,
             ),
           ),
-          _CapsuleDivider(),
-          Flexible(
+          const _CapsuleDivider(),
+          Expanded(
             child: _CapsuleCell(
               key: const ValueKey('tasbeeh_stat_streak'),
-              icon: Icons.local_fire_department_rounded,
+              icon: AppIcons.flame,
               iconColor: colors.primary,
               label: context.l10n.tasbeehStatsStreak,
               value: progress.streakDays,
             ),
           ),
-          _CapsuleDivider(),
-          Flexible(
+          const _CapsuleDivider(),
+          Expanded(
             child: _CapsuleCell(
               key: const ValueKey('tasbeeh_stat_best'),
-              icon: Icons.workspace_premium_rounded,
+              icon: AppIcons.award,
               iconColor: colors.primary,
               label: context.l10n.tasbeehStatsBestDay,
               value: progress.bestDayCount,
@@ -76,7 +76,7 @@ class _CapsuleDivider extends StatelessWidget {
     return Container(
       width: AppSpacing.bw1,
       height: AppSpacing.s32,
-      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.s8),
+      margin: const EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.s8),
       color: context.colors.dividerColor,
     );
   }
@@ -98,7 +98,6 @@ class _CapsuleCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -112,10 +111,7 @@ class _CapsuleCell extends StatelessWidget {
                 label,
                 maxLines: AppConstants.max2,
                 textAlign: TextAlign.center,
-                style: AppTextStyles.font12W500Secondary(context).copyWith(
-                  color: colors.textSecondary,
-                  fontSize: AppSpacing.f11_5,
-                ),
+                style: AppTextStyles.font12W500Secondary(context),
               ),
             ),
           ],
@@ -124,8 +120,7 @@ class _CapsuleCell extends StatelessWidget {
         AppNumberText(
           value,
           textAlign: TextAlign.center,
-          style: AppTextStyles.font12W700Primary(context)
-              .copyWith(color: colors.textPrimary, fontSize: AppSpacing.f12_5),
+          style: AppTextStyles.font12W700Primary(context),
         ),
       ],
     );

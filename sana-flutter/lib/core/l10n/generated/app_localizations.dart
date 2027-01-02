@@ -184,6 +184,48 @@ abstract class AppLocalizations {
   /// **'إضافة ذكر'**
   String get adhkarAddCategory;
 
+  /// No description provided for @adhkarAddManual.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة يدوية'**
+  String get adhkarAddManual;
+
+  /// No description provided for @adhkarAddFromLibrary.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار من أذكار التطبيق'**
+  String get adhkarAddFromLibrary;
+
+  /// No description provided for @adhkarPickerConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة المحدد ({count})'**
+  String adhkarPickerConfirm(int count);
+
+  /// No description provided for @adhkarShortcutMorning.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصباح'**
+  String get adhkarShortcutMorning;
+
+  /// No description provided for @adhkarShortcutEvening.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساء'**
+  String get adhkarShortcutEvening;
+
+  /// No description provided for @adhkarShortcutSleep.
+  ///
+  /// In ar, this message translates to:
+  /// **'النوم'**
+  String get adhkarShortcutSleep;
+
+  /// No description provided for @adhkarShortcutAfterPrayer.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد الصلاة'**
+  String get adhkarShortcutAfterPrayer;
+
   /// No description provided for @adhkarHisnMuslim.
   ///
   /// In ar, this message translates to:
@@ -879,6 +921,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'وصلت للحد الأقصى: 5 أقسام بتذكيرات.'**
   String get reminderBudgetFull;
+
+  /// No description provided for @reminderWebUnsupported.
+  ///
+  /// In ar, this message translates to:
+  /// **'التذكير غير متاح على المتصفح.'**
+  String get reminderWebUnsupported;
 
   /// No description provided for @reminderNotificationTitle.
   ///

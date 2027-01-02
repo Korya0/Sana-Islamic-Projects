@@ -90,10 +90,10 @@ class _CategoryEditorViewState extends State<CategoryEditorView> {
                   Expanded(
                     child: switch (state) {
                       CategoryEditorLoading() => const AppDelayedSkeleton(
-                loading: true,
-                skeleton: _EditorSkeleton(),
-                child: SizedBox.shrink(),
-              ),
+                        loading: true,
+                        skeleton: _EditorSkeleton(),
+                        child: SizedBox.shrink(),
+                      ),
                       CategoryEditorFailed(:final failure) =>
                         AppStateContent.error(
                           context,
@@ -184,7 +184,9 @@ class _CategoryEditorViewState extends State<CategoryEditorView> {
                     final entry = state.items[index];
                     return Padding(
                       key: ValueKey('category_editor_item_${entry.item.id}'),
-                      padding: const EdgeInsets.only(bottom: AppSpacing.s8),
+                      padding: const EdgeInsetsDirectional.only(
+                        bottom: AppSpacing.s8,
+                      ),
                       child: EditorItemTile(
                         entry: entry,
                         dragIndex: index,

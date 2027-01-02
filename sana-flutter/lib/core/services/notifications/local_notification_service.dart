@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform, visibleForTesting;
+    show TargetPlatform, defaultTargetPlatform, kIsWeb, visibleForTesting;
 import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -106,14 +106,15 @@ final class LocalNotificationService implements NotificationService {
   }
 
   AndroidFlutterLocalNotificationsPlugin? get _android =>
-      defaultTargetPlatform == TargetPlatform.android
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android
       ? _plugin
             .resolvePlatformSpecificImplementation<
               AndroidFlutterLocalNotificationsPlugin
             >()
       : null;
 
-  bool get _isAndroid => defaultTargetPlatform == TargetPlatform.android;
+  bool get _isAndroid =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
   @override
   Stream<String?> get taps => _taps.stream;
@@ -123,7 +124,7 @@ final class LocalNotificationService implements NotificationService {
 
   @override
   Future<void> ensureInitialized() async {
-    if (_initialized) return;
+    if (_initialized || kIsWeb) return;
     tz_data.initializeTimeZones();
     try {
       final info = await FlutterTimezone.getLocalTimezone();
@@ -181,18 +182,35 @@ final class LocalNotificationService implements NotificationService {
   @override
   Future<bool> isBatteryOptimizationExempt() async {
     if (!_isAndroid) return true;
-    return await _batteryChannel.invokeMethod<bool>(
-          NotificationKeys.batteryIsExemptMethod,
-        ) ??
-        true;
+    try {
+      return await _batteryChannel.invokeMethod<bool>(
+            NotificationKeys.batteryIsExemptMethod,
+          ) ??
+          true;
+    } on Object catch (error, stackTrace) {
+      _errorReporter?.recordHandledError(
+        'LocalNotificationService: isBatteryOptimizationExempt failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return true;
+    }
   }
 
   @override
   Future<void> requestBatteryOptimizationExemption() async {
     if (!_isAndroid) return;
-    await _batteryChannel.invokeMethod<void>(
-      NotificationKeys.batteryRequestExemptionMethod,
-    );
+    try {
+      await _batteryChannel.invokeMethod<void>(
+        NotificationKeys.batteryRequestExemptionMethod,
+      );
+    } on Object catch (error, stackTrace) {
+      _errorReporter?.recordHandledError(
+        'LocalNotificationService: requestBatteryOptimizationExemption failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
   }
 
   @override
@@ -205,7 +223,7 @@ final class LocalNotificationService implements NotificationService {
     required String title,
     required String body,
   }) async {
-    await cancel(notificationId);
+    if (kIsWeb) return;
     final now = tz.TZDateTime.now(tz.local);
     final details = _details(channel);
     try {
@@ -220,6 +238,17 @@ final class LocalNotificationService implements NotificationService {
           payload: payload,
           matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
         );
+      }
+      // Cancel only weekday slots that are no longer selected so a mid-loop
+      // scheduling failure never wipes existing alarms.
+      for (
+        var weekday = 1;
+        weekday <= NotificationKeys.weeklySlotsPerReminder;
+        weekday++
+      ) {
+        if (!weekdays.contains(weekday)) {
+          await _plugin.cancel(id: slotId(notificationId, weekday));
+        }
       }
     } on Object catch (error, stackTrace) {
       _errorReporter?.recordHandledError(
@@ -240,6 +269,7 @@ final class LocalNotificationService implements NotificationService {
     required String title,
     required String body,
   }) async {
+    if (kIsWeb) return;
     final now = tz.TZDateTime.now(tz.local);
     try {
       await _plugin.zonedSchedule(
@@ -271,10 +301,13 @@ final class LocalNotificationService implements NotificationService {
     required String title,
     required String body,
   }) async {
+    if (kIsWeb) return;
+    final scheduledTz = tz.TZDateTime.from(scheduledAt, tz.local);
+    if (!scheduledTz.isAfter(tz.TZDateTime.now(tz.local))) return;
     try {
       await _plugin.zonedSchedule(
         id: notificationId,
-        scheduledDate: tz.TZDateTime.from(scheduledAt, tz.local),
+        scheduledDate: scheduledTz,
         notificationDetails: _details(channel),
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         title: title,
@@ -305,11 +338,13 @@ final class LocalNotificationService implements NotificationService {
 
   @override
   Future<void> cancelExact(int notificationId) async {
+    if (kIsWeb) return;
     await _plugin.cancel(id: notificationId);
   }
 
   @override
   Future<void> cancel(int notificationId) async {
+    if (kIsWeb) return;
     for (
       var weekday = 1;
       weekday <= NotificationKeys.weeklySlotsPerReminder;

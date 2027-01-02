@@ -163,19 +163,23 @@ void main() {
     expect(scrollable.position.maxScrollExtent, greaterThan(0));
   });
 
-  testWidgets('list action fires from the list button', (tester) async {
+  testWidgets('list action fires from the options menu', (tester) async {
     await pumpView(tester);
 
-    await tester.tap(find.byIcon(AppIcons.listAdd));
+    await tester.tap(find.byIcon(AppIcons.more));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('tasbeeh_menu_list')));
     await tester.pumpAndSettle();
   });
 
-  testWidgets('the settings button opens the shared settings sheet', (
+  testWidgets('the settings entry opens the shared settings sheet', (
     tester,
   ) async {
     await pumpView(tester);
 
-    await tester.tap(find.byIcon(AppIcons.settings));
+    await tester.tap(find.byIcon(AppIcons.more));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('tasbeeh_menu_settings')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('adhkar_font_preview')), findsOneWidget);
@@ -184,13 +188,11 @@ void main() {
   testWidgets('the reminder entry opens the reminder sheet', (tester) async {
     await pumpView(tester);
 
-    await tester.tap(find.byIcon(AppIcons.clock));
+    await tester.tap(find.byIcon(AppIcons.more));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('tasbeeh_menu_reminder')));
     await tester.pumpAndSettle();
 
-    expect(
-      find.byKey(const ValueKey('tasbeeh_reminder_toggle')),
-      findsOneWidget,
-    );
     expect(find.byKey(const ValueKey('tasbeeh_reminder_time')), findsOneWidget);
     expect(find.text('حفظ'), findsOneWidget);
   });

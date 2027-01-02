@@ -136,7 +136,6 @@ class _ReminderBodyState extends State<_ReminderBody> {
     if (state is! ReminderReady || !state.canSave) return;
     _submitting = true;
     final l10n = context.l10n;
-    final navigator = Navigator.of(context);
     final result = await widget.cubit.save(
       channel: NotificationChannel(
         id: AdhkarNotification.channelId,
@@ -147,18 +146,18 @@ class _ReminderBodyState extends State<_ReminderBody> {
       body: l10n.reminderNotificationBody(widget.categoryTitle),
     );
     _submitting = false;
-    if (result is Success<void> && mounted) navigator.pop();
+    if (result is Success<void> && mounted) context.popRoot();
   }
 
   Future<void> requestClose() async {
     if (_submitting) return;
     final state = widget.cubit.state;
     if (state is! ReminderReady || !state.isDirty) {
-      Navigator.of(context).pop();
+      context.popRoot();
       return;
     }
     final discard = await AppDialog.showDiscardConfirm(context);
-    if (discard && mounted) Navigator.of(context).pop();
+    if (discard && mounted) context.popRoot();
   }
 
   @override

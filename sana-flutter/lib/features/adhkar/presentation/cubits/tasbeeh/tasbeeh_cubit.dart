@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
+import 'package:sana/features/adhkar/domain/constants/adhkar_limits.dart';
 import 'package:sana/features/adhkar/domain/entities/reading_settings.dart';
 import 'package:sana/features/adhkar/domain/entities/saved_tasbeeh.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_item.dart';
@@ -371,8 +372,9 @@ class TasbeehCubit extends Cubit<TasbeehState> {
     );
   }
 
-  /// Adds a preset as a free-counting item (spec Part 4): no target.
-  Future<Result<void>> addPreset(String text) => addItem(text);
+  /// Adds a preset with the default target (100).
+  Future<Result<void>> addPreset(String text) =>
+      addItem(text, targetCount: AdhkarLimits.tasbeehPresetDefaultTarget);
 
   Future<Result<void>> addItem(String text, {int? targetCount}) async {
     final current = state;

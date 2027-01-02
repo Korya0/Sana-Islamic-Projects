@@ -23,6 +23,9 @@ final class CategoriesLoaded extends CategoriesState {
     this.groups = const [],
     this.shelves = const [],
     this.surahs = const [],
+    this.groupsLoaded = false,
+    this.shelvesLoaded = false,
+    this.surahsLoaded = false,
     this.groupsFailure,
     this.shelvesFailure,
     this.surahsFailure,
@@ -34,14 +37,18 @@ final class CategoriesLoaded extends CategoriesState {
   /// Keys pinned to the favorites section, in pin order.
   final List<String> favoriteKeys;
 
-  /// Hisn groups in bundled order (for the حصن المسلم sheet).
+  /// Hisn groups in bundled order (loaded lazily for the حصن المسلم sheet).
   final List<AzkarGroup> groups;
 
-  /// Collection shelves (ruqyah/duas/family).
+  /// Collection shelves (ruqyah/duas/family), loaded lazily.
   final List<AzkarShelf> shelves;
 
-  /// Quran-dua surahs in bundled order.
+  /// Quran-dua surahs in bundled order, loaded lazily.
   final List<AzkarSurah> surahs;
+
+  final bool groupsLoaded;
+  final bool shelvesLoaded;
+  final bool surahsLoaded;
 
   final Failure? groupsFailure;
   final Failure? shelvesFailure;
@@ -55,6 +62,34 @@ final class CategoriesLoaded extends CategoriesState {
     }
     return null;
   }
+
+  CategoriesLoaded copyWith({
+    List<AzkarCategory>? categories,
+    List<String>? favoriteKeys,
+    List<AzkarGroup>? groups,
+    List<AzkarShelf>? shelves,
+    List<AzkarSurah>? surahs,
+    bool? groupsLoaded,
+    bool? shelvesLoaded,
+    bool? surahsLoaded,
+    Failure? Function()? groupsFailure,
+    Failure? Function()? shelvesFailure,
+    Failure? Function()? surahsFailure,
+  }) => CategoriesLoaded(
+    categories ?? this.categories,
+    favoriteKeys: favoriteKeys ?? this.favoriteKeys,
+    groups: groups ?? this.groups,
+    shelves: shelves ?? this.shelves,
+    surahs: surahs ?? this.surahs,
+    groupsLoaded: groupsLoaded ?? this.groupsLoaded,
+    shelvesLoaded: shelvesLoaded ?? this.shelvesLoaded,
+    surahsLoaded: surahsLoaded ?? this.surahsLoaded,
+    groupsFailure: groupsFailure != null ? groupsFailure() : this.groupsFailure,
+    shelvesFailure: shelvesFailure != null
+        ? shelvesFailure()
+        : this.shelvesFailure,
+    surahsFailure: surahsFailure != null ? surahsFailure() : this.surahsFailure,
+  );
 }
 
 final class CategoriesFailed extends CategoriesState {

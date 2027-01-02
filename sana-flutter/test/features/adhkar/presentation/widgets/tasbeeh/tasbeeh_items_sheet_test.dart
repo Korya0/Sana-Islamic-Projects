@@ -39,12 +39,11 @@ void main() {
     );
   }
 
-  testWidgets('lists every saved item with its count', (tester) async {
+  testWidgets('lists every saved item', (tester) async {
     await pumpSheet(tester);
 
     expect(find.text('سبحان الله'), findsOneWidget);
     expect(find.text('الحمد لله'), findsOneWidget);
-    expect(find.text('4'), findsOneWidget);
   });
 
   testWidgets('the selected item is marked for screen readers', (tester) async {

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/utils/formatters/app_input_formatters.dart';
@@ -120,8 +121,7 @@ class _ZikrFormBodyState extends State<_ZikrFormBody> {
     if (_submitted || !_isValid) return;
     _submitted = true;
     widget.saveEnabled.value = false;
-    Navigator.pop(
-      context,
+    context.popRoot(
       AzkarItem(
         id: widget.initialItem?.id ?? '',
         text: ArabicText.normalize(_textController.text),
@@ -135,11 +135,11 @@ class _ZikrFormBodyState extends State<_ZikrFormBody> {
   Future<void> requestClose() async {
     if (_submitted) return;
     if (!_isDirty) {
-      if (mounted) Navigator.pop(context);
+      if (mounted) context.popRoot();
       return;
     }
     final discard = await AppDialog.showDiscardConfirm(context);
-    if (discard && mounted) Navigator.pop(context);
+    if (discard && mounted) context.popRoot();
   }
 
   @override

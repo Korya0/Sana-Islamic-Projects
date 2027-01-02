@@ -15,6 +15,20 @@
   "adhkarSectionTitle": "الأذكار",
   "adhkarOptions": "خيارات",
   "adhkarAddCategory": "إضافة ذكر",
+  "adhkarAddManual": "إضافة يدوية",
+  "adhkarAddFromLibrary": "اختيار من أذكار التطبيق",
+  "adhkarPickerConfirm": "إضافة المحدد ({count})",
+  "@adhkarPickerConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarShortcutMorning": "الصباح",
+  "adhkarShortcutEvening": "المساء",
+  "adhkarShortcutSleep": "النوم",
+  "adhkarShortcutAfterPrayer": "بعد الصلاة",
   "adhkarHisnMuslim": "حصن المسلم",
   "adhkarRuqyah": "الرقية الشرعية",
   "adhkarComprehensiveDuas": "أدعية جامعة",
@@ -182,6 +196,7 @@
   "reminderOpenSettings": "فتح الإعدادات",
   "reminderRemove": "حذف التذكير",
   "reminderBudgetFull": "وصلت للحد الأقصى: 5 أقسام بتذكيرات.",
+  "reminderWebUnsupported": "التذكير غير متاح على المتصفح.",
   "reminderNotificationTitle": "أذكارك مستنياك",
   "reminderNotificationBody": "لسه مكملتش أذكار النهارده؟ {category} مستنياك.",
   "@reminderNotificationBody": {

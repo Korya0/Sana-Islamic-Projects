@@ -63,4 +63,9 @@ abstract final class AppIcons {
   static const IconData sleep = SolarIconsBold.moonSleep;
   static const IconData wakingUp = SolarIconsBold.alarm;
   static const IconData clothes = SolarIconsBold.hanger2;
+
+  // Stats & Streaks
+  static const IconData calendarToday = Icons.calendar_today_rounded;
+  static const IconData flame = Icons.local_fire_department_rounded;
+  static const IconData award = Icons.workspace_premium_rounded;
 }

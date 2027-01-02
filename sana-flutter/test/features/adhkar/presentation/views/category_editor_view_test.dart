@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/app_skeleton.dart';
@@ -76,6 +77,7 @@ void main() {
 
   testWidgets('loading bones the editor instead of the form', (tester) async {
     await pumpEditor(tester, load: false);
+    await tester.pump(AppDurations.ms300);
 
     expect(find.byType(AppSkeleton), findsOneWidget);
   });

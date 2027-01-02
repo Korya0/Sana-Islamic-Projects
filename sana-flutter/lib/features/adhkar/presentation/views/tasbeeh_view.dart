@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:skeletonizer/skeletonizer.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:sana/core/constants/app_constants.dart';
@@ -30,6 +29,7 @@ import 'package:sana/features/adhkar/presentation/widgets/settings/adhkar_settin
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_bead_string.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_focused_header.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_item_actions_sheet.dart';
+import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_options_sheet.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_preset_chips.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_reminder_section.dart';
 import 'package:sana/features/adhkar/presentation/widgets/tasbeeh/tasbeeh_stats_capsule.dart';
@@ -112,11 +112,11 @@ class _TasbeehViewState extends State<TasbeehView> {
             backTooltip: context.l10n.back,
             onBackPressed: () => context.popOrHome(),
             trailing: AppIconButton(
-              icon: AppIcons.settings,
-              tooltip: context.l10n.adhkarSettingsTitle,
+              icon: AppIcons.more,
+              tooltip: context.l10n.adhkarOptions,
               color: context.colors.iconBrand,
               alignment: AlignmentDirectional.centerEnd,
-              onPressed: () => unawaited(_openSettings(context)),
+              onPressed: () => unawaited(_openOptions(context, state)),
             ),
           ),
           body: switch (state) {
@@ -146,24 +146,7 @@ class _TasbeehViewState extends State<TasbeehView> {
         ),
         child: Column(
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                AppIconButton(
-                  icon: AppIcons.clock,
-                  tooltip: context.l10n.reminderSheetTitle,
-                  color: context.colors.iconBrand,
-                  onPressed: () => unawaited(_openTasbeehReminder(context)),
-                ),
-                Flexible(child: TasbeehStatsCapsule(progress: state.progress)),
-                AppIconButton(
-                  icon: AppIcons.listAdd,
-                  tooltip: context.l10n.tasbeehList,
-                  color: context.colors.iconBrand,
-                  onPressed: () => unawaited(showTasbeehItems(context, _cubit)),
-                ),
-              ],
-            ),
+            TasbeehStatsCapsule(progress: state.progress),
             const AppGap(AppSpacing.s16),
             TasbeehPresetChips(
               onPresetSelected: (text) => unawaited(_addPreset(context, text)),
@@ -225,28 +208,7 @@ class _TasbeehViewState extends State<TasbeehView> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        AppIconButton(
-                          icon: AppIcons.clock,
-                          tooltip: context.l10n.reminderSheetTitle,
-                          color: context.colors.iconBrand,
-                          onPressed: () =>
-                              unawaited(_openTasbeehReminder(context)),
-                        ),
-                        Flexible(
-                          child: TasbeehStatsCapsule(progress: state.progress),
-                        ),
-                        AppIconButton(
-                          icon: AppIcons.listAdd,
-                          tooltip: context.l10n.tasbeehList,
-                          color: context.colors.iconBrand,
-                          onPressed: () =>
-                              unawaited(showTasbeehItems(context, _cubit)),
-                        ),
-                      ],
-                    ),
+                    TasbeehStatsCapsule(progress: state.progress),
                     const AppGap(AppSpacing.s16),
                     ConstrainedBox(
                       constraints: BoxConstraints(maxHeight: maxTextHeight),
@@ -298,6 +260,27 @@ class _TasbeehViewState extends State<TasbeehView> {
     final result = await context.read<TasbeehCubit>().addPreset(text);
     if (result is FailureResult<void> && context.mounted) {
       AppToast.showError(context, result.failure);
+    }
+  }
+
+  Future<void> _openOptions(BuildContext context, TasbeehState state) async {
+    TasbeehOptionsAction? action;
+    await _cubit.withVolumeCovered(() async {
+      action = await TasbeehOptionsSheet.show(
+        context,
+        isEnabled: state is TasbeehLoaded,
+      );
+    });
+    if (action == null || !context.mounted) return;
+    switch (action!) {
+      case TasbeehOptionsAction.reminder:
+        await _openTasbeehReminder(context);
+      case TasbeehOptionsAction.settings:
+        await _openSettings(context);
+      case TasbeehOptionsAction.list:
+        await showTasbeehItems(context, _cubit);
+      case TasbeehOptionsAction.create:
+        await showTasbeehForm(context, _cubit);
     }
   }
 
@@ -420,30 +403,7 @@ class _TasbeehSkeleton extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          Skeleton.keep(
-                            child: AppIconButton(
-                              icon: AppIcons.clock,
-                              tooltip: context.l10n.reminderSheetTitle,
-                              color: context.colors.iconBrand,
-                              onPressed: () {},
-                            ),
-                          ),
-                          const Flexible(
-                            child: TasbeehStatsCapsule(progress: _bonesProgress),
-                          ),
-                          Skeleton.keep(
-                            child: AppIconButton(
-                              icon: AppIcons.listAdd,
-                              tooltip: context.l10n.tasbeehList,
-                              color: context.colors.iconBrand,
-                              onPressed: () {},
-                            ),
-                          ),
-                        ],
-                      ),
+                      const TasbeehStatsCapsule(progress: _bonesProgress),
                       const AppGap(AppSpacing.s16),
                       ConstrainedBox(
                         constraints: BoxConstraints(maxHeight: maxTextHeight),

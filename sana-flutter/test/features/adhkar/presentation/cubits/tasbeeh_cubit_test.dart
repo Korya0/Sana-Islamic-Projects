@@ -261,7 +261,7 @@ void main() {
     expect(repository.saved.items, hasLength(2));
   });
 
-  test('addPreset saves the preset as a free-counting item', () async {
+  test('addPreset saves the preset with default target 100', () async {
     final cubit = makeCubit();
     addTearDown(cubit.close);
     await loaded(cubit);
@@ -269,8 +269,8 @@ void main() {
     final result = await cubit.addPreset('سبحان الله وبحمده');
 
     expect(result, isA<Success<void>>());
-    expect((cubit.state as TasbeehLoaded).selected?.targetCount, isNull);
-    expect((cubit.state as TasbeehLoaded).selected?.hasTarget, isFalse);
+    expect((cubit.state as TasbeehLoaded).selected?.targetCount, 100);
+    expect((cubit.state as TasbeehLoaded).selected?.hasTarget, isTrue);
   });
 
   test(

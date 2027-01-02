@@ -95,7 +95,6 @@ void main() {
   late FakeFavoritesRepository favorites;
   late List<AzkarCategory> tapped;
   late List<AzkarCategory> longPressed;
-  late int optionsCalls;
   late int addCalls;
 
   setUp(() {
@@ -103,7 +102,6 @@ void main() {
     favorites = FakeFavoritesRepository();
     tapped = [];
     longPressed = [];
-    optionsCalls = 0;
     addCalls = 0;
   });
 
@@ -114,12 +112,12 @@ void main() {
         create: (_) =>
             CategoriesCubit(repository, favorites, FakeCustomAzkarRepository())
               ..load(),
-        child: SingleChildScrollView(
+        child: SizedBox(
+          height: 600,
           child: AdhkarHomeSection(
             onCategoryTap: tapped.add,
             onCategoryLongPress: longPressed.add,
             onAddCategoryTap: () => addCalls++,
-            onOptionsPressed: () => optionsCalls++,
           ),
         ),
       ),
@@ -137,7 +135,7 @@ void main() {
     await pumpSection(tester, settle: false);
 
     expect(find.text('الأذكار'), findsOneWidget);
-    expect(find.byIcon(AppIcons.more), findsOneWidget);
+    expect(find.byIcon(AppIcons.add), findsOneWidget);
     expect(find.byType(AppSkeleton), findsNothing);
 
     await tester.pump(AppDurations.ms300);
@@ -158,7 +156,7 @@ void main() {
     expect(find.text('أدعية جامعة'), findsOneWidget);
     expect(find.text('أدعية الأهل'), findsOneWidget);
     expect(find.text('الأدعية القرآنية'), findsOneWidget);
-    expect(find.text('إضافة ذكر'), findsWidgets);
+    expect(find.text('إضافة ذكر'), findsOneWidget);
   });
 
   testWidgets('tapping a default shortcut opens its category reader', (
@@ -172,22 +170,13 @@ void main() {
     expect(tapped.map((c) => c.key), ['cat-001']);
   });
 
-  testWidgets('add action reports its tap', (tester) async {
+  testWidgets('add action in header reports its tap', (tester) async {
     await pumpSection(tester);
 
-    await tester.tap(find.text('إضافة ذكر').first);
+    await tester.tap(find.text('إضافة ذكر'));
     await tester.pump();
 
     expect(addCalls, 1);
-  });
-
-  testWidgets('options action in the section header fires', (tester) async {
-    await pumpSection(tester);
-
-    await tester.tap(find.byIcon(AppIcons.more));
-    await tester.pump();
-
-    expect(optionsCalls, 1);
   });
 
   testWidgets('failure shows error state and retry reloads', (tester) async {
@@ -205,21 +194,61 @@ void main() {
     expect(find.text('حصن المسلم'), findsOneWidget);
   });
 
-  testWidgets('pinned category appears in shortcuts', (tester) async {
+  testWidgets('pinning another category keeps default shortcuts visible', (
+    tester,
+  ) async {
+    repository.categories = const [
+      _morning,
+      _evening,
+      _sleep,
+      AzkarCategory(
+        key: 'hisn-002',
+        title: 'دعاء السفر',
+        cardTitle: 'السفر',
+        groupId: 'travel',
+      ),
+    ];
     favorites.stored = const FavoriteCategoriesData(keys: ['hisn-002']);
 
     await pumpSection(tester);
 
-    // Pinned shortcut is shown; default-only morning is not in shortcuts.
+    expect(find.text('الصباح'), findsOneWidget);
     expect(find.text('المساء'), findsOneWidget);
+    expect(find.text('السفر'), findsOneWidget);
   });
 
-  testWidgets('long-press on a shortcut reports the category', (tester) async {
+  testWidgets('default-pinned shortcut ignores long-press actions', (
+    tester,
+  ) async {
     await pumpSection(tester);
 
     await tester.longPress(find.text('الصباح'));
     await tester.pump();
 
-    expect(longPressed.map((c) => c.key), ['cat-001']);
+    expect(longPressed, isEmpty);
+  });
+
+  testWidgets('user-pinned shortcut reports long-press actions', (
+    tester,
+  ) async {
+    repository.categories = const [
+      _morning,
+      _evening,
+      _sleep,
+      AzkarCategory(
+        key: 'hisn-002',
+        title: 'دعاء السفر',
+        cardTitle: 'السفر',
+        groupId: 'travel',
+      ),
+    ];
+    favorites.stored = const FavoriteCategoriesData(keys: ['hisn-002']);
+
+    await pumpSection(tester);
+
+    await tester.longPress(find.text('السفر'));
+    await tester.pump();
+
+    expect(longPressed.map((c) => c.key), ['hisn-002']);
   });
 }

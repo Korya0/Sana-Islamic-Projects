@@ -87,8 +87,7 @@ class _AdhkarReaderViewState extends State<AdhkarReaderView> {
         style: AppTextStyles.font14W500Secondary(context),
       ),
       primaryLabel: context.l10n.adhkarExitConfirm,
-      onPrimaryPressed: () =>
-          Navigator.of(context, rootNavigator: true).pop(true),
+      onPrimaryPressed: () => context.popRoot(true),
       closeTooltip: context.l10n.close,
     );
     _completionDialogOpen = false;

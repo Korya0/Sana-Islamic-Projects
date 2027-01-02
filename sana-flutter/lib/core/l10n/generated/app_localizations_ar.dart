@@ -55,6 +55,29 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhkarAddCategory => 'إضافة ذكر';
 
   @override
+  String get adhkarAddManual => 'إضافة يدوية';
+
+  @override
+  String get adhkarAddFromLibrary => 'اختيار من أذكار التطبيق';
+
+  @override
+  String adhkarPickerConfirm(int count) {
+    return 'إضافة المحدد ($count)';
+  }
+
+  @override
+  String get adhkarShortcutMorning => 'الصباح';
+
+  @override
+  String get adhkarShortcutEvening => 'المساء';
+
+  @override
+  String get adhkarShortcutSleep => 'النوم';
+
+  @override
+  String get adhkarShortcutAfterPrayer => 'بعد الصلاة';
+
+  @override
   String get adhkarHisnMuslim => 'حصن المسلم';
 
   @override
@@ -425,6 +448,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reminderBudgetFull => 'وصلت للحد الأقصى: 5 أقسام بتذكيرات.';
+
+  @override
+  String get reminderWebUnsupported => 'التذكير غير متاح على المتصفح.';
 
   @override
   String get reminderNotificationTitle => 'أذكارك مستنياك';

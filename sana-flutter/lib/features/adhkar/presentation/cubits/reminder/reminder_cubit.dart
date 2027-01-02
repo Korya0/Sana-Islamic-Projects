@@ -152,6 +152,10 @@ class ReminderCubit extends Cubit<ReminderState> {
     final cleared = <ReminderRecord>[];
     final draft = ready.draft;
     final existing = previous.recordsFor(ready.categoryKey);
+    if (draft.hasTime && !previous.canAdd(ready.categoryKey)) {
+      if (!isClosed) emit(ready.copyWith(isSaving: false, budgetFull: true));
+      return const FailureResult<void>(UnknownFailure());
+    }
     if (!draft.hasTime) {
       cleared.addAll(existing);
     } else {

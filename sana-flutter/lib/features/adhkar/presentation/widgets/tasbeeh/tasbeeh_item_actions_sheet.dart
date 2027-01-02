@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
@@ -33,14 +34,14 @@ class TasbeehItemActionsSheet extends StatelessWidget {
           key: const ValueKey('tasbeeh_item_edit_action'),
           icon: AppIcons.edit,
           label: context.l10n.edit,
-          onPressed: () => Navigator.pop(context, TasbeehItemAction.edit),
+          onPressed: () => context.popRoot(TasbeehItemAction.edit),
         ),
         AppMenuTile(
           key: const ValueKey('tasbeeh_item_delete_action'),
           icon: AppIcons.delete,
           label: context.l10n.delete,
           isDanger: true,
-          onPressed: () => Navigator.pop(context, TasbeehItemAction.delete),
+          onPressed: () => context.popRoot(TasbeehItemAction.delete),
         ),
       ],
     );

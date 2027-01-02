@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
 import 'package:sana/core/widgets/overlays/app_bottom_sheet.dart';
@@ -33,14 +34,14 @@ class EditorItemActionsSheet extends StatelessWidget {
           key: const ValueKey('editor_item_edit_action'),
           icon: AppIcons.edit,
           label: context.l10n.categoryEditorEditItem,
-          onPressed: () => Navigator.pop(context, EditorItemAction.edit),
+          onPressed: () => context.popRoot(EditorItemAction.edit),
         ),
         AppMenuTile(
           key: const ValueKey('editor_item_remove_action'),
           icon: AppIcons.delete,
           label: context.l10n.categoryEditorRemoveItem,
           isDanger: true,
-          onPressed: () => Navigator.pop(context, EditorItemAction.remove),
+          onPressed: () => context.popRoot(EditorItemAction.remove),
         ),
       ],
     );

@@ -20,6 +20,9 @@ abstract final class AdhkarLimits {
   /// Longest accepted custom category name (spec Part 3).
   static const int customCategoryNameMax = 50;
 
+  /// Default target for a ready-made tasbeeh preset selected from home.
+  static const int tasbeehPresetDefaultTarget = 100;
+
   /// Categories that may hold reminders at once (spec Part 4).
   static const int reminderCategoryMax = 5;
 }
