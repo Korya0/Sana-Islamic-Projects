@@ -1,7 +1,7 @@
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_weekdays.dart';
 import 'package:sana/features/adhkar/domain/validators/reminders_validators.dart';
-import 'package:sana/features/adhkar/presentation/cubits/shared/notification_permission_flags.dart';
+import 'package:sana/core/services/notifications/notification_permission_flags.dart';
 
 /// The editable schedule row in the reminder sheet (one per category).
 class ReminderDraft {

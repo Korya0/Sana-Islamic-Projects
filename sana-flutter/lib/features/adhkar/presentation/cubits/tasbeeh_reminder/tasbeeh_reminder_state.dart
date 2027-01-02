@@ -1,6 +1,6 @@
 import 'package:sana/core/error/failure.dart';
+import 'package:sana/core/services/notifications/notification_permission_flags.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_reminder_settings.dart';
-import 'package:sana/features/adhkar/presentation/cubits/shared/notification_permission_flags.dart';
 
 /// State of the tasbih daily reminder (spec Part 5).
 sealed class TasbeehReminderState {
@@ -39,12 +39,12 @@ final class TasbeehReminderReady extends TasbeehReminderState {
     batteryExempt: batteryExempt,
   );
 
-  /// The notification permission is the only hard precondition; exact alarms
-  /// and battery are shown as guidance.
-  bool get blocked => !permissionGranted;
-
-  bool get needsGuidance =>
+  /// All three platform preconditions (notifications, exact alarms, battery
+  /// optimization exemption) are required before scheduling.
+  bool get blocked =>
       !permissionGranted || !exactAlarmsAvailable || !batteryExempt;
+
+  bool get needsGuidance => blocked;
 
   TasbeehReminderReady copyWith({
     TasbeehReminderSettings? settings,

@@ -54,6 +54,7 @@ Future<void> initDependencies() async {
       () => LocalNotificationService(
         FlutterLocalNotificationsPlugin(),
         getIt<AppSettingsService>(),
+        errorReporter: getIt<ErrorReporter>(),
       ),
     )
     ..registerLazySingleton<MicrophonePermissionService>(

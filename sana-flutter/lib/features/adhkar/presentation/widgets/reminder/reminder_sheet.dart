@@ -5,6 +5,7 @@ import 'package:sana/core/widgets/app_skeleton.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:sana/core/error/result.dart';
+import 'package:sana/core/router/app_navigation_extensions.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/app_theme.dart';
@@ -22,7 +23,7 @@ import 'package:sana/features/adhkar/presentation/cubits/reminder/reminder_state
 import 'package:sana/core/widgets/overlays/app_time_picker.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_bordered_container.dart';
 import 'package:sana/features/adhkar/presentation/widgets/common/adhkar_reminder_time_row.dart';
-import 'package:sana/features/adhkar/presentation/widgets/reminder/notification_permission_content.dart';
+import 'package:sana/core/widgets/overlays/notification_permission_sheet.dart';
 
 /// Reminder sheet (spec Part 4, lines 111-113): one time row, weekday chips
 /// Saturday-first in 4+3, Save in the header only when the schedule is valid
@@ -75,7 +76,7 @@ abstract final class ReminderSheet {
               previous.blocked &&
               current is ReminderReady &&
               !current.blocked,
-          listener: (context, _) => Navigator.of(context).pop(),
+          listener: (context, _) => context.popRoot(),
           child: BlocBuilder<ReminderCubit, ReminderState>(
             bloc: cubit,
             builder: (context, state) => state is ReminderReady
@@ -217,9 +218,11 @@ class _ReadyContent extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (state.budgetFull)
-            ReminderNotice(message: context.l10n.reminderBudgetFull),
+            NotificationPermissionNotice(
+              message: context.l10n.reminderBudgetFull,
+            ),
           if (state.failure != null)
-            ReminderNotice(
+            NotificationPermissionNotice(
               message: state.failure!.message(context.l10n),
               isError: true,
             ),

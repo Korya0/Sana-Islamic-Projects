@@ -2,12 +2,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
+import 'package:sana/core/services/notifications/notification_permission_flags.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/features/adhkar/domain/constants/tasbeeh_notification.dart';
 import 'package:sana/features/adhkar/domain/entities/tasbeeh_reminder_settings.dart';
 import 'package:sana/features/adhkar/domain/repositories/tasbeeh_reminder_repository.dart';
 import 'package:sana/features/adhkar/domain/services/tasbeeh_reminder_schedule.dart';
-import 'package:sana/features/adhkar/presentation/cubits/shared/notification_permission_flags.dart';
 import 'package:sana/features/adhkar/presentation/cubits/tasbeeh_reminder/tasbeeh_reminder_state.dart';
 
 /// Text and channel the view supplies to the reminder scheduler (l10n stays
@@ -137,12 +137,13 @@ class TasbeehReminderCubit extends Cubit<TasbeehReminderState> {
     }
   }
 
-  /// Switches the reminder on/off. Turning it on without notification
-  /// permission changes nothing (the view opens the guidance sheet instead).
+  /// Switches the reminder on/off. Turning it on while any of the three
+  /// platform permissions is missing changes nothing (the view opens the
+  /// guidance sheet instead).
   Future<bool> setEnabled(bool value, TasbeehReminderContent content) async {
     final current = state;
     if (current is! TasbeehReminderReady || current.isSaving) return false;
-    if (value && !current.permissionGranted) return false;
+    if (value && current.blocked) return false;
     final next = current.settings.copyWith(enabled: value, manualOff: !value);
     if (next == current.settings) return true;
     return _applySettings(next, content);
@@ -157,7 +158,7 @@ class TasbeehReminderCubit extends Cubit<TasbeehReminderState> {
   }) async {
     final current = state;
     if (current is! TasbeehReminderReady || current.isSaving) return false;
-    if (enabled && !current.permissionGranted) return false;
+    if (enabled && current.blocked) return false;
     final next = current.settings.copyWith(
       enabled: enabled,
       minutesOfDay: minutesOfDay,
@@ -196,7 +197,7 @@ class TasbeehReminderCubit extends Cubit<TasbeehReminderState> {
   Future<void> _syncWithContent(TasbeehReminderContent content) async {
     final current = state;
     if (current is! TasbeehReminderReady) return;
-    if (!current.permissionGranted) {
+    if (current.blocked) {
       await _cancelAll();
       return;
     }
@@ -231,7 +232,7 @@ class TasbeehReminderCubit extends Cubit<TasbeehReminderState> {
       return false;
     }
     try {
-      if (next.enabled && !current.permissionGranted) {
+      if (next.enabled && current.blocked) {
         await _cancelAll();
       } else {
         await _reschedule(next, content);

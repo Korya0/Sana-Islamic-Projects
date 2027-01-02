@@ -9,6 +9,7 @@ import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
 import 'package:sana/core/constants/notification_keys.dart';
+import 'package:sana/core/error/error_reporter.dart';
 import 'package:sana/core/services/app_settings/app_settings_service.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/core/theme/colors/colors_light.dart';
@@ -17,10 +18,15 @@ import 'package:sana/core/utils/helpers/minutes_of_day.dart';
 /// [NotificationService] backed by `flutter_local_notifications` and the
 /// device time zone (approved 2026-12-17).
 final class LocalNotificationService implements NotificationService {
-  LocalNotificationService(this._plugin, this._appSettings);
+  LocalNotificationService(
+    this._plugin,
+    this._appSettings, {
+    this._errorReporter,
+  });
 
   final FlutterLocalNotificationsPlugin _plugin;
   final AppSettingsService _appSettings;
+  final ErrorReporter? _errorReporter;
   final StreamController<String?> _taps = StreamController.broadcast();
 
   // Platform plumbing (technical, not user-visible).
@@ -122,8 +128,13 @@ final class LocalNotificationService implements NotificationService {
     try {
       final info = await FlutterTimezone.getLocalTimezone();
       tz.setLocalLocation(tz.getLocation(info.identifier));
-    } on Object {
+    } on Object catch (error, stackTrace) {
       // Keep the package default when the device zone is unavailable.
+      _errorReporter?.recordWarning(
+        'LocalNotificationService: timezone lookup failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
     }
     await _plugin.initialize(
       settings: const InitializationSettings(
@@ -197,17 +208,26 @@ final class LocalNotificationService implements NotificationService {
     await cancel(notificationId);
     final now = tz.TZDateTime.now(tz.local);
     final details = _details(channel);
-    for (final weekday in weekdays) {
-      await _plugin.zonedSchedule(
-        id: slotId(notificationId, weekday),
-        scheduledDate: nextOccurrence(now, weekday, minutesOfDay),
-        notificationDetails: details,
-        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-        title: title,
-        body: body,
-        payload: payload,
-        matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
+    try {
+      for (final weekday in weekdays) {
+        await _plugin.zonedSchedule(
+          id: slotId(notificationId, weekday),
+          scheduledDate: nextOccurrence(now, weekday, minutesOfDay),
+          notificationDetails: details,
+          androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+          title: title,
+          body: body,
+          payload: payload,
+          matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
+        );
+      }
+    } on Object catch (error, stackTrace) {
+      _errorReporter?.recordHandledError(
+        'LocalNotificationService: scheduleWeekly failed',
+        error: error,
+        stackTrace: stackTrace,
       );
+      rethrow;
     }
   }
 
@@ -221,16 +241,25 @@ final class LocalNotificationService implements NotificationService {
     required String body,
   }) async {
     final now = tz.TZDateTime.now(tz.local);
-    await _plugin.zonedSchedule(
-      id: notificationId,
-      scheduledDate: nextDailyOccurrence(now, minutesOfDay),
-      notificationDetails: _details(channel),
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      title: title,
-      body: body,
-      payload: payload,
-      matchDateTimeComponents: DateTimeComponents.time,
-    );
+    try {
+      await _plugin.zonedSchedule(
+        id: notificationId,
+        scheduledDate: nextDailyOccurrence(now, minutesOfDay),
+        notificationDetails: _details(channel),
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        title: title,
+        body: body,
+        payload: payload,
+        matchDateTimeComponents: DateTimeComponents.time,
+      );
+    } on Object catch (error, stackTrace) {
+      _errorReporter?.recordHandledError(
+        'LocalNotificationService: scheduleDaily failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
   }
 
   @override
@@ -242,15 +271,24 @@ final class LocalNotificationService implements NotificationService {
     required String title,
     required String body,
   }) async {
-    await _plugin.zonedSchedule(
-      id: notificationId,
-      scheduledDate: tz.TZDateTime.from(scheduledAt, tz.local),
-      notificationDetails: _details(channel),
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      title: title,
-      body: body,
-      payload: payload,
-    );
+    try {
+      await _plugin.zonedSchedule(
+        id: notificationId,
+        scheduledDate: tz.TZDateTime.from(scheduledAt, tz.local),
+        notificationDetails: _details(channel),
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        title: title,
+        body: body,
+        payload: payload,
+      );
+    } on Object catch (error, stackTrace) {
+      _errorReporter?.recordHandledError(
+        'LocalNotificationService: scheduleOnce failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
   }
 
   NotificationDetails _details(NotificationChannel channel) =>

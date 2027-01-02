@@ -1,12 +1,19 @@
 import 'package:sana/core/services/notifications/notification_service.dart';
 
-/// The three platform notification flags both reminder cubits surface:
-/// permission, exact alarms, and battery exemption.
+/// The three platform notification preconditions shared by every feature that
+/// schedules local notifications: notification permission, exact alarms, and
+/// battery-optimization exemption.
 typedef NotificationPermissionFlags = ({
   bool permissionGranted,
   bool exactAlarmsAvailable,
   bool batteryExempt,
 });
+
+/// True only when all three platform preconditions are granted.
+bool areAllNotificationPermissionsGranted(NotificationPermissionFlags flags) =>
+    flags.permissionGranted &&
+    flags.exactAlarmsAvailable &&
+    flags.batteryExempt;
 
 /// Fetches all three flags from [notifications] in one pass.
 Future<NotificationPermissionFlags> fetchNotificationPermissionFlags(

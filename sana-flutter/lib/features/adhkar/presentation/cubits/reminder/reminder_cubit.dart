@@ -2,13 +2,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
+import 'package:sana/core/services/notifications/notification_permission_flags.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_notification.dart';
 import 'package:sana/features/adhkar/domain/constants/adhkar_weekdays.dart';
 import 'package:sana/features/adhkar/domain/entities/reminder_data.dart';
 import 'package:sana/features/adhkar/domain/repositories/reminders_repository.dart';
 import 'package:sana/features/adhkar/presentation/cubits/reminder/reminder_state.dart';
-import 'package:sana/features/adhkar/presentation/cubits/shared/notification_permission_flags.dart';
 
 /// Reminder sheet logic (spec Part 4): one schedule per category, then the
 /// ordered persistence rules of lines 109-110 (store before scheduling,
@@ -207,7 +207,9 @@ class ReminderCubit extends Cubit<ReminderState> {
       }
       return const FailureResult<void>(UnknownFailure());
     }
-    if (!isClosed) emit(_readyFor(ready.categoryKey, data));
+    if (!isClosed) {
+      emit(_readyFor(ready.categoryKey, data, flags: ready.permissionFlags));
+    }
     return const Success<void>(null);
   }
 
