@@ -11,6 +11,7 @@ import 'package:timezone/timezone.dart' as tz;
 import 'package:sana/core/constants/notification_keys.dart';
 import 'package:sana/core/services/app_settings/app_settings_service.dart';
 import 'package:sana/core/services/notifications/notification_service.dart';
+import 'package:sana/core/theme/colors/colors_light.dart';
 import 'package:sana/core/utils/helpers/minutes_of_day.dart';
 
 /// [NotificationService] backed by `flutter_local_notifications` and the
@@ -260,6 +261,7 @@ final class LocalNotificationService implements NotificationService {
           channelDescription: channel.description,
           importance: Importance.defaultImportance,
           priority: Priority.defaultPriority,
+          color: AppColorsLight.primary,
         ),
       );
 

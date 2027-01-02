@@ -40,7 +40,7 @@
 
 ## Screenshots
 
-![Native splash and launcher icon, light and dark](screenshots/native/sana-showcase.png)
+![Native splash and launcher icon in light and dark](screenshots/native/sana-showcase-all.png)
 
 ![Qibla preview - Facing, Turn Right, and Location Permission in light and dark](screenshots/qibla/qibla-preview.png)
 

@@ -35,21 +35,25 @@ void main() {
     expect(opacityOf(tester), 1);
   });
 
-  testWidgets('disabled pressable never dims or fires', (tester) async {
+  testWidgets('disabled pressable stays dimmed and never fires', (tester) async {
     await pumpApp(
       tester,
-      const Center(child: AppPressable(child: SizedBox(width: 48, height: 48))),
+      const Center(
+        child: AppPressable(child: SizedBox(width: 48, height: 48)),
+      ),
     );
+
+    expect(opacityOf(tester), 0.4);
 
     final gesture = await tester.startGesture(
       tester.getCenter(find.byType(AppPressable)),
     );
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(opacityOf(tester), 1);
+    expect(opacityOf(tester), 0.4);
     await gesture.up();
     await tester.pumpAndSettle();
-    expect(opacityOf(tester), 1);
+    expect(opacityOf(tester), 0.4);
   });
 
   testWidgets('small children still get a 48x48 tap area', (tester) async {
