@@ -1,6 +1,6 @@
 # Names of Allah (أسماء الله الحسنى)
 
-> **Last reviewed:** 2026-12-29
+> **Last reviewed:** 2027-01-02
 > **Status:** Stable
 
 ## Purpose & Scope
@@ -11,7 +11,7 @@
 - `lib/features/names_of_allah/presentation/cubit/names_of_allah_cubit.dart` (load, diacritic-insensitive search, query kept across loading)
 - `lib/features/names_of_allah/presentation/widgets/detail/name_detail_sheet.dart` (bottom-sheet details of the tapped name: hero card, optional sections, related names resolved for display)
 - `lib/features/names_of_allah/data/repositories/names_of_allah_repository.dart` (asset load, in-memory cache, `Failure` mapping)
-- `lib/core/router/features/names_of_allah_router.dart` (grid route, Home section)
+- `lib/core/router/features/names_of_allah_router.dart` (grid route, Home section builder)
 - `assets/json/names_of_allah/asma_allah_alhusna.json` (bundled content)
 
 ## Glossary
@@ -33,7 +33,7 @@ flowchart TD
   Repo --> DS[NamesOfAllahLocalDataSource]
   DS --> Asset[bundled JSON asset]
 ```
-The grid route creates its `NamesOfAllahCubit` (factory); tapping a name opens `NameDetailSheet` with the tapped model and related names resolved from `allNames` for display. The Home never imports the feature: `app_router.dart` composes the Home section and wires the tap.
+The grid route creates its `NamesOfAllahCubit` (factory); tapping a name opens `NameDetailSheet` with the tapped model and related names resolved from `allNames` for display. The Home never imports the feature: `home_sections.dart` calls `buildNamesOfAllahHomeSection` from `core/router/features/names_of_allah_router.dart`.
 
 ## State & UI
 - Grid: `Initial`/`Loading` (bones-only skeleton), `Loaded` (grid inside a single full-height `AppCard` that mirrors the Adhkar home section card, or empty-search state with a clear button), `Error` (retry).

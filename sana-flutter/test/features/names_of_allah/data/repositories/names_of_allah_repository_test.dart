@@ -17,10 +17,13 @@ final class _FakeAssetBundle extends CachingAssetBundle {
   _FakeAssetBundle(this._json);
 
   final String _json;
+  int loadCount = 0;
 
   @override
-  Future<ByteData> load(String key) async =>
-      ByteData.sublistView(Uint8List.fromList(utf8.encode(_json)));
+  Future<ByteData> load(String key) async {
+    loadCount += 1;
+    return ByteData.sublistView(Uint8List.fromList(utf8.encode(_json)));
+  }
 }
 
 void main() {
@@ -94,5 +97,87 @@ void main() {
         isA<UnknownFailure>(),
       );
     });
+
+    test('caches loaded names in memory across repeated calls', () async {
+      final bundle = _FakeAssetBundle(
+        jsonEncode([
+          {
+            'id': 1,
+            'name': 'الأول',
+            'name_arabic': 'الأوَّلُ',
+            'meaning': 'الذي ليس قبله شيء',
+          },
+        ]),
+      );
+      final repository = NamesOfAllahRepositoryImpl(
+        NamesOfAllahLocalDataSource(bundle),
+      );
+
+      final first = await repository.getAll();
+      final second = await repository.getAll();
+
+      expect(first, isA<Success<List<NameOfAllahModel>>>());
+      expect(second, isA<Success<List<NameOfAllahModel>>>());
+      expect(bundle.loadCount, 1);
+    });
+
+    test('returns FailureResult when JSON root is not an array', () async {
+      final repository = NamesOfAllahRepositoryImpl(
+        NamesOfAllahLocalDataSource(_FakeAssetBundle('{"id": 1}')),
+      );
+
+      final result = await repository.getAll();
+
+      expect(result, isA<FailureResult<List<NameOfAllahModel>>>());
+      expect(
+        (result as FailureResult<List<NameOfAllahModel>>).failure,
+        isA<UnknownFailure>(),
+      );
+    });
+
+    test(
+      'returns FailureResult when an array entry is not an object',
+      () async {
+        final repository = NamesOfAllahRepositoryImpl(
+          NamesOfAllahLocalDataSource(_FakeAssetBundle('["invalid"]')),
+        );
+
+        final result = await repository.getAll();
+
+        expect(result, isA<FailureResult<List<NameOfAllahModel>>>());
+        expect(
+          (result as FailureResult<List<NameOfAllahModel>>).failure,
+          isA<UnknownFailure>(),
+        );
+      },
+    );
+
+    test(
+      'returns FailureResult when an entry id is missing or invalid',
+      () async {
+        final repository = NamesOfAllahRepositoryImpl(
+          NamesOfAllahLocalDataSource(
+            _FakeAssetBundle(
+              jsonEncode([
+                {
+                  'id': 'one',
+                  'name': 'الأول',
+                  'name_arabic': 'الأوَّلُ',
+                  'meaning': 'الذي ليس قبله شيء',
+                },
+              ]),
+            ),
+          ),
+        );
+
+        final result = await repository.getAll();
+
+        expect(result, isA<FailureResult<List<NameOfAllahModel>>>());
+        expect(
+          (result as FailureResult<List<NameOfAllahModel>>).failure,
+          isA<UnknownFailure>(),
+        );
+      },
+    );
   });
 }

@@ -22,7 +22,12 @@ final class NamesOfAllahLocalDataSource {
     }
     return [
       for (final entry in decoded)
-        NameOfAllahModel.fromJson(entry as Map<String, dynamic>),
+        if (entry is Map<String, dynamic>)
+          NameOfAllahModel.fromJson(entry)
+        else
+          throw const FormatException(
+            'Expected each entry in ${AppAssets.namesOfAllah} to be a JSON object',
+          ),
     ];
   }
 }

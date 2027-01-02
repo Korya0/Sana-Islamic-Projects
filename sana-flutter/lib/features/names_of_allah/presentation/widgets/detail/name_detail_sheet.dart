@@ -12,7 +12,7 @@ import 'package:sana/features/names_of_allah/presentation/widgets/detail/name_de
 
 /// All data of one Name of Allah in a scrollable bottom sheet: the name
 /// and its short meaning, then every non-empty evidence section. Related
-/// names are resolved for display only �?" the sheet never navigates.
+/// names are resolved for display only — the sheet never navigates.
 class NameDetailSheet extends StatelessWidget {
   const NameDetailSheet({
     required this.item,

@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sana/core/constants/app_constants.dart';
+import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/widgets/app_card.dart';
 import 'package:sana/core/widgets/app_skeleton.dart';
+import 'package:sana/core/widgets/quran_surah_banner.dart';
 import 'package:sana/features/names_of_allah/data/models/name_of_allah_model.dart';
 import 'package:sana/features/names_of_allah/presentation/cubit/names_of_allah_cubit.dart';
 import 'package:sana/features/names_of_allah/presentation/views/names_of_allah_view.dart';
@@ -25,6 +27,7 @@ void main() {
     NamesOfAllahCubit cubit, {
     double textScale = 1.0,
     bool settle = true,
+    Brightness brightness = Brightness.light,
   }) async {
     await pumpApp(
       tester,
@@ -32,6 +35,7 @@ void main() {
         value: cubit,
         child: const NamesOfAllahView(),
       ),
+      brightness: brightness,
       settle: settle,
       textScaler: TextScaler.linear(textScale),
     );
@@ -46,6 +50,10 @@ void main() {
     unawaited(cubit.load());
 
     await pumpNamesView(tester, cubit, settle: false);
+    await tester.pump();
+    // AppDelayedSkeleton waits before revealing bones to avoid fast-load flash.
+    expect(find.byType(AppSkeleton), findsNothing);
+    await tester.pump(AppDurations.ms300);
     await tester.pump();
 
     expect(find.byType(AppSkeleton), findsOneWidget);
@@ -69,7 +77,7 @@ void main() {
 
     expect(find.text('حدث خطأ غير متوقع'), findsOneWidget);
     repo.shouldFail = false;
-    await tester.tap(find.text('إعادة المحاولة'));
+    await tester.tap(find.text('حاول مرة أخرى'));
     await tester.pumpAndSettle();
 
     expect(find.text('الأوَّلُ'), findsOneWidget);
@@ -355,6 +363,39 @@ void main() {
     expect(inSheet('الرَّؤُوفُ'), findsOneWidget);
   });
 
+  testWidgets('sheet deduplicates related names pointing to the same entry', (
+    tester,
+  ) async {
+    const names = [
+      NameOfAllahModel(
+        id: 1,
+        name: 'اللطيف',
+        nameArabic: 'اللَّطِيفُ',
+        meaning: 'الرفيق بعباده',
+        explanation: 'شرح اللطيف',
+        quranEvidence: [],
+        hadithEvidence: [],
+        scholarlyStatements: [],
+        relatedNames: ['الرؤوف', 'الرءوف', 'الرَّؤُوفُ'],
+      ),
+      NameOfAllahModel(
+        id: 2,
+        name: 'الرءوف',
+        nameArabic: 'الرَّؤُوفُ',
+        meaning: 'شديد الرحمة',
+        explanation: 'شرح الرؤوف',
+        quranEvidence: [],
+        hadithEvidence: [],
+        scholarlyStatements: [],
+        relatedNames: [],
+      ),
+    ];
+
+    await openFirstNameSheet(tester, names);
+
+    expect(inSheet('الرَّؤُوفُ'), findsOneWidget);
+  });
+
   testWidgets('details sheet holds up at 200% text scale', (tester) async {
     await openFirstNameSheet(tester, sampleDetailNames, textScale: 2.0);
 
@@ -385,5 +426,103 @@ void main() {
     expect(inSheet('الأدلة من السنة النبوية'), findsNothing);
     expect(inSheet('أقوال العلماء'), findsNothing);
     expect(inSheet('أسماء مرتبطة'), findsNothing);
+  });
+
+  testWidgets('closing search bar restores all names without popping view', (
+    tester,
+  ) async {
+    final cubit = NamesOfAllahCubit(FakeNamesOfAllahRepository());
+    addTearDown(cubit.close);
+    await cubit.load();
+
+    await pumpNamesView(tester, cubit);
+    await tester.tap(find.byIcon(AppIcons.search));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'الرحمن');
+    await tester.pumpAndSettle();
+    expect(find.text('الأوَّلُ'), findsNothing);
+
+    await tester.tap(find.byIcon(AppIcons.close));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TextField), findsNothing);
+    expect(find.text('الأوَّلُ'), findsOneWidget);
+    expect(find.text('الرَّحْمَٰنُ'), findsOneWidget);
+  });
+
+  testWidgets('sheet renders structured Quran evidence with surah banner', (
+    tester,
+  ) async {
+    const names = [
+      NameOfAllahModel(
+        id: 1,
+        name: 'الأول',
+        nameArabic: 'الأوَّلُ',
+        meaning: 'الذي ليس قبله شيء',
+        explanation: 'شرح الأول',
+        quranEvidence: [
+          NameEvidenceModel(
+            text: 'هُوَ الْأَوَّلُ وَالْآخِرُ',
+            source: 'سورة الحديد، الآية: 3',
+            surahNumber: 57,
+            ayahStart: 3,
+            ayahEnd: 3,
+          ),
+        ],
+        hadithEvidence: [],
+        scholarlyStatements: [],
+        relatedNames: [],
+      ),
+    ];
+
+    await openFirstNameSheet(tester, names);
+
+    expect(
+      find.descendant(
+        of: find.byType(NameDetailSheet),
+        matching: find.byType(QuranSurahBanner),
+      ),
+      findsOneWidget,
+    );
+    expect(inSheet('هُوَ الْأَوَّلُ وَالْآخِرُ ٣'), findsOneWidget);
+  });
+
+  testWidgets('renders grid and detail sheet in dark mode without errors', (
+    tester,
+  ) async {
+    final cubit = NamesOfAllahCubit(
+      FakeNamesOfAllahRepository(names: sampleDetailNames),
+    );
+    addTearDown(cubit.close);
+    await cubit.load();
+
+    await pumpNamesView(tester, cubit, brightness: Brightness.dark);
+    expect(tester.takeException(), isNull);
+    expect(find.text('الأوَّلُ'), findsOneWidget);
+
+    await tester.tap(find.byType(NameOfAllahGridCard).first);
+    await tester.pumpAndSettle();
+    expect(find.byType(NameDetailSheet), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('meets accessibility guidelines for tap targets and labels', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    try {
+      final cubit = NamesOfAllahCubit(FakeNamesOfAllahRepository());
+      addTearDown(cubit.close);
+      await cubit.load();
+
+      await pumpNamesView(tester, cubit);
+
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      // Note: textContrastGuideline samples the decorative 12%-opacity corner
+      // watermark stacked behind the meaning text (false-positive 1.18 ratio).
+    } finally {
+      semantics.dispose();
+    }
   });
 }

@@ -76,10 +76,7 @@ class _QuranEvidenceEntry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final surahNumber = evidence.surahNumber;
-    if (surahNumber == null) {
-      return _FallbackEvidenceEntry(evidence: evidence, isQuran: true);
-    }
+    final surahNumber = evidence.surahNumber!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -92,7 +89,10 @@ class _QuranEvidenceEntry extends StatelessWidget {
         Text(
           '${evidence.text}${_ayahMarker()}',
           textAlign: TextAlign.center,
+          // Quranic verses are always Arabic right-to-left regardless of locale.
           textDirection: TextDirection.rtl,
+          // Uses the Uthmanic Hafs font so Arabic-Indic digits render inside
+          // the ornate ayah-end marker (matching Adhkar Quranic cards).
           style: AppTextStyles.fontQuranReadingW400Primary(
             context,
             AppSpacing.f24,

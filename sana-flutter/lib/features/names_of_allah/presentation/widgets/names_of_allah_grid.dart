@@ -55,12 +55,7 @@ class NamesOfAllahGrid extends StatelessWidget {
         scaler.scale(AppSpacing.f12) * AppConstants.lh15 * 2;
 
     final card = AppCard(
-      // The grid draws its own separators and owns the card height: no
-      // top/bottom card padding, so scrolling clips exactly at the card
-      // border like the Adhkar home grid (the horizontal inset keeps the
-      // side separators off the frame). The screen padding passed in
-      // wraps the card, never the space between the border and the grid.
-      padding: const EdgeInsetsDirectional.fromSTEB(
+       padding: const EdgeInsetsDirectional.fromSTEB(
         AppSpacing.s6,
         AppConstants.zero,
         AppSpacing.s6,

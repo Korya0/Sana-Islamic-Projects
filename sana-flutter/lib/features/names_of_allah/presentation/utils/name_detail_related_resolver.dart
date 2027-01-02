@@ -7,10 +7,15 @@ abstract final class NameDetailRelatedResolver {
     List<NameOfAllahModel> allNames,
     List<String> relatedNames,
   ) {
-    return <NameOfAllahModel>[
-      for (final relatedName in relatedNames)
-        ?_findByName(allNames, relatedName),
-    ];
+    final seenIds = <int>{};
+    final resolved = <NameOfAllahModel>[];
+    for (final relatedName in relatedNames) {
+      final match = _findByName(allNames, relatedName);
+      if (match != null && seenIds.add(match.id)) {
+        resolved.add(match);
+      }
+    }
+    return resolved;
   }
 
   static NameOfAllahModel? _findByName(

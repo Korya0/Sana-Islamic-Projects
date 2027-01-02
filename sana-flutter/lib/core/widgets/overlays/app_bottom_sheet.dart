@@ -89,6 +89,7 @@ abstract final class AppBottomSheet {
                 const AppDivider(),
                 Flexible(
                   child: SingleChildScrollView(
+                    physics: const ClampingScrollPhysics(),
                     padding: EdgeInsetsDirectional.fromSTEB(
                       AppSpacing.s16,
                       AppSpacing.s16,

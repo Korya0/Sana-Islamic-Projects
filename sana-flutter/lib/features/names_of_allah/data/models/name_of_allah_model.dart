@@ -81,8 +81,14 @@ final class NameOfAllahModel {
   });
 
   factory NameOfAllahModel.fromJson(Map<String, dynamic> json) {
+    final id = _readInt(json, NamesOfAllahKeys.id);
+    if (id == null) {
+      throw const FormatException(
+        'Missing or invalid integer "${NamesOfAllahKeys.id}"',
+      );
+    }
     return NameOfAllahModel(
-      id: json[NamesOfAllahKeys.id] as int,
+      id: id,
       name: _readString(json, NamesOfAllahKeys.name),
       nameArabic: _readString(json, NamesOfAllahKeys.nameArabic),
       meaning: _readString(json, NamesOfAllahKeys.meaning),

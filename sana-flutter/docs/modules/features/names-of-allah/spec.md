@@ -60,7 +60,7 @@ Provide an offline, authentic Arabic experience for browsing, searching, and ref
 - [x] Integration tests cover the key flows (Home -> Names grid -> Search -> Details sheet). **Amended 2026-12-29 (developer):** the prev/next and related-navigation steps were replaced by opening and closing the sheet.
 - [x] Verified across supported screen sizes, orientations, dark/light themes, RTL layout, and text scale up to 2.0.
 - [x] Verified animation and motion, including transitions and gestures.
-- [x] Screenshots captured for every view and state in light and dark themes, stored under `screenshots/asma/`. **Amended 2026-12-29 (developer):** pending recapture after the details-sheet conversion.
+- [ ] Screenshots captured for every view and state in light and dark themes, stored under `screenshots/asma/`. **Amended 2026-12-29 (developer):** pending recapture after the details-sheet conversion and 2027-01-02 review fixes.
 - [x] Feature README and related docs reviewed before closing.
 
 ---

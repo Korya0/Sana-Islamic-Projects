@@ -1,17 +1,19 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:sana/core/widgets/app_skeleton.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sana/core/constants/app_constants.dart';
 import 'package:sana/core/theme/app_spacing.dart';
 import 'package:sana/core/theme/icons/app_icons.dart';
 import 'package:sana/core/utils/extensions/context_extensions.dart';
+import 'package:sana/core/utils/formatters/app_input_formatters.dart';
+import 'package:sana/core/widgets/app_search_top_bar.dart';
+import 'package:sana/core/widgets/app_skeleton.dart';
 import 'package:sana/core/widgets/states/app_state_content.dart';
 import 'package:sana/features/names_of_allah/presentation/cubit/names_of_allah_cubit.dart';
 import 'package:sana/features/names_of_allah/presentation/cubit/names_of_allah_state.dart';
 import 'package:sana/features/names_of_allah/presentation/widgets/detail/name_detail_sheet.dart';
 import 'package:sana/features/names_of_allah/presentation/widgets/names_of_allah_grid.dart';
-import 'package:sana/features/names_of_allah/presentation/widgets/names_of_allah_top_bar.dart';
 
 class NamesOfAllahView extends StatefulWidget {
   const NamesOfAllahView({super.key});
@@ -55,12 +57,19 @@ class _NamesOfAllahViewState extends State<NamesOfAllahView> {
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      appBar: NamesOfAllahTopBar(
+      appBar: AppSearchTopBar(
+        title: l10n.namesOfAllahTitle,
+        searchHintText: l10n.namesOfAllahSearchHint,
+        searchLabel: l10n.namesOfAllahSearchHint,
+        clearSearchLabel: l10n.namesOfAllahClearSearch,
         controller: _searchController,
         isSearching: _isSearching,
         onSearchChanged: cubit.search,
         onStopSearch: () => _stopSearch(cubit),
         onStartSearch: () => setState(() => _isSearching = true),
+        inputFormatters: AppInputFormatters.arabicText(
+          maxLength: AppConstants.namesSearchMaxLength,
+        ),
       ),
       body: BlocBuilder<NamesOfAllahCubit, NamesOfAllahState>(
         builder: (context, state) => switch (state) {
@@ -74,28 +83,18 @@ class _NamesOfAllahViewState extends State<NamesOfAllahView> {
             ),
             child: const SizedBox.shrink(),
           ),
-          NamesOfAllahError(:final failure) => Padding(
-            padding: screenPadding,
-            child: Center(
-              child: AppStateContent.error(
-                context,
-                message: failure.message(l10n),
-                onRetry: cubit.load,
-              ),
-            ),
+          NamesOfAllahError(:final failure) => AppStateContent.error(
+            context,
+            message: failure.message(l10n),
+            onRetry: cubit.load,
           ),
           NamesOfAllahLoaded(:final allNames, :final filteredNames) =>
             filteredNames.isEmpty
-                ? Padding(
-                    padding: screenPadding,
-                    child: Center(
-                      child: AppStateContent(
-                        icon: AppIcons.search,
-                        title: l10n.namesOfAllahSearchEmpty,
-                        buttonLabel: l10n.namesOfAllahClearSearch,
-                        onPressed: () => _clearSearch(cubit),
-                      ),
-                    ),
+                ? AppStateContent(
+                    icon: AppIcons.search,
+                    title: l10n.namesOfAllahSearchEmpty,
+                    buttonLabel: l10n.namesOfAllahClearSearch,
+                    onPressed: () => _clearSearch(cubit),
                   )
                 : NamesOfAllahGrid(
                     names: filteredNames,
