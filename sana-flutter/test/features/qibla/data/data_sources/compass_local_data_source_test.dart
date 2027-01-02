@@ -170,5 +170,32 @@ void main() {
 
       expect(result.single.heading, closeTo(270, 0.001));
     });
+
+    test('throttles gyroscope emissions within 33ms interval', () async {
+      final emitted = <CompassSensorData>[];
+      final sub = dataSource.onCompassChanged().listen(emitted.add);
+      final t0 = DateTime(2026);
+
+      accelerometer.add(AccelerometerEvent(0, 0, 9.8, t0));
+      magnetometer.add(_magnetometerForHeading(100));
+      await Future<void>.delayed(Duration.zero);
+
+      // Prime gyro, then emit at +10ms (emits), +20ms (throttled), +50ms (emits).
+      gyroscope.add(GyroscopeEvent(0, 0, -1.0, t0));
+      gyroscope.add(
+        GyroscopeEvent(0, 0, -1.0, t0.add(const Duration(milliseconds: 10))),
+      );
+      gyroscope.add(
+        GyroscopeEvent(0, 0, -1.0, t0.add(const Duration(milliseconds: 20))),
+      );
+      gyroscope.add(
+        GyroscopeEvent(0, 0, -1.0, t0.add(const Duration(milliseconds: 50))),
+      );
+      await Future<void>.delayed(Duration.zero);
+      await sub.cancel();
+
+      // 1 initial mag reading + 2 gyro emits (+10ms and +50ms).
+      expect(emitted.length, 3);
+    });
   });
 }

@@ -18,7 +18,7 @@ class QiblaRepositoryImpl implements QiblaRepository {
     required this.locationDataSource,
     required this.locationService,
     required this.appSettingsService,
-    AppLogger? logger, // ignore: prefer_initializing_formals
+    AppLogger? logger,
   }) : _logger = logger; // ignore: prefer_initializing_formals
 
   final CompassLocalDataSource compassDataSource;

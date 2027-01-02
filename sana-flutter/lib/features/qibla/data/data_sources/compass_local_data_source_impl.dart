@@ -16,7 +16,7 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
     this._magnetometerStream,
     this._accelerometerStream,
     this._gyroscopeStream,
-    AppLogger? logger, // ignore: prefer_initializing_formals
+    AppLogger? logger,
     this.hasCompassSensorTimeout = AppDurations.ms600,
   }) : _logger = logger; // ignore: prefer_initializing_formals
 
@@ -98,7 +98,7 @@ class CompassLocalDataSourceImpl implements CompassLocalDataSource {
       }
       // Integrate only when the device is reasonably flat; otherwise tilt
       // compensation on magnetometer updates drives the heading.
-      if (lastTilt >= QiblaTolerances.tiltDegrees) {
+      if (lastTilt > QiblaTolerances.tiltDegrees) {
         return;
       }
       hasGyroData = true;

@@ -36,7 +36,7 @@ class QiblaGuidanceHeader extends StatefulWidget {
   final QiblaGuidanceTone tone;
 
   /// Null while no compass heading is available; the header then shows a
-  /// neutral compass icon instead of a misleading `0Â°`.
+  /// neutral compass icon instead of a misleading `0°`.
   final int? remainingDegrees;
 
   /// Optional explicit guidance kind for state-specific icons and turn arrows.

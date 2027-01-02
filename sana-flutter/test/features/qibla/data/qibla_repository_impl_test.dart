@@ -168,5 +168,59 @@ void main() {
       await acc.close();
       await gyro.close();
     });
+
+    test('getCompassStream maps stream errors to FailureResult', () async {
+      final mag = StreamController<MagnetometerEvent>.broadcast();
+      final acc = StreamController<AccelerometerEvent>.broadcast();
+      final gyro = StreamController<GyroscopeEvent>.broadcast();
+      final locationService = FakeLocationService();
+      final repo = QiblaRepositoryImpl(
+        compassDataSource: CompassLocalDataSourceImpl(
+          magnetometerStream: mag.stream,
+          accelerometerStream: acc.stream,
+          gyroscopeStream: gyro.stream,
+        ),
+        locationDataSource: LocationLocalDataSourceImpl(locationService),
+        locationService: locationService,
+        appSettingsService: _FakeAppSettingsService(),
+      );
+
+      final future = repo.getCompassStream().first;
+      mag.addError(StateError('sensor error'));
+
+      final result = await future;
+      expect(result, isA<FailureResult<CompassSensorData>>());
+
+      await mag.close();
+      await acc.close();
+      await gyro.close();
+    });
+
+    test('getLocationStream maps stream errors to FailureResult', () async {
+      final mag = StreamController<MagnetometerEvent>.broadcast();
+      final acc = StreamController<AccelerometerEvent>.broadcast();
+      final gyro = StreamController<GyroscopeEvent>.broadcast();
+      final locationService = FakeLocationService();
+      final repo = QiblaRepositoryImpl(
+        compassDataSource: CompassLocalDataSourceImpl(
+          magnetometerStream: mag.stream,
+          accelerometerStream: acc.stream,
+          gyroscopeStream: gyro.stream,
+        ),
+        locationDataSource: LocationLocalDataSourceImpl(locationService),
+        locationService: locationService,
+        appSettingsService: _FakeAppSettingsService(),
+      );
+
+      final future = repo.getLocationStream().first;
+      locationService.locationController.addError(StateError('gps error'));
+
+      final result = await future;
+      expect(result, isA<FailureResult<QiblaLocation>>());
+
+      await mag.close();
+      await acc.close();
+      await gyro.close();
+    });
   });
 }

@@ -1,7 +1,7 @@
 # Qibla
 
-> **Last reviewed:** 2026-12-27
-> **Status:** Stable
+> **Last reviewed:** 2027-01-02
+> **Status:** Stable / Production
 
 ## Purpose & Scope
 - **Goal:** find the Qibla direction accurately from the user's coordinates with the device compass, live Arabic guidance, the local distance to the Kaaba, and an offline-first flow (bearing is computed locally, no network call).
@@ -72,6 +72,6 @@ None: the feature keeps everything in memory (no Hive keys, no cached location b
 - Gyroscope updates are throttled in `CompassLocalDataSourceImpl` (33ms minimum emit interval) to reduce rebuild frequency; real-device profile measurement can be revisited if needed.
 
 ## Screenshots
-Guidance-state screenshots (light/dark) are stored under `screenshots/qibla/`, including permission/denied/failed/unsupported/loading/waiting and compass guidance states. The waiting-for-heading and loading-skeleton captures were refreshed on 2026-12-28. The showcase image below combines selected guidance states; the Home entry card is excluded until its design is finalized:
+Guidance-state screenshots (light/dark) are stored under `screenshots/qibla/`, including permission/denied/failed/unsupported/loading/waiting and compass guidance states. The waiting-for-heading and loading-skeleton captures were refreshed on 2026-12-28. The showcase image below combines all 11 guidance states in light and dark themes:
 
 ![Qibla feature states, light and dark](../../../../screenshots/qibla/qibla-showcase.png)

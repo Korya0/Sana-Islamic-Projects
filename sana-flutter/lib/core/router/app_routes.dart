@@ -13,4 +13,7 @@ abstract final class AppRoutes {
 
   static const namesOfAllah = '/names-of-allah';
   static const namesOfAllahName = 'namesOfAllah';
+
+  static const qibla = '/qibla';
+  static const qiblaName = 'qibla';
 }

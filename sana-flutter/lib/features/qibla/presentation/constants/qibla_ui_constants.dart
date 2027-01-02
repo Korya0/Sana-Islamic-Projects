@@ -56,7 +56,6 @@ abstract final class QiblaUiConstants {
     ('W', 270),
   ];
   static const double cardinalFontSize = AppSpacing.f12;
-  static const double cardinalLetterSpacing = 0.4;
   static const double tickOuterInset = 3.5;
   static const double chevronEndGapDegrees = 9;
   static const double chevronMinimumEndDegrees = 6;

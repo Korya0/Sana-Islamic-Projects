@@ -44,6 +44,15 @@ void main() {
       expect(distance, 0.0);
     });
 
+    test('distance from the antipode of the Kaaba is finite', () {
+      final distance = QiblaCalculator.calculateDistanceKm(
+        latitude: -QiblaGeographyConstants.kaabaLatitude,
+        longitude: QiblaGeographyConstants.kaabaLongitude - 180.0,
+      );
+      expect(distance.isFinite, isTrue);
+      expect(distance, closeTo(20015.0, 5.0));
+    });
+
     test('New York bearing is roughly northeast (~58 deg)', () {
       final bearing = QiblaCalculator.calculateBearing(
         latitude: 40.7128,
@@ -75,6 +84,12 @@ void main() {
       final offAngle = facing.copyWith(phoneHeading: 150);
       expect(offAngle.isFacing, isFalse);
       expect(offAngle.remainingDegrees, 14);
+
+      final clearedHeading = facing.copyWith(phoneHeading: null);
+      expect(clearedHeading.phoneHeading, isNull);
+      expect(clearedHeading.isFacing, isFalse);
+      expect(clearedHeading.remainingDegrees, 0);
+      expect(clearedHeading.angleDifference, 0.0);
     });
   });
 }

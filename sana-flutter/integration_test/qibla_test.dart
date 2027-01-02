@@ -83,6 +83,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('أنت تواجه القبلة'), findsOneWidget);
+    expect(find.textContaining('كم'), findsOneWidget);
 
     // Navigate back to Home via the back button and verify it is visible.
     await tester.tap(find.byTooltip('رجوع'));

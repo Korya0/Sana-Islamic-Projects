@@ -53,7 +53,12 @@ abstract final class QiblaCalculator {
         math.cos(userLat) * math.cos(kaabaLat) * sinHalfLon * sinHalfLon;
     final c =
         QiblaGeographyConstants.haversineCentralAngleMultiplier *
-        math.atan2(math.sqrt(a), math.sqrt(AppConstants.one - a));
+        math.atan2(
+          math.sqrt(a.clamp(AppConstants.zero, AppConstants.one)),
+          math.sqrt(
+            (AppConstants.one - a).clamp(AppConstants.zero, AppConstants.one),
+          ),
+        );
 
     return QiblaGeographyConstants.earthMeanRadiusKm * c;
   }

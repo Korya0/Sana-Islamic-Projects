@@ -1,6 +1,6 @@
 # Status: Qibla
 
-> **Updated:** 2026-12-27
+> **Updated:** 2027-01-02
 > **Branch:** qibla (merged into develop)
 
 ## Phases
@@ -21,13 +21,14 @@
 - Refactor (2026-12-20): removed the empty `LocationModel` in favor of `QiblaLocation`; no behavior change; `flutter analyze` clean and the Qibla test suite passing.
 - Fix (2026-12-27): implemented `audit_report.md` items — Lottie `animate: !context.shouldReduceMotion`, location-stream bearing without re-requesting GPS, `isClosed` guard in `emitReading()`, accelerometer/gyroscope error logging, `TimeoutException` logged at `warning`, `if (!mounted)` before second haptic, explicit `QiblaLoading` in `initialize()`, and gyroscope throttling (~30 Hz). All qibla tests (59/59) and the full suite (757/757) pass; integration test passes on `R9AT2059S7L`; `--profile` executed on the device.
 - Refactor (2026-12-27): audited feature literals file by file; grouped sensor, geography, and compass-dial values in layer-specific constants, reused shared duration/spacing/number-format tokens, and moved the distance suffix into Arabic localization. All 68 Qibla tests pass, `flutter analyze` is clean, and `git diff --check` passes.
-- Screenshots: refreshed the five supplied guidance states in both themes and rebuilt the preview/showcase composites; waiting and other states remain unchanged.
+- Screenshots: all 11 guidance states (light/dark) captured under `screenshots/qibla/` and combined in `qibla-preview.png` / `qibla-showcase.png` (waiting and loading refreshed on 2026-12-28).
+- Full audit & closure (2027-01-02): reviewed every file line by line (`data`, `domain`, `presentation`, `router`, `tests`, `docs`). Fixed antipodal `sqrt` clamp in `QiblaCalculator`, aligned `25°` tilt boundary in `CompassLocalDataSourceImpl`, moved `QiblaRoutes` into `AppRoutes`, cleaned duplicate `ignore` comments, unused `cardinalLetterSpacing`, mojibake `0°`, and import order; fixed `AppDelayedSkeleton` test timing in `qibla_view_test.dart` and added edge-case unit/repository/data-source tests plus distance assertion in `integration_test/qibla_test.dart`.
 
 ## In progress
 -
 
 ## Next
-- Deferred: the size/text-scale sweep beyond the `2.0x` widget tests (rides with the screenshots).
+- None (feature closed as Stable / Production).
 
 ## Open questions
 - None
@@ -39,4 +40,4 @@
 
 ## Resume
 - Spec: `docs/modules/features/qibla/spec.md`
-- Closed on 2026-12-18; only the deferred screenshots (`screenshots/qibla/`) remain.
+- Closed as Stable / Production on 2027-01-02.

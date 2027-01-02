@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sana/core/constants/app_durations.dart';
 import 'package:sana/core/error/failure.dart';
 import 'package:sana/core/error/result.dart';
 import 'package:sana/core/services/location/location_service.dart';
@@ -26,7 +27,7 @@ void main() {
     await repository.dispose();
   });
 
-  testWidgets('QiblaView shows loading skeleton in initial state', (
+  testWidgets('QiblaView shows loading skeleton after delay in initial state', (
     tester,
   ) async {
     await pumpApp(
@@ -35,6 +36,9 @@ void main() {
       settle: false,
     );
 
+    expect(find.byType(QiblaLoadingSkeleton), findsNothing);
+
+    await tester.pump(AppDurations.ms300);
     expect(find.byType(QiblaLoadingSkeleton), findsOneWidget);
   });
 

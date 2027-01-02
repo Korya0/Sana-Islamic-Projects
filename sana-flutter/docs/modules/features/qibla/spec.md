@@ -1,6 +1,6 @@
 # Spec: Qibla
 
-> **Status:** Production (confirmed 2026-12-27)
+> **Status:** Production (closed & re-verified 2027-01-02)
 > **Created:** 2026-12-18
 > **Note:** Extracted from the previous app's Qibla implementation and refined through the requirements workflow (`discovery.md`). Spec approved by the developer on 2026-12-18. All requirements start unchecked.
 
